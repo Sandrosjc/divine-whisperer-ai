@@ -32,6 +32,9 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    // Preserva o identificador de indicação vindo de um link compartilhado.
+    const referral = new URLSearchParams(window.location.search).get("ref");
+    if (referral && /^[0-9a-f-]{36}$/i.test(referral)) sessionStorage.setItem("chq-referral", referral);
     supabase.auth.getSession().then(({ data }) => data.session && navigate({ to: "/dashboard" }));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => {
       if (s) navigate({ to: "/dashboard" });
@@ -44,7 +47,7 @@ function AuthPage() {
     setBusy(true);
     const res =
       mode === "up"
-        ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + "/auth" } })
+        ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + "/auth", data: { referral_id: sessionStorage.getItem("chq-referral") || null } } })
         : await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (res.error) {
