@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Mic, MicOff, Send, Settings, Volume2, VolumeX, LayoutDashboard } from "lucide-react";
+import { Mic, MicOff, Send, Settings, Volume2, VolumeX, LayoutDashboard, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { getHistory, getMe } from "@/lib/app.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,7 +33,7 @@ type Msg = { id: string; role: string; content: string };
 function speak(text: string, lang: string) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const clean = text.replace(/[#*_`>\[\]()]/g, "");
+  const clean = text.replace(/[#*_\x60>\[\]()]/g, "");
   const u = new SpeechSynthesisUtterance(clean);
   u.lang = lang;
   const v = window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(lang));
@@ -51,6 +51,7 @@ function Chat() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [voice, setVoice] = useState(false);
+  const [limitNotice, setLimitNotice] = useState<"free" | "paid" | null>(null);
   const [listening, setListening] = useState(false);
   const recRef = useRef<any>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -89,7 +90,13 @@ function Chat() {
       });
       if (!res.ok || !res.body) {
         const err = (await res.json().catch(() => ({}))) as { error?: string };
-        const msg = err.error === "TRIAL_ENDED" ? t("trialEnded") : err.error === "NEEDS_BYOK" ? t("needsKey") : err.error ?? "Error";
+        const msg = err.error ?? "Error";
+        if (msg === "DAILY_LIMIT") {
+          const plan = p?.profile?.plan ?? "trial";
+          setLimitNotice(plan === "trial" || plan === "free" ? "free" : "paid");
+          setMsgs((m) => m.filter((x) => x.id !== aid));
+          return;
+        }
         setMsgs((m) => m.map((x) => (x.id === aid ? { ...x, content: `> ${msg}` } : x)));
         return;
       }
@@ -126,7 +133,9 @@ function Chat() {
   }
 
   const p = me.data;
-  const left = p && p.profile?.plan === "trial" ? Math.max(0, p.trialLimit - p.used) : null;
+  const caps: Record<string, number> = { trial: 10, free: 10, social: 50, student: 70, family: 100, smart_home: 150, professionals: 200, business: 500 };
+  const plan = p?.profile?.plan ?? "trial";
+  const left = p && plan !== "lifetime" ? Math.max(0, (caps[plan] ?? 10) - p.used) + (p.referralCredits ?? 0) : null;
 
   return (
     <div className="flex h-screen flex-col">
@@ -166,6 +175,7 @@ function Chat() {
         </div>
       </div>
 
+      {limitNotice && <div className="mx-auto max-w-3xl border-t p-4 text-center text-sm">{limitNotice === "paid" ? <p className="mb-2">Você aproveitou bastante o Chequetto hoje! 💛 Atingimos o limite de mensagens do seu plano por hoje. Estamos cuidando de tudo com carinho, aprimorando nossos recursos para oferecer uma experiência cada vez melhor. Sua cota será renovada amanhã. Obrigado por confiar no Chequetto e fazer parte da nossa família! 💛</p> : <><p className="mb-2">Você chegou ao limite gratuito de hoje! 😊 Compartilhe o Chequetto com alguém. Quando uma pessoa nova se cadastrar pelo seu convite e a indicação for validada, você ganha 5 mensagens extras. Amanhã sua cota gratuita renova. 💛</p><Button variant="outline" className="mb-2" onClick={async () => { const url = `${window.location.origin}/auth?ref=${p?.profile?.id ?? ""}`; try { if (navigator.share) await navigator.share({ title: "Conheça o Chequetto", text: "Experimente o Chequetto!", url }); else { await navigator.clipboard.writeText(url); toast.success("Link de convite copiado!"); } } }><Share2 className="me-2 h-4 w-4"/>Compartilhar e ganhar 5 mensagens</Button></>}><Button asChild variant="outline"><Link to="/plans">Conhecer os planos</Link></Button></div>}
       <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="border-t p-3">
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border bg-card p-2 focus-within:ring-1 focus-within:ring-ring">
           <Textarea
@@ -173,7 +183,8 @@ function Chat() {
             autoFocus
             rows={1}
             value={input}
-            placeholder={t("placeholder")}
+            placeholder={limitNotice ? "Limite diário atingido" : t("placeholder")}
+            disabled={!!limitNotice}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             className="max-h-40 min-h-10 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
@@ -181,7 +192,7 @@ function Chat() {
           <Button type="button" variant={listening ? "default" : "ghost"} size="icon" onClick={toggleMic} aria-label={t("listen")}>
             {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
           </Button>
-          <Button type="submit" size="icon" disabled={busy || !input.trim()} aria-label={t("send")}><Send className="h-4 w-4" /></Button>
+          <Button type="submit" size="icon" disabled={busy || !input.trim() || !!limitNotice} aria-label={t("send")}><Send className="h-4 w-4" /></Button>
         </div>
       </form>
     </div>
