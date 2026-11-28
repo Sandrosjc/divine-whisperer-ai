@@ -177,6 +177,9 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/public/guest-chat'
     | '/api/public/health'
+    | '/plans'
+    | '/api/billing/checkout'
+    | '/api/webhooks/asaas'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -191,6 +194,9 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/public/guest-chat'
     | '/api/public/health'
+    | '/plans'
+    | '/api/billing/checkout'
+    | '/api/webhooks/asaas'
   id:
     | '__root__'
     | '/'
@@ -206,6 +212,9 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/public/guest-chat'
     | '/api/public/health'
+    | '/plans'
+    | '/api/billing/checkout'
+    | '/api/webhooks/asaas'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
