@@ -9,18 +9,19 @@ export const getMe = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { TRIAL_MESSAGE_LIMIT } = await import("@/lib/ai.server");
     const { data: profile } = await context.supabase.from("profiles").select("*").eq("id", context.userId).single();
-    const { data: key } = await supabaseAdmin.from("user_api_keys").select("openrouter_key").eq("user_id", context.userId).maybeSingle();
-    const { count } = await supabaseAdmin
-      .from("chat_messages")
-      .select("id", { count: "exact", head: true })
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: usage } = await supabaseAdmin
+      .from("user_daily_usage")
+      .select("count")
       .eq("user_id", context.userId)
-      .eq("role", "user");
+      .eq("day", today)
+      .maybeSingle();
     const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    const { data: referralCredits } = await (context.supabase as any).from("referral_credits").select("balance").eq("user_id", context.userId).maybeSingle();
     return {
       profile,
-      hasKey: !!key?.openrouter_key,
-      keyPreview: key?.openrouter_key ? `…${key.openrouter_key.slice(-4)}` : null,
-      used: count ?? 0,
+      used: usage?.count ?? 0,
+      referralCredits: referralCredits?.balance ?? 0,
       trialLimit: TRIAL_MESSAGE_LIMIT,
       isAdmin: !!isAdmin,
     };
@@ -42,51 +43,60 @@ export const completeOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => onboardingSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const ai = await import("@/lib/ai.server");
-    const { data: existing, error: existingError } = await context.supabase.from("profiles").select("onboarded, welcome_message").eq("id", context.userId).single();
-    if (existingError) throw new Error("Your profile could not be loaded. Please try again.");
-    if (existing.onboarded) return { greeting: existing.welcome_message ?? `Welcome back, ${data.fullName}.` };
-    const { data: profile } = await supabaseAdmin.from("profiles").select("plan").eq("id", context.userId).single();
+    const { data: existing, error: existingError } = await context.supabase
+      .from("profiles")
+      .select("onboarded, full_name, age, welcome_message, plan")
+      .eq("id", context.userId)
+      .maybeSingle();
+    if (existingError || !existing) throw new Error("Your profile could not be loaded. Please try again.");
+    if (existing.onboarded && existing.full_name?.trim() && existing.age !== null && existing.age !== undefined) {
+      return { greeting: existing.welcome_message ?? `Welcome back, ${existing.full_name}.` };
+    }
+
     let engine: Awaited<ReturnType<typeof ai.resolveEngine>>;
     try {
-      engine = await ai.resolveEngine(context.userId, profile?.plan ?? "trial");
+      engine = await ai.resolveEngine(context.userId, existing.plan ?? "trial");
     } catch {
       engine = { kind: "lovable" };
     }
     const first = data.fullName.split(" ")[0];
-    const fallback = `# Bem-vindo, ${first}! ✨\n\nEu sou a Chequetto, criada pelo Sandro, um escritor de Cachoeiro de Itapemirim que aprendeu a programar depois dos 60. Prometo boas respostas e piadas razoáveis. Vamos começar?`;
+    const fallback = `# Bem-vindo, ${first}! ✨\n\nEu sou a Chequetto, criada pelo Sandro. Estou aqui para ajudar com dúvidas, estudos, organização e projetos. Por onde começamos?`;
     let greeting = fallback;
     try {
       const { CHEQUETTO_IDENTITY } = await import("@/lib/chequetto-persona");
       const out = await Promise.race([
         ai.completeText(
-      engine,
-      `${CHEQUETTO_IDENTITY}
-You are meeting this person for the very first time. Write in the language with code "${data.language}". Use markdown with a few short headings. About 250-350 words.`,
-      `Create an unforgettable, deeply personal first greeting for:
-Full name: ${data.fullName}
-Birth date: ${data.birthDate}
-City: ${data.city}
-
-Include:
-1. A celebratory welcome using their first name.
-2. "The meaning of your name": the etymology/origin and meaning of their first name (and surname if notable) — be accurate; if uncertain, say what it evokes.
-3. "Your archetype": a poetic personality reading from their birth date (zodiac sign, life-path number computed from the date, season of birth) — present it as symbolic, not scientific.
-4. An honoring line about ${data.city} — something genuine about its spirit or history.
-5. A surprising, magical insight that feels made only for them.
-6. Close by declaring: you are Chequetto, their partner for life, ready to solve any challenge with them.`,
-    ),
+          engine,
+          `${CHEQUETTO_IDENTITY}\nYou are meeting this person for the first time. Write in the language with code "${data.language}". Be warm, welcoming and concise (about 80-120 words). The person shared the name ${first} and age ${data.age}; use these details respectfully and only when natural. Do not infer personality, health, beliefs or life circumstances from age, and do not invent personal facts.`,
+          `Welcome ${first} to Chequetto. Introduce yourself, explain that you can help with everyday questions, learning, organization and projects, and invite the person to start with whatever they need.`,
+        ),
         new Promise<string>((r) => setTimeout(() => r(""), 12000)),
       ]);
-      if (out && out.trim()) greeting = out;
+      if (out?.trim()) greeting = out;
     } catch (e) {
       console.error("greeting failed, using fallback", e);
     }
-    const { error: saveError } = await supabaseAdmin.from("profiles").update({ full_name: data.fullName, birth_date: data.birthDate, city: data.city, language: data.language, welcome_message: greeting, onboarded: true }).eq("id", context.userId);
-    if (saveError) throw new Error("Your profile could not be saved. Please try again.");
-    const { error: messageError } = await supabaseAdmin.from("chat_messages").insert({ user_id: context.userId, role: "assistant", content: greeting });
-    if (messageError) console.error("Welcome message could not be added to history");
+
+    // Uma única RPC transacional salva o perfil, importa o histórico e registra
+    // a saudação. Assim, falha parcial não duplica nem perde a conversa.
+    const { error: saveError } = await context.supabase.rpc("complete_user_onboarding", {
+      _full_name: data.fullName,
+      _age: data.age,
+      _language: data.language,
+      _welcome_message: greeting,
+      _guest_messages: data.guestMessages ?? [],
+    });
+    if (saveError) {
+      console.error("complete_user_onboarding failed", saveError);
+      throw new Error("Your profile and conversation could not be saved. Please try again.");
+    }
+    if (data.referralId && data.referralId !== context.userId) {
+      // Apenas registra indicação pendente; os créditos não são concedidos aqui.
+      // A validação de conta confirmada, IP e fraude deve ocorrer no servidor.
+      const { error: referralError } = await context.supabase.rpc("register_referral_pending", { _referrer: data.referralId });
+      if (referralError) console.warn("Referral registration pending failed", referralError.message);
+    }
     return { greeting };
   });
 
@@ -95,38 +105,6 @@ export const setLanguage = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ language: z.string().max(20) }).parse(d))
   .handler(async ({ data, context }) => {
     await context.supabase.from("profiles").update({ language: data.language }).eq("id", context.userId);
-    return { ok: true };
-  });
-
-export const saveByokKey = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ key: z.string().trim().max(300) }).parse(d))
-  .handler(async ({ data, context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (!data.key) {
-      await supabaseAdmin.from("user_api_keys").delete().eq("user_id", context.userId);
-      return { ok: true };
-    }
-    const check = await fetch("https://openrouter.ai/api/v1/key", { headers: { Authorization: `Bearer ${data.key}` } });
-    if (!check.ok) throw new Error("OpenRouter rejected this key. Please double-check it.");
-    await supabaseAdmin.from("user_api_keys").upsert({ user_id: context.userId, openrouter_key: data.key, updated_at: new Date().toISOString() });
-    return { ok: true };
-  });
-
-export const redeemLicense = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ code: z.string().trim().toUpperCase().min(6).max(64) }).parse(d))
-  .handler(async ({ data, context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: lic } = await supabaseAdmin
-      .from("licenses")
-      .update({ redeemed_by: context.userId, redeemed_at: new Date().toISOString() })
-      .eq("code", data.code)
-      .is("redeemed_by", null)
-      .select()
-      .maybeSingle();
-    if (!lic) throw new Error("This code is invalid or has already been redeemed.");
-    await supabaseAdmin.from("profiles").update({ plan: "lifetime" }).eq("id", context.userId);
     return { ok: true };
   });
 
