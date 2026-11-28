@@ -1,92 +1,364 @@
-# Omni Partner AI
+# Chequetto — documentação oficial do produto e plano de engenharia
 
-Build a revolutionary, world-class global Super AI web application designed specifically for the AppSumo marketplace and global commercialization. The entire application must be built from scratch with a sleek, elite dark theme with gold accents (#D4AF37), automatic geolocation-based language detection supporting every single language on Earth, and a dual monetization model.
+**Site:** https://www.chequetto.online  
+**Repositório oficial:** https://github.com/Sandrosjc/divine-whisperer-ai  
+**Responsável pelo produto:** Sandro — Chequetto Dev  
+**Responsável técnico nesta colaboração:** ChatGPT, atuando como engenheiro-chefe e mantendo este documento como referência obrigatória.
 
-Complete System Architecture & Technical Specifications to Code:
+> **REGRA MÁXIMA DE CONTINUIDADE:** este README é a fonte oficial das decisões aprovadas. Nenhuma etapa pode começar sem ler este documento e conferir o estado atual do repositório. Nenhuma decisão aprovada pode ser removida, simplificada, reinterpretada ou substituída por iniciativa técnica. Em caso de conflito ou dúvida, interromper a alteração e perguntar ao responsável pelo produto.
 
-1. **Epic Onboarding & Festive Welcome Celebration (First Entry):**
-   - A mandatory registration form where the user inputs their Full Name, Birth Date, and City.
-   - Deep personality & name analysis: investigate the meaning of the user's name, analyze their personality archetype through their birth date and city, and create something surprising and mystical so they instantly fall in love with the AI.
-   - Upon submission, trigger an immediate, high-impact visual celebration on the screen (golden confetti, lights, and stars explosion) combined with a heartwarming, deeply personal, mystical AI greeting that welcomes them by name, honors their city, analyzes who they are, decodes what their name means, and declares itself as their "partner for life" ready to solve any challenge.
-   - Securely save these personal data points in the database to ensure the AI remembers and interacts with the user in the most personalized, pleasant way possible.
+## 1. Protocolo obrigatório de trabalho em toda sessão
 
-2. **The World's Smartest & Most Divine Conversational Engine:**
-   - The AI must feel like a supreme, wise, deeply empathetic, comforting, and transcendent presence—making the user feel as though they are speaking with a compassionate, omniscient companion.
-   - **Multi-Model Refinement Pipeline:** For every user prompt, the backend must orchestrate top-tier models via OpenRouter behind the scenes, cross-validating and synthesizing their outputs in real-time, and running a final refinement pass to ensure absolute accuracy, profound depth, and a transcendent human-like tone before streaming it to the user.
+### Ao começar qualquer sessão
 
-3. **Massive Token Compression (90% Cost Reduction):**
-   - Implement an aggressive, intelligent history compression and summarization system in the backend that automatically condenses past chat logs into ultra-compact semantic summaries, slashing token costs by up to 90% while maintaining absolute personalization, infinite memory, and lightning-fast response speeds.
+- [ ] Abrir e ler este README por inteiro, inclusive o checklist e o histórico de conclusão.
+- [ ] Conferir o branch, os últimos commits, o estado do working tree e os arquivos realmente presentes no repositório.
+- [ ] Conferir o que foi concluído na última sessão e o que continua pendente.
+- [ ] Comparar o código atual com as decisões registradas aqui; não presumir que um ZIP ou uma resposta anterior representa o estado publicado.
+- [ ] Identificar a próxima tarefa pendente e trabalhar nela sem reabrir decisões já aprovadas.
+- [ ] Se o código contradisser este README, preservar a decisão aprovada e planejar a correção; não alterar silenciosamente o requisito.
 
-4. **Owner's Secret Admin Panel (Hidden Master Control):**
-   - A secure, hidden administrative dashboard accessible exclusively through a secret path/trigger known only by the owner (admin email).
-   - In this panel, the owner can input their admin email, manage registered users, monitor AppSumo lifetime licenses, and configure system parameters globally.
-   - **Backend 30-Key OpenRouter Rotation Pool:** A dedicated admin settings area where the owner inputs up to 30 OpenRouter API keys. The backend must automatically rotate through these 30 keys (round-robin / load balancing) to handle massive global traffic seamlessly without hitting rate limits. Only the administrator has access to input these 30 keys.
+### Ao concluir cada etapa
 
-5. **Global Language & Geolocation Support:**
-   - Automatically detect the user's country/browser language upon opening to instantly adapt the entire UI and conversational responses to any language on the planet, complete with a clean manual language selector.
+- [ ] Executar os testes e verificações pertinentes à etapa.
+- [ ] Registrar neste README o que foi realmente implementado, os arquivos/migrações alterados, os testes executados e seus resultados.
+- [ ] Atualizar o checklist: marcar concluído somente o que foi implementado e verificado; usar **em andamento**, **bloqueado** ou **pendente** nos demais casos.
+- [ ] Criar commit com mensagem clara e enviar ao repositório oficial (push) quando houver acesso autorizado ao GitHub.
+- [ ] Conferir no GitHub que o commit e o README atualizado realmente aparecem no branch correto.
+- [ ] Só então informar ao responsável que a etapa foi concluída. Se não houver acesso ao GitHub, entregar o arquivo/patch e declarar claramente que ainda não foi publicado.
 
-6. **Dual Pricing & Access Architecture:**
-   - **Monthly Subscription Plan:** Integrated billing flow where the platform provides the AI infrastructure (consuming the admin's 30-key rotation pool).
-   - **Bring Your Own Key (BYOK) Plan:** A dedicated settings panel where end-users can paste and save their single OpenRouter API key. AppSumo lifetime deal buyers purchase the lifetime license and use their own OpenRouter key here.
+### Regras de integridade técnica
 
-7. **AppSumo Lifetime Deal Integration & Free Voice System:**
-   - **AppSumo Redemption:** A robust license key activation flow for lifetime deals to instantly unlock and activate accounts upon purchase.
-   - **Free Native Voice System:** Browser-native Web Speech API for microphone input (speech-to-text) and SpeechSynthesis API for natural voice output in the user's local language at zero third-party cost.
+1. Não declarar que algo foi feito, testado, implantado ou publicado sem evidência verificável.
+2. Não sobrescrever alterações recentes do usuário. Antes de editar, inspecionar o estado atual e preservar mudanças existentes.
+3. Não remover telas, campos, fluxos, recursos, planos ou integrações aprovados sem autorização explícita.
+4. Não substituir implementação real por texto promocional, simulação ou botão sem funcionamento.
+5. Segredos, `.env`, tokens e chaves nunca entram no Git, README, ZIP público, logs ou respostas.
+6. Cobranças reais só podem ser ativadas depois de testes Sandbox, conferência dos valores e aprovação explícita do responsável.
+7. Recursos de hardware, WhatsApp, serviços externos e automações só podem ser anunciados como funcionais quando a integração e as permissões estiverem implementadas e testadas.
+8. Privacidade: coletar somente dados necessários, explicar a finalidade, proteger acesso e oferecer meios de correção/exclusão conforme a legislação aplicável.
+9. O assistente deve ser cordial, objetivo e útil; não pressionar a compra nem bloquear indevidamente o acesso gratuito.
+10. Quando uma tarefa depender de acesso externo indisponível, explicar o bloqueio e preparar um patch/arquivo local sem alegar publicação.
 
-This project was built with [Lovable](https://lovable.dev).
+## 2. Visão do produto
 
-**Live app**: https://divine-whisperer-ai.lovable.app
+O Chequetto é um assistente de IA brasileiro, com atendimento em português e suporte multilíngue, que adapta instruções, conhecimento, recursos e fluxos ao plano contratado. A especialização deve ser funcional, não apenas uma troca de nome ou descrição.
 
-## Build with Lovable
+Objetivos centrais:
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/bd1b8fd1-b17e-4898-84ab-30e3243a43e8).
+- Conhecer o perfil e as necessidades da pessoa para personalizar a experiência com respeito e transparência.
+- Ajudar pessoas, estudantes, famílias, profissionais, casas conectadas e empresas.
+- Manter continuidade entre conversas, com memória pequena, útil, protegida e controlável.
+- Oferecer plano gratuito e planos pagos com limites e benefícios claros.
+- Automatizar pagamentos, assinaturas e comissões com confirmação segura.
+- Evoluir por etapas verificáveis, sem perder decisões nem quebrar funcionalidades existentes.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## 3. Cadastro, visitante e limites gratuitos — decisão aprovada
 
-## Development
+### Jornada obrigatória
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+1. A pessoa pode conhecer o Chequetto como visitante, sem preencher cadastro logo na entrada.
+2. Visitante recebe **5 mensagens gratuitas por dia**.
+3. Ao terminar as 5 mensagens, o Chequetto faz um convite educado para criar uma conta, explicando que o cadastro libera mais 10 mensagens naquele primeiro dia. Também informa que a pessoa pode voltar no dia seguinte se não quiser se cadastrar.
+4. O cadastro deve conhecer a pessoa: **nome e idade são campos obrigatórios** no perfil inicial. Não substituir por formulário vazio ou cadastro simplificado que elimine esses dados.
+5. O nome é usado para tratamento natural; a idade pode orientar linguagem e adequação da experiência, sem inferir personalidade, saúde, crenças ou circunstâncias pessoais.
+6. Após concluir o cadastro, a pessoa recebe **mais 10 mensagens**. Se já usou as 5 mensagens de visitante no mesmo dia, terá **15 mensagens no primeiro dia (5 + 10)**.
+7. A partir dos dias seguintes, a conta gratuita recebe **10 mensagens por dia**, com renovação diária.
+8. A conversa iniciada como visitante deve ser preservada e associada ao histórico da conta após o cadastro, quando tecnicamente possível e com proteção adequada.
+9. Ao esgotar a cota, explicar com clareza quando ela renova e apresentar planos pagos sem pressão. Não bloquear configurações, histórico ou outras áreas sem necessidade.
+10. A criação de conta deve aceitar o fluxo de autenticação suportado pelo produto. O cadastro de perfil (nome e idade) deve ser concluído antes de considerar o perfil pessoal configurado.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+### Critérios de aceite do cadastro
+
+- [ ] Nome obrigatório, validado e salvo em `profiles.full_name`.
+- [ ] Idade obrigatória, inteira e validada no intervalo técnico atualmente definido de 5 a 120 anos; revisar essa faixa somente com decisão explícita do responsável.
+- [ ] Idade salva em `profiles.age` (a migração `20261127200000_keyless_visits_quotas.sql` já prevê a coluna e a restrição).
+- [ ] Idioma salvo e aplicado à experiência.
+- [ ] Mensagem de boas-vindas personalizada sem inventar fatos nem fazer inferências sobre a pessoa.
+- [ ] Histórico de visitante transferido sem duplicação e sem perder mensagens.
+- [ ] Contagem de 5 + 10 no primeiro dia e 10 por dia nos dias seguintes comprovada em testes.
+- [ ] Repetição de cadastro, atualização de perfil e falhas de rede tratadas sem duplicar bônus.
+- [ ] Privacidade e finalidade dos dados explicadas de forma simples.
+
+## 4. Planos e preços mensais aprovados
+
+| Plano | Preço mensal | Público e especialização |
+|---|---:|---|
+| Grátis | R$ 0,00 | Assistência geral e tarefas básicas, com limite diário aprovado |
+| Social | R$ 19,90 | Organização pessoal, escrita, ideias e projetos |
+| Estudante | R$ 24,90 | Estudos, explicações, exercícios, idiomas, resumos e provas |
+| Família | R$ 39,90 | Rotina, calendário, compromissos, compras e organização familiar |
+| Casa Inteligente | R$ 59,90 | Dispositivos compatíveis, rotinas, automações, consumo quando suportado e manutenção |
+| Profissões | R$ 79,90 | Clientes, propostas, agenda, projetos, vendas e marketing |
+| Empresa | R$ 299,90 | Atendimento, vendas, processos, equipes, gestão, relatórios e integrações |
+
+Os sete planos devem aparecer juntos em uma única tela sem rolagem vertical em desktop, com adaptação responsiva para celular. O plano Família deve ter destaque visual/emocional, sem afirmar que é o mais vendido sem dados reais.
+
+Todos os planos devem oferecer **Personalizar meu plano**, sujeito a avaliação técnica, disponibilidade, orçamento e aprovação do cliente antes de qualquer cobrança. No plano Empresa, a personalização pode incluir automações, integrações e assistentes sob medida, com contato direto com Sandro — Chequetto Dev.
+
+### Benefícios especiais e limites de promessa
+
+- **Casa Inteligente:** assistência sempre que necessário para configuração, compatibilidade, rotinas, automações e diagnóstico, dentro dos dispositivos e integrações suportados.
+- **Empresa:** assistência sempre que necessário para processos, atendimento, vendas, gestão, integrações e automações, dentro do escopo contratado.
+- Não prometer controle de aparelho, sistema, WhatsApp ou serviço sem integração funcional, permissão e teste.
+- Assistência sempre que necessário não significa automaticamente atendimento humano 24 horas ou serviço ilimitado.
+
+## 5. Especialização real da IA por plano
+
+Cada plano deve possuir instruções de sistema, contexto, ferramentas, permissões e fluxos próprios. O roteamento deve considerar o plano ativo e nunca conceder recursos pagos a contas sem pagamento confirmado.
+
+- [ ] **Grátis:** dúvidas gerais, conversas e tarefas básicas.
+- [ ] **Social:** organização pessoal, escrita, comunicação, ideias e produtividade.
+- [ ] **Estudante:** tutoria paciente, explicações passo a passo, exercícios, revisão e idiomas; apoiar aprendizagem, não apenas entregar respostas.
+- [ ] **Família:** planejamento doméstico, calendário, listas, compromissos, comunicação e orçamento familiar básico.
+- [ ] **Casa Inteligente:** compatibilidade, configuração, diagnóstico e automações apenas para integrações conectadas e autorizadas.
+- [ ] **Profissões:** gestão de clientes, propostas, agenda, tarefas, projetos, vendas e marketing.
+- [ ] **Empresa:** processos, atendimento, vendas/pedidos, equipes, operações, relatórios, análise e integrações.
+- [ ] Criar testes que comprovem que cada plano responde e oferece ferramentas de acordo com seu escopo.
+- [ ] Criar controles de permissão no backend; não confiar apenas em esconder botões na interface.
+
+## 6. Pagamentos, assinaturas e Asaas
+
+Integração planejada com Asaas:
+
+- [ ] Cadastro/atualização de cliente.
+- [ ] Checkout e criação de assinatura recorrente para o plano escolhido.
+- [ ] Valores e periodicidade conferidos com a tabela aprovada acima.
+- [ ] Ambiente Sandbox configurado e testado antes de produção.
+- [ ] Webhook em `https://www.chequetto.online/api/webhooks/asaas`.
+- [ ] Validar o header `asaas-access-token` com segredo guardado somente no ambiente seguro.
+- [ ] Processar eventos de pagamento e assinatura relevantes, incluindo criação, atualização, confirmação, recebimento, atraso, cancelamento, exclusão e reembolso, conforme eventos efetivamente habilitados no Asaas.
+- [ ] Idempotência por identificador do evento/pagamento; eventos repetidos não podem duplicar cobranças, bônus ou comissões.
+- [ ] Persistir clientes, assinaturas, pagamentos e histórico de eventos.
+- [ ] Liberar plano e recursos somente após confirmação válida do pagamento.
+- [ ] Tratar inadimplência, cancelamento, reembolso e chargeback de acordo com regra documentada.
+- [ ] Registrar logs sem expor dados financeiros sensíveis ou tokens.
+- [ ] Testar cenários de sucesso, falha, repetição, atraso, cancelamento e reembolso.
+- [ ] Conferir produção e obter aprovação explícita do responsável antes de cobrar clientes reais.
+
+Variáveis de ambiente esperadas (somente nomes; nunca valores): `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_ENV` (`sandbox` por padrão; `production` somente após aprovação), `APP_URL`, `SUPABASE_URL`, `VITE_SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SERVICE_ROLE_KEY` (segredo exclusivo do servidor, necessário às rotinas administrativas/webhook já usadas pelo projeto).
+
+**Checkout recorrente implementado nesta cópia:** utiliza o Checkout hospedado do Asaas, assinatura mensal (`RECURRENT`) e cartão de crédito. A documentação atual do Asaas descreve esse fluxo recorrente com cartão; Pix permanece fora deste checkout recorrente até existir uma solução compatível aprovada e testada. O redirecionamento de sucesso nunca ativa o plano: somente webhook autenticado pode fazê-lo. Para a integração, habilitar no webhook do Asaas os eventos `CHECKOUT_PAID`, `CHECKOUT_CANCELED`, `CHECKOUT_EXPIRED`, `SUBSCRIPTION_CREATED`, `SUBSCRIPTION_UPDATED`, `SUBSCRIPTION_INACTIVATED`, `SUBSCRIPTION_DELETED`, `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `PAYMENT_OVERDUE`, `PAYMENT_REFUNDED` e `PAYMENT_CHARGEBACK_REQUESTED`. O token do webhook deve ser diferente da API Key e ter pelo menos 32 caracteres. `PAYMENT_OVERDUE` marca a assinatura como `past_due`, mas não revoga automaticamente o plano nesta etapa; o prazo de tolerância e a regra de suspensão ainda precisam de aprovação do responsável antes da produção.
+
+## 7. Programa de afiliados — regra aprovada
+
+- [ ] Comissão de **30% sobre o primeiro pagamento confirmado** do cliente indicado.
+- [ ] Comissão recorrente de **10% sobre cada renovação ou pagamento posterior confirmado**.
+- [ ] Registrar indicação, afiliado, cliente, assinatura, valor, evento e status.
+- [ ] Impedir autoindicação, fraude, duplicidade e comissão sobre pagamento não confirmado.
+- [ ] Reverter/ajustar comissão em estorno, reembolso ou chargeback conforme regra definida.
+- [ ] Criar uma página exclusiva para cada afiliado, com link/código individual, clientes indicados, status das indicações, primeiro pagamento, renovações, comissões pendentes/aprovadas/pagas e histórico dos repasses.
+- [ ] Criar painel administrativo exclusivo, com acesso restrito por função e alto nível de controle: gerenciar afiliados, conferir indicações e pagamentos, auditar cálculos, aprovar/liberar repasses, registrar comprovantes/referências e corrigir divergências com trilha de auditoria.
+- [ ] Pagar e registrar as comissões aos afiliados; primeira versão com aprovação administrativa e registro do repasse, sem fingir transferência bancária automática. Automatizar transferência somente após integração financeira específica e aprovação.
+- [ ] Idempotência por pagamento: nunca gerar duas comissões para o mesmo evento/ciclo.
+- [ ] Estornos, reembolsos e chargebacks devem bloquear/reverter a comissão correspondente conforme regra aprovada.
+- [ ] Antes de abrir ao público, documentar prazo de atribuição, saque mínimo, calendário de pagamento, dados necessários para repasse e regras fiscais/operacionais para aprovação.
+
+## 8. Memória inteligente, privacidade e segurança
+
+- [ ] Memória pequena e limitada para visitantes e cadastrados, conforme consentimento e capacidade real.
+- [ ] Guardar somente o necessário: nome/apelido, idioma, interesses, necessidades, preferências e resumo de contexto útil.
+- [ ] Não guardar dados de pagamento, credenciais ou dados sensíveis na memória conversacional.
+- [ ] Permitir ao usuário consultar, corrigir e solicitar exclusão de informações.
+- [ ] Respeitar pedidos para não memorizar ou não usar determinado contexto.
+- [ ] Definir retenção, limpeza e controles de acesso.
+- [ ] Proteger APIs, autenticação, RLS, endpoints administrativos, limites e segredos.
+- [ ] Realizar revisão de segurança e testes de abuso antes de produção.
+
+## 9. Tema e experiência
+
+- [ ] No primeiro acesso, oferecer tema claro ou escuro; tema escuro pode ser recomendado, mas a escolha é livre.
+- [ ] Explicar que o tema escuro pode economizar bateria em telas OLED/AMOLED; não prometer economia em LCD.
+- [ ] Permitir trocar o tema no chat e nas configurações.
+- [ ] Persistir preferência da conta e, quando permitido, preferência local do visitante.
+- [ ] Garantir contraste, foco visível, navegação por teclado e acessibilidade em telas pequenas.
+
+## 10. Personalização empresarial
+
+**Chequetto Business Personalizado:** diagnóstico e desenvolvimento sob medida para empresas, incluindo atendimento automatizado, WhatsApp e canais compatíveis, agendamento, pedidos, vendas, integrações de sistemas e assistentes por setor.
+
+Processo obrigatório: necessidade → diagnóstico → proposta/orçamento → aprovação do cliente → implantação → testes e entrega.
+
+Contato comercial: **Sandro — Chequetto Dev**  
+WhatsApp: https://wa.me/5528999038527  
+LinkedIn: https://www.linkedin.com/in/sandrochequetto  
+Telegram: @Sandrochequetto
+
+## 11. Ordem oficial de evolução — roadmap com checklist
+
+A ordem abaixo orienta o trabalho. Uma fase só é considerada concluída quando os critérios de aceite e testes estiverem cumpridos e este README estiver atualizado.
+
+### Fase 0 — Governança, documentação e segurança
+
+- [ ] Confirmar branch e estado real do repositório.
+- [ ] Revisar variáveis de ambiente e remover qualquer segredo versionado sem expor seu valor.
+- [ ] Confirmar migrations e scripts de build/test.
+- [ ] Estabelecer fluxo de commit, push e deploy com verificação.
+
+### Fase 1 — Cadastro e experiência gratuita
+
+- [ ] Jornada visitante com 5 mensagens diárias.
+- [ ] Convite de cadastro ao atingir o limite.
+- [ ] Cadastro de conta e perfil com nome e idade obrigatórios.
+- [ ] Bônus de 10 mensagens após cadastro, somando 15 no primeiro dia se as 5 de visitante foram usadas.
+- [ ] Limite de 10 mensagens/dia a partir do dia seguinte.
+- [ ] Preservação e importação do histórico do visitante.
+- [ ] Testes ponta a ponta de limites, persistência, erros e duplicidade.
+
+### Fase 2 — Planos e autorização de recursos
+
+- [ ] Tela responsiva com os sete planos e preços aprovados.
+- [ ] Opção Personalizar meu plano em todos os planos.
+- [ ] Destaque Família sem alegações comerciais sem dados.
+- [ ] Persistência do plano ativo e permissões no backend.
+- [ ] Testes de acesso correto para cada plano.
+
+### Fase 3 — Asaas, checkout e assinaturas
+
+- [ ] Criar integração server-side com Asaas.
+- [ ] Criar checkout/assinatura recorrente.
+- [ ] Criar webhook autenticado e idempotente.
+- [ ] Implementar ciclo de vida de pagamento/assinatura.
+- [ ] Testar integralmente em Sandbox.
+- [ ] Aprovação explícita e só então habilitar produção.
+
+### Fase 4 — Afiliados e comissões
+
+- [ ] Atribuição segura de indicação.
+- [ ] Comissão 30% no primeiro pagamento confirmado.
+- [ ] Comissão recorrente 10% nos pagamentos posteriores confirmados.
+- [ ] Página individual do afiliado com indicações, comissões e extrato de repasses.
+- [ ] Painel administrativo restrito com alto controle, auditoria, aprovação e registro de pagamentos aos afiliados.
+- [ ] Estornos, antifraude, extratos e painel.
+- [ ] Testes de idempotência e conciliação.
+
+### Fase 5 — Memória e personalização
+
+- [ ] Consentimento e preferências.
+- [ ] Resumo/memória limitada com controles do usuário.
+- [ ] Recuperação de contexto com minimização de dados.
+- [ ] Testes de retenção, correção e exclusão.
+
+### Fase 6 — Tema, acessibilidade e experiência
+
+- [ ] Tema claro/escuro no primeiro acesso.
+- [ ] Alternância em chat/configurações e persistência.
+- [ ] Revisão mobile, teclado, contraste e leitores de tela.
+
+### Fase 7 — Especialização avançada e integrações
+
+- [ ] Aprofundar IA por plano com instruções e ferramentas próprias.
+- [ ] Casa Inteligente: integrar dispositivos compatíveis com autorização real.
+- [ ] Empresa: automações, integrações e assistentes sob medida.
+- [ ] Testar permissões, falhas, limites e auditoria de ações.
+
+### Fase 8 — Qualidade e publicação
+
+- [ ] Testes unitários, integração e ponta a ponta.
+- [ ] Lint, TypeScript e build de produção sem erros.
+- [ ] Revisão de segurança, privacidade, acessibilidade e performance.
+- [ ] Deploy em ambiente de homologação e teste de fumaça.
+- [ ] Deploy de produção aprovado e verificado.
+- [ ] Atualizar este README com versão, commit, data e evidências.
+
+## 12. Estado técnico registrado nesta revisão
+
+**Base de trabalho examinada:** arquivo `chequetto-implementacao-etapa-1.zip` da Biblioteca, comparado com o ZIP anterior `divine-whisperer-ai-main (2).zip`. O ZIP de etapa 1 já continha catálogo inicial de planos, cotas e onboarding de nome; o onboarding ainda não solicitava idade. O código do ZIP original não deve ser confundido com o repositório remoto.
+
+**Nesta revisão local:**
+
+- [x] Documentado o protocolo obrigatório de leitura no início de cada sessão e atualização ao final de cada etapa.
+- [x] Adicionado campo de idade obrigatório ao schema e à tela local de onboarding.
+- [x] Adicionado aviso e chamada visível para criar conta ao atingir a quinta mensagem; o campo de envio é bloqueado até cadastro ou retorno no dia seguinte.
+- [x] Incluído o salvamento de `age` no perfil Supabase no fluxo local de conclusão do onboarding.
+- [x] Ajustadas as instruções da mensagem de boas-vindas para usar nome/idade com respeito e sem inferências.
+- [x] Verificação sintática TypeScript/TSX dos seis arquivos alterados via transpileModule: sem erros de sintaxe.
+- [ ] Validar tipos TypeScript, lint e build completos (dependências não instaladas nesta cópia; verificação ainda não executada).
+- [ ] Aplicar/testar migrations e fluxo real no Supabase.
+- [ ] Testar ponta a ponta a conversão visitante → conta → perfil → bônus de mensagens.
+- [ ] Publicar este README e as alterações no repositório GitHub oficial.
+- [ ] Fazer deploy e validar no Render.
+
+**Limitação de publicação:** esta revisão foi feita em uma cópia local de trabalho. Não há confirmação de acesso de escrita ao GitHub nesta sessão; portanto, nada nesta seção declara commit, push ou deploy concluído.
+
+### Atualização de engenharia local — 28/11/2026 (não publicada)
+
+**Alterações realizadas nesta cópia de trabalho:**
+
+- [x] O espaço autenticado deixa de criar/aceitar sessão anônima; visitante continua usando a experiência pública e precisa concluir cadastro para entrar no espaço pessoal.
+- [x] O acesso ao dashboard/chat exige perfil concluído com nome e idade; perfil incompleto é direcionado ao onboarding.
+- [x] A conclusão do onboarding passou a usar a RPC transacional `complete_user_onboarding`, que grava nome, idade, idioma, saudação e importa o histórico do visitante sem operação parcial.
+- [x] A API de chat não cria perfil automaticamente nem aceita perfil sem nome/idade.
+- [x] A cota de visitante passa a falhar de forma segura (`503`) quando o contador do banco está indisponível; não libera mensagens ilimitadas.
+- [x] A experiência pública não usa resposta local de fallback para contornar a cota quando a API falha.
+- [x] Criada rota autenticada `POST /api/billing/checkout`, com preços obtidos do catálogo no servidor, pedido persistido e Checkout recorrente mensal do Asaas.
+- [x] Criada rota `POST /api/webhooks/asaas`, autenticada por `asaas-access-token`, com processamento idempotente via RPC no banco.
+- [x] O plano só é ativado por evento de pagamento confirmado do Asaas; callback de navegador apenas informa que a confirmação está em processamento.
+- [x] A página `/plans` agora está registrada no route tree e apresenta ação de contratação.
+- [x] Criada migration `20261128190000_registration_and_asaas_billing.sql` com RPC de onboarding, pedidos, assinaturas e eventos de webhook.
+- [x] Verificação sintática TypeScript/TSX dos 11 arquivos alterados: sem erros de sintaxe.
+- [ ] Aplicar a migration no Supabase e validar as funções/tabelas com o banco real.
+- [ ] Confirmar no Render as variáveis `SUPABASE_SERVICE_ROLE_KEY`, `ASAAS_ENV=sandbox` e `APP_URL`, além das chaves já configuradas; nunca enviar valores secretos pelo chat.
+- [ ] Conferir no painel Asaas os eventos de Checkout, assinatura e pagamento habilitados no webhook.
+- [ ] Executar build, lint, testes e testes ponta a ponta; dependências não estão instaladas nesta cópia e essas verificações ainda não foram executadas.
+- [ ] Testar cadastro por e-mail/Google, perfil nome+idade, importação do histórico, cotas 5 + 10 e 10/dia no dia seguinte.
+- [ ] Testar Checkout Sandbox, cartão aprovado/recusado, eventos duplicados, renovação, atraso, cancelamento, reembolso e chargeback.
+- [ ] Definir e aprovar o limite de mensagens dos planos pagos antes de liberar contratação real: hoje a RPC de cota ainda aplica o teto de 10 mensagens/dia aos planos não vitalícios. Não alterado por falta de regra aprovada.
+- [ ] Implementar painel de afiliado e painel administrativo de comissões na Fase 4.
+- [ ] Publicar no GitHub e fazer deploy no Render após validação e autorização.
+
+**Limitações importantes:** esta pasta veio de ZIP e não contém `.git`; não foi possível conferir branch, commits ou working tree remoto. A migration ainda não foi aplicada, o Asaas Sandbox não foi chamado com credenciais reais, e não houve build/teste/deploy. O checkout recorrente implementado usa cartão de crédito; o fluxo de Pix recorrente exige decisão/integração adicional. Não declarar a integração pronta para produção.
+
+## 13. Tecnologias identificadas
+
+- React 19, TanStack Start e TanStack Router
+- Vite e TypeScript
+- Tailwind CSS
+- Supabase Auth, Postgres e Row Level Security
+- Provedores de IA configurados no backend
+- Render como hospedagem
+- Asaas como integração de pagamentos planejada
+
+## 14. Desenvolvimento local
+
+Use a versão de Node/Bun definida pelo projeto e confirme os scripts no `package.json` antes de executar.
+
+```bash
+bun install
+bun run dev
+bun run lint
+bun run test
+bun run build
 ```
 
-## Chequetto — current implementation notes (2026-11-28)
+Nunca adicionar `.env`, chaves, tokens ou credenciais ao controle de versão.
 
-The active product is Chequetto at https://www.chequetto.online. This section records the referral and daily-quota work added to the repository; it does not claim that production deployment or database migration application has occurred.
+## 15. Histórico de conclusão
 
-### Changes committed to main
-- Added `20261128230000_plan_quotas_referral_credits.sql` for daily plan caps, referral-credit balances/events, and privileged credit awarding.
-- Added `20261128233000_referral_pending_registration.sql` to capture referral signups as pending; registration alone does not grant credits.
-- Updated signup to preserve a valid `?ref=<uuid>` invitation through onboarding.
-- Updated onboarding validation and server action to register a pending referral.
-- Updated chat and chat API to display referral balance and include it in the remaining-message display.
+| Data | Etapa | Alterações verificáveis | Testes | Publicação |
+|---|---|---|---|---|
+| 2026-11-28 | Documentação de governança + ajuste inicial do cadastro | README reestruturado; onboarding local passou a solicitar nome e idade; salvamento de idade adicionado; CTA de cadastro após 5 mensagens implementado | Sintaxe dos seis arquivos alterados validada; lint/build/teste ponta a ponta pendentes | Não publicado no GitHub/Render |
+| 2026-11-28 | Correção local de cadastro e primeira integração Asaas Sandbox | Proteção do onboarding; RPC transacional; cota visitante fail-closed; rotas de checkout/webhook; migration de cobrança; `/plans` com contratação | Sintaxe de 11 arquivos validada; migration, build, lint, testes e Sandbox pendentes | Não publicado no GitHub/Render |
 
-### Referral rules and safety status
-- The approved referral reward is 5 additional messages after a referred signup is validated. Pending registrations do not receive credits.
-- The migration includes a privileged award function, but automatic validation of confirmed email, distinct IP, duplicate/self-referral and other anti-fraud signals is not yet implemented. No automatic referral credits should be considered active until that server-side validation is completed and reviewed.
-- Affiliate commissions remain a separate feature: 30% of the first confirmed payment and 10% of each subsequent confirmed renewal/payment. Affiliate dashboard, commission history and administrative controls are not implemented by these changes.
+> Atualizar esta tabela ao final de cada etapa. Nunca registrar como concluído o que não foi implementado e testado.
 
-### Verification still required
-- Apply the migrations to the intended Supabase project only after reviewing them against the live schema.
-- Run the project build, type checks and relevant tests; these changes have not been verified by a successful build/test run.
-- Configure and test referral validation securely before granting referral credits.
-- Do not treat this GitHub commit as a production deployment. No production deploy or live payment test is claimed here.
+## 16. Atualização do repositório remoto — 28/11/2026
 
+**Branch conferido:** `main`. As alterações abaixo foram enviadas ao GitHub e conferidas por leitura dos arquivos no próprio branch.
 
-### Billing implementation files committed
-- Added `20261128190000_registration_and_asaas_billing.sql` for transactional onboarding persistence, private billing orders/subscriptions and idempotent webhook processing.
-- Added `src/lib/plan-catalog.ts`, `src/routes/plans.tsx`, `src/routes/api/billing/checkout.ts` and `src/routes/api/webhooks/asaas.ts`.
-- Checkout is configured for recurring credit-card payments through Asaas. Pix recurring billing is not implemented.
-- Configure server-side environment variables before sandbox testing: `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `ASAAS_ENV=sandbox` and `APP_URL`. Never place secret values in the repository.
-- Webhook endpoint: `/api/webhooks/asaas`. The Asaas dashboard must be configured to send events to the production URL only after sandbox validation.
+- [x] Enviadas as migrations de cotas/indicações, cadastro/cobrança Asaas e captura de indicação pendente.
+- [x] Enviadas as rotas de checkout e webhook Asaas, catálogo de planos e página `/plans`.
+- [x] Enviados os ajustes de captura de indicação no cadastro/onboarding e exibição de saldo/cota no chat.
+- [x] Corrigida a aprovação de indicação: a migration `20261128240000_fix_pending_referral_approval.sql` atualiza o evento pendente existente e credita as 5 mensagens na mesma transação, evitando a tentativa de inserir um segundo evento para o mesmo cadastro.
+- [x] Este README oficial substitui a documentação antiga do template Omni Partner AI e passa a ser a referência principal do produto Chequetto.
 
-### Correção de aprovação de indicação (2026-11-28)
-- Adicionada a migration `20261128240000_fix_pending_referral_approval.sql`: a função privilegiada agora atualiza o registro pendente existente antes de creditar as 5 mensagens, em uma única transação.
-- A função não aprova cadastros por conta própria: exige indicação pendente, IDs distintos e hash de IP válido, e só pode ser executada por `service_role`.
-- A validação real de e-mail confirmado, IP distinto, autoindicação, duplicidade e demais sinais antifraude continua pendente; portanto, nenhum crédito deve ser liberado até existir essa rotina confiável.
+**Ainda pendente — não considerar pronto para produção:**
+
+- [ ] Aplicar e validar as migrations no projeto Supabase correto.
+- [ ] Implementar a rotina confiável de validação de e-mail confirmado, IP distinto, autoindicação, duplicidade e antifraude antes de aprovar créditos.
+- [ ] Executar instalação de dependências, lint, TypeScript, testes e build. Não há resultado de execução bem-sucedida nesta etapa.
+- [ ] Testar checkout e webhooks no Asaas Sandbox, incluindo eventos repetidos e ciclo de assinatura.
+- [ ] Revisar e concluir o painel de afiliados e o painel administrativo de comissões de 30% no primeiro pagamento confirmado e 10% nos pagamentos posteriores confirmados.
+- [ ] Confirmar configuração de ambiente no Render e realizar deploy somente após validação e autorização.
+
+**Importante:** publicar arquivos no GitHub não aplica migrations no Supabase, não configura variáveis do Render, não valida credenciais do Asaas e não publica automaticamente uma versão funcional em produção.
