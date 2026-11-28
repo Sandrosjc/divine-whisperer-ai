@@ -33,20 +33,35 @@ function Onboarding() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const run = useServerFn(completeOnboarding);
-  const [form, setForm] = useState({ fullName: "", birthDate: "", city: "" });
+  const [form, setForm] = useState({ fullName: "", age: "" });
   const [busy, setBusy] = useState(false);
   const [greeting, setGreeting] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const progress = Object.values(form).filter(v => v.trim()).length;
+  const progress = (form.fullName.trim() ? 1 : 0) + (form.age.trim() ? 1 : 0);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
-    const parsed = onboardingSchema.safeParse({ ...form, language: lang });
+    let guestMessages: { role: "user" | "assistant"; content: string }[] = [];
+    try {
+      const saved = sessionStorage.getItem("chq-guest-transcript");
+      if (saved) {
+        const transcript = JSON.parse(saved) as { role?: string; text?: string }[];
+        guestMessages = transcript.slice(-12).flatMap((m) => {
+          if (typeof m.text !== "string" || !m.text.trim()) return [];
+          if (m.role === "me") return [{ role: "user" as const, content: m.text.slice(0, 6000) }];
+          if (m.role === "chq") return [{ role: "assistant" as const, content: m.text.slice(0, 6000) }];
+          return [];
+        });
+      }
+    } catch { guestMessages = []; }
+    const parsed = onboardingSchema.safeParse({ ...form, age: Number(form.age), language: lang, referralId: sessionStorage.getItem("chq-referral") || undefined, guestMessages });
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check your details."); return; }
     setError(""); setBusy(true);
     try {
       const result = await run({ data: parsed.data });
       await qc.invalidateQueries({ queryKey: ["me"] });
+      sessionStorage.removeItem("chq-guest-transcript");
+      sessionStorage.removeItem("chq-referral");
       setGreeting(result.greeting); celebrate();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Your profile could not be completed. Please try again."); }
     finally { setBusy(false); }
@@ -58,7 +73,6 @@ function Onboarding() {
       <h1 className="mt-5 text-5xl font-semibold">{t("welcome", { name: form.fullName.split(" ")[0] ?? "" })}</h1>
       <p className="mt-3 text-sm text-muted-foreground">{t("completionSub")}</p>
       <article className="prose-chq mt-8 border-y py-6"><ReactMarkdown>{greeting}</ReactMarkdown></article>
-      <p className="mt-4 text-xs leading-6 text-muted-foreground">{t("symbolicNote")}</p>
       <Button size="lg" className="mt-8 gap-3" onClick={() => navigate({ to: "/dashboard", replace: true })}>{t("continueChat")}<ArrowRight size={17} /></Button>
     </main>
   );
@@ -67,14 +81,13 @@ function Onboarding() {
       <section className="onboarding-art"><img src={sculpture} alt="Golden sculptural loop" width={1536} height={1024} /><div className="onboarding-art-shade absolute inset-0" /><div className="absolute bottom-16 start-12 end-12"><Logo size={46} /><h2 className="mt-6 max-w-md text-5xl leading-tight">{t("personalSpace")}</h2><p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">{t("tagline")}</p></div></section>
       <section className="flex flex-col px-6 py-8 md:px-12"><header className="flex items-center justify-between"><span className="font-display text-2xl">Chequetto</span><LanguageSelect /></header>
         <form onSubmit={submit} className="mx-auto my-auto w-full max-w-md py-12">
-          <div className="mb-8 flex items-center gap-3 text-xs"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">1</span><span>{t("detailsStep")}</span><div className="h-px flex-1 bg-border" /><span className="flex h-6 w-6 items-center justify-center rounded-full border text-muted-foreground">2</span><span className="text-muted-foreground">{t("welcomeStep")}</span></div>
+          <div className="mb-8 flex items-center gap-3 text-xs"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">1</span><span>{t("detailsStep")}</span></div>
           <h1 className="text-4xl font-semibold">{t("onbTitle")}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">{t("onbSub")}</p>
           <div className="mt-8 space-y-5">
             <div className="space-y-2"><Label htmlFor="full-name">{t("fullName")}</Label><Input id="full-name" autoComplete="name" required minLength={2} maxLength={120} placeholder={t("namePlaceholder")} disabled={busy} value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} className="h-12" /></div>
-            <div className="space-y-2"><Label htmlFor="birth-date">{t("birthDate")}</Label><Input id="birth-date" type="date" required min="1900-01-01" max={new Date().toISOString().slice(0, 10)} disabled={busy} value={form.birthDate} onChange={e => setForm({ ...form, birthDate: e.target.value })} className="h-12" /></div>
-            <div className="space-y-2"><Label htmlFor="city">{t("city")}</Label><Input id="city" autoComplete="address-level2" required maxLength={120} placeholder={t("cityPlaceholder")} disabled={busy} value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} className="h-12" /></div>
+            <div className="space-y-2"><Label htmlFor="age">{t("age")}</Label><Input id="age" type="number" inputMode="numeric" autoComplete="off" required min={5} max={120} step={1} placeholder={t("agePlaceholder")} disabled={busy} value={form.age} onChange={e => setForm({ ...form, age: e.target.value })} className="h-12" /></div>
           </div>
-          <p className="mt-5 text-end text-xs text-muted-foreground">{progress} / 3</p>
+          <p className="mt-5 text-end text-xs text-muted-foreground">{progress} / 2</p>
           {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
           <Button type="submit" size="lg" className="mt-5 h-12 w-full gap-2" disabled={busy}>{busy ? <><Loader2 size={17} className="animate-spin" />{t("reading")}</> : <>{t("awaken")}<ArrowRight size={17} /></>}</Button>
           <p className="mt-5 flex gap-2 text-xs leading-6 text-muted-foreground"><LockKeyhole size={14} className="mt-1 shrink-0" />{t("privacyNote")}</p>
