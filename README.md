@@ -55,3 +55,25 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Chequetto — current implementation notes (2026-11-28)
+
+The active product is Chequetto at https://www.chequetto.online. This section records the referral and daily-quota work added to the repository; it does not claim that production deployment or database migration application has occurred.
+
+### Changes committed to main
+- Added `20261128230000_plan_quotas_referral_credits.sql` for daily plan caps, referral-credit balances/events, and privileged credit awarding.
+- Added `20261128233000_referral_pending_registration.sql` to capture referral signups as pending; registration alone does not grant credits.
+- Updated signup to preserve a valid `?ref=<uuid>` invitation through onboarding.
+- Updated onboarding validation and server action to register a pending referral.
+- Updated chat and chat API to display referral balance and include it in the remaining-message display.
+
+### Referral rules and safety status
+- The approved referral reward is 5 additional messages after a referred signup is validated. Pending registrations do not receive credits.
+- The migration includes a privileged award function, but automatic validation of confirmed email, distinct IP, duplicate/self-referral and other anti-fraud signals is not yet implemented. No automatic referral credits should be considered active until that server-side validation is completed and reviewed.
+- Affiliate commissions remain a separate feature: 30% of the first confirmed payment and 10% of each subsequent confirmed renewal/payment. Affiliate dashboard, commission history and administrative controls are not implemented by these changes.
+
+### Verification still required
+- Apply the migrations to the intended Supabase project only after reviewing them against the live schema.
+- Run the project build, type checks and relevant tests; these changes have not been verified by a successful build/test run.
+- Configure and test referral validation securely before granting referral credits.
+- Do not treat this GitHub commit as a production deployment. No production deploy or live payment test is claimed here.
