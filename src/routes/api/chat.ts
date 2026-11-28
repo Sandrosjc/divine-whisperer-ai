@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
-import { authUser, insertRow, rpc, selectRows, upsertRow } from "@/server/supabase-rest";
+import { authUser, insertRow, rpc, selectRows } from "@/server/supabase-rest";
 
 const Body = z.object({ message: z.string().min(1).max(8000), language: z.string().max(20) });
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
-/** Plano gratuito: 10 mensagens por dia, renovadas à meia-noite UTC. */
-const DAY_LIMIT = 10;
+/** Approved daily caps are enforced by the database RPC. */
+const DAY_LIMIT = 500;
 
 function json(status: number, error: string) {
   return new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json" } });
@@ -33,12 +33,10 @@ export const Route = createFileRoute("/api/chat")({
           return rows?.[0] ?? null;
         };
         let profile = await readProfile();
-        if (!profile) {
-          // Modo aberto: cria o perfil na hora se o gatilho do banco não rodou.
-          await upsertRow("profiles", { id: userId, email: u.email ?? null, onboarded: true }, token);
-          profile = await readProfile();
-        }
         if (!profile) return json(404, "Profile missing");
+        if (!profile.onboarded || !profile.full_name?.trim() || profile.age === null || profile.age === undefined) {
+          return json(409, "ONBOARDING_REQUIRED");
+        }
 
         // Cota diária atômica no banco: a RPC conta o dia (UTC), grava a mensagem
         // do usuário e devolve o plano. Sem service role e imune a apagar histórico.
@@ -50,15 +48,18 @@ export const Route = createFileRoute("/api/chat")({
         const result = quota?.[0];
         if (result?.plan === "suspended") return json(403, "Your account is suspended.");
         if (!result?.allowed) return json(402, "DAILY_LIMIT");
-        const freePlan = result.plan !== "lifetime";
-        const remaining = freePlan ? Math.max(0, DAY_LIMIT - result.used) : -1;
+        const caps: Record<string, number> = { trial: 10, free: 10, social: 50, student: 70, family: 100, smart_home: 150, professionals: 200, business: 500 };
+        const cap = caps[result.plan] ?? (result.plan === "lifetime" ? -1 : 10);
+        const remaining = cap < 0 ? -1 : Math.max(0, cap - result.used);
+        const creditRows = await selectRows<Array<{ balance: number }>>(`referral_credits?user_id=eq.${userId}&select=balance`, token).catch(() => []);
+        const bonusBalance = creditRows?.[0]?.balance ?? 0;
 
         let engine: Awaited<ReturnType<typeof ai.resolveEngine>>;
         try {
           engine = await ai.resolveEngine(userId, profile.plan);
         } catch (e) {
           if (e instanceof ai.EngineError) return json(e.status, e.message);
-          // Rotação de chaves/BYOK dependem da service role; sem ela seguimos no pool.
+          // Se a rotação de chaves do servidor falhar, usamos o provedor alternativo disponível.
           console.error("resolveEngine indisponível, usando IA padrão:", e);
           engine = { kind: "lovable" };
         }
@@ -72,7 +73,7 @@ export const Route = createFileRoute("/api/chat")({
           role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
           content: m.content,
         }));
-        while (messages[0]?.role === "assistant") messages.shift(); // a janela de 16 pode começar por "assistant"; muitos provedores recusam
+        while (messages[0]?.role === "assistant") messages.shift();
 
         try {
           const [{ publicContext }, { firecrawlContext }] = await Promise.all([
@@ -84,11 +85,11 @@ export const Route = createFileRoute("/api/chat")({
             publicContext(parsed.data.message, lg === "pt" || lg === "es" ? lg : "en"),
             firecrawlContext(parsed.data.message),
           ]);
+          const { planSpecialization } = await import("@/lib/plan-catalog");
           const base = ai.persona(profile, parsed.data.language);
+          const specialization = planSpecialization(profile.plan);
           const context = [ref, webRef].filter(Boolean).join("\n\n");
-          const instructions = context
-            ? `${base}\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n${context}`
-            : base;
+          const instructions = [base, `\n\nSpecialization for the user's active plan:\n${specialization}`, context ? `\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n${context}` : ""].join("\n");
           const answer = await ai.streamAnswer(engine, instructions, messages, async (text) => {
             try {
               await insertRow("chat_messages", { user_id: userId, role: "assistant", content: text }, token);
@@ -98,10 +99,10 @@ export const Route = createFileRoute("/api/chat")({
             await ai.compressMemory(engine, userId).catch((e) => console.error("compress failed", e));
           });
           if (remaining < 0) return answer;
-          // Avisa a cota restante do dia sem alterar o corpo da resposta.
           const headers = new Headers(answer.headers);
-          headers.set("X-Chequetto-Remaining", String(remaining));
-          headers.set("X-Chequetto-Daily-Limit", String(DAY_LIMIT));
+          headers.set("X-Chequetto-Remaining", String(remaining + bonusBalance));
+          headers.set("X-Chequetto-Daily-Limit", String(cap));
+          headers.set("X-Chequetto-Plan", result.plan);
           return new Response(answer.body, { status: answer.status, headers });
         } catch (e) {
           if (e instanceof ai.EngineError) return json(e.status, e.message);
