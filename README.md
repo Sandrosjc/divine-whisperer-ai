@@ -77,3 +77,11 @@ The active product is Chequetto at https://www.chequetto.online. This section re
 - Run the project build, type checks and relevant tests; these changes have not been verified by a successful build/test run.
 - Configure and test referral validation securely before granting referral credits.
 - Do not treat this GitHub commit as a production deployment. No production deploy or live payment test is claimed here.
+
+
+### Billing implementation files committed
+- Added `20261128190000_registration_and_asaas_billing.sql` for transactional onboarding persistence, private billing orders/subscriptions and idempotent webhook processing.
+- Added `src/lib/plan-catalog.ts`, `src/routes/plans.tsx`, `src/routes/api/billing/checkout.ts` and `src/routes/api/webhooks/asaas.ts`.
+- Checkout is configured for recurring credit-card payments through Asaas. Pix recurring billing is not implemented.
+- Configure server-side environment variables before sandbox testing: `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, `ASAAS_ENV=sandbox` and `APP_URL`. Never place secret values in the repository.
+- Webhook endpoint: `/api/webhooks/asaas`. The Asaas dashboard must be configured to send events to the production URL only after sandbox validation.
