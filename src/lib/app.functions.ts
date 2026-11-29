@@ -16,10 +16,21 @@ export const getMe = createServerFn({ method: "GET" })
       .eq("user_id", context.userId)
       .eq("day", today)
       .maybeSingle();
+    const { data: key } = await supabaseAdmin
+      .from("user_api_keys")
+      .select("openrouter_key")
+      .eq("user_id", context.userId)
+      .maybeSingle();
     const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    const { data: referralCredits } = await (context.supabase as any).from("referral_credits").select("balance").eq("user_id", context.userId).maybeSingle();
+    const { data: referralCredits } = await (context.supabase as any)
+      .from("referral_credits")
+      .select("balance")
+      .eq("user_id", context.userId)
+      .maybeSingle();
     return {
       profile,
+      hasKey: !!key?.openrouter_key,
+      keyPreview: key?.openrouter_key ? `…${key.openrouter_key.slice(-4)}` : null,
       used: usage?.count ?? 0,
       referralCredits: referralCredits?.balance ?? 0,
       trialLimit: TRIAL_MESSAGE_LIMIT,
@@ -78,8 +89,6 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       console.error("greeting failed, using fallback", e);
     }
 
-    // Uma única RPC transacional salva o perfil, importa o histórico e registra
-    // a saudação. Assim, falha parcial não duplica nem perde a conversa.
     const { error: saveError } = await context.supabase.rpc("complete_user_onboarding", {
       _full_name: data.fullName,
       _age: data.age,
@@ -92,8 +101,6 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       throw new Error("Your profile and conversation could not be saved. Please try again.");
     }
     if (data.referralId && data.referralId !== context.userId) {
-      // Apenas registra indicação pendente; os créditos não são concedidos aqui.
-      // A validação de conta confirmada, IP e fraude deve ocorrer no servidor.
       const { error: referralError } = await context.supabase.rpc("register_referral_pending", { _referrer: data.referralId });
       if (referralError) console.warn("Referral registration pending failed", referralError.message);
     }
@@ -105,6 +112,38 @@ export const setLanguage = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ language: z.string().max(20) }).parse(d))
   .handler(async ({ data, context }) => {
     await context.supabase.from("profiles").update({ language: data.language }).eq("id", context.userId);
+    return { ok: true };
+  });
+
+export const saveByokKey = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ key: z.string().trim().max(300) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!data.key) {
+      await supabaseAdmin.from("user_api_keys").delete().eq("user_id", context.userId);
+      return { ok: true };
+    }
+    const check = await fetch("https://openrouter.ai/api/v1/key", { headers: { Authorization: `Bearer ${data.key}` } });
+    if (!check.ok) throw new Error("OpenRouter rejected this key. Please double-check it.");
+    await supabaseAdmin.from("user_api_keys").upsert({ user_id: context.userId, openrouter_key: data.key, updated_at: new Date().toISOString() });
+    return { ok: true };
+  });
+
+export const redeemLicense = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ code: z.string().trim().toUpperCase().min(6).max(64) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: lic } = await supabaseAdmin
+      .from("licenses")
+      .update({ redeemed_by: context.userId, redeemed_at: new Date().toISOString() })
+      .eq("code", data.code)
+      .is("redeemed_by", null)
+      .select()
+      .maybeSingle();
+    if (!lic) throw new Error("This code is invalid or has already been redeemed.");
+    await supabaseAdmin.from("profiles").update({ plan: "lifetime" }).eq("id", context.userId);
     return { ok: true };
   });
 
@@ -123,7 +162,7 @@ export const translateUi = createServerFn({ method: "POST" })
       );
     } catch (e) {
       console.error("translateUi unavailable", e instanceof Error ? e.message : e);
-      return data.strings; // sem IA disponível: mantém o texto original em vez de dar erro 500
+      return data.strings;
     }
     const match = out.match(/\{[\s\S]*\}/);
     try {
