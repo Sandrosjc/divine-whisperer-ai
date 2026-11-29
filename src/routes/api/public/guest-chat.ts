@@ -46,9 +46,9 @@ async function fingerprint(request: Request): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-type Quota = { allowed: boolean; used: number };
+type Quota = { allowed: boolean; used: number; unavailable?: boolean };
 
-/** Consome uma mensagem da cota diária; se o banco ainda não tem a função, não bloqueia. */
+/** Cota é obrigatória: se o banco não validar, não libera conversa ilimitada. */
 async function consumeQuota(fp: string): Promise<Quota> {
   try {
     // RPC `security definer` liberada para `anon`: não precisa de service role.
@@ -56,13 +56,13 @@ async function consumeQuota(fp: string): Promise<Quota> {
       _fp: fp,
       _limit: GUEST_LIMIT,
     });
-    const used = Number(data ?? -1);
-    if (!Number.isFinite(used) || used < 0) return { allowed: false, used: GUEST_LIMIT };
+    const used = Number(data);
+    if (!Number.isFinite(used)) return { allowed: false, used: GUEST_LIMIT, unavailable: true };
+    if (used < 0) return { allowed: false, used: GUEST_LIMIT };
     return { allowed: true, used };
   } catch (e) {
-    // Migration ainda não aplicada: a conversa continua em vez de quebrar.
     console.error("[guest-chat] cota indisponível:", e instanceof Error ? e.message : e);
-    return { allowed: true, used: 0 };
+    return { allowed: false, used: GUEST_LIMIT, unavailable: true };
   }
 }
 
@@ -78,6 +78,7 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         // Funil de degustação: exatamente 5 mensagens por visitante ao dia.
         const quota = await consumeQuota(await fingerprint(request));
         if (!quota.allowed) {
+          if (quota.unavailable) return json(503, { error: "quota_unavailable", message: "Não foi possível validar a cota gratuita. Tente novamente mais tarde." });
           return json(402, { error: "limit", limit: GUEST_LIMIT, used: GUEST_LIMIT });
         }
         const remaining = Math.max(0, GUEST_LIMIT - quota.used);
