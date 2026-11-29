@@ -97,6 +97,41 @@ Os oito planos devem aparecer juntos em uma única tela sem rolagem vertical em 
 
 
 
+### Referência visual do painel Chequetto AI
+
+A imagem de referência enviada pelo responsável define a navegação e os atalhos visíveis que devem ser contemplados na interface. A implementação deve preservar o chat central amplo e limpo; os atalhos não devem ocupar a área central de conversa.
+
+**Menu lateral esquerdo — links/atalhos:**
+- Novo chat
+- Pesquisar
+- Histórico
+- Especialidades: Culinária, Cursos, Social, Saúde, Conhecimento, Entretenimento, Negócios e Tecnologia
+- Configurações
+- Minha conta
+
+**Painel direito — Planos / Modelos:** disponibilizar links/cartões para os oito planos: Grátis, Social, Estudante, Culinário (R$ 39,90), Família, Casa Inteligente, Profissões e Empresa. O painel não exibe preços; preços ficam na contratação. A imagem de referência ainda não mostra o cartão Culinário: ele deve ser acrescentado, sem retirar nenhum dos outros planos.
+
+**Afiliados:** o acesso de Afiliados deve ficar no lado direito da interface, fora da lista de especialidades. O posicionamento na imagem de referência (rodapé esquerdo) não prevalece sobre esta decisão aprovada.
+
+**Ações de autenticação:** quando a pessoa estiver deslogada, mostrar claramente Entrar e Criar conta; quando autenticada, mostrar acesso à conta/perfil.
+
+### Diagnóstico das tabelas Supabase informado em 29/11/2026
+
+O responsável compartilhou o resultado desta consulta de existência de tabelas. Este estado é **informado pela consulta apresentada, não uma verificação feita diretamente no banco nesta sessão**.
+
+| Tabela | Existente no resultado informado | Situação |
+|---|---|---|
+| `billing_orders` | false | Pendente criar/aplicar migration |
+| `billing_subscriptions` | false | Pendente criar/aplicar migration |
+| `chat_messages` | true | Existe |
+| `guest_usage` | true | Existe |
+| `profiles` | true | Existe |
+| `referral_credits` | false | Pendente criar/aplicar migration |
+| `referral_events` | false | Pendente criar/aplicar migration |
+| `user_daily_usage` | false | Pendente criar/aplicar migration |
+
+**Próxima etapa de banco:** antes de criar tabelas, conferir migrations já presentes no repositório e verificar se estão corretas e se ainda não foram aplicadas no Supabase. Não criar tabelas duplicadas nem executar SQL destrutivo. A ausência informada deve ser reconciliada com as migrations do projeto; aplicar e validar somente depois dessa conferência.
+
 ### Layout da interface — decisão registrada
 
 - [ ] Exibir os **8 planos** no painel de planos, sem preços na coluna/painel direito conforme a decisão visual aprovada; os preços permanecem disponíveis na tela de contratação.
