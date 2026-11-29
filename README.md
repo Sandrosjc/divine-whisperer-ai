@@ -362,6 +362,16 @@ Nunca adicionar `.env`, chaves, tokens ou credenciais ao controle de versão.
 - [ ] Verificar TypeScript completo, lint, build e teste ponta a ponta no ambiente do projeto; não executados nesta atualização.
 - [ ] Confirmar deploy e comportamento no site publicado.
 
+### Correção — 29/11/2026: cota de visitante não pode falhar aberta
+
+- [x] Corrigida a API `/api/public/guest-chat`: erro/falha na RPC de contagem não libera mensagens ilimitadas; retorna bloqueio temporário HTTP 503.
+- [x] Quando a RPC retorna `-1` (limite atingido), a API retorna HTTP 402 e não chama o provedor de IA.
+- [x] Corrigido `FirstContact.tsx`: resposta de erro da API não usa mais resposta local de fallback que contornava a validação do servidor. Erros de validação pausam o chat e exibem botão de tentar novamente; limite esgotado mostra convite de cadastro.
+- [ ] **Obrigatório no Supabase:** confirmar que a migration `20261127200000_keyless_visits_quotas.sql` foi executada no projeto de produção. Ela cria a RPC `consume_guest_message` e a tabela `guest_usage`. O SQL do contador de visitantes não substitui esta migration de cotas.
+- [ ] Testar com um visitante novo: mensagens 1–5 permitidas, a quinta retorna `remaining=0` e mostra o cartão; mensagem 6 deve ser HTTP 402 sem gerar resposta de IA.
+- [ ] Confirmar que, se a RPC não existir/estiver indisponível, o chat pausa com 503 e não libera uso ilimitado.
+- [ ] Build TypeScript, lint e teste real em produção ainda pendentes.
+
 **Ainda pendente — não considerar pronto para produção:**
 
 - [ ] Aplicar e validar as migrations no projeto Supabase correto.
