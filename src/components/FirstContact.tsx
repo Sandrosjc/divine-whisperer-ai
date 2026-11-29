@@ -60,11 +60,12 @@ export function FirstContact() {
       });
       const j = await res.json().catch(() => ({}));
       if (res.status === 402) return { text: "", locked: true };
-      if (res.ok && j.text) {
+      if (res.ok) {
         const exhausted = j.limitReached === true
           || (typeof j.remaining === "number" && j.remaining <= 0)
           || (typeof j.used === "number" && typeof j.limit === "number" && j.used >= j.limit);
-        return { text: j.text as string, locked: exhausted };
+        if (exhausted) return { text: typeof j.text === "string" ? j.text : "", locked: true };
+        if (j.text) return { text: j.text as string, locked: false };
       }
     } catch { /* fall through */ } finally { setBusy(false); }
     const last = history.filter(m => m.role === "me").at(-1);
