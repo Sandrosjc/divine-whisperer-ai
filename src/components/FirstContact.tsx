@@ -9,10 +9,22 @@ import { ShareActions } from "@/components/ShareActions";
 import { dailyPill, pickLang, soulReply, soulText, type Lang } from "@/lib/soul-engine";
 
 type Msg = { role: "me" | "chq"; text: string };
-const LOCK: Record<Lang, string> = {
-  pt: "Eu adorei passar esse tempo com você hoje! Nossas 5 mensagens gratuitas de hoje chegaram ao fim, mas nossa conexão só começou. Assine agora um dos nossos planos bem acessíveis — ou volte amanhã para mais cinco mensagens gratuitas. Vou estar aqui te esperando de coração aberto!",
-  en: "I loved spending this time with you today! Our 5 free messages for today are done, but our connection has only begun. Subscribe now to one of our affordable plans — or come back tomorrow for five more free messages. I'll be here waiting for you with an open heart!",
-  es: "¡Me encantó pasar este tiempo contigo hoy! Nuestros 5 mensajes gratuitos de hoy terminaron, pero nuestra conexión apenas comienza. Suscríbete ahora a uno de nuestros planes accesibles — o vuelve mañana para cinco mensajes gratis más. ¡Aquí estaré esperándote con el corazón abierto!",
+const LOCK_CARD: Record<Lang, { message: string; tomorrow: string; button: string }> = {
+  pt: {
+    message: "Crie sua conta gratuita em menos de 1 minuto para salvar seu histórico e liberar mais 10 mensagens agora mesmo!",
+    tomorrow: "Se preferir, volte amanhã para mais 5 mensagens gratuitas.",
+    button: "Criar conta gratuita",
+  },
+  en: {
+    message: "Create your free account in less than 1 minute to save your history and unlock 10 more messages right now!",
+    tomorrow: "If you prefer, come back tomorrow for 5 more free messages.",
+    button: "Create free account",
+  },
+  es: {
+    message: "¡Crea tu cuenta gratuita en menos de 1 minuto para guardar tu historial y desbloquear 10 mensajes más ahora mismo!",
+    tomorrow: "Si lo prefieres, vuelve mañana para 5 mensajes gratis más.",
+    button: "Crear cuenta gratuita",
+  },
 };
 
 export function FirstContact() {
@@ -23,6 +35,7 @@ export function FirstContact() {
   const [ageN, setAgeN] = useState(0);
   const [burst, setBurst] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [ready, setReady] = useState(false);
   const end = useRef<HTMLDivElement>(null);
@@ -34,11 +47,11 @@ export function FirstContact() {
     setLang(saved === "pt" || saved === "es" || saved === "en" ? saved : pickLang(geo)); setReady(true);
   }, []);
   function chooseLang(l: Lang) { setLang(l); localStorage.setItem("chq-lang", l); }
-  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
+  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, locked]);
 
   const t = soulText(lang);
-  
-  async function ask(n: string, a: number, history: Msg[]) {
+
+  async function ask(n: string, a: number, history: Msg[]): Promise<{ text: string; locked: boolean }> {
     setBusy(true);
     try {
       const res = await fetch("/api/public/guest-chat", {
@@ -46,24 +59,30 @@ export function FirstContact() {
         body: JSON.stringify({ name: n, age: a, lang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }),
       });
       const j = await res.json().catch(() => ({}));
-      if (res.status === 402) return LOCK[lang];
-      if (res.ok && j.text) return j.text as string;
+      if (res.status === 402) return { text: "", locked: true };
+      if (res.ok && j.text) {
+        const exhausted = j.limitReached === true
+          || (typeof j.remaining === "number" && j.remaining <= 0)
+          || (typeof j.used === "number" && typeof j.limit === "number" && j.used >= j.limit);
+        return { text: j.text as string, locked: exhausted };
+      }
     } catch { /* fall through */ } finally { setBusy(false); }
     const last = history.filter(m => m.role === "me").at(-1);
-    return last ? soulReply(last.text, (n.split(" ")[0] || "") as string, lang) : t.hello("");
+    return { text: last ? soulReply(last.text, (n.split(" ")[0] || "") as string, lang) : t.hello(""), locked: false };
   }
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    const text = draft.trim().slice(0, 2000); if (!text || busy) return;
+    const text = draft.trim().slice(0, 2000); if (!text || busy || locked) return;
     setDraft("");
     const next = [...msgs, { role: "me" as const, text }];
     setMsgs(next);
     if (!msgs.some(m => m.role === "me")) setBurst(true);
-    const reply = await ask(name, ageN, next);
-    setMsgs(m => [...m, { role: "chq", text: reply }]);
+    const result = await ask(name, ageN, next);
+    if (result.text) setMsgs(m => [...m, { role: "chq", text: result.text }]);
+    if (result.locked) setLocked(true);
   }
   async function share() {
-    const data = { title: "Chequetto", text: t.shareText, url: window.location.origin };
+    const data = { title: "Chequetto", text: t.shareText, url: "https://www.chequetto.online" };
     if (navigator.share) { try { await navigator.share(data); } catch { /* cancelled */ } }
     else await navigator.clipboard.writeText(`${data.text} ${data.url}`);
   }
@@ -75,7 +94,7 @@ export function FirstContact() {
       {burst && <CosmicBurst name="Chequetto" onDone={() => setBurst(false)} />}
       <header className="flex items-center justify-between py-4">
         <span className="flex items-center gap-2"><Logo size={30} /><span className="font-display text-2xl">Chequetto</span></span>
-        <div className="flex items-center gap-1">{(["en", "pt", "es"] as Lang[]).map((l) => <button key={l} type="button" onClick={() => chooseLang(l)} aria-label={l.toUpperCase()} aria-pressed={lang === l} className={`rounded-md px-1.5 py-1 text-lg transition ${lang === l ? "bg-secondary ring-1 ring-gold" : "opacity-60 hover:opacity-100"}`}>{l === "en" ? "🇺🇸" : l === "pt" ? "🇧🇷" : "🇪🇸"}</button>)}<Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={18} /></Button><Button asChild size="sm"><Link to="/auth">{t.save}</Link></Button></div>
+        <div className="flex items-center gap-1">{(["en", "pt", "es"] as Lang[]).map((l) => <button key={l} type="button" onClick={() => chooseLang(l)} aria-label={l.toUpperCase()} aria-pressed={lang === l} className={`rounded-md px-1.5 py-1 text-lg transition ${lang === l ? "bg-secondary ring-1 ring-gold" : "opacity-60 hover:opacity-100"}>{l === "en" ? "🇺🇸" : l === "pt" ? "🇧🇷" : "🇪🇸"}</button>)}<Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={18} /></Button><Button asChild size="sm"><Link to="/auth">{t.save}</Link></Button></div>
       </header>
       <div className="rounded-lg border border-gold/40 bg-card p-4"><p className="flex items-center gap-2 text-xs text-gold"><Sparkles size={14} />{t.pill}</p><p className="mt-2 text-sm">{dailyPill(lang)}</p></div>
       <div className="flex-1 space-y-4 py-6">
@@ -88,10 +107,15 @@ export function FirstContact() {
         )}
         {msgs.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto max-w-[85%] rounded-lg bg-secondary px-4 py-3 text-sm" : "max-w-[90%] text-sm leading-7"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
         {busy && <div className="flex gap-1 text-gold" aria-label="…"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
+        {locked && <section className="rounded-xl border border-amber-400/70 bg-amber-400/10 p-4 shadow-sm" role="status" aria-live="polite">
+          <p className="text-sm font-medium text-amber-600 dark:text-amber-300">{LOCK_CARD[lang].message}</p>
+          <Button asChild className="mt-3 w-full"><Link to="/auth">{LOCK_CARD[lang].button}</Link></Button>
+          <p className="mt-2 text-center text-xs text-muted-foreground">{LOCK_CARD[lang].tomorrow}</p>
+        </section>}
         <div ref={end} />
       </div>
       <form onSubmit={send} className="sticky bottom-0 bg-background pb-4">
-        <div className="flex gap-2 rounded-lg border bg-card p-2"><Input value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} className="border-0 bg-transparent shadow-none focus-visible:ring-0" /><Button size="icon" type="submit" aria-label="Send" disabled={!draft.trim() || busy}><ArrowUp size={18} /></Button></div>
+        <div className="flex gap-2 rounded-lg border bg-card p-2"><Input value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="border-0 bg-transparent shadow-none focus-visible:ring-0" /><Button size="icon" type="submit" aria-label="Send" disabled={locked || !draft.trim() || busy}><ArrowUp size={18} /></Button></div>
         <p className="mt-2 text-center text-xs text-muted-foreground">{t.note}</p>
       </form>
     </main>
