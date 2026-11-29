@@ -36,6 +36,7 @@ export function FirstContact() {
   const [burst, setBurst] = useState(false);
   const [busy, setBusy] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [quotaUnavailable, setQuotaUnavailable] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [ready, setReady] = useState(false);
   const end = useRef<HTMLDivElement>(null);
@@ -51,7 +52,7 @@ export function FirstContact() {
 
   const t = soulText(lang);
 
-  async function ask(n: string, a: number, history: Msg[]): Promise<{ text: string; locked: boolean }> {
+  async function ask(n: string, a: number, history: Msg[]): Promise<{ text: string; locked: boolean; unavailable?: boolean }> {
     setBusy(true);
     try {
       const res = await fetch("/api/public/guest-chat", {
@@ -60,6 +61,7 @@ export function FirstContact() {
       });
       const j = await res.json().catch(() => ({}));
       if (res.status === 402) return { text: "", locked: true };
+      if (!res.ok) return { text: "", locked: true, unavailable: true };
       if (res.ok) {
         const exhausted = j.limitReached === true
           || (typeof j.remaining === "number" && j.remaining <= 0)
@@ -67,9 +69,8 @@ export function FirstContact() {
         if (exhausted) return { text: typeof j.text === "string" ? j.text : "", locked: true };
         if (j.text) return { text: j.text as string, locked: false };
       }
-    } catch { /* fall through */ } finally { setBusy(false); }
-    const last = history.filter(m => m.role === "me").at(-1);
-    return { text: last ? soulReply(last.text, (n.split(" ")[0] || "") as string, lang) : t.hello(""), locked: false };
+    } catch { return { text: "", locked: true, unavailable: true }; } finally { setBusy(false); }
+    return { text: "", locked: true, unavailable: true };
   }
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -81,6 +82,7 @@ export function FirstContact() {
     const result = await ask(name, ageN, next);
     if (result.text) setMsgs(m => [...m, { role: "chq", text: result.text }]);
     if (result.locked) setLocked(true);
+    if (result.unavailable) setQuotaUnavailable(true);
   }
   async function share() {
     const data = { title: "Chequetto", text: t.shareText, url: "https://www.chequetto.online" };
@@ -109,9 +111,14 @@ export function FirstContact() {
         {msgs.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto max-w-[85%] rounded-lg bg-secondary px-4 py-3 text-sm" : "max-w-[90%] text-sm leading-7"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
         {busy && <div className="flex gap-1 text-gold" aria-label="…"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
         {locked && <section className="rounded-xl border border-amber-400/70 bg-amber-400/10 p-4 shadow-sm" role="status" aria-live="polite">
-          <p className="text-sm font-medium text-amber-600 dark:text-amber-300">{LOCK_CARD[lang].message}</p>
-          <Button asChild className="mt-3 w-full"><Link to="/auth">{LOCK_CARD[lang].button}</Link></Button>
-          <p className="mt-2 text-center text-xs text-muted-foreground">{LOCK_CARD[lang].tomorrow}</p>
+          {quotaUnavailable ? <>
+            <p className="text-sm font-medium text-amber-600 dark:text-amber-300">{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. El chat se pausó para proteger tu límite. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Chat is paused to protect your limit. Please try again shortly."}</p>
+            <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => window.location.reload()}>{lang === "pt" ? "Tentar novamente" : lang === "es" ? "Reintentar" : "Try again"}</Button>
+          </> : <>
+            <p className="text-sm font-medium text-amber-600 dark:text-amber-300">{LOCK_CARD[lang].message}</p>
+            <Button asChild className="mt-3 w-full"><Link to="/auth">{LOCK_CARD[lang].button}</Link></Button>
+            <p className="mt-2 text-center text-xs text-muted-foreground">{LOCK_CARD[lang].tomorrow}</p>
+          </>}
         </section>}
         <div ref={end} />
       </div>
