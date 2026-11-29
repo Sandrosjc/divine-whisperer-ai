@@ -352,6 +352,16 @@ Nunca adicionar `.env`, chaves, tokens ou credenciais ao controle de versão.
 - [x] Corrigida a aprovação de indicação: a migration `20261128240000_fix_pending_referral_approval.sql` atualiza o evento pendente existente e credita as 5 mensagens na mesma transação, evitando a tentativa de inserir um segundo evento para o mesmo cadastro.
 - [x] Este README oficial substitui a documentação antiga do template Omni Partner AI e passa a ser a referência principal do produto Chequetto.
 
+### Atualização remota — 29/11/2026: compartilhamento e bloqueio de visitante
+
+- [x] `src/components/ShareActions.tsx`: removidos Outlook e o botão “Mais” (Instagram/SMS); mantidos WhatsApp, Gmail, Telegram, Facebook e Copiar.
+- [x] Os links de compartilhamento usam sempre o endereço oficial `https://www.chequetto.online`.
+- [x] `src/components/FirstContact.tsx`: bloqueia envio após HTTP 402 e quando a API indica cota esgotada (`limitReached`, `remaining` zerado ou `used >= limit`).
+- [x] Campo de texto e botão de envio ficam desabilitados quando bloqueado.
+- [x] Exibido cartão dourado com convite acolhedor para cadastro gratuito, link para `/auth` e informação de retorno no dia seguinte; textos localizados em português, inglês e espanhol.
+- [ ] Verificar TypeScript completo, lint, build e teste ponta a ponta no ambiente do projeto; não executados nesta atualização.
+- [ ] Confirmar deploy e comportamento no site publicado.
+
 **Ainda pendente — não considerar pronto para produção:**
 
 - [ ] Aplicar e validar as migrations no projeto Supabase correto.
