@@ -55,12 +55,30 @@ export const completeOnboarding = createServerFn({ method: "POST" })
   .inputValidator((d) => onboardingSchema.parse(d))
   .handler(async ({ data, context }) => {
     const ai = await import("@/lib/ai.server");
+    // O trigger on_auth_user_created normalmente cria o perfil. Em contas antigas,
+    // sessões anônimas ou projetos onde o trigger ainda não foi aplicado, porém,
+    // a linha pode estar ausente. Garanta-a sem sobrescrever perfil/plano existente.
+    const profileEmail = typeof context.claims.email === "string" ? context.claims.email : null;
+    const { error: ensureProfileError } = await context.supabase
+      .from("profiles")
+      .upsert(
+        { id: context.userId, email: profileEmail, plan: "trial" },
+        { onConflict: "id", ignoreDuplicates: true },
+      );
+    if (ensureProfileError) {
+      console.error("Could not ensure onboarding profile", ensureProfileError);
+      throw new Error("Não foi possível preparar seu perfil. Seus dados continuam preenchidos; tente novamente.");
+    }
+
     const { data: existing, error: existingError } = await context.supabase
       .from("profiles")
       .select("onboarded, full_name, age, welcome_message, plan")
       .eq("id", context.userId)
       .maybeSingle();
-    if (existingError || !existing) throw new Error("Your profile could not be loaded. Please try again.");
+    if (existingError || !existing) {
+      console.error("Could not load onboarding profile", existingError);
+      throw new Error("Não foi possível carregar seu perfil. Seus dados continuam preenchidos; tente novamente.");
+    }
     if (existing.onboarded && existing.full_name?.trim() && existing.age !== null && existing.age !== undefined) {
       return { greeting: existing.welcome_message ?? `Welcome back, ${existing.full_name}.` };
     }
