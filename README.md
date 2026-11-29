@@ -85,6 +85,7 @@ Objetivos centrais:
 | Plano | Preço mensal | Público e especialização |
 |---|---:|---|
 | Grátis | R$ 0,00 | Assistência geral e tarefas básicas, com limite diário aprovado |
+| Culinário | R$ 39,90 | Receitas, planejamento de refeições, técnicas culinárias, substituições e solução de dúvidas na cozinha |
 | Social | R$ 19,90 | Organização pessoal, escrita, ideias e projetos |
 | Estudante | R$ 24,90 | Estudos, explicações, exercícios, idiomas, resumos e provas |
 | Família | R$ 39,90 | Rotina, calendário, compromissos, compras e organização familiar |
@@ -92,7 +93,14 @@ Objetivos centrais:
 | Profissões | R$ 79,90 | Clientes, propostas, agenda, projetos, vendas e marketing |
 | Empresa | R$ 299,90 | Atendimento, vendas, processos, equipes, gestão, relatórios e integrações |
 
-Os sete planos devem aparecer juntos em uma única tela sem rolagem vertical em desktop, com adaptação responsiva para celular. O plano Família deve ter destaque visual/emocional, sem afirmar que é o mais vendido sem dados reais.
+Os oito planos devem aparecer juntos em uma única tela sem rolagem vertical em desktop, com adaptação responsiva para celular. O plano Família deve ter destaque visual/emocional, sem afirmar que é o mais vendido sem dados reais.
+
+
+
+### Layout da interface — decisão registrada
+
+- [ ] Exibir os **8 planos** no painel de planos, sem preços na coluna/painel direito conforme a decisão visual aprovada; os preços permanecem disponíveis na tela de contratação.
+- [ ] Colocar o acesso/atalho **Afiliados no lado direito da interface**, separado da lista de especialidades do menu esquerdo. Não adicionar Afiliados como especialidade da IA.
 
 Todos os planos devem oferecer **Personalizar meu plano**, sujeito a avaliação técnica, disponibilidade, orçamento e aprovação do cliente antes de qualquer cobrança. No plano Empresa, a personalização pode incluir automações, integrações e assistentes sob medida, com contato direto com Sandro — Chequetto Dev.
 
@@ -108,6 +116,7 @@ Todos os planos devem oferecer **Personalizar meu plano**, sujeito a avaliação
 Cada plano deve possuir instruções de sistema, contexto, ferramentas, permissões e fluxos próprios. O roteamento deve considerar o plano ativo e nunca conceder recursos pagos a contas sem pagamento confirmado.
 
 - [ ] **Grátis:** dúvidas gerais, conversas e tarefas básicas.
+- [ ] **Culinário:** receitas completas e adaptáveis, técnicas, planejamento de refeições, substituição de ingredientes e ajuda para resolver problemas de preparo, respeitando restrições e preferências informadas pelo usuário.
 - [ ] **Social:** organização pessoal, escrita, comunicação, ideias e produtividade.
 - [ ] **Estudante:** tutoria paciente, explicações passo a passo, exercícios, revisão e idiomas; apoiar aprendizagem, não apenas entregar respostas.
 - [ ] **Família:** planejamento doméstico, calendário, listas, compromissos, comunicação e orçamento familiar básico.
@@ -207,7 +216,7 @@ A ordem abaixo orienta o trabalho. Uma fase só é considerada concluída quando
 
 ### Fase 2 — Planos e autorização de recursos
 
-- [ ] Tela responsiva com os sete planos e preços aprovados.
+- [ ] Tela responsiva com os oito planos e preços aprovados.
 - [ ] Opção Personalizar meu plano em todos os planos.
 - [ ] Destaque Família sem alegações comerciais sem dados.
 - [ ] Persistência do plano ativo e permissões no backend.
