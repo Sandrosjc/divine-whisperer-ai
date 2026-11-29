@@ -426,3 +426,16 @@ Nunca adicionar `.env`, chaves, tokens ou credenciais ao controle de versão.
 - [ ] Confirmar configuração de ambiente no Render e realizar deploy somente após validação e autorização.
 
 **Importante:** publicar arquivos no GitHub não aplica migrations no Supabase, não configura variáveis do Render, não valida credenciais do Asaas e não publica automaticamente uma versão funcional em produção.
+
+
+## Correção do login Google no domínio próprio — 29/11/2026
+
+**Problema confirmado pelo responsável:** ao clicar em “Entrar com Google”, o navegador recebe HTTP 404 em `https://www.chequetto.online/~oauth/initiate`.
+
+**Causa identificada no código-fonte:** `src/routes/auth.tsx` iniciava o OAuth por `lovable.auth.signInWithOAuth`, implementado em `src/integrations/lovable/index.ts` com `@lovable.dev/cloud-auth-js`. Esse fluxo tenta usar o endpoint especial `/~oauth/initiate` no domínio do site. O projeto está configurado para hospedagem própria no Render; esse endpoint do Lovable não faz parte das rotas da aplicação hospedada no Render.
+
+**Correção aprovada pelo responsável em 29/11/2026:** iniciar o provedor Google diretamente pelo Supabase Auth, usando `supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + "/auth" } })`. Manter o destino de retorno em `/auth`, o tratamento de erro por toast e o restante dos fluxos de cadastro/login. Não alterar quotas, planos, cobrança, banco de dados ou outras áreas.
+
+**Validação necessária após a alteração:** executar lint, build e testes; confirmar no Supabase Auth a URL de retorno `https://www.chequetto.online/auth` na lista de Redirect URLs permitidas e verificar a configuração do provedor Google; depois do deploy, testar o login completo em produção. A alteração no código, por si só, não configura o painel Supabase/Google nem publica automaticamente no Render.
+
+**Estado desta etapa:** alteração de código preparada em branch própria; testes, configuração externa e deploy permanecem pendentes até serem efetivamente verificados.
