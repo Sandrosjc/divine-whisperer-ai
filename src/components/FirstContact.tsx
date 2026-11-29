@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
 import { CosmicBurst } from "@/components/CosmicBurst";
 import { ShareActions } from "@/components/ShareActions";
-import { dailyPill, pickLang, soulReply, soulText, type Lang } from "@/lib/soul-engine";
+import { dailyPill, pickLang, soulText, type Lang } from "@/lib/soul-engine";
 
 type Msg = { role: "me" | "chq"; text: string };
 const LOCK_CARD: Record<Lang, { message: string; tomorrow: string; button: string }> = {
