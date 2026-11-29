@@ -63,8 +63,9 @@ function Onboarding() {
       sessionStorage.removeItem("chq-guest-transcript");
       sessionStorage.removeItem("chq-referral");
       setGreeting(result.greeting); celebrate();
-    } catch (err) { toast.error(err instanceof Error ? err.message : "Your profile could not be completed. Please try again."); }
-    finally { setBusy(false); }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível concluir seu cadastro. Seus dados continuam preenchidos; tente novamente.");
+    } finally { setBusy(false); }
   }
   if (greeting) return (
     <main className="mx-auto min-h-screen max-w-3xl px-6 py-12 md:py-16">
