@@ -458,3 +458,10 @@ Nunca adicionar `.env`, chaves, tokens ou credenciais ao controle de versão.
 - Arquivo alterado: `src/routes/plans.tsx`.
 - Commits: `11629dba` (página detalhada) e `5bebce14` (correção JSX).
 - Verificação de build/testes: **não executada nesta sessão**; confirmar build e comportamento em ambiente de preview antes de considerar implantação validada.
+
+
+## Ajuste visual dos planos — 01/12/2026
+- Desktop: grade de sete cartões em uma única linha (breakpoint XL), tela limitada à altura da viewport, sem rolagem vertical na página principal de planos.
+- Hover/foco: cartão cresce levemente, ganha sombra e destaque dourado sem deslocar a grade; cartões das extremidades usam origem de escala para dentro.
+- Mobile e telas menores: cartões em grade responsiva com rolagem permitida.
+- Commit: `3d709737` em `src/routes/plans.tsx`. Build não executado nesta sessão.
