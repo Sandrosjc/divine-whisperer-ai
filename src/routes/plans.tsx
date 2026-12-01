@@ -153,32 +153,40 @@ function Plans() {
     </main>;
   }
 
-  return <main className="min-h-screen px-3 py-5 md:px-6 md:py-6">
-    <div className="mx-auto max-w-[1500px]">
-      <Button asChild variant="ghost" className="mb-3"><Link to="/"><ArrowLeft className="me-2 h-4 w-4" />Voltar</Link></Button>
-      {paymentState === "processing" && <p role="status" className="mx-auto mb-4 max-w-3xl rounded-lg border p-4 text-center text-sm">Estamos aguardando a confirmação segura do Asaas. Seu plano será liberado após a confirmação do pagamento.</p>}
-      {paymentState === "canceled" && <p role="status" className="mx-auto mb-4 max-w-3xl rounded-lg border p-4 text-center text-sm">Checkout cancelado. Nenhum plano foi ativado.</p>}
-      {paymentState === "expired" && <p role="status" className="mx-auto mb-4 max-w-3xl rounded-lg border p-4 text-center text-sm">Checkout expirado. Você pode iniciar uma nova contratação.</p>}
-      <header className="mx-auto mb-5 max-w-3xl text-center">
-        <p className="mb-2 text-xs uppercase tracking-[0.25em] text-gold">Chequetto · Planos</p>
-        <h1 className="font-display text-3xl font-semibold md:text-4xl">Escolha o assistente ideal para sua vida</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Clique em qualquer plano para conhecer todas as vantagens.</p>
+  return <main className="min-h-screen px-2 py-3 md:h-[100dvh] md:overflow-hidden md:px-4 md:py-3">
+    <div className="mx-auto flex h-full max-w-[1800px] flex-col">
+      <Button asChild variant="ghost" size="sm" className="mb-1 shrink-0"><Link to="/"><ArrowLeft className="me-2 h-4 w-4" />Voltar</Link></Button>
+      {paymentState === "processing" && <p role="status" className="mx-auto mb-2 max-w-3xl shrink-0 rounded-lg border p-2 text-center text-xs">Estamos aguardando a confirmação segura do Asaas. Seu plano será liberado após a confirmação do pagamento.</p>}
+      {paymentState === "canceled" && <p role="status" className="mx-auto mb-2 max-w-3xl shrink-0 rounded-lg border p-2 text-center text-xs">Checkout cancelado. Nenhum plano foi ativado.</p>}
+      {paymentState === "expired" && <p role="status" className="mx-auto mb-2 max-w-3xl shrink-0 rounded-lg border p-2 text-center text-xs">Checkout expirado. Você pode iniciar uma nova contratação.</p>}
+      <header className="mx-auto mb-3 shrink-0 text-center">
+        <p className="mb-1 text-[10px] uppercase tracking-[0.25em] text-gold">Chequetto · Planos</p>
+        <h1 className="font-display text-2xl font-semibold md:text-3xl">Escolha o assistente ideal para sua vida</h1>
+        <p className="mt-1 text-xs text-muted-foreground">Passe o mouse sobre um plano para destacá-lo. Clique para ver todos os benefícios.</p>
       </header>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {PLAN_CATALOG.map((plan) => <article key={plan.id} className={`flex flex-col rounded-xl border bg-card p-4 transition hover:-translate-y-0.5 hover:border-gold hover:shadow-lg ${plan.id === "family" ? "border-gold ring-1 ring-gold/30" : "border-border"}`}>
-          {plan.id === "family" && <div className="mb-2 inline-flex w-fit items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-background"><Sparkles className="h-3.5 w-3.5" />RECOMENDADO</div>}
+      <style>{`
+        @media (min-width: 768px) {
+          .chq-plan-card { min-width: 0; transform-origin: center center; transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease; }
+          .chq-plan-card:hover, .chq-plan-card:focus-within { transform: scale(1.055); z-index: 20; box-shadow: 0 16px 38px rgba(0,0,0,.42); border-color: var(--gold); }
+          .chq-plan-card:nth-child(1):hover { transform-origin: left center; }
+          .chq-plan-card:nth-child(7):hover { transform-origin: right center; }
+        }
+      `}</style>
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto pb-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 xl:overflow-visible">
+        {PLAN_CATALOG.map((plan) => <article key={plan.id} className={`chq-plan-card flex min-h-[290px] flex-col rounded-xl border bg-card p-3 md:min-h-0 md:p-2.5 xl:h-full ${plan.id === "family" ? "border-gold ring-1 ring-gold/30" : "border-border"}`}>
+          {plan.id === "family" && <div className="mb-1 inline-flex w-fit items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-background"><Sparkles className="h-3 w-3" />RECOMENDADO</div>}
           <a href={`/plans?detail=${plan.id}`} className="flex flex-1 flex-col rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
-            <h2 className="text-lg font-semibold">{plan.name}</h2>
-            <p className="mt-1 min-h-10 text-xs leading-5 text-muted-foreground">{plan.description}</p>
-            <p className="my-3 text-2xl font-bold">{formatBRL(plan.price)}<span className="text-xs font-normal text-muted-foreground">{plan.price ? "/mês" : ""}</span></p>
-            <ul className="mb-3 space-y-2">{plan.features.map((feature) => <li key={feature} className="flex gap-2 text-xs leading-5"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />{feature}</li>)}</ul>
-            <span className="mt-auto pt-2 text-sm font-medium text-gold">Ver todos os benefícios →</span>
+            <h2 className="text-base font-semibold leading-tight">{plan.name}</h2>
+            <p className="mt-1 min-h-8 text-[11px] leading-4 text-muted-foreground">{plan.description}</p>
+            <p className="my-2 text-xl font-bold leading-tight">{formatBRL(plan.price)}<span className="text-[10px] font-normal text-muted-foreground">{plan.price ? "/mês" : ""}</span></p>
+            <ul className="mb-2 space-y-1.5">{plan.features.map((feature) => <li key={feature} className="flex gap-1.5 text-[11px] leading-4"><Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500" />{feature}</li>)}</ul>
+            <span className="mt-auto pt-1 text-xs font-medium text-gold">Detalhes completos →</span>
           </a>
-          {plan.price ? <div className="mt-3"><SubscribeButton plan={plan} /></div> : <Button asChild variant="outline" className="mt-3 w-full"><Link to="/">Começar grátis</Link></Button>}
-          <Button asChild variant="ghost" size="sm" className="mt-1 w-full"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Personalizar plano</a></Button>
+          {plan.price ? <div className="mt-2"><SubscribeButton plan={plan} /></div> : <Button asChild variant="outline" size="sm" className="mt-2 w-full"><Link to="/">Começar grátis</Link></Button>}
+          <Button asChild variant="ghost" size="sm" className="mt-0.5 w-full text-xs"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-1 h-3.5 w-3.5" />Personalizar</a></Button>
         </article>)}
       </div>
-      <p className="mx-auto mt-5 max-w-3xl text-center text-xs leading-5 text-muted-foreground">Assinatura mensal recorrente pelo checkout seguro do Asaas. A criação do checkout não ativa o plano; a liberação depende da confirmação do pagamento por webhook. Ambiente Sandbox durante a validação.</p>
+      <p className="mx-auto mt-2 shrink-0 max-w-3xl text-center text-[10px] leading-4 text-muted-foreground">Assinatura mensal recorrente via checkout seguro Asaas. O plano é liberado após confirmação do pagamento por webhook. Ambiente Sandbox durante a validação.</p>
     </div>
   </main>;
 }
