@@ -522,3 +522,18 @@ A imagem de referência enviada pelo responsável define o padrão visual das p�
 - **Correção do deploy do Render:** os sete arquivos `src/routes/planos/*.tsx` importavam `PlanDetailPage` com o caminho incorreto `./plans`. O componente compartilhado está em `src/routes/plans.tsx`; o caminho relativo correto a partir da pasta `src/routes/planos/` é `../plans`.
 - Corrigido o import nos arquivos `gratis.tsx`, `social.tsx`, `estudante.tsx`, `familia.tsx`, `casa-inteligente.tsx`, `profissoes.tsx` e `empresa.tsx`.
 - **Validação:** commits publicados no branch padrão do GitHub. A compilação ainda precisa ser confirmada pelo próximo deploy do Render; não declarar deploy concluído antes dessa confirmação.
+
+
+## Registro de implementação — painel inicial Chequetto (01/12/2026)
+
+Implementado e enviado ao branch padrão main:
+- src/components/FirstContact.tsx: página inicial reorganizada em três áreas responsivas — navegação e especialidades à esquerda, chat central e painel de planos/modelos à direita.
+- Preservado o fluxo existente de conversa de visitante, endpoint /api/public/guest-chat, limite e bloqueio por cota, convite de cadastro, compartilhamento das respostas e animação de entrada.
+- Adicionados atalhos para iniciar nova conversa, pesquisar mensagens da conversa atual e preencher o chat com um pedido inicial por especialidade.
+- Adicionados seletor de idioma, alternância claro/escuro com preferência local do navegador, status visual e atalhos para autenticação, conta, configurações e planos.
+- Painel lateral apresenta os oito nomes de planos definidos neste README. O cartão Culinário aponta para a visão geral de planos porque ainda não existe rota de detalhes/checkout Culinário no catálogo atual; não foi inventado um fluxo de contratação.
+- O acesso Programa de afiliados direciona ao contato comercial, pois a rota/painel de afiliados ainda não está implementada.
+
+Commits: 5ce385cb9253fe1e0f593872e41625cef6880842 (redesign) e ajuste de código subsequente.
+
+Validação: alterações publicadas no GitHub. Ainda não foi executado build local nem confirmado deploy no Render nesta etapa. A implementação está no repositório, mas a publicação em produção depende da conclusão do build/deploy do Render. Histórico, Configurações e Minha conta levam às áreas existentes do aplicativo; histórico persistente depende de sessão autenticada.
