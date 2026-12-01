@@ -146,7 +146,7 @@ function Plans() {
             <div className="rounded-xl border bg-background/70 p-3"><p className="font-semibold">Aprendizado gratuito</p><p className="mt-1 text-sm text-muted-foreground">Descubra cursos, e-books e materiais educativos gratuitos.</p></div>
           </div>}
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div><p className="text-3xl font-bold md:text-4xl">{formatBRL(selectedPlan.price)}<span className="text-base font-normal text-muted-foreground">{selectedPlan.price ? "/mês" : ""}</span></p><p className="mt-1 text-xs text-muted-foreground">Sem compromisso de longo prazo. Cancele conforme as condições da assinatura.</p></div>
+            <div><p className="text-3xl font-bold md:text-4xl">{formatBRL(selectedPlan.price)}<span className="text-base font-normal text-muted-foreground">{selectedPlan.price ? "/mês" : ""}</span></p><p className="mt-1 text-xs text-muted-foreground">Assinatura mensal recorrente.</p></div>
             {selectedPlan.price ? <div className="w-full max-w-sm"><SubscribeButton plan={selectedPlan} /></div> : <Button asChild className="w-full max-w-sm"><Link to="/">Começar grátis</Link></Button>}
             {selectedPlan.price > 0 && <Button asChild variant="outline"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Falar sobre este plano</a></Button>}
           </div>
