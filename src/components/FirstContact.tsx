@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, Share2, Sparkles } from "lucide-react";
+import { ArrowUp, LogIn, Share2, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,7 +99,17 @@ export function FirstContact() {
       {burst && <CosmicBurst name="Chequetto" onDone={() => setBurst(false)} />}
       <header className="flex flex-wrap items-center justify-between gap-3 py-4">
         <span className="flex items-center gap-2"><Logo size={30} /><span className="font-display text-2xl">Chequetto</span></span>
-        <div className="flex items-center gap-1">{(["en", "pt", "es"] as Lang[]).map((l) => <Button key={l} variant="ghost" size="sm" type="button" onClick={() => chooseLang(l)} aria-label={l.toUpperCase()} aria-pressed={lang === l} className={`px-1.5 text-lg ${lang === l ? "bg-secondary ring-1 ring-gold" : "opacity-60 hover:opacity-100"}`}>{l === "en" ? "🇺🇸" : l === "pt" ? "🇧🇷" : "🇪🇸"}</Button>)}<Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={18} /></Button><Button asChild size="sm" variant="outline" className="ms-2"><Link to="/auth" search={{ mode: "in" }}>{lang === "pt" ? "Entrar" : lang === "es" ? "Entrar" : "Sign in"}</Link></Button></div>
+        <div className="flex items-center gap-1">{(["en", "pt", "es"] as Lang[]).map((l) => <Button key={l} variant="ghost" size="sm" type="button" onClick={() => chooseLang(l)} aria-label={l.toUpperCase()} aria-pressed={lang === l} className={`px-1.5 text-lg ${lang === l ? "bg-secondary ring-1 ring-gold" : "opacity-60 hover:opacity-100"}`}>{l === "en" ? "🇺🇸" : l === "pt" ? "🇧🇷" : "🇪🇸"}</Button>)}<Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={18} /></Button><Button
+    asChild
+    size="sm"
+    variant="outline"
+    className="ms-2 border-gold/50 bg-gold/10 font-medium text-gold hover:bg-gold/20"
+  >
+    <Link to="/auth" search={{ mode: "in" }}>
+      <LogIn size={15} className="mr-1.5 inline" />
+      {lang === "pt" ? "Entrar" : lang === "es" ? "Entrar" : "Sign in"}
+    </Link>
+  </Button></div>
       </header>
       <div className="rounded-lg border border-gold/40 bg-card p-4"><p className="flex items-center gap-2 text-xs text-gold"><Sparkles size={14} />{t.pill}</p><p className="mt-2 text-sm">{dailyPill(lang)}</p></div>
       <div className="flex-1 space-y-4 py-6">
@@ -108,6 +118,22 @@ export function FirstContact() {
             <div className="animate-pulse"><Logo size={72} /></div>
             <h1 className="mt-6 font-display text-4xl text-gold md:text-5xl">Chequetto</h1>
             <p className="mt-3 text-sm text-muted-foreground">{t.say}</p>
+            <div className="mt-4">
+              <Link
+                to="/auth"
+                search={{ mode: "in" }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-card px-4 py-1.5 text-xs text-gold/90 transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold"
+              >
+                <LogIn size={13} />
+                <span>
+                  {lang === "pt"
+                    ? "Já tem uma conta? Clique aqui para entrar"
+                    : lang === "es"
+                    ? "¿Ya tienes cuenta? Inicia sesión aquí"
+                    : "Already have an account? Sign in here"}
+                </span>
+              </Link>
+            </div>
           </div>
         )}
         {msgs.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto max-w-[85%] rounded-lg bg-secondary px-4 py-3 text-sm" : "max-w-[90%] text-sm leading-7"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
@@ -126,7 +152,13 @@ export function FirstContact() {
       </div>
       <form onSubmit={send} className="sticky bottom-0 bg-background pb-4">
         <div className="flex gap-2 rounded-lg border bg-card p-2"><Input value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="border-0 bg-transparent shadow-none focus-visible:ring-0" /><Button size="icon" type="submit" aria-label="Send" disabled={locked || !draft.trim() || busy}><ArrowUp size={18} /></Button></div>
-        <p className="mt-2 text-center text-xs text-muted-foreground">{t.note}</p>
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          {lang === "pt"
+            ? "Crie sua conta gratuita para salvar e continuar nossas conversas com calma."
+            : lang === "es"
+            ? "Crea tu cuenta gratuita para guardar y continuar nuestras conversaciones con calma."
+            : "Create your free account to save and continue our conversations at your own pace."}
+        </p>
       </form>
     </main>
   );
