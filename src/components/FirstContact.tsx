@@ -10,17 +10,20 @@ import { dailyPill, pickLang, soulText, type Lang } from "@/lib/soul-engine";
 import { useI18n } from "@/lib/i18n";
 
 type Msg = { role: "me" | "chq"; text: string };
-const LOCK_CARD: Record<Lang, { message: string; button: string }> = {
+const LOCK_CARD: Record<Lang, { message: string; button: string; alternative: string }> = {
   pt: {
-    message: "Crie sua conta gratuita para salvar seu histórico. Navegar sem conta não salva suas conversas.",
+    message: "Crie sua conta gratuita para salvar seu histórico.",
+    alternative: "Ou navegue sem salvar seu histórico.",
     button: "Criar conta gratuita",
   },
   en: {
-    message: "Create a free account to save your conversation history. Browsing without an account does not save your conversations.",
+    message: "Create a free account to save your conversation history.",
+    alternative: "Or browse without saving your history.",
     button: "Create free account",
   },
   es: {
-    message: "Crea tu cuenta gratuita para guardar tu historial. Navegar sin cuenta no guarda tus conversaciones.",
+    message: "Crea tu cuenta gratuita para guardar tu historial.",
+    alternative: "O navega sin guardar tu historial.",
     button: "Crear cuenta gratuita",
   },
 };
@@ -142,6 +145,7 @@ export function FirstContact() {
           </> : <>
             <p className="text-sm font-medium text-gold">{LOCK_CARD[lang].message}</p>
             <Button asChild className="mt-3 w-full"><Link to="/auth">{LOCK_CARD[lang].button}</Link></Button>
+            <p className="mt-2 text-center text-xs text-muted-foreground">{LOCK_CARD[lang].alternative}</p>
           </>}
         </section>}
         <div ref={end} />
