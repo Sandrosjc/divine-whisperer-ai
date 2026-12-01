@@ -63,7 +63,7 @@ Objetivos centrais:
 4. O cadastro deve conhecer a pessoa: **nome e idade são campos obrigatórios** no perfil inicial. Não substituir por formulário vazio ou cadastro simplificado que elimine esses dados.
 5. O nome é usado para tratamento natural; a idade pode orientar linguagem e adequação da experiência, sem inferir personalidade, saúde, crenças ou circunstâncias pessoais.
 6. Após concluir o cadastro, a pessoa recebe **mais 10 mensagens**. Se já usou as 5 mensagens de visitante no mesmo dia, terá **15 mensagens no primeiro dia (5 + 10)**.
-7. A partir dos dias seguintes, a conta gratuita recebe **10 mensagens por dia**, com renovação diária.
+7. A partir dos dias seguintes, a conta gratuita recebe **15 mensagens por dia**, com renovação diária.
 8. A conversa iniciada como visitante deve ser preservada e associada ao histórico da conta após o cadastro, quando tecnicamente possível e com proteção adequada.
 9. Ao esgotar a cota, explicar com clareza quando ela renova e apresentar planos pagos sem pressão. Não bloquear configurações, histórico ou outras áreas sem necessidade.
 10. A criação de conta deve aceitar o fluxo de autenticação suportado pelo produto. O cadastro de perfil (nome e idade) deve ser concluído antes de considerar o perfil pessoal configurado.
@@ -244,8 +244,8 @@ A ordem abaixo orienta o trabalho. Uma fase só é considerada concluída quando
 - [ ] Jornada visitante com 5 mensagens diárias.
 - [ ] Convite de cadastro ao atingir o limite.
 - [ ] Cadastro de conta e perfil com nome e idade obrigatórios.
-- [ ] Bônus de 10 mensagens após cadastro, somando 15 no primeiro dia se as 5 de visitante foram usadas.
-- [ ] Limite de 10 mensagens/dia a partir do dia seguinte.
+- [ ] Bônus de 10 mensagens após cadastro, somando 15 no primeiro dia se as 5 de visitante foram usadas; nos dias seguintes, 15 mensagens/dia.
+- [ ] Limite de 15 mensagens/dia a partir do dia seguinte.
 - [ ] Preservação e importação do histórico do visitante.
 - [ ] Testes ponta a ponta de limites, persistência, erros e duplicidade.
 
@@ -378,6 +378,13 @@ bun run build
 Nunca adicionar `.env`, chaves, tokens ou credenciais ao controle de versão.
 
 ## 15. Histórico de conclusão
+
+### Correções pontuais — 01/12/2026
+
+- Voz do chat: emojis e marcadores removidos antes da síntese; preferência por vozes pt-BR com nomes Neural/Natural/Antonio/Google; velocidade e pitch em 0,95.
+- Cota gratuita: 15 mensagens diárias (incluindo plano trial/free); limites existentes dos planos pagos mantidos no código.
+- Persona e onboarding: saudações maduras, cultas e gentis, sem referências a jogos adolescentes ou exemplos infantis.
+- Verificação: revisão dos trechos alterados; testes automatizados/build não executados nesta sessão.
 
 | Data | Etapa | Alterações verificáveis | Testes | Publicação |
 |---|---|---|---|---|
