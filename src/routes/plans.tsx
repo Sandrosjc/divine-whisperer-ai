@@ -48,16 +48,19 @@ const PLAN_DETAILS: Record<string, { headline: string; intro: string; sections: 
       { title: "Alimentação e planejamento", items: ["Sugestões de cardápios semanais conforme preferências", "Receitas com o que já existe na geladeira ou despensa", "Lista de ingredientes organizada por setor do mercado", "Ideias para marmitas, lanches e refeições de ocasiões especiais"] },
       { title: "Estudos, cursos e desenvolvimento", items: ["Ajude a organizar estudos, tarefas e horários de cada pessoa", "Explique temas escolares e crie exercícios de prática", "Monte roteiros de aprendizado e planos para cursos", "Sugira atividades criativas, leitura e projetos educativos"] },
       { title: "Eventos e momentos especiais", items: ["Planeje aniversários, festas, encontros e datas comemorativas", "Crie ideias de decoração, convites, jogos e programação", "Organize orçamento, lista de convidados e checklist", "Sugira passeios e atividades de acordo com preferências e orçamento"] },
+      { title: "Administração da família e aprendizado acessível", items: ["Centralize planejamento de tarefas, compromissos, responsabilidades e metas da família", "Organize orçamento, despesas recorrentes, contas a pagar e objetivos de economia", "Sugira cursos online gratuitos, materiais educativos e e-books gratuitos conforme interesses e idade", "Monte calendários de estudos, atividades, leituras e cursos para cada familiar", "Ajude a encontrar recursos gratuitos e links oficiais, verificando disponibilidade quando solicitado"] },
       { title: "Bem-estar e comunicação", items: ["Ajude a organizar pausas, lazer e rotina equilibrada", "Sugira atividades para fazer juntos e ideias para fortalecer convivência", "Prepare mensagens, combinados e conversas com respeito", "Organize informações e perguntas para levar a profissionais quando necessário"] },
     ],
   },
   "smart-home": {
-    headline: "Simplifique sua casa conectada",
-    intro: "Orientação para configurar dispositivos compatíveis, entender conexões, planejar automações e resolver problemas comuns, sempre respeitando compatibilidade e acesso autorizado.",
+    headline: "Casa Inteligente: economize, organize e simplifique sua casa",
+    intro: "Uma assistente dedicada à economia doméstica, administração familiar e tecnologia residencial. A meta é identificar oportunidades de reduzir gastos em categorias selecionadas — podendo chegar a 30%–60% em situações específicas, sem garantia: o resultado depende dos hábitos, despesas atuais e oportunidades reais de cada casa.",
     sections: [
-      { title: "Configuração e compatibilidade", items: ["Orientação passo a passo para dispositivos e aplicativos compatíveis", "Ajuda para identificar requisitos de rede, hub e conexão", "Organize seus aparelhos por cômodo e finalidade"] },
-      { title: "Rotinas e automações", items: ["Planeje rotinas para iluminação, conforto e segurança", "Sugira automações por horário, presença ou condições quando suportadas", "Crie instruções e cenários para configurar no sistema compatível"] },
-      { title: "Diagnóstico e economia", items: ["Checklist para problemas de conexão e funcionamento", "Ideias para uso mais eficiente de energia", "Ajuda para documentar dispositivos, configurações e manutenção"] },
+      { title: "Economia doméstica e orçamento", items: ["Analise despesas informadas e identifique desperdícios, cobranças recorrentes e gastos que podem ser revistos", "Monte orçamento por categoria: mercado, energia, água, internet, transporte, assinaturas e lazer", "Crie metas e planos de economia personalizados; compare antes e depois para acompanhar resultados", "Planeje compras, cardápios, aproveitamento de alimentos e listas para reduzir desperdício", "Compare produtos, serviços, preços e custo-benefício com informações fornecidas ou pesquisa atual quando solicitada", "Faça um plano de ação para buscar economias relevantes — inclusive uma meta de 30% a 60% em categorias onde houver margem real, sem prometer esse resultado"] },
+      { title: "Administração da casa e da família", items: ["Organize calendário familiar, compromissos, tarefas, divisão de responsabilidades e listas", "Planeje contas a pagar, despesas futuras, compras, manutenção e metas da casa", "Prepare rotinas para cada pessoa, planejamento semanal e checklists para viagens e eventos", "Ajude a organizar informações e documentos da família, sem substituir serviços profissionais"] },
+      { title: "Cursos gratuitos, e-books e desenvolvimento", items: ["Encontre cursos gratuitos online, materiais de estudo, e-books e leituras conforme os interesses da família", "Sugira recursos de instituições confiáveis e links oficiais; confirme disponibilidade quando solicitado", "Monte trilhas de aprendizagem, calendários, metas de leitura e acompanhamento dos estudos", "Apoie aprendizagem de tecnologia, educação financeira, idiomas, culinária e habilidades práticas"] },
+      { title: "Casa conectada e tecnologia", items: ["Orientação passo a passo para dispositivos e aplicativos compatíveis", "Ajuda para identificar requisitos de rede, hub e conexão", "Organize seus aparelhos por cômodo e finalidade", "Planeje rotinas e automações de iluminação, conforto e segurança quando os dispositivos suportarem"] },
+      { title: "Energia, água e manutenção", items: ["Sugira hábitos para reduzir consumo de energia e água e explique como medir o resultado", "Checklist para problemas de conexão e funcionamento de equipamentos", "Planeje manutenção preventiva, compras de reposição e cuidados por cômodo", "Ajude a documentar dispositivos, configurações e tarefas de manutenção"] },
     ],
   },
   professionals: {
@@ -139,7 +142,7 @@ function Plans() {
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
             <p className="text-3xl font-bold md:text-4xl">{formatBRL(selectedPlan.price)}<span className="text-base font-normal text-muted-foreground">{selectedPlan.price ? "/mês" : ""}</span></p>
             {selectedPlan.price ? <div className="w-full max-w-sm"><SubscribeButton plan={selectedPlan} /></div> : <Button asChild className="w-full max-w-sm"><Link to="/">Começar grátis</Link></Button>}
-            <Button asChild variant="outline"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Personalizar este plano</a></Button>
+            {selectedPlan.price > 0 && <Button asChild variant="outline"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Personalizar este plano</a></Button>}
           </div>
         </header>
         <div className="grid gap-5 md:grid-cols-2">
@@ -183,7 +186,7 @@ function Plans() {
             <span className="mt-auto pt-1 text-xs font-medium text-gold">Detalhes completos →</span>
           </a>
           {plan.price ? <div className="mt-2"><SubscribeButton plan={plan} /></div> : <Button asChild variant="outline" size="sm" className="mt-2 w-full"><Link to="/">Começar grátis</Link></Button>}
-          <Button asChild variant="ghost" size="sm" className="mt-0.5 w-full text-xs"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-1 h-3.5 w-3.5" />Personalizar</a></Button>
+          {plan.price > 0 && <Button asChild variant="ghost" size="sm" className="mt-0.5 w-full text-xs"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-1 h-3.5 w-3.5" />Personalizar</a></Button>}
         </article>)}
       </div>
       <p className="mx-auto mt-2 shrink-0 max-w-3xl text-center text-[10px] leading-4 text-muted-foreground">Assinatura mensal recorrente via checkout seguro Asaas. O plano é liberado após confirmação do pagamento por webhook. Ambiente Sandbox durante a validação.</p>
