@@ -123,15 +123,12 @@ function SubscribeButton({ plan }: { plan: (typeof PLAN_CATALOG)[number] }) {
   </Button>;
 }
 
-function Plans() {
-  const query = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
-  const detailId = query?.get("detail");
-  const selectedPlan = PLAN_CATALOG.find((plan) => plan.id === detailId);
-  const detail = selectedPlan ? PLAN_DETAILS[selectedPlan.id] : undefined;
-  const paymentState = query?.get("payment");
 
-  if (selectedPlan && detail) {
-    return <main className="min-h-screen px-4 py-8 md:px-8">
+export function PlanDetailPage({ planId }: { planId: string }) {
+  const selectedPlan = PLAN_CATALOG.find((plan) => plan.id === planId);
+  const detail = selectedPlan ? PLAN_DETAILS[selectedPlan.id] : undefined;
+  if (!selectedPlan || !detail) return <main className="min-h-screen p-8 text-center"><h1 className="text-2xl font-semibold">Plano não encontrado</h1><Button asChild className="mt-4"><Link to="/plans">Ver todos os planos</Link></Button></main>;
+  return <main className="min-h-screen px-4 py-8 md:px-8">
       <div className="mx-auto max-w-5xl">
         <Button asChild variant="ghost" className="mb-6"><Link to="/plans"><ArrowLeft className="me-2 h-4 w-4" />Voltar para todos os planos</Link></Button>
         <header className={`mb-6 rounded-2xl border p-6 md:p-8 ${selectedPlan.id === "smart-home" ? "border-gold bg-gradient-to-br from-gold/20 via-card to-card shadow-glow" : selectedPlan.id === "family" ? "border-gold bg-gradient-to-br from-gold/15 via-card to-card" : "bg-card"}`}>
@@ -159,8 +156,17 @@ function Plans() {
         </div>
         <p className="mt-8 text-center text-xs leading-6 text-muted-foreground">Recursos, ações externas, integrações e automações dependem de disponibilidade técnica, compatibilidade e autorização. Personalizações podem exigir avaliação e orçamento prévios. Assinatura mensal recorrente pelo checkout do Asaas; o plano é liberado após confirmação do pagamento.</p>
       </div>
-    </main>;
-  }
+    </main>;;
+}
+
+function Plans() {
+  const query = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
+  const detailId = query?.get("detail");
+  const selectedPlan = PLAN_CATALOG.find((plan) => plan.id === detailId);
+  const detail = selectedPlan ? PLAN_DETAILS[selectedPlan.id] : undefined;
+  const paymentState = query?.get("payment");
+
+  if (selectedPlan && detail) return <PlanDetailPage planId={selectedPlan.id} />;
 
   return <main className="min-h-screen px-2 py-3 md:h-[100dvh] md:overflow-hidden md:px-4 md:py-3">
     <div className="mx-auto flex h-full max-w-[1800px] flex-col">
