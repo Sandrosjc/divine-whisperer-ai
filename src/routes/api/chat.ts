@@ -8,7 +8,7 @@ const Body = z.object({ message: z.string().min(1).max(8000), language: z.string
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 /** Approved daily caps are enforced by the database RPC. */
-const DAY_LIMIT = 500;
+const DAY_LIMIT = 15;
 
 function json(status: number, error: string) {
   return new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json" } });
@@ -38,18 +38,19 @@ export const Route = createFileRoute("/api/chat")({
           return json(409, "ONBOARDING_REQUIRED");
         }
 
-        // Cota diária atômica no banco: a RPC conta o dia (UTC), grava a mensagem
-        // do usuário e devolve o plano. Sem service role e imune a apagar histórico.
+        // Limites por plano: o grátis tem 15 mensagens/dia; os limites pagos
+        // preservam os valores existentes. A RPC contabiliza atomicamente no UTC.
+        const caps: Record<string, number> = { trial: DAY_LIMIT, free: DAY_LIMIT, social: 50, student: 70, family: 100, smart_home: 150, professionals: 200, business: 500 };
+        const quotaLimit = profile.plan === "lifetime" ? 500 : (caps[profile.plan ?? "trial"] ?? DAY_LIMIT);
         const quota = await rpc<Array<{ allowed: boolean; used: number; plan: string }>>(
           "consume_chat_message",
-          { _content: parsed.data.message, _limit: DAY_LIMIT },
+          { _content: parsed.data.message, _limit: quotaLimit },
           token,
         );
         const result = quota?.[0];
         if (result?.plan === "suspended") return json(403, "Your account is suspended.");
         if (!result?.allowed) return json(402, "DAILY_LIMIT");
-        const caps: Record<string, number> = { trial: 10, free: 10, social: 50, student: 70, family: 100, smart_home: 150, professionals: 200, business: 500 };
-        const cap = caps[result.plan] ?? (result.plan === "lifetime" ? -1 : 10);
+        const cap = caps[result.plan] ?? (result.plan === "lifetime" ? -1 : DAY_LIMIT);
         const remaining = cap < 0 ? -1 : Math.max(0, cap - result.used);
         const creditRows = await selectRows<Array<{ balance: number }>>(`referral_credits?user_id=eq.${userId}&select=balance`, token).catch(() => []);
         const bonusBalance = creditRows?.[0]?.balance ?? 0;
