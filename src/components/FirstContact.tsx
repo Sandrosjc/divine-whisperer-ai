@@ -111,7 +111,10 @@ export function FirstContact() {
     </Link>
   </Button></div>
       </header>
-      <div className="rounded-lg border border-gold/40 bg-card p-4"><p className="flex items-center gap-2 text-xs text-gold"><Sparkles size={14} />{t.pill}</p><p className="mt-2 text-sm">{dailyPill(lang)}</p></div>
+      <style>{`@keyframes chq-gratitude-breathe { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.025); opacity: 1; } }`}</style>
+      <div className="rounded-lg border border-gold/30 bg-card px-4 py-5 text-center shadow-[0_0_18px_rgba(212,175,55,0.08)]">
+        <p className="text-sm leading-relaxed text-gold/95" style={{ animation: "chq-gratitude-breathe 4.5s ease-in-out infinite" }}>{dailyPill(lang)}</p>
+      </div>
       <div className="flex-1 space-y-4 py-6">
         {msgs.length === 0 && (
           <div className="flex flex-col items-center pt-16 text-center">
