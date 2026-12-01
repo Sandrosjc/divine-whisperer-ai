@@ -515,3 +515,10 @@ A imagem de referência enviada pelo responsável define o padrão visual das p�
 **Commit desta etapa:** `77f778a32b693d8210cdb55ea5174ad5827f3a2b` — `src/styles.css`. A mudança de cores foi enviada ao branch `main`; a reprodução integral do layout e a validação de build/deploy continuam pendentes.
 
 - [x] O destaque de boas-vindas do visitante foi alinhado ao dourado/marfim, removendo o roxo que destoava da referência (`src/components/FirstContact.tsx`). Commit: `c343d40aff535c9d27b52f07127d23662a675e23`.
+
+
+## Registro técnico — 1º de dezembro de 2026
+
+- **Correção do deploy do Render:** os sete arquivos `src/routes/planos/*.tsx` importavam `PlanDetailPage` com o caminho incorreto `./plans`. O componente compartilhado está em `src/routes/plans.tsx`; o caminho relativo correto a partir da pasta `src/routes/planos/` é `../plans`.
+- Corrigido o import nos arquivos `gratis.tsx`, `social.tsx`, `estudante.tsx`, `familia.tsx`, `casa-inteligente.tsx`, `profissoes.tsx` e `empresa.tsx`.
+- **Validação:** commits publicados no branch padrão do GitHub. A compilação ainda precisa ser confirmada pelo próximo deploy do Render; não declarar deploy concluído antes dessa confirmação.
