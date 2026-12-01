@@ -446,3 +446,15 @@ Nunca adicionar `.env`, chaves, tokens ou credenciais ao controle de versão.
 **Validação necessária após a alteração:** executar lint, build e testes; confirmar no Supabase Auth a URL de retorno `https://www.chequetto.online/auth` na lista de Redirect URLs permitidas e verificar a configuração do provedor Google; depois do deploy, testar o login completo em produção. A alteração no código, por si só, não configura o painel Supabase/Google nem publica automaticamente no Render.
 
 **Estado desta etapa:** alteração de código preparada em branch própria; testes, configuração externa e deploy permanecem pendentes até serem efetivamente verificados.
+
+
+## Atualização — página de planos com detalhes de benefícios (01/12/2026)
+
+- A rota `/plans` foi atualizada para apresentar cartões compactos dos planos atuais e destacar Família como **Plano recomendado** (sem afirmar que é o mais vendido).
+- Cada cartão contém link **Ver todos os benefícios** que abre uma visualização detalhada dentro da rota `/plans?detail=<id>`, com retorno para a lista.
+- Foram criadas explicações detalhadas por plano: Grátis, Social, Estudante, Família, Casa Inteligente, Profissões e Empresa.
+- Família recebeu uma apresentação ampliada, incluindo rotina e tarefas domésticas, orçamento e economia, compras e redução de desperdício, planejamento alimentar, estudos e cursos, eventos, passeios, comunicação e bem-estar familiar.
+- Mantidos checkout existente, valores da tabela atual do catálogo, botão de personalização via WhatsApp e ressalvas de compatibilidade/escopo. Os textos descrevem assistência e planejamento; não prometem integrações ou ações automáticas não implementadas.
+- Arquivo alterado: `src/routes/plans.tsx`.
+- Commits: `11629dba` (página detalhada) e `5bebce14` (correção JSX).
+- Verificação de build/testes: **não executada nesta sessão**; confirmar build e comportamento em ambiente de preview antes de considerar implantação validada.
