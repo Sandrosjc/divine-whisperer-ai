@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, LogIn, Share2, Sparkles } from "lucide-react";
+import { ArrowUp, LogIn, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -111,9 +111,9 @@ export function FirstContact() {
     </Link>
   </Button></div>
       </header>
-      <style>{`@keyframes chq-gratitude-breathe { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.025); opacity: 1; } }`}</style>
-      <div className="rounded-lg border border-gold/30 bg-card px-4 py-5 text-center shadow-[0_0_18px_rgba(212,175,55,0.08)]">
-        <p className="text-sm leading-relaxed text-gold/95" style={{ animation: "chq-gratitude-breathe 4.5s ease-in-out infinite" }}>{dailyPill(lang)}</p>
+      <style>{`@keyframes chq-gratitude-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(124,58,237,0.10); } 50% { transform: scale(1.035); box-shadow: 0 0 24px rgba(124,58,237,0.24); } }`}</style>
+      <div className="rounded-xl border border-violet-300 bg-violet-50 px-5 py-6 text-center shadow-sm">
+        <p className="text-xl font-semibold leading-relaxed text-violet-800 sm:text-2xl" style={{ animation: "chq-gratitude-breathe 4s ease-in-out infinite" }}>{dailyPill(lang)}</p>
       </div>
       <div className="flex-1 space-y-4 py-6">
         {msgs.length === 0 && (
