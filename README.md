@@ -465,3 +465,12 @@ Nunca adicionar `.env`, chaves, tokens ou credenciais ao controle de versão.
 - Hover/foco: cartão cresce levemente, ganha sombra e destaque dourado sem deslocar a grade; cartões das extremidades usam origem de escala para dentro.
 - Mobile e telas menores: cartões em grade responsiva com rolagem permitida.
 - Commit: `3d709737` em `src/routes/plans.tsx`. Build não executado nesta sessão.
+
+
+### Atualização de benefícios — Grátis e Casa Inteligente (01/12/2026)
+
+- [x] Removida a opção **Personalizar** do plano Grátis, tanto no cartão da lista quanto na página de detalhes. Mantido o CTA para começar grátis.
+- [x] Ampliado o plano **Casa Inteligente (R$ 59,90/mês)** com orçamento doméstico, revisão de gastos, compras e cardápios para reduzir desperdício, administração familiar, calendário/tarefas/contas, recursos de cursos e e-books gratuitos e apoio à casa conectada.
+- [x] A economia de **30% a 60%** aparece como objetivo potencial em categorias selecionadas, condicionado à situação e às oportunidades reais de cada residência; não como promessa/garantia de resultado.
+- [x] Família também ganhou conteúdo sobre administração familiar, organização de cursos e busca de materiais/e-books gratuitos.
+- [ ] Verificar TypeScript, lint, build e tela no preview; não executados nesta alteração.
