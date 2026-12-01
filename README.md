@@ -484,3 +484,18 @@ Nunca adicionar `.env`, chaves, tokens ou credenciais ao controle de versão.
 - A faixa de economia continua descrita como potencial e condicionada às oportunidades reais de cada residência, sem garantia de resultado.
 - Alterado `src/routes/plans.tsx`; commit `0fedb223`.
 - Build, testes e publicação no Render ainda não foram verificados nesta alteração.
+
+
+### Rotas individuais dos sete planos — 01/12/2026
+
+Cada plano agora possui uma rota própria em `/planos/<slug>`, compartilhando o componente de detalhes e mantendo preços, benefícios e fluxo de checkout existentes:
+
+- Grátis: `/planos/gratis`
+- Social: `/planos/social`
+- Estudante: `/planos/estudante`
+- Família: `/planos/familia`
+- Casa Inteligente: `/planos/casa-inteligente`
+- Profissões: `/planos/profissoes`
+- Empresa: `/planos/empresa`
+
+Os cartões da listagem apontam para essas rotas. O componente compartilhado está exportado em `src/routes/plans.tsx`; as rotas individuais ficam em `src/routes/planos/`. O TanStack Router deve regenerar `src/routeTree.gen.ts` durante o build a partir dos arquivos de rota. Build, testes e deploy no Render ainda precisam ser verificados.
