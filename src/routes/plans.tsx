@@ -145,7 +145,7 @@ function Plans() {
         <div className="grid gap-5 md:grid-cols-2">
           {detail.sections.map((section) => <section key={section.title} className="rounded-xl border bg-card p-5 md:p-6">
             <h2 className="mb-4 text-xl font-semibold text-gold">{section.title}</h2>
-            <ul className="space-y-3">{section.items.map((item) => <li key={item} className="flex gap-3 text-sm leading-6 md:text-base"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />{item}</li>}</ul>
+            <ul className="space-y-3">{section.items.map((item) => <li key={item} className="flex gap-3 text-sm leading-6 md:text-base"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />{item}</li>)}</ul>
           </section>)}
         </div>
         <p className="mt-8 text-center text-xs leading-6 text-muted-foreground">Recursos, ações externas, integrações e automações dependem de disponibilidade técnica, compatibilidade e autorização. Personalizações podem exigir avaliação e orçamento prévios. Assinatura mensal recorrente pelo checkout do Asaas; o plano é liberado após confirmação do pagamento.</p>
