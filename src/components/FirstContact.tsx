@@ -111,9 +111,9 @@ export function FirstContact() {
     </Link>
   </Button></div>
       </header>
-      <style>{`@keyframes chq-gratitude-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(124,58,237,0.10); } 50% { transform: scale(1.035); box-shadow: 0 0 24px rgba(124,58,237,0.24); } }`}</style>
-      <div className="rounded-xl border border-violet-300 bg-violet-50 px-5 py-6 text-center shadow-sm">
-        <p className="text-xl font-semibold leading-relaxed text-violet-800 sm:text-2xl" style={{ animation: "chq-gratitude-breathe 4s ease-in-out infinite" }}>{dailyPill(lang)}</p>
+      <style>{`@keyframes chq-gratitude-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(180,134,35,0.10); } 50% { transform: scale(1.035); box-shadow: 0 0 24px rgba(180,134,35,0.22); } }`}</style>
+      <div className="rounded-xl border border-gold/40 bg-gold/10 px-5 py-6 text-center shadow-sm">
+        <p className="text-xl font-semibold leading-relaxed text-foreground sm:text-2xl" style={{ animation: "chq-gratitude-breathe 4s ease-in-out infinite" }}>{dailyPill(lang)}</p>
       </div>
       <div className="flex-1 space-y-4 py-6">
         {msgs.length === 0 && (
