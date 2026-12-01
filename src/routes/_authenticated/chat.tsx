@@ -33,10 +33,18 @@ type Msg = { id: string; role: string; content: string };
 function speak(text: string, lang: string) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const clean = text.replace(/[#*_\x60>\[\]()]/g, "");
+  const clean = text.replace(/[\p{Extended_Pictographic}\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, "").replace(/[#*_\x60>\[\]()~-]/g, "").trim();
   const u = new SpeechSynthesisUtterance(clean);
   u.lang = lang;
-  const v = window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(lang));
+  u.rate = 0.95;
+  u.pitch = 0.95;
+  const voices = window.speechSynthesis.getVoices();
+  const ptBrVoices = voices.filter((v) => v.lang.toLowerCase() === "pt-br");
+  const preferredPtBr = ptBrVoices.find((v) => /neural|natural|antonio|google/i.test(v.name));
+  const exactLang = voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase());
+  const languageVoice = voices.find((v) => v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+  const preferred = lang.toLowerCase().startsWith("pt") ? preferredPtBr : undefined;
+  const v = preferred ?? exactLang ?? languageVoice ?? ptBrVoices[0];
   if (v) u.voice = v;
   window.speechSynthesis.speak(u);
 }
