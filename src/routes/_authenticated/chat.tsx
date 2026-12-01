@@ -141,9 +141,7 @@ function Chat() {
   }
 
   const p = me.data;
-  const caps: Record<string, number> = { trial: 10, free: 10, social: 50, student: 70, family: 100, smart_home: 150, professionals: 200, business: 500 };
   const plan = p?.profile?.plan ?? "trial";
-  const left = p && plan !== "lifetime" ? Math.max(0, (caps[plan] ?? 10) - p.used) + (p.referralCredits ?? 0) : null;
 
   return (
     <div className="flex h-screen flex-col">
@@ -151,7 +149,6 @@ function Chat() {
         <div className="flex items-center gap-2">
           <Logo size={30} />
           <span className="font-display text-xl font-semibold">Chequetto</span>
-          {left !== null && <span className="ms-3 hidden rounded-full border px-2 py-0.5 text-xs text-muted-foreground sm:inline">{t("messagesLeft", { n: left })}</span>}
         </div>
         <div className="flex items-center gap-2">
           <LanguageSelect />
