@@ -499,3 +499,17 @@ Cada plano agora possui uma rota própria em `/planos/<slug>`, compartilhando o 
 - Empresa: `/planos/empresa`
 
 Os cartões da listagem apontam para essas rotas. O componente compartilhado está exportado em `src/routes/plans.tsx`; as rotas individuais ficam em `src/routes/planos/`. O TanStack Router deve regenerar `src/routeTree.gen.ts` durante o build a partir dos arquivos de rota. Build, testes e deploy no Render ainda precisam ser verificados.
+
+
+## Identidade visual oficial — referência aprovada em 01/12/2026
+
+A imagem de referência enviada pelo responsável define o padrão visual das páginas do Chequetto: fundo branco/marfim, superfícies claras, texto escuro, dourado metálico nos destaques, bordas suaves e aparência limpa/premium. A aplicação deve manter navegação, formulários, chat, planos e demais recursos funcionais; a imagem é referência de layout, não substitui a interface por uma captura estática.
+
+- [x] Aplicado o novo conjunto global de tokens de cor em `src/styles.css`: padrão claro marfim/dourado e suporte a tema escuro pela classe `.dark`.
+- [x] Componentes que usam as variáveis globais de fundo, texto, cartões, bordas, campos e destaque passam a herdar a identidade visual sem alterações individuais de cor.
+- [ ] Revisar e ajustar o layout da página inicial e do painel autenticado para aproximar estrutura, hierarquia e espaçamento da imagem de referência.
+- [ ] Conferir as páginas de planos, autenticação, configurações, onboarding e chat em desktop e mobile.
+- [ ] Executar lint, TypeScript, testes e build; ainda não executados nesta etapa.
+- [ ] Validar visualmente no preview/produção após deploy.
+
+**Commit desta etapa:** `77f778a32b693d8210cdb55ea5174ad5827f3a2b` — `src/styles.css`. A mudança de cores foi enviada ao branch `main`; a reprodução integral do layout e a validação de build/deploy continuam pendentes.
