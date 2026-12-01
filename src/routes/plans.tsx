@@ -134,15 +134,21 @@ function Plans() {
     return <main className="min-h-screen px-4 py-8 md:px-8">
       <div className="mx-auto max-w-5xl">
         <Button asChild variant="ghost" className="mb-6"><Link to="/plans"><ArrowLeft className="me-2 h-4 w-4" />Voltar para todos os planos</Link></Button>
-        <header className={`mb-8 rounded-2xl border p-6 md:p-10 ${selectedPlan.id === "family" ? "border-gold bg-gradient-to-br from-gold/15 via-card to-card shadow-glow" : "bg-card"}`}>
+        <header className={`mb-6 rounded-2xl border p-6 md:p-8 ${selectedPlan.id === "smart-home" ? "border-gold bg-gradient-to-br from-gold/20 via-card to-card shadow-glow" : selectedPlan.id === "family" ? "border-gold bg-gradient-to-br from-gold/15 via-card to-card" : "bg-card"}`}>
           {selectedPlan.id === "family" && <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-gold px-3 py-1 text-xs font-bold text-background"><Sparkles className="h-4 w-4" />PLANO RECOMENDADO</div>}
+          {selectedPlan.id === "smart-home" && <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-gold px-3 py-1 text-xs font-bold text-background"><Sparkles className="h-4 w-4" />MAIS CONTROLE PARA SUA CASA</div>}
           <p className="text-xs uppercase tracking-[0.22em] text-gold">Chequetto · Plano {selectedPlan.name}</p>
           <h1 className="mt-2 text-3xl font-semibold md:text-5xl">{detail.headline}</h1>
           <p className="mt-4 max-w-3xl text-muted-foreground md:text-lg">{detail.intro}</p>
+          {selectedPlan.id === "smart-home" && <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border bg-background/70 p-3"><p className="font-semibold">Economia doméstica</p><p className="mt-1 text-sm text-muted-foreground">Encontre oportunidades para reduzir desperdícios e rever despesas.</p></div>
+            <div className="rounded-xl border bg-background/70 p-3"><p className="font-semibold">Família organizada</p><p className="mt-1 text-sm text-muted-foreground">Planeje contas, tarefas, compras e compromissos em um só lugar.</p></div>
+            <div className="rounded-xl border bg-background/70 p-3"><p className="font-semibold">Aprendizado gratuito</p><p className="mt-1 text-sm text-muted-foreground">Descubra cursos, e-books e materiais educativos gratuitos.</p></div>
+          </div>}
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <p className="text-3xl font-bold md:text-4xl">{formatBRL(selectedPlan.price)}<span className="text-base font-normal text-muted-foreground">{selectedPlan.price ? "/mês" : ""}</span></p>
+            <div><p className="text-3xl font-bold md:text-4xl">{formatBRL(selectedPlan.price)}<span className="text-base font-normal text-muted-foreground">{selectedPlan.price ? "/mês" : ""}</span></p><p className="mt-1 text-xs text-muted-foreground">Sem compromisso de longo prazo. Cancele conforme as condições da assinatura.</p></div>
             {selectedPlan.price ? <div className="w-full max-w-sm"><SubscribeButton plan={selectedPlan} /></div> : <Button asChild className="w-full max-w-sm"><Link to="/">Começar grátis</Link></Button>}
-            {selectedPlan.price > 0 && <Button asChild variant="outline"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Personalizar este plano</a></Button>}
+            {selectedPlan.price > 0 && <Button asChild variant="outline"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Falar sobre este plano</a></Button>}
           </div>
         </header>
         <div className="grid gap-5 md:grid-cols-2">
