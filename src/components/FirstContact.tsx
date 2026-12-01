@@ -12,19 +12,19 @@ import { useI18n } from "@/lib/i18n";
 type Msg = { role: "me" | "chq"; text: string };
 const LOCK_CARD: Record<Lang, { message: string; tomorrow: string; button: string }> = {
   pt: {
-    message: "Vamos guardar nossa conversa? Crie sua conta gratuita para salvar seu histórico e continuar de onde paramos.",
+    message: "Crie sua conta gratuita para salvar seu histórico.",
     tomorrow: "Se preferir, podemos conversar amanhã. Sem pressa.",
-    button: "Salvar meu histórico",
+    button: "Criar conta gratuita",
   },
   en: {
-    message: "Shall we keep our conversation? Create your free account to save your history and pick up where we left off.",
+    message: "Create a free account to save your conversation history.",
     tomorrow: "If you prefer, we can talk tomorrow. No rush.",
-    button: "Save my history",
+    button: "Create free account",
   },
   es: {
-    message: "¿Guardamos nuestra conversación? Crea tu cuenta gratuita para guardar tu historial y continuar donde lo dejamos.",
+    message: "Crea tu cuenta gratuita para guardar tu historial de conversación.",
     tomorrow: "Si lo prefieres, podemos hablar mañana. Sin prisa.",
-    button: "Guardar mi historial",
+    button: "Crear cuenta gratuita",
   },
 };
 
