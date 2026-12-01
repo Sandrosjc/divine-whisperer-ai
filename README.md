@@ -474,3 +474,13 @@ Nunca adicionar `.env`, chaves, tokens ou credenciais ao controle de versão.
 - [x] A economia de **30% a 60%** aparece como objetivo potencial em categorias selecionadas, condicionado à situação e às oportunidades reais de cada residência; não como promessa/garantia de resultado.
 - [x] Família também ganhou conteúdo sobre administração familiar, organização de cursos e busca de materiais/e-books gratuitos.
 - [ ] Verificar TypeScript, lint, build e tela no preview; não executados nesta alteração.
+
+
+### Páginas individuais dos planos — 01/12/2026
+
+- Cada cartão da listagem abre uma página individual de detalhes pela URL `/plans?detail=<id>` (uma identificação/URL por plano), mantendo o checkout existente.
+- As páginas individuais permanecem simples nesta primeira etapa; o aprofundamento visual e comercial dos demais planos fica para uma etapa posterior.
+- A página Casa Inteligente recebeu destaque próprio, com foco em economia doméstica, organização familiar e recursos educativos gratuitos, além de chamada de contratação “Quero minha Casa Inteligente”.
+- A faixa de economia continua descrita como potencial e condicionada às oportunidades reais de cada residência, sem garantia de resultado.
+- Alterado `src/routes/plans.tsx`; commit `0fedb223`.
+- Build, testes e publicação no Render ainda não foram verificados nesta alteração.
