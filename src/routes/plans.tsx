@@ -190,7 +190,7 @@ function Plans() {
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto pb-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 xl:overflow-visible">
         {PLAN_CATALOG.map((plan) => <article key={plan.id} className={`chq-plan-card flex min-h-[290px] flex-col rounded-xl border bg-card p-3 md:min-h-0 md:p-2.5 xl:h-full ${plan.id === "family" ? "border-gold ring-1 ring-gold/30" : "border-border"}`}>
           {plan.id === "family" && <div className="mb-1 inline-flex w-fit items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-background"><Sparkles className="h-3 w-3" />RECOMENDADO</div>}
-          <a href={`/plans?detail=${plan.id}`} className="flex flex-1 flex-col rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+          <a href={`/planos/${({ free: "gratis", social: "social", student: "estudante", family: "familia", "smart-home": "casa-inteligente", professionals: "profissoes", business: "empresa" } as const)[plan.id]}`} className="flex flex-1 flex-col rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
             <h2 className="text-base font-semibold leading-tight">{plan.name}</h2>
             <p className="mt-1 min-h-8 text-[11px] leading-4 text-muted-foreground">{plan.description}</p>
             <p className="my-2 text-xl font-bold leading-tight">{formatBRL(plan.price)}<span className="text-[10px] font-normal text-muted-foreground">{plan.price ? "/mês" : ""}</span></p>
