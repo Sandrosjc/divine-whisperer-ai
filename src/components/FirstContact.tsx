@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, LogIn, Share2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  ArrowUp, BookOpen, BriefcaseBusiness, ChevronRight, Clock3, GraduationCap,
+  Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles,
+  Sun, Users, Utensils, X, MessageCircle, Cpu, Music2, HeartPulse,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
@@ -11,48 +15,87 @@ import { useI18n } from "@/lib/i18n";
 
 type Msg = { role: "me" | "chq"; text: string };
 const LOCK_CARD: Record<Lang, { message: string; button: string; alternative: string }> = {
-  pt: {
-    message: "Crie sua conta gratuita para salvar seu histórico.",
-    alternative: "Ou navegue sem salvar seu histórico.",
-    button: "Criar conta gratuita",
-  },
-  en: {
-    message: "Create a free account to save your conversation history.",
-    alternative: "Or browse without saving your history.",
-    button: "Create free account",
-  },
-  es: {
-    message: "Crea tu cuenta gratuita para guardar tu historial.",
-    alternative: "O navega sin guardar tu historial.",
-    button: "Crear cuenta gratuita",
-  },
+  pt: { message: "Crie sua conta gratuita para salvar seu histórico.", alternative: "Ou navegue sem salvar seu histórico.", button: "Criar conta gratuita" },
+  en: { message: "Create a free account to save your conversation history.", alternative: "Or browse without saving your history.", button: "Create free account" },
+  es: { message: "Crea tu cuenta gratuita para guardar tu historial.", alternative: "O navega sin guardar tu historial.", button: "Crear cuenta gratuita" },
 };
+
+const PLAN_LINKS = [
+  { name: "Grátis", href: "/planos/gratis" },
+  { name: "Social", href: "/planos/social" },
+  { name: "Estudante", href: "/planos/estudante" },
+  { name: "Culinário", href: "/plans" },
+  { name: "Família", href: "/planos/familia", featured: true },
+  { name: "Casa Inteligente", href: "/planos/casa-inteligente" },
+  { name: "Profissões", href: "/planos/profissoes" },
+  { name: "Empresa", href: "/planos/empresa" },
+];
+
+const SPECIALTIES = [
+  { label: "Culinária", icon: Utensils, prompt: "Quero ajuda com culinária e receitas." },
+  { label: "Cursos", icon: GraduationCap, prompt: "Quero encontrar um caminho de aprendizado ou curso." },
+  { label: "Social", icon: Users, prompt: "Quero ajuda com comunicação e organização pessoal." },
+  { label: "Saúde", icon: HeartPulse, prompt: "Quero informações gerais para cuidar melhor do meu bem-estar." },
+  { label: "Conhecimento", icon: BookOpen, prompt: "Quero aprender sobre um assunto." },
+  { label: "Entretenimento", icon: Music2, prompt: "Quero ideias de entretenimento e lazer." },
+  { label: "Negócios", icon: BriefcaseBusiness, prompt: "Quero ajuda para organizar um negócio." },
+  { label: "Tecnologia", icon: Cpu, prompt: "Quero ajuda com tecnologia." },
+];
 
 export function FirstContact() {
   const { setLang: setAppLanguage } = useI18n();
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLang] = useState<Lang>("pt");
   const [name, setName] = useState("");
   const [draft, setDraft] = useState("");
-  const [age, setAge] = useState("");
-  const [ageN, setAgeN] = useState(0);
+  const [ageN] = useState(0);
   const [burst, setBurst] = useState(false);
   const [busy, setBusy] = useState(false);
   const [locked, setLocked] = useState(false);
   const [quotaUnavailable, setQuotaUnavailable] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [ready, setReady] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [mobilePlansOpen, setMobilePlansOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const end = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("chq-lang");
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     const geo = /Sao_Paulo|Fortaleza|Recife|Bahia|Manaus|Belem|Cuiaba|Lisbon|Luanda|Maputo/.test(tz) ? "pt" : /Madrid|Mexico|Bogota|Lima|Santiago|Buenos_Aires|Caracas|Montevideo|Asuncion|La_Paz|Guayaquil/.test(tz) ? "es" : undefined;
-    setLang(saved === "pt" || saved === "es" || saved === "en" ? saved : pickLang(geo)); setReady(true);
-  }, []);
-  function chooseLang(l: Lang) { setLang(l); setAppLanguage(l); }
+    const detected = saved === "pt" || saved === "es" || saved === "en" ? saved : pickLang(geo);
+    setLang(detected);
+    setAppLanguage(detected);
+    const savedTheme = localStorage.getItem("chq-theme");
+    const nextTheme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
+    setTheme(nextTheme);
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
+    document.documentElement.lang = detected;
+    setReady(true);
+  }, [setAppLanguage]);
+
+  function chooseLang(l: Lang) {
+    setLang(l);
+    setAppLanguage(l);
+    document.documentElement.lang = l;
+  }
+
+  function toggleTheme() {
+    const next = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    localStorage.setItem("chq-theme", next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+  }
+
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, locked]);
 
   const t = soulText(lang);
+  const visibleMessages = useMemo(() => {
+    const term = searchTerm.trim().toLocaleLowerCase();
+    return term ? msgs.filter((m) => m.text.toLocaleLowerCase().includes(term)) : msgs;
+  }, [msgs, searchTerm]);
 
   async function ask(n: string, a: number, history: Msg[]): Promise<{ text: string; locked: boolean; unavailable?: boolean }> {
     setBusy(true);
@@ -64,19 +107,21 @@ export function FirstContact() {
       const j = await res.json().catch(() => ({}));
       if (res.status === 402) return { text: "", locked: true };
       if (!res.ok) return { text: "", locked: true, unavailable: true };
-      if (res.ok) {
-        const exhausted = j.limitReached === true
-          || (typeof j.remaining === "number" && j.remaining <= 0)
-          || (typeof j.used === "number" && typeof j.limit === "number" && j.used >= j.limit);
-        if (exhausted) return { text: typeof j.text === "string" ? j.text : "", locked: true };
-        if (j.text) return { text: j.text as string, locked: false };
-      }
-    } catch { return { text: "", locked: true, unavailable: true }; } finally { setBusy(false); }
+      const exhausted = j.limitReached === true || (typeof j.remaining === "number" && j.remaining <= 0) || (typeof j.used === "number" && typeof j.limit === "number" && j.used >= j.limit);
+      if (exhausted) return { text: typeof j.text === "string" ? j.text : "", locked: true };
+      if (j.text) return { text: j.text as string, locked: false };
+    } catch {
+      return { text: "", locked: true, unavailable: true };
+    } finally {
+      setBusy(false);
+    }
     return { text: "", locked: true, unavailable: true };
   }
+
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    const text = draft.trim().slice(0, 2000); if (!text || busy || locked) return;
+    const text = draft.trim().slice(0, 2000);
+    if (!text || busy || locked) return;
     setDraft("");
     const next = [...msgs, { role: "me" as const, text }];
     setMsgs(next);
@@ -86,79 +131,159 @@ export function FirstContact() {
     if (result.locked) setLocked(true);
     if (result.unavailable) setQuotaUnavailable(true);
   }
+
+  function newChat() {
+    setMsgs([]);
+    setDraft("");
+    setLocked(false);
+    setQuotaUnavailable(false);
+    setSearchTerm("");
+    setSearchOpen(false);
+    inputRef.current?.focus();
+  }
+
+  function startSpecialty(prompt: string) {
+    setDraft(prompt);
+    inputRef.current?.focus();
+  }
+
   async function share() {
     const data = { title: "Chequetto", text: t.shareText, url: "https://www.chequetto.online" };
-    if (navigator.share) { try { await navigator.share(data); } catch { /* cancelled */ } }
-    else await navigator.clipboard.writeText(`${data.text} ${data.url}`);
+    if (navigator.share) {
+      try { await navigator.share(data); } catch { /* cancelled */ }
+    } else {
+      await navigator.clipboard.writeText(`${data.text} ${data.url}`);
+    }
   }
 
   if (!ready) return <div className="flex min-h-screen items-center justify-center"><Logo size={48} /></div>;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col px-4">
+    <main className="min-h-screen bg-background text-foreground">
       {burst && <CosmicBurst name="Chequetto" onDone={() => setBurst(false)} />}
-      <header className="flex flex-wrap items-center justify-between gap-3 py-4">
-        <span className="flex items-center gap-2"><Logo size={30} /><span className="font-display text-2xl">Chequetto</span></span>
-        <div className="flex items-center gap-1">{(["en", "pt", "es"] as Lang[]).map((l) => <Button key={l} variant="ghost" size="sm" type="button" onClick={() => chooseLang(l)} aria-label={l.toUpperCase()} aria-pressed={lang === l} className={`px-1.5 text-lg ${lang === l ? "bg-secondary ring-1 ring-gold" : "opacity-60 hover:opacity-100"}`}>{l === "en" ? "🇺🇸" : l === "pt" ? "🇧🇷" : "🇪🇸"}</Button>)}<Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={18} /></Button><Button
-    asChild
-    size="sm"
-    variant="outline"
-    className="ms-2 border-gold/50 bg-gold/10 font-medium text-gold hover:bg-gold/20"
-  >
-    <Link to="/auth" search={{ mode: "in" }}>
-      <LogIn size={15} className="mr-1.5 inline" />
-      {lang === "pt" ? "Entrar" : lang === "es" ? "Entrar" : "Sign in"}
-    </Link>
-  </Button></div>
-      </header>
-      <style>{`@keyframes chq-gratitude-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(180,134,35,0.10); } 50% { transform: scale(1.035); box-shadow: 0 0 24px rgba(180,134,35,0.22); } }`}</style>
-      <div className="rounded-xl border border-gold/40 bg-gold/10 px-5 py-6 text-center shadow-sm">
-        <p className="text-xl font-semibold leading-relaxed text-foreground sm:text-2xl" style={{ animation: "chq-gratitude-breathe 4s ease-in-out infinite" }}>{dailyPill(lang)}</p>
-      </div>
-      <div className="flex-1 space-y-4 py-6">
-        {msgs.length === 0 && (
-          <div className="flex flex-col items-center pt-16 text-center">
-            <div className="animate-pulse"><Logo size={72} /></div>
-            <h1 className="mt-6 font-display text-4xl text-gold md:text-5xl">Chequetto</h1>
-            <p className="mt-3 text-sm text-muted-foreground">{t.say}</p>
-            <div className="mt-4">
-              <Link
-                to="/auth"
-                search={{ mode: "in" }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-card px-4 py-1.5 text-xs text-gold/90 transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold"
-              >
-                <LogIn size={13} />
-                <span>
-                  {lang === "pt"
-                    ? "Já tem uma conta? Clique aqui para entrar"
-                    : lang === "es"
-                    ? "¿Ya tienes cuenta? Inicia sesión aquí"
-                    : "Already have an account? Sign in here"}
-                </span>
-              </Link>
-            </div>
+      <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)_278px]">
+        <aside className="border-b border-border bg-card/80 px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
+          <div className="flex items-center justify-between">
+            <a href="/" className="flex items-center gap-2.5" aria-label="Chequetto início">
+              <Logo size={38} />
+              <span className="font-display text-2xl font-semibold tracking-wide">Chequetto</span>
+            </a>
+            <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-gold">AI</span>
           </div>
-        )}
-        {msgs.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto max-w-[85%] rounded-lg bg-secondary px-4 py-3 text-sm" : "max-w-[90%] text-sm leading-7"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
-        {busy && <div className="flex gap-1 text-gold" aria-label="…"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
-        {locked && <section className="rounded-lg border border-gold/40 bg-card p-4" role="status" aria-live="polite">
-          {quotaUnavailable ? <>
-            <p className="text-sm font-medium text-gold">{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. El chat se pausó para proteger tu límite. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Chat is paused to protect your limit. Please try again shortly."}</p>
-            <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => window.location.reload()}>{lang === "pt" ? "Tentar novamente" : lang === "es" ? "Reintentar" : "Try again"}</Button>
-          </> : <>
-            <p className="text-sm font-medium text-gold">{LOCK_CARD[lang].message}</p>
-            <Button asChild className="mt-3 w-full"><Link to="/auth">{LOCK_CARD[lang].button}</Link></Button>
-            <p className="mt-2 text-center text-xs text-muted-foreground">{LOCK_CARD[lang].alternative}</p>
-          </>}
-        </section>}
-        <div ref={end} />
+          <Button onClick={newChat} className="mt-7 w-full justify-start gap-2 bg-gold text-background hover:bg-gold/90">
+            <Sparkles size={16} /> Novo chat
+          </Button>
+          <div className="mt-5 space-y-1">
+            <button type="button" onClick={() => { setSearchOpen(v => !v); setSearchTerm(""); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground">
+              <Search size={17} /> Pesquisar na conversa
+            </button>
+            <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground">
+              <Clock3 size={17} /> Histórico e conversas
+            </a>
+          </div>
+          {searchOpen && <div className="mt-2 px-1"><Input autoFocus value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Buscar nesta conversa..." className="h-9 text-xs" /></div>}
+          <div className="mt-7">
+            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Especialidades</p>
+            <nav className="mt-2 space-y-0.5">
+              {SPECIALTIES.map(({ label, icon: Icon, prompt }) => (
+                <button key={label} type="button" onClick={() => startSpecialty(prompt)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] text-muted-foreground transition hover:bg-secondary hover:text-foreground">
+                  <Icon size={16} className="text-gold" /> {label}
+                </button>
+              ))}
+            </nav>
+          </div>
+          <div className="mt-7 border-t border-border pt-4">
+            <a href="/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Settings size={17} /> Configurações</a>
+            <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Home size={17} /> Minha conta</a>
+          </div>
+          <div className="mt-5 rounded-xl border border-gold/20 bg-gold/5 p-3">
+            <p className="text-xs font-semibold text-gold">Chequetto</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Inteligência, conhecimento e praticidade em um só lugar.</p>
+          </div>
+        </aside>
+
+        <section className="flex min-h-[78vh] min-w-0 flex-col px-4 sm:px-6 lg:min-h-screen lg:px-8">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-4">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">Inteligência artificial brasileira</p>
+              <p className="mt-1 text-xs text-muted-foreground">Inteligência, conhecimento e praticidade em um só lugar.</p>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="hidden items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-medium text-emerald-600 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online</div>
+              <div className="flex items-center rounded-lg border border-border p-0.5">
+                {(["pt", "en", "es"] as Lang[]).map(l => <Button key={l} variant="ghost" size="sm" type="button" onClick={() => chooseLang(l)} aria-label={l.toUpperCase()} aria-pressed={lang === l} className={`h-8 px-2 text-base ${lang === l ? "bg-secondary" : "opacity-60"}`}>{l === "en" ? "🇺🇸" : l === "pt" ? "🇧🇷" : "🇪🇸"}</Button>)}
+              </div>
+              <Button variant="ghost" size="icon" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={toggleTheme}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</Button>
+              <Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={17} /></Button>
+              <Button asChild size="sm" variant="outline" className="border-gold/50 bg-gold/10 text-gold hover:bg-gold/20"><Link to="/auth" search={{ mode: "in" }}><LogIn size={14} className="mr-1.5" />Entrar</Link></Button>
+              <Button asChild size="sm" className="hidden bg-gold text-background hover:bg-gold/90 sm:inline-flex"><Link to="/auth">Criar conta</Link></Button>
+            </div>
+          </header>
+
+          <div className="mt-4 rounded-xl border border-gold/30 bg-gold/5 px-4 py-3 text-center shadow-sm">
+            <p className="text-sm font-semibold leading-relaxed text-foreground sm:text-base">{dailyPill(lang)}</p>
+          </div>
+
+          <div className="flex flex-1 flex-col py-6">
+            {msgs.length === 0 && (
+              <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
+                <div className="rounded-[28px] border border-gold/25 bg-card p-5 shadow-glow"><Logo size={76} /></div>
+                <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.3em] text-gold">Seu assistente inteligente</p>
+                <h1 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Chequetto AI</h1>
+                <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{lang === "pt" ? "Olá! Como posso ajudar você hoje?" : lang === "es" ? "¡Hola! ¿Cómo puedo ayudarte hoy?" : "Hello! How can I help you today?"}</p>
+                <Link to="/auth" search={{ mode: "in" }} className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs text-gold transition hover:bg-gold/10"><LogIn size={14} /> Já tem uma conta? Entrar</Link>
+                <div className="mt-8 flex flex-wrap justify-center gap-2">
+                  {["Criar uma ideia", "Aprender algo novo", "Organizar minha rotina"].map((label, i) => <button key={label} type="button" onClick={() => startSpecialty(["Quero desenvolver uma ideia.", "Quero aprender algo novo.", "Quero organizar minha rotina."][i])} className="rounded-full border border-border bg-card px-3 py-2 text-xs text-muted-foreground transition hover:border-gold/50 hover:text-foreground">{label}</button>)}
+                </div>
+              </div>
+            )}
+            {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto mb-4 max-w-[88%] rounded-2xl rounded-br-md border border-gold/15 bg-secondary px-4 py-3 text-sm leading-6" : "mb-5 max-w-[94%] text-sm leading-7"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
+            {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
+            {busy && <div className="flex gap-1 py-3 text-gold" aria-label="Chequetto está pensando"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
+            {locked && <section className="rounded-xl border border-gold/40 bg-card p-4" role="status" aria-live="polite">
+              {quotaUnavailable ? <>
+                <p className="text-sm font-medium text-gold">{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. El chat se pausó para proteger tu límite. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Chat is paused to protect your limit. Please try again shortly."}</p>
+                <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => window.location.reload()}>{lang === "pt" ? "Tentar novamente" : lang === "es" ? "Reintentar" : "Try again"}</Button>
+              </> : <>
+                <p className="text-sm font-medium text-gold">{LOCK_CARD[lang].message}</p>
+                <Button asChild className="mt-3 w-full"><Link to="/auth">{LOCK_CARD[lang].button}</Link></Button>
+                <p className="mt-2 text-center text-xs text-muted-foreground">{LOCK_CARD[lang].alternative}</p>
+              </>}
+            </section>}
+            <div ref={end} />
+          </div>
+
+          <form onSubmit={send} className="sticky bottom-0 mt-auto bg-background/95 pb-5 pt-2 backdrop-blur">
+            <div className="flex gap-2 rounded-2xl border border-gold/25 bg-card p-2 shadow-sm focus-within:border-gold/60">
+              <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="h-11 border-0 bg-transparent shadow-none focus-visible:ring-0" />
+              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || !draft.trim() || busy} className="h-11 w-11 shrink-0 rounded-xl bg-gold text-background hover:bg-gold/90"><ArrowUp size={19} /></Button>
+            </div>
+            <p className="mt-2 text-center text-[10px] text-muted-foreground">Crie sua conta gratuita para salvar e continuar nossas conversas com calma.</p>
+          </form>
+        </section>
+
+        <aside className="border-t border-border bg-card/70 px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-5 lg:py-6">
+          <div className="flex items-center justify-between">
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Escolha sua experiência</p><h2 className="mt-1 font-display text-2xl font-semibold">Planos / Modelos</h2></div>
+            <button type="button" onClick={() => setMobilePlansOpen(v => !v)} className="rounded-lg border border-border p-2 lg:hidden" aria-label="Mostrar ou ocultar planos">{mobilePlansOpen ? <X size={16} /> : <Menu size={16} />}</button>
+          </div>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">Encontre o assistente que combina com seu momento. Conheça cada opção.</p>
+          <div className={`mt-5 grid grid-cols-2 gap-2 lg:grid-cols-1 ${mobilePlansOpen ? "" : "max-lg:hidden"}`}>
+            {PLAN_LINKS.map((plan, index) => (
+              <a key={plan.name} href={plan.href} className={`group flex min-h-[54px] items-center justify-between gap-2 rounded-xl border px-3 py-3 transition hover:-translate-y-0.5 hover:border-gold/60 hover:bg-gold/5 ${plan.featured ? "border-gold/60 bg-gold/10 shadow-sm" : "border-border bg-background/70"}`}>
+                <span className="flex min-w-0 items-center gap-2.5"><span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${plan.featured ? "bg-gold text-background" : "bg-secondary text-gold"}`}>{index === 0 ? <Sparkles size={14} /> : index === 1 ? <Users size={14} /> : index === 2 ? <GraduationCap size={14} /> : index === 3 ? <Utensils size={14} /> : index === 4 ? <HeartPulse size={14} /> : index === 5 ? <Lightbulb size={14} /> : index === 6 ? <BriefcaseBusiness size={14} /> : <Cpu size={14} />}</span><span className="truncate text-xs font-semibold">{plan.name}</span></span>
+                <ChevronRight size={15} className="shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-gold" />
+              </a>
+            ))}
+          </div>
+          <div className="mt-5 rounded-xl border border-gold/25 bg-gold/5 p-3">
+            <div className="flex items-center gap-2 text-gold"><Users size={16} /><p className="text-sm font-semibold">Programa de afiliados</p></div>
+            <p className="mt-1.5 text-[11px] leading-5 text-muted-foreground">Quer indicar o Chequetto? Conheça o programa e fale com nossa equipe.</p>
+            <a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline"><MessageCircle size={14} /> Falar com a equipe</a>
+          </div>
+          <p className="mt-5 text-center text-[10px] leading-4 text-muted-foreground">Uma experiência inteligente, acolhedora e em constante evolução.</p>
+        </aside>
       </div>
-      <form onSubmit={send} className="sticky bottom-0 bg-background pb-4">
-        <div className="flex gap-2 rounded-lg border bg-card p-2"><Input value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="border-0 bg-transparent shadow-none focus-visible:ring-0" /><Button size="icon" type="submit" aria-label="Send" disabled={locked || !draft.trim() || busy}><ArrowUp size={18} /></Button></div>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
-          Crie sua conta gratuita para salvar e continuar nossas conversas com calma.
-        </p>
-      </form>
     </main>
   );
 }
