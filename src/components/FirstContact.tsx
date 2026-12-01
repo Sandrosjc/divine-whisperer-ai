@@ -45,7 +45,7 @@ const SPECIALTIES = [
 export function FirstContact() {
   const { setLang: setAppLanguage } = useI18n();
   const [lang, setLang] = useState<Lang>("pt");
-  const [name, setName] = useState("");
+  const name = "";
   const [draft, setDraft] = useState("");
   const [ageN] = useState(0);
   const [burst, setBurst] = useState(false);
