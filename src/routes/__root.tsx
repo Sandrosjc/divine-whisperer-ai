@@ -108,8 +108,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="pt-BR">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: `try { const theme = localStorage.getItem("chq-theme"); document.documentElement.classList.toggle("dark", theme === "dark"); } catch {}` }} />
         <HeadContent />
       </head>
       <body>
