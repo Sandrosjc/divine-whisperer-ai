@@ -90,14 +90,14 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       engine = { kind: "lovable" };
     }
     const first = data.fullName.split(" ")[0];
-    const fallback = `# Bem-vindo, ${first}! ✨\n\nEu sou a Chequetto, criada pelo Sandro. Estou aqui para ajudar com dúvidas, estudos, organização e projetos. Por onde começamos?`;
+    const fallback = `# Bem-vindo, ${first}! ✨\n\nEu sou a Chequetto, criada pelo Sandro. Estou aqui para ajudar com conhecimento, estudos, organização e projetos, com uma conversa acolhedora e madura. Por onde começamos?`;
     let greeting = fallback;
     try {
       const { CHEQUETTO_IDENTITY } = await import("@/lib/chequetto-persona");
       const out = await Promise.race([
         ai.completeText(
           engine,
-          `${CHEQUETTO_IDENTITY}\nYou are meeting this person for the first time. Write in the language with code "${data.language}". Be warm, welcoming and concise (about 80-120 words). The person shared the name ${first} and age ${data.age}; use these details respectfully and only when natural. Do not infer personality, health, beliefs or life circumstances from age, and do not invent personal facts.`,
+          `${CHEQUETTO_IDENTITY}\nYou are meeting this person for the first time. Write in the language with code "${data.language}". Be warm, welcoming and concise (about 80-120 words), with a mature, cultured, gentle tone. Never mention adolescent games (such as Dota 2), gaming culture, childish examples, cartoons, toys, or childlike jokes in this greeting. The person shared the name ${first} and age ${data.age}; use these details respectfully and only when natural. Do not infer personality, health, beliefs or life circumstances from age, and do not invent personal facts.`,
           `Welcome ${first} to Chequetto. Introduce yourself, explain that you can help with everyday questions, learning, organization and projects, and invite the person to start with whatever they need.`,
         ),
         new Promise<string>((r) => setTimeout(() => r(""), 12000)),
