@@ -537,3 +537,13 @@ Implementado e enviado ao branch padrão main:
 Commits: 5ce385cb9253fe1e0f593872e41625cef6880842 (redesign) e ajuste de código subsequente.
 
 Validação: alterações publicadas no GitHub. Ainda não foi executado build local nem confirmado deploy no Render nesta etapa. A implementação está no repositório, mas a publicação em produção depende da conclusão do build/deploy do Render. Histórico, Configurações e Minha conta levam às áreas existentes do aplicativo; histórico persistente depende de sessão autenticada.
+
+
+### Correção global de tema e links — 01/12/2026
+
+- Removida a classe `dark` fixa do HTML raiz, que forçava páginas autenticadas a iniciar em tema escuro.
+- O tema inicial agora respeita a preferência local `chq-theme`; sem preferência registrada, inicia no tema claro oficial. A inicialização ocorre no shell para evitar que páginas individuais herdem um tema incorreto.
+- Links sem estilo específico passam a usar o dourado oficial global, incluindo estado hover. Links que possuem classes de botão/estilo próprio preservam o estilo definido pelo componente.
+- Arquivos: `src/routes/__root.tsx`, `src/styles.css`.
+- Commits: `522b8738` e `91cfc10a`.
+- Verificação de build, testes, visual no navegador e deploy ainda não executados; não considerar a correção visual completa até revisar Dashboard e Chat contra a imagem/documento de referência.
