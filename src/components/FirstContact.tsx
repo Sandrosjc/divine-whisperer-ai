@@ -7,27 +7,29 @@ import { Logo } from "@/components/Logo";
 import { CosmicBurst } from "@/components/CosmicBurst";
 import { ShareActions } from "@/components/ShareActions";
 import { dailyPill, pickLang, soulText, type Lang } from "@/lib/soul-engine";
+import { useI18n } from "@/lib/i18n";
 
 type Msg = { role: "me" | "chq"; text: string };
 const LOCK_CARD: Record<Lang, { message: string; tomorrow: string; button: string }> = {
   pt: {
-    message: "Crie sua conta gratuita em menos de 1 minuto para salvar seu histórico e liberar mais 10 mensagens agora mesmo!",
-    tomorrow: "Se preferir, volte amanhã para mais 5 mensagens gratuitas.",
-    button: "Criar conta gratuita",
+    message: "Vamos guardar nossa conversa? Crie sua conta gratuita para salvar seu histórico e continuar de onde paramos.",
+    tomorrow: "Se preferir, podemos conversar amanhã. Sem pressa.",
+    button: "Salvar meu histórico",
   },
   en: {
-    message: "Create your free account in less than 1 minute to save your history and unlock 10 more messages right now!",
-    tomorrow: "If you prefer, come back tomorrow for 5 more free messages.",
-    button: "Create free account",
+    message: "Shall we keep our conversation? Create your free account to save your history and pick up where we left off.",
+    tomorrow: "If you prefer, we can talk tomorrow. No rush.",
+    button: "Save my history",
   },
   es: {
-    message: "¡Crea tu cuenta gratuita en menos de 1 minuto para guardar tu historial y desbloquear 10 mensajes más ahora mismo!",
-    tomorrow: "Si lo prefieres, vuelve mañana para 5 mensajes gratis más.",
-    button: "Crear cuenta gratuita",
+    message: "¿Guardamos nuestra conversación? Crea tu cuenta gratuita para guardar tu historial y continuar donde lo dejamos.",
+    tomorrow: "Si lo prefieres, podemos hablar mañana. Sin prisa.",
+    button: "Guardar mi historial",
   },
 };
 
 export function FirstContact() {
+  const { setLang: setAppLanguage } = useI18n();
   const [lang, setLang] = useState<Lang>("en");
   const [name, setName] = useState("");
   const [draft, setDraft] = useState("");
@@ -47,7 +49,7 @@ export function FirstContact() {
     const geo = /Sao_Paulo|Fortaleza|Recife|Bahia|Manaus|Belem|Cuiaba|Lisbon|Luanda|Maputo/.test(tz) ? "pt" : /Madrid|Mexico|Bogota|Lima|Santiago|Buenos_Aires|Caracas|Montevideo|Asuncion|La_Paz|Guayaquil/.test(tz) ? "es" : undefined;
     setLang(saved === "pt" || saved === "es" || saved === "en" ? saved : pickLang(geo)); setReady(true);
   }, []);
-  function chooseLang(l: Lang) { setLang(l); localStorage.setItem("chq-lang", l); }
+  function chooseLang(l: Lang) { setLang(l); setAppLanguage(l); }
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, locked]);
 
   const t = soulText(lang);
@@ -95,9 +97,9 @@ export function FirstContact() {
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col px-4">
       {burst && <CosmicBurst name="Chequetto" onDone={() => setBurst(false)} />}
-      <header className="flex items-center justify-between py-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 py-4">
         <span className="flex items-center gap-2"><Logo size={30} /><span className="font-display text-2xl">Chequetto</span></span>
-        <div className="flex items-center gap-1">{(["en", "pt", "es"] as Lang[]).map((l) => <button key={l} type="button" onClick={() => chooseLang(l)} aria-label={l.toUpperCase()} aria-pressed={lang === l} className={`rounded-md px-1.5 py-1 text-lg transition ${lang === l ? "bg-secondary ring-1 ring-gold" : "opacity-60 hover:opacity-100"}`}>{l === "en" ? "🇺🇸" : l === "pt" ? "🇧🇷" : "🇪🇸"}</button>)}<Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={18} /></Button><Button asChild size="sm"><Link to="/auth">{t.save}</Link></Button></div>
+        <div className="flex items-center gap-1">{(["en", "pt", "es"] as Lang[]).map((l) => <Button key={l} variant="ghost" size="sm" type="button" onClick={() => chooseLang(l)} aria-label={l.toUpperCase()} aria-pressed={lang === l} className={`px-1.5 text-lg ${lang === l ? "bg-secondary ring-1 ring-gold" : "opacity-60 hover:opacity-100"}`}>{l === "en" ? "🇺🇸" : l === "pt" ? "🇧🇷" : "🇪🇸"}</Button>)}<Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={18} /></Button><Button asChild size="sm" variant="outline" className="ms-2"><Link to="/auth" search={{ mode: "in" }}>{lang === "pt" ? "Entrar" : lang === "es" ? "Entrar" : "Sign in"}</Link></Button></div>
       </header>
       <div className="rounded-lg border border-gold/40 bg-card p-4"><p className="flex items-center gap-2 text-xs text-gold"><Sparkles size={14} />{t.pill}</p><p className="mt-2 text-sm">{dailyPill(lang)}</p></div>
       <div className="flex-1 space-y-4 py-6">
@@ -110,12 +112,12 @@ export function FirstContact() {
         )}
         {msgs.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto max-w-[85%] rounded-lg bg-secondary px-4 py-3 text-sm" : "max-w-[90%] text-sm leading-7"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
         {busy && <div className="flex gap-1 text-gold" aria-label="…"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
-        {locked && <section className="rounded-xl border border-amber-400/70 bg-amber-400/10 p-4 shadow-sm" role="status" aria-live="polite">
+        {locked && <section className="rounded-lg border border-gold/40 bg-card p-4" role="status" aria-live="polite">
           {quotaUnavailable ? <>
-            <p className="text-sm font-medium text-amber-600 dark:text-amber-300">{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. El chat se pausó para proteger tu límite. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Chat is paused to protect your limit. Please try again shortly."}</p>
+            <p className="text-sm font-medium text-gold">{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. El chat se pausó para proteger tu límite. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Chat is paused to protect your limit. Please try again shortly."}</p>
             <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => window.location.reload()}>{lang === "pt" ? "Tentar novamente" : lang === "es" ? "Reintentar" : "Try again"}</Button>
           </> : <>
-            <p className="text-sm font-medium text-amber-600 dark:text-amber-300">{LOCK_CARD[lang].message}</p>
+            <p className="text-sm font-medium text-gold">{LOCK_CARD[lang].message}</p>
             <Button asChild className="mt-3 w-full"><Link to="/auth">{LOCK_CARD[lang].button}</Link></Button>
             <p className="mt-2 text-center text-xs text-muted-foreground">{LOCK_CARD[lang].tomorrow}</p>
           </>}

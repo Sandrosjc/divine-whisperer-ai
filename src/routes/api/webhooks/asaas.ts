@@ -26,8 +26,8 @@ export const Route = createFileRoute("/api/webhooks/asaas")({
         if (!secret || !received || !safeEqual(secret, received)) return json(401, { error: "unauthorized" });
 
         const payload = await request.json().catch(() => null) as Record<string, any> | null;
-        const eventId = typeof payload?.id === "string" ? payload.id : "";
-        const eventType = typeof payload?.event === "string" ? payload.event : "";
+        const eventId = typeof payload?.["id"] === "string" ? payload["id"] : "";
+        const eventType = typeof payload?.["event"] === "string" ? payload["event"] : "";
         if (!eventId || !eventType || !payload) return json(400, { error: "invalid_event" });
 
         try {

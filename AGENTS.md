@@ -10,6 +10,8 @@
 <!-- LOVABLE:END -->
 
 - Render the public workspace and authenticated dashboard from one shared workspace component; guests must not receive private queries.
+- Public entry resumes only a validated non-anonymous account session; never identify or sign users in by IP. The auth search mode distinguishes returning-user entry from registration.
+- Application schema extensions live in app-database types rather than edits to generated integration types; these contracts do not apply database migrations.
 - Validate onboarding through a shared schema on both client and server; mark the profile complete only after the greeting and profile save succeed.
 - Administrator entry never grants a role; existing roles are checked on the server because hidden URLs and matching emails are not authorization.
 - Display measured account usage only; do not present estimated savings, costs, or unconnected multimedia services as working functionality.

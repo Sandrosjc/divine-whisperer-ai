@@ -1,5 +1,7 @@
 # Roadmap — Chequetto Super AI
 
+- [ ] Make returning-account entry visible, validate saved sessions and soften registration invitation
+
 - [x] Confirm scope choices
 - [x] Brand the assistant as "Chequetto" everywhere
 - [x] Onboarding form + golden celebration + mystical name/personality greeting

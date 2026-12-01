@@ -21,7 +21,7 @@ const SPECIALIZATIONS: Record<string, string> = {
 };
 
 export function planSpecialization(plan: string | null | undefined): string {
-  return SPECIALIZATIONS[plan ?? "trial"] ?? SPECIALIZATIONS.trial;
+  return SPECIALIZATIONS[plan ?? "trial"] ?? SPECIALIZATIONS["trial"] ?? "";
 }
 
 export function formatBRL(value: number): string {

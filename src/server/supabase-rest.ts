@@ -100,14 +100,15 @@ export function upsertRow(table: string, row: Record<string, unknown>, token?: s
 }
 
 /** Valida o access token do usuário e devolve o id (equivale a `auth.getUser`). */
-export async function authUser(token: string): Promise<{ id: string; email?: string | undefined } | null> {
+export async function authUser(token: string): Promise<{ id: string; email?: string | undefined; is_anonymous: boolean } | null> {
   try {
     const body = (await request("/auth/v1/user", { method: "GET" }, token)) as {
       id?: string;
       email?: string;
+      is_anonymous?: boolean;
     } | null;
     if (!body?.id) return null;
-    return { id: body.id, email: body.email };
+    return { id: body.id, email: body.email, is_anonymous: body.is_anonymous === true };
   } catch {
     return null;
   }

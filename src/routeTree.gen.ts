@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdminAccessRouteImport } from './routes/admin-access'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PlansRouteImport } from './routes/plans'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -20,10 +21,10 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSanctumRouteImport } from './routes/_authenticated/sanctum'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing/checkout'
 import { Route as ApiPublicGuestChatRouteImport } from './routes/api/public/guest-chat'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
-import { Route as PlansRouteImport } from './routes/plans'
-import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing/checkout'
+import { Route as ApiPublicVisitsRouteImport } from './routes/api/public/visits'
 import { Route as ApiWebhooksAsaasRouteImport } from './routes/api/webhooks/asaas'
 
 const IndexRoute = IndexRouteImport.update({
@@ -43,6 +44,11 @@ const AdminAccessRoute = AdminAccessRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlansRoute = PlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -80,6 +86,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
+  id: '/api/billing/checkout',
+  path: '/api/billing/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicGuestChatRoute = ApiPublicGuestChatRouteImport.update({
   id: '/api/public/guest-chat',
   path: '/api/public/guest-chat',
@@ -90,14 +101,9 @@ const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   path: '/api/public/health',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlansRoute = PlansRouteImport.update({
-  id: '/plans',
-  path: '/plans',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
-  id: '/api/billing/checkout',
-  path: '/api/billing/checkout',
+const ApiPublicVisitsRoute = ApiPublicVisitsRouteImport.update({
+  id: '/api/public/visits',
+  path: '/api/public/visits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiWebhooksAsaasRoute = ApiWebhooksAsaasRouteImport.update({
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin-access': typeof AdminAccessRoute
   '/auth': typeof AuthRoute
+  '/plans': typeof PlansRoute
   '/reset-password': typeof ResetPasswordRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -117,17 +124,17 @@ export interface FileRoutesByFullPath {
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
-
-  '/plans': typeof PlansRoute
-  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/public/visits': typeof ApiPublicVisitsRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin-access': typeof AdminAccessRoute
   '/auth': typeof AuthRoute
+  '/plans': typeof PlansRoute
   '/reset-password': typeof ResetPasswordRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -135,11 +142,10 @@ export interface FileRoutesByTo {
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
-
-  '/plans': typeof PlansRoute
-  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/public/visits': typeof ApiPublicVisitsRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
 }
 export interface FileRoutesById {
@@ -148,6 +154,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/admin-access': typeof AdminAccessRoute
   '/auth': typeof AuthRoute
+  '/plans': typeof PlansRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -155,11 +162,10 @@ export interface FileRoutesById {
   '/_authenticated/sanctum': typeof AuthenticatedSanctumRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
-
-  '/plans': typeof PlansRoute
-  '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/public/visits': typeof ApiPublicVisitsRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
 }
 export interface FileRouteTypes {
@@ -168,6 +174,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin-access'
     | '/auth'
+    | '/plans'
     | '/reset-password'
     | '/chat'
     | '/dashboard'
@@ -175,16 +182,17 @@ export interface FileRouteTypes {
     | '/sanctum'
     | '/settings'
     | '/api/chat'
+    | '/api/billing/checkout'
     | '/api/public/guest-chat'
     | '/api/public/health'
-    | '/plans'
-    | '/api/billing/checkout'
+    | '/api/public/visits'
     | '/api/webhooks/asaas'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin-access'
     | '/auth'
+    | '/plans'
     | '/reset-password'
     | '/chat'
     | '/dashboard'
@@ -192,10 +200,10 @@ export interface FileRouteTypes {
     | '/sanctum'
     | '/settings'
     | '/api/chat'
+    | '/api/billing/checkout'
     | '/api/public/guest-chat'
     | '/api/public/health'
-    | '/plans'
-    | '/api/billing/checkout'
+    | '/api/public/visits'
     | '/api/webhooks/asaas'
   id:
     | '__root__'
@@ -203,6 +211,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/admin-access'
     | '/auth'
+    | '/plans'
     | '/reset-password'
     | '/_authenticated/chat'
     | '/_authenticated/dashboard'
@@ -210,10 +219,10 @@ export interface FileRouteTypes {
     | '/_authenticated/sanctum'
     | '/_authenticated/settings'
     | '/api/chat'
+    | '/api/billing/checkout'
     | '/api/public/guest-chat'
     | '/api/public/health'
-    | '/plans'
-    | '/api/billing/checkout'
+    | '/api/public/visits'
     | '/api/webhooks/asaas'
   fileRoutesById: FileRoutesById
 }
@@ -222,12 +231,13 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdminAccessRoute: typeof AdminAccessRoute
   AuthRoute: typeof AuthRoute
+  PlansRoute: typeof PlansRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
   ApiPublicGuestChatRoute: typeof ApiPublicGuestChatRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
-  PlansRoute: typeof PlansRoute
-  ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
+  ApiPublicVisitsRoute: typeof ApiPublicVisitsRoute
   ApiWebhooksAsaasRoute: typeof ApiWebhooksAsaasRoute
 }
 
@@ -259,6 +269,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plans': {
+      id: '/plans'
+      path: '/plans'
+      fullPath: '/plans'
+      preLoaderRoute: typeof PlansRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -310,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/checkout': {
+      id: '/api/billing/checkout'
+      path: '/api/billing/checkout'
+      fullPath: '/api/billing/checkout'
+      preLoaderRoute: typeof ApiBillingCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/guest-chat': {
       id: '/api/public/guest-chat'
       path: '/api/public/guest-chat'
@@ -324,18 +348,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/plans': {
-      id: '/plans'
-      path: '/plans'
-      fullPath: '/plans'
-      preLoaderRoute: typeof PlansRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/billing/checkout': {
-      id: '/api/billing/checkout'
-      path: '/api/billing/checkout'
-      fullPath: '/api/billing/checkout'
-      preLoaderRoute: typeof ApiBillingCheckoutRouteImport
+    '/api/public/visits': {
+      id: '/api/public/visits'
+      path: '/api/public/visits'
+      fullPath: '/api/public/visits'
+      preLoaderRoute: typeof ApiPublicVisitsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/webhooks/asaas': {
@@ -372,12 +389,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdminAccessRoute: AdminAccessRoute,
   AuthRoute: AuthRoute,
+  PlansRoute: PlansRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
   ApiPublicGuestChatRoute: ApiPublicGuestChatRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
-  PlansRoute: PlansRoute,
-  ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
+  ApiPublicVisitsRoute: ApiPublicVisitsRoute,
   ApiWebhooksAsaasRoute: ApiWebhooksAsaasRoute,
 }
 export const routeTree = rootRouteImport

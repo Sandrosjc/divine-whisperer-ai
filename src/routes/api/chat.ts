@@ -5,7 +5,7 @@ import { authUser, insertRow, rpc, selectRows } from "@/server/supabase-rest";
 
 const Body = z.object({ message: z.string().min(1).max(8000), language: z.string().max(20) });
 
-type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+type Profile = Database["public"]["Tables"]["profiles"]["Row"] & { age: number | null };
 
 /** Approved daily caps are enforced by the database RPC. */
 const DAY_LIMIT = 15;

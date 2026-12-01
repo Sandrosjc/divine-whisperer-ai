@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { mode?: "in" } => (search["mode"] === "in" ? { mode: "in" } : {}),
   head: () => ({
     meta: [
       { title: "Sign in — Chequetto" },
@@ -25,10 +26,12 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("up");
+  const search = Route.useSearch();
+  const [mode, setMode] = useState<"in" | "up">(search.mode ?? "up");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => { setMode(search.mode ?? "up"); }, [search.mode]);
 
   useEffect(() => {
     // Preserva o identificador de indicação vindo de um link compartilhado.
@@ -76,17 +79,17 @@ function AuthPage() {
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="email">{t("email")}</Label>
-            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="pw">{t("password")}</Label>
-            <Input id="pw" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input id="pw" type="password" autoComplete={mode === "in" ? "current-password" : "new-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           <Button type="submit" className="w-full" disabled={busy}>{mode === "up" ? t("signUp") : t("signIn")}</Button>
         </form>
-        <button className="mt-4 w-full text-center text-sm text-muted-foreground hover:text-gold" onClick={() => setMode(mode === "up" ? "in" : "up")}>
+        <Button variant="link" className="mt-4 w-full whitespace-normal text-center text-sm text-muted-foreground hover:text-gold" onClick={() => setMode(mode === "up" ? "in" : "up")}>
           {mode === "up" ? t("haveAccount") : t("noAccount")}
-        </button>
+        </Button>
       </div>
     </main>
   );

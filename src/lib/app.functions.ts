@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { onboardingSchema } from "@/lib/onboarding-schema";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AppDatabase } from "@/lib/app-database";
 
 export const getMe = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -10,7 +12,7 @@ export const getMe = createServerFn({ method: "GET" })
     const { TRIAL_MESSAGE_LIMIT } = await import("@/lib/ai.server");
     const { data: profile } = await context.supabase.from("profiles").select("*").eq("id", context.userId).single();
     const today = new Date().toISOString().slice(0, 10);
-    const { data: usage } = await supabaseAdmin
+    const { data: usage } = await (supabaseAdmin as SupabaseClient<AppDatabase>)
       .from("user_daily_usage")
       .select("count")
       .eq("user_id", context.userId)
@@ -70,7 +72,8 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       throw new Error("Não foi possível preparar seu perfil. Seus dados continuam preenchidos; tente novamente.");
     }
 
-    const { data: existing, error: existingError } = await context.supabase
+    const appClient = context.supabase as SupabaseClient<AppDatabase>;
+    const { data: existing, error: existingError } = await appClient
       .from("profiles")
       .select("onboarded, full_name, age, welcome_message, plan")
       .eq("id", context.userId)
@@ -107,7 +110,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       console.error("greeting failed, using fallback", e);
     }
 
-    const { error: saveError } = await context.supabase.rpc("complete_user_onboarding", {
+    const { error: saveError } = await appClient.rpc("complete_user_onboarding", {
       _full_name: data.fullName,
       _age: data.age,
       _language: data.language,
@@ -119,7 +122,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       throw new Error("Your profile and conversation could not be saved. Please try again.");
     }
     if (data.referralId && data.referralId !== context.userId) {
-      const { error: referralError } = await context.supabase.rpc("register_referral_pending", { _referrer: data.referralId });
+      const { error: referralError } = await appClient.rpc("register_referral_pending", { _referrer: data.referralId });
       if (referralError) console.warn("Referral registration pending failed", referralError.message);
     }
     return { greeting };

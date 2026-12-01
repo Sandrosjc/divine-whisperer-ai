@@ -46,7 +46,7 @@ function Onboarding() {
       const saved = sessionStorage.getItem("chq-guest-transcript");
       if (saved) {
         const transcript = JSON.parse(saved) as { role?: string; text?: string }[];
-        guestMessages = transcript.slice(-12).flatMap((m) => {
+        guestMessages = transcript.slice(-12).flatMap<{ role: "user" | "assistant"; content: string }>((m) => {
           if (typeof m.text !== "string" || !m.text.trim()) return [];
           if (m.role === "me") return [{ role: "user" as const, content: m.text.slice(0, 6000) }];
           if (m.role === "chq") return [{ role: "assistant" as const, content: m.text.slice(0, 6000) }];
