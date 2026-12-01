@@ -153,11 +153,7 @@ export function FirstContact() {
       <form onSubmit={send} className="sticky bottom-0 bg-background pb-4">
         <div className="flex gap-2 rounded-lg border bg-card p-2"><Input value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="border-0 bg-transparent shadow-none focus-visible:ring-0" /><Button size="icon" type="submit" aria-label="Send" disabled={locked || !draft.trim() || busy}><ArrowUp size={18} /></Button></div>
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          {lang === "pt"
-            ? "Crie sua conta gratuita para salvar e continuar nossas conversas com calma."
-            : lang === "es"
-            ? "Crea tu cuenta gratuita para guardar y continuar nuestras conversaciones con calma."
-            : "Create your free account to save and continue our conversations at your own pace."}
+          Crie sua conta gratuita para salvar e continuar nossas conversas com calma.
         </p>
       </form>
     </main>
