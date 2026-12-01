@@ -108,6 +108,8 @@
   * { border-color: var(--color-border); }
   html { color-scheme: light; }
   html:has(.dark) { color-scheme: dark; }
+  a:not([class]) { color: var(--gold); text-decoration-color: color-mix(in oklch, var(--gold) 55%, transparent); text-underline-offset: 3px; }
+  a:not([class]):hover { color: var(--gold-soft); }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
