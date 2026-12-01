@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Mic, MicOff, Send, Settings, Volume2, VolumeX, LayoutDashboard, Share2 } from "lucide-react";
+import { Mic, MicOff, Send, Settings, Volume2, VolumeX, LayoutDashboard } from "lucide-react";
 import { toast } from "sonner";
 import { getHistory, getMe } from "@/lib/app.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -183,7 +183,18 @@ function Chat() {
         </div>
       </div>
 
-      {limitNotice && <div className="mx-auto max-w-3xl border-t p-4 text-center text-sm">{limitNotice === "paid" ? <p className="mb-2">Você aproveitou bastante o Chequetto hoje! 💛 Atingimos o limite de mensagens do seu plano por hoje. Estamos cuidando de tudo com carinho, aprimorando nossos recursos para oferecer uma experiência cada vez melhor. Sua cota será renovada amanhã. Obrigado por confiar no Chequetto e fazer parte da nossa família! 💛</p> : <><p className="mb-2">Você chegou ao limite gratuito de hoje! 😊 Compartilhe o Chequetto com alguém. Quando uma pessoa nova se cadastrar pelo seu convite e a indicação for validada, você ganha 5 mensagens extras. Amanhã sua cota gratuita renova. 💛</p><Button variant="outline" className="mb-2" onClick={async () => { const url = `${window.location.origin}/auth?ref=${p?.profile?.id ?? ""}`; try { if (navigator.share) await navigator.share({ title: "Conheça o Chequetto", text: "Experimente o Chequetto!", url }); else { await navigator.clipboard.writeText(url); toast.success("Link de convite copiado!"); } } catch (err) { console.error(err); } }}><Share2 className="me-2 h-4 w-4"/>Compartilhar e ganhar 5 mensagens</Button></>}<Button asChild variant="outline"><Link to="/plans">Conhecer os planos</Link></Button></div>}
+      {limitNotice && (
+        <div className="mx-auto max-w-3xl border-t border-gold/30 bg-card/60 p-5 text-center text-sm rounded-lg my-2">
+          <p className="mb-3 text-muted-foreground">
+            {limitNotice === "paid"
+              ? "Você aproveitou bastante o Chequetto hoje! 💛 Atingimos o limite do seu plano por hoje. Estamos cuidando de tudo com carinho para oferecer uma experiência cada vez melhor. Sua cota será renovada amanhã. Obrigado por confiar no Chequetto! 💛"
+              : "Foi um prazer enorme conversar com você hoje! 💛 Para continuar nossa conversa sem pausas e com ainda mais profundidade, conheça nossos planos de membro ou, se preferir, conversamos novamente amanhã."}
+          </p>
+          <Button asChild className="border-gold/50 bg-gold font-medium text-black hover:bg-gold/90">
+            <Link to="/plans">Conhecer nossos planos</Link>
+          </Button>
+        </div>
+      )}
       <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="border-t p-3">
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border bg-card p-2 focus-within:ring-1 focus-within:ring-ring">
           <Textarea
