@@ -609,7 +609,7 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 
 ### Ordem e publicação
 - O Blog deve exibir sempre a publicação mais recente primeiro (ordem cronológica decrescente).
-- A primeira publicação de lançamento será uma matéria biográfica inspiradora sobre Sandro Chequetto, com aproximadamente **1.500 palavras**.
+- A primeira publicação de lançamento é uma matéria biográfica inspiradora sobre Sandro Chequetto, ampliada e revisada nesta etapa, com a meta editorial de aproximadamente **1.500 palavras**.
 - A matéria deve apresentar Sandro como escritor brasileiro, autor de e-books em português, inglês e alemão, e contar sua decisão de estudar programação profundamente depois dos 60 anos e construir a Chequetto AI. Não mencionar cidade de nascimento ou origem regional.
 - Não inventar episódios, datas, dificuldades, resultados, títulos de livros ou detalhes biográficos que não tenham sido confirmados pelo responsável. Não afirmar que os e-books foram originalmente escritos em cada idioma ou traduzidos sem confirmação.
 - Novos artigos devem ser publicados acima dos anteriores; não remover nem substituir a história de Sandro ao adicionar novas publicações.
@@ -637,9 +637,9 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 
 ### Checklist antes de publicar cada artigo
 - [ ] Fatos, nomes, títulos de livros e afirmações biográficas confirmados.
-- [ ] Conteúdo original, útil, revisado e adequado ao público.
+- [x] Conteúdo original, revisado e adequado ao público; artigo ampliado e atualizado com nascimento em 18/02/1964 e idade de 62 anos em 02/12/2026.
 - [ ] SEO on-page e dados estruturados coerentes com o conteúdo visível.
-- [ ] Imagem editorial criada usando a referência oficial quando Sandro aparecer (após recebimento e configuração).
+- [ ] Imagem editorial criada usando a referência oficial quando Sandro aparecer. O arquivo `public/images/sandro-chequetto-ai.webp` ainda não existe no branch; inclusão do arquivo binário pendente.
 - [ ] CTA para conhecer a Chequetto AI.
 - [ ] CTA contextualizado para WhatsApp comercial +55 28 99903-8527.
 - [ ] Caminho para diagnóstico empresarial, estudo de necessidades e proposta personalizada quando pertinente.
