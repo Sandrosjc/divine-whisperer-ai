@@ -826,5 +826,7 @@ O catálogo de imagens oficiais do Blog está centralizado em `src/lib/blog-imag
 - `5d3ce78b5db401c5e6b46555b610577d0b0e78e7` — retomada após onboarding.
 - `67440e9ca1d6a19898a762c284e31e9001b9c0cc` e `aff44d9f0a04396f6bc428f0693eb39413f8a472` — recuperação após confirmação de e-mail.
 - `b57df0223817eec93e72af57f43180056aedc561` — reabertura do formulário para CPF/CNPJ quando necessário.
+- `d8dafbe6a870ac994c8e536d55881d18c73e1f01` — evita consulta de sessão dentro do callback de autenticação.
+- `c8c3cfd35b43a04df7ccc5ef6e7bdce123bf1381` — estabiliza a retomada automática do checkout.
 
 **Verificação:** arquivos conferidos após publicação. Testes automatizados/build e pagamento Sandbox ainda não foram executados nesta sessão; a correção está publicada, mas o fluxo precisa ser validado no site antes de ativar cobrança real.
