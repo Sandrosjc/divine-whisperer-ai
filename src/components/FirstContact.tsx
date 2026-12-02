@@ -235,7 +235,11 @@ export function FirstContact() {
                 <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{lang === "pt" ? "Olá! Como posso ajudar você hoje?" : lang === "es" ? "¡Hola! ¿Cómo puedo ayudarte hoy?" : "Hello! How can I help you today?"}</p>
                 <Link to="/auth" search={{ mode: "in" }} className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs text-gold transition hover:bg-gold/10"><LogIn size={14} /> Já tem uma conta? Entrar</Link>
                 <div className="mt-8 flex flex-wrap justify-center gap-2">
-                  {["Criar uma ideia", "Aprender algo novo", "Organizar minha rotina"].map((label, i) => <button key={label} type="button" onClick={() => startSpecialty(["Quero desenvolver uma ideia.", "Quero aprender algo novo.", "Quero organizar minha rotina."][i])} className="rounded-full border border-border bg-card px-3 py-2 text-xs text-muted-foreground transition hover:border-gold/50 hover:text-foreground">{label}</button>)}
+                  {[
+                    { label: "Criar uma ideia", prompt: "Quero desenvolver uma ideia." },
+                    { label: "Aprender algo novo", prompt: "Quero aprender algo novo." },
+                    { label: "Organizar minha rotina", prompt: "Quero organizar minha rotina." },
+                  ].map(({ label, prompt }) => <button key={label} type="button" onClick={() => startSpecialty(prompt)} className="rounded-full border border-border bg-card px-3 py-2 text-xs text-muted-foreground transition hover:border-gold/50 hover:text-foreground">{label}</button>)}
                 </div>
               </div>
             )}
