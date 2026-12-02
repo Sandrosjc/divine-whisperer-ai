@@ -590,3 +590,46 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 - Blog, sitemap, FirstContact, chat, autenticação, cotas e planos não foram alterados nesta correção.
 - Commit: `dcb92de4252e1e7a78d3f026010cd29e6a0bab89`.
 - Build, TypeScript e conferência visual no navegador ainda precisam ser executados; não declarar validação completa antes desses testes.
+
+## Diretriz editorial e funil de conversão do Blog Chequetto — 02/12/2026
+
+### Ordem e publicação
+- O Blog deve exibir sempre a publicação mais recente primeiro (ordem cronológica decrescente).
+- A primeira publicação de lançamento será uma matéria biográfica inspiradora sobre Sandro Chequetto, com aproximadamente **1.500 palavras**.
+- A matéria deve apresentar Sandro como escritor brasileiro de Cachoeiro de Itapemirim–ES, autor de e-books em português, inglês e alemão, e contar sua decisão de estudar programação profundamente depois dos 60 anos e construir a Chequetto AI.
+- Não inventar episódios, datas, dificuldades, resultados, títulos de livros ou detalhes biográficos que não tenham sido confirmados pelo responsável. Não afirmar que os e-books foram originalmente escritos em cada idioma ou traduzidos sem confirmação.
+- Novos artigos devem ser publicados acima dos anteriores; não remover nem substituir a história de Sandro ao adicionar novas publicações.
+
+### Imagem oficial de referência
+- O responsável informou que enviará uma imagem para ser a referência visual oficial dos artigos em que Sandro aparecer.
+- **Pendente:** receber a imagem, inspecioná-la e, após confirmação de que representa Sandro, salvá-la como imagem de referência para geração das futuras artes editoriais.
+- Em toda arte futura que retrate Sandro, preservar sua aparência com base nessa referência; não substituir por rosto genérico nem alterar sua identidade. A referência visual não autoriza inferir ou acrescentar características não visíveis.
+- Até a imagem ser recebida e salva, não alegar que a referência já está configurada.
+
+### Tom e qualidade editorial
+- Todos os artigos devem ter linguagem acolhedora, inspiradora, humana e profissional, com emoção genuína e narrativa envolvente, sem exageros, falsas promessas ou tom apelativo.
+- Cada publicação deve entregar informação útil e conteúdo original, com título atraente, introdução forte, subtítulos claros, conclusão e SEO adequado (intenção de busca, palavra-chave principal e termos relacionados, title, meta description, URL/canonical e dados estruturados apropriados).
+- O conteúdo deve respeitar fatos verificáveis e distinguir claramente visão, objetivo, recurso disponível e funcionalidade já implementada.
+
+### Funil de conversão em todos os artigos
+- Cada artigo deve conduzir naturalmente o leitor, sem pressão, para conhecer e experimentar a Chequetto AI.
+- Incluir chamadas claras e profissionais para: conhecer a plataforma; conversar pelo WhatsApp sobre uma solução para sua empresa; solicitar um diagnóstico/estudo de necessidades; conhecer e personalizar planos; e conversar sobre contratação/assinatura.
+- WhatsApp comercial confirmado: **+55 28 99903-8527**. Link oficial: https://wa.me/5528999038527. Usar mensagens pré-preenchidas contextualizadas ao artigo e ao interesse do leitor, sem inventar links de agenda.
+- Para empresas, apresentar um caminho de diagnóstico: entender o negócio e seus processos, estudar necessidades, propor escopo e integrações possíveis, apresentar proposta personalizada e só então avançar para contratação.
+- Para planos personalizados, deixar claro que a configuração está sujeita a avaliação de necessidades, viabilidade, escopo e orçamento; não prometer preço, prazo, integração ou resultado antes da análise.
+- Oferecer conversa para agendamento de reunião pelo WhatsApp enquanto o responsável não fornecer um link próprio de agenda online. Quando um link de agenda for fornecido e validado, poderá ser incluído como opção adicional.
+- Manter os CTAs consistentes e visualmente destacados, mas sem obstruir leitura, navegação, chat, autenticação ou checkout. Não transformar todo artigo em propaganda: primeiro entregar valor; depois convidar à conversa.
+- Medir conversões apenas quando houver instrumentação real e consentimento/controles aplicáveis; não afirmar que um CTA, integração ou agendamento está funcionando sem teste.
+
+### Checklist antes de publicar cada artigo
+- [ ] Fatos, nomes, títulos de livros e afirmações biográficas confirmados.
+- [ ] Conteúdo original, útil, revisado e adequado ao público.
+- [ ] SEO on-page e dados estruturados coerentes com o conteúdo visível.
+- [ ] Imagem editorial criada usando a referência oficial quando Sandro aparecer (após recebimento e configuração).
+- [ ] CTA para conhecer a Chequetto AI.
+- [ ] CTA contextualizado para WhatsApp comercial +55 28 99903-8527.
+- [ ] Caminho para diagnóstico empresarial, estudo de necessidades e proposta personalizada quando pertinente.
+- [ ] Convite para conhecer/personalizar planos e conversar sobre assinatura.
+- [ ] Ordem cronológica do Blog conferida: publicação mais recente em primeiro lugar.
+- [ ] Links, acessibilidade, visual desktop/mobile e funcionamento dos CTAs verificados.
+- [ ] Registrar no README o que foi realmente publicado e os testes realizados.
