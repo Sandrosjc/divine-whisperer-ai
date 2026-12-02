@@ -580,11 +580,25 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 **Arquivos desta etapa:** `src/routes/faq.tsx`, `src/routes/blog.tsx`, `public/sitemap.xml`, `src/components/FirstContact.tsx`.
 
 
+### Publicação da história do fundador no Blog — 02/12/2026
+
+- [x] O Blog `/blog` passa a iniciar com uma única publicação de estreia: a história de Sandro Chequetto e a criação da Chequetto AI; futuras publicações deverão entrar acima das anteriores.
+- [x] Removidas as quatro matérias antigas da abertura do Blog, conforme a decisão de começar com uma única postagem.
+- [x] Removida qualquer referência à cidade de nascimento/origem regional de Sandro, conforme orientação expressa do responsável.
+- [x] Incluídos metadados SEO, canonical, Open Graph, keywords e dados estruturados `BlogPosting`.
+- [x] Incluídas chamadas para o site, página `/plans`, WhatsApp geral e WhatsApp para diagnóstico empresarial e personalização; reuniões são combinadas pelo WhatsApp, sem inventar link de agenda.
+- [x] Incluídos compartilhamentos para WhatsApp e LinkedIn.
+- [ ] Inserir a imagem oficial de Sandro no artigo e nos metadados sociais após confirmar o arquivo no repositório; ainda não há caminho de imagem confirmado no GitHub.
+- [ ] Executar TypeScript, lint, build e validar a página no navegador; ainda pendentes.
+- [ ] Confirmar deploy no Render e indexação do artigo pelo Google; não verificados nesta etapa.
+
+**Arquivo alterado:** `src/routes/blog.tsx`. Commit: `8133fb754e45498ac3ab057aa07c4b9c282a4640`. A alteração está no GitHub; isso não comprova que o deploy do Render já terminou.
+
 ### Refinamento da Central de Ajuda / FAQ — 02/12/2026
 
 - Atualizado `src/routes/faq.tsx` para seguir a identidade visual clara do Blog: fundo/superfícies do tema, marfim, dourado, cartões com bordas suaves e cabeçalho decorativo.
 - Reescritas as cinco respostas com linguagem mais acolhedora, inspiradora e explicativa.
-- A apresentação da origem do produto agora identifica Sandro Chequetto como brasileiro, escritor de 63 anos, de Cachoeiro de Itapemirim, Espírito Santo, conforme informação confirmada pelo responsável.
+- A apresentação do fundador deve identificar Sandro Chequetto como escritor brasileiro, sem mencionar cidade de nascimento ou origem regional, conforme orientação posterior do responsável.
 - O JSON-LD `FAQPage` continua sendo gerado a partir das mesmas perguntas e respostas exibidas na página, mantendo consistência entre conteúdo visível e schema.
 - Mantidos os metadados principais, canonical, rota, links para planos e retorno ao chat.
 - Blog, sitemap, FirstContact, chat, autenticação, cotas e planos não foram alterados nesta correção.
@@ -596,7 +610,7 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 ### Ordem e publicação
 - O Blog deve exibir sempre a publicação mais recente primeiro (ordem cronológica decrescente).
 - A primeira publicação de lançamento será uma matéria biográfica inspiradora sobre Sandro Chequetto, com aproximadamente **1.500 palavras**.
-- A matéria deve apresentar Sandro como escritor brasileiro de Cachoeiro de Itapemirim–ES, autor de e-books em português, inglês e alemão, e contar sua decisão de estudar programação profundamente depois dos 60 anos e construir a Chequetto AI.
+- A matéria deve apresentar Sandro como escritor brasileiro, autor de e-books em português, inglês e alemão, e contar sua decisão de estudar programação profundamente depois dos 60 anos e construir a Chequetto AI. Não mencionar cidade de nascimento ou origem regional.
 - Não inventar episódios, datas, dificuldades, resultados, títulos de livros ou detalhes biográficos que não tenham sido confirmados pelo responsável. Não afirmar que os e-books foram originalmente escritos em cada idioma ou traduzidos sem confirmação.
 - Novos artigos devem ser publicados acima dos anteriores; não remover nem substituir a história de Sandro ao adicionar novas publicações.
 
