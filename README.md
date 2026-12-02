@@ -909,3 +909,10 @@ Em `src/routes/plans.tsx`:
 
 **Commit:** `566b76a517a91c99b79e1fdd9cddd9fcfdb05e2a`.
 
+### Ajuste técnico complementar — tipagem do salvamento administrativo do perfil (02/12/2026)
+
+- [x] O fallback de gravação do onboarding usa explicitamente `SupabaseClient<AppDatabase>`, cujo tipo inclui a coluna `profiles.age` usada pela validação do checkout.
+- [x] Isso evita incompatibilidade de TypeScript entre o tipo gerado do Supabase e o schema estendido da aplicação.
+- [ ] Build/deploy e teste ponta a ponta continuam pendentes; o Render ainda precisa aceitar a publicação.
+- **Commit:** `114f2ef369c6bcb1e90710c2b4baad1ffab58423`.
+
