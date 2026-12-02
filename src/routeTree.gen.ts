@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdminAccessRouteImport } from './routes/admin-access'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PlansRouteImport } from './routes/plans'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
@@ -21,6 +23,13 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSanctumRouteImport } from './routes/_authenticated/sanctum'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as PlanosCasaInteligenteRouteImport } from './routes/planos/casa-inteligente'
+import { Route as PlanosEmpresaRouteImport } from './routes/planos/empresa'
+import { Route as PlanosEstudanteRouteImport } from './routes/planos/estudante'
+import { Route as PlanosFamiliaRouteImport } from './routes/planos/familia'
+import { Route as PlanosGratisRouteImport } from './routes/planos/gratis'
+import { Route as PlanosProfissoesRouteImport } from './routes/planos/profissoes'
+import { Route as PlanosSocialRouteImport } from './routes/planos/social'
 import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing/checkout'
 import { Route as ApiPublicGuestChatRouteImport } from './routes/api/public/guest-chat'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
@@ -44,6 +53,16 @@ const AdminAccessRoute = AdminAccessRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlansRoute = PlansRouteImport.update({
@@ -86,6 +105,41 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlanosCasaInteligenteRoute = PlanosCasaInteligenteRouteImport.update({
+  id: '/planos/casa-inteligente',
+  path: '/planos/casa-inteligente',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosEmpresaRoute = PlanosEmpresaRouteImport.update({
+  id: '/planos/empresa',
+  path: '/planos/empresa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosEstudanteRoute = PlanosEstudanteRouteImport.update({
+  id: '/planos/estudante',
+  path: '/planos/estudante',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosFamiliaRoute = PlanosFamiliaRouteImport.update({
+  id: '/planos/familia',
+  path: '/planos/familia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosGratisRoute = PlanosGratisRouteImport.update({
+  id: '/planos/gratis',
+  path: '/planos/gratis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosProfissoesRoute = PlanosProfissoesRouteImport.update({
+  id: '/planos/profissoes',
+  path: '/planos/profissoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosSocialRoute = PlanosSocialRouteImport.update({
+  id: '/planos/social',
+  path: '/planos/social',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
   id: '/api/billing/checkout',
   path: '/api/billing/checkout',
@@ -116,6 +170,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin-access': typeof AdminAccessRoute
   '/auth': typeof AuthRoute
+  '/blog': typeof BlogRoute
+  '/faq': typeof FaqRoute
   '/plans': typeof PlansRoute
   '/reset-password': typeof ResetPasswordRoute
   '/chat': typeof AuthenticatedChatRoute
@@ -124,6 +180,13 @@ export interface FileRoutesByFullPath {
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
+  '/planos/empresa': typeof PlanosEmpresaRoute
+  '/planos/estudante': typeof PlanosEstudanteRoute
+  '/planos/familia': typeof PlanosFamiliaRoute
+  '/planos/gratis': typeof PlanosGratisRoute
+  '/planos/profissoes': typeof PlanosProfissoesRoute
+  '/planos/social': typeof PlanosSocialRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -134,6 +197,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin-access': typeof AdminAccessRoute
   '/auth': typeof AuthRoute
+  '/blog': typeof BlogRoute
+  '/faq': typeof FaqRoute
   '/plans': typeof PlansRoute
   '/reset-password': typeof ResetPasswordRoute
   '/chat': typeof AuthenticatedChatRoute
@@ -142,6 +207,13 @@ export interface FileRoutesByTo {
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
+  '/planos/empresa': typeof PlanosEmpresaRoute
+  '/planos/estudante': typeof PlanosEstudanteRoute
+  '/planos/familia': typeof PlanosFamiliaRoute
+  '/planos/gratis': typeof PlanosGratisRoute
+  '/planos/profissoes': typeof PlanosProfissoesRoute
+  '/planos/social': typeof PlanosSocialRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -154,6 +226,8 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/admin-access': typeof AdminAccessRoute
   '/auth': typeof AuthRoute
+  '/blog': typeof BlogRoute
+  '/faq': typeof FaqRoute
   '/plans': typeof PlansRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
@@ -162,6 +236,13 @@ export interface FileRoutesById {
   '/_authenticated/sanctum': typeof AuthenticatedSanctumRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
+  '/planos/empresa': typeof PlanosEmpresaRoute
+  '/planos/estudante': typeof PlanosEstudanteRoute
+  '/planos/familia': typeof PlanosFamiliaRoute
+  '/planos/gratis': typeof PlanosGratisRoute
+  '/planos/profissoes': typeof PlanosProfissoesRoute
+  '/planos/social': typeof PlanosSocialRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -174,6 +255,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin-access'
     | '/auth'
+    | '/blog'
+    | '/faq'
     | '/plans'
     | '/reset-password'
     | '/chat'
@@ -182,6 +265,13 @@ export interface FileRouteTypes {
     | '/sanctum'
     | '/settings'
     | '/api/chat'
+    | '/planos/casa-inteligente'
+    | '/planos/empresa'
+    | '/planos/estudante'
+    | '/planos/familia'
+    | '/planos/gratis'
+    | '/planos/profissoes'
+    | '/planos/social'
     | '/api/billing/checkout'
     | '/api/public/guest-chat'
     | '/api/public/health'
@@ -192,6 +282,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin-access'
     | '/auth'
+    | '/blog'
+    | '/faq'
     | '/plans'
     | '/reset-password'
     | '/chat'
@@ -200,6 +292,13 @@ export interface FileRouteTypes {
     | '/sanctum'
     | '/settings'
     | '/api/chat'
+    | '/planos/casa-inteligente'
+    | '/planos/empresa'
+    | '/planos/estudante'
+    | '/planos/familia'
+    | '/planos/gratis'
+    | '/planos/profissoes'
+    | '/planos/social'
     | '/api/billing/checkout'
     | '/api/public/guest-chat'
     | '/api/public/health'
@@ -211,6 +310,8 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/admin-access'
     | '/auth'
+    | '/blog'
+    | '/faq'
     | '/plans'
     | '/reset-password'
     | '/_authenticated/chat'
@@ -219,6 +320,13 @@ export interface FileRouteTypes {
     | '/_authenticated/sanctum'
     | '/_authenticated/settings'
     | '/api/chat'
+    | '/planos/casa-inteligente'
+    | '/planos/empresa'
+    | '/planos/estudante'
+    | '/planos/familia'
+    | '/planos/gratis'
+    | '/planos/profissoes'
+    | '/planos/social'
     | '/api/billing/checkout'
     | '/api/public/guest-chat'
     | '/api/public/health'
@@ -231,9 +339,18 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdminAccessRoute: typeof AdminAccessRoute
   AuthRoute: typeof AuthRoute
+  BlogRoute: typeof BlogRoute
+  FaqRoute: typeof FaqRoute
   PlansRoute: typeof PlansRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  PlanosCasaInteligenteRoute: typeof PlanosCasaInteligenteRoute
+  PlanosEmpresaRoute: typeof PlanosEmpresaRoute
+  PlanosEstudanteRoute: typeof PlanosEstudanteRoute
+  PlanosFamiliaRoute: typeof PlanosFamiliaRoute
+  PlanosGratisRoute: typeof PlanosGratisRoute
+  PlanosProfissoesRoute: typeof PlanosProfissoesRoute
+  PlanosSocialRoute: typeof PlanosSocialRoute
   ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
   ApiPublicGuestChatRoute: typeof ApiPublicGuestChatRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
@@ -269,6 +386,20 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plans': {
@@ -325,6 +456,55 @@ declare module '@tanstack/react-router' {
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos/casa-inteligente': {
+      id: '/planos/casa-inteligente'
+      path: '/planos/casa-inteligente'
+      fullPath: '/planos/casa-inteligente'
+      preLoaderRoute: typeof PlanosCasaInteligenteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos/empresa': {
+      id: '/planos/empresa'
+      path: '/planos/empresa'
+      fullPath: '/planos/empresa'
+      preLoaderRoute: typeof PlanosEmpresaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos/estudante': {
+      id: '/planos/estudante'
+      path: '/planos/estudante'
+      fullPath: '/planos/estudante'
+      preLoaderRoute: typeof PlanosEstudanteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos/familia': {
+      id: '/planos/familia'
+      path: '/planos/familia'
+      fullPath: '/planos/familia'
+      preLoaderRoute: typeof PlanosFamiliaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos/gratis': {
+      id: '/planos/gratis'
+      path: '/planos/gratis'
+      fullPath: '/planos/gratis'
+      preLoaderRoute: typeof PlanosGratisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos/profissoes': {
+      id: '/planos/profissoes'
+      path: '/planos/profissoes'
+      fullPath: '/planos/profissoes'
+      preLoaderRoute: typeof PlanosProfissoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos/social': {
+      id: '/planos/social'
+      path: '/planos/social'
+      fullPath: '/planos/social'
+      preLoaderRoute: typeof PlanosSocialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/billing/checkout': {
@@ -389,9 +569,18 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdminAccessRoute: AdminAccessRoute,
   AuthRoute: AuthRoute,
+  BlogRoute: BlogRoute,
+  FaqRoute: FaqRoute,
   PlansRoute: PlansRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  PlanosCasaInteligenteRoute: PlanosCasaInteligenteRoute,
+  PlanosEmpresaRoute: PlanosEmpresaRoute,
+  PlanosEstudanteRoute: PlanosEstudanteRoute,
+  PlanosFamiliaRoute: PlanosFamiliaRoute,
+  PlanosGratisRoute: PlanosGratisRoute,
+  PlanosProfissoesRoute: PlanosProfissoesRoute,
+  PlanosSocialRoute: PlanosSocialRoute,
   ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
   ApiPublicGuestChatRoute: ApiPublicGuestChatRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
