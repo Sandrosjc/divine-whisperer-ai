@@ -881,3 +881,19 @@ Em `src/routes/plans.tsx`:
 - [ ] Testar no site publicado o fluxo de conta nova via Google, perfil já existente e retomada do Pix no Asaas. Build e teste de produção ainda não executados nesta alteração.
 
 **Arquivo alterado:** `src/routes/_authenticated/onboarding.tsx`. Commit: `e31c28621c1e260d76b788fdc46b959788010952`.
+
+
+### Correção do destino do botão “Continuar para o pagamento” — 02/12/2026
+
+**Correção da rota efetiva, não apenas do texto ou do formulário:**
+
+- [x] Arquivo correto: `src/routes/_authenticated/onboarding.tsx`.
+- [x] O botão da tela de boas-vindas após o cadastro não retorna mais a pessoa para `/plans` para tentar retomar o fluxo por outra tela.
+- [x] Com contratação pendente, o botão recupera a sessão e os dados guardados do plano/ciclo/meio de pagamento e chama diretamente `POST /api/billing/checkout`.
+- [x] Recebida a URL `checkoutUrl` ou `paymentUrl`, redireciona imediatamente para o endereço hospedado pelo Asaas.
+- [x] A contratação pendente só é apagada depois que o servidor devolve uma URL válida de pagamento.
+- [x] Se faltar CPF/CNPJ para Pix ou boleto, retorna à página do plano para completar somente esse dado.
+- [x] Se o servidor ainda responder `onboarding_required`, exibe erro sem mandar a pessoa novamente para o início do cadastro nem criar um ciclo de telas.
+- [ ] Build, deploy Render e teste real no Asaas Sandbox ainda pendentes.
+
+**Commits:** `0b6b1a1` (rota direta para checkout) e `ad780a0` (correção de normalização do CPF/CNPJ).
