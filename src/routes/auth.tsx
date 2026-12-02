@@ -67,13 +67,22 @@ function AuthPage() {
       }
 
       if (pending?.plan && pending.planId && ["monthly", "quarterly", "annual"].includes(pending.billingPeriod ?? "")) {
-        const { data: profile } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from("profiles")
-          .select("onboarded")
+          .select("onboarded,full_name,age")
           .eq("id", session.user.id)
           .maybeSingle();
+        if (profileError) {
+          console.error("[checkout] could not verify profile after authentication", profileError.message);
+          // Do not send a possibly complete customer through onboarding because of
+          // a temporary profile-read error. Let the authenticated dashboard load it.
+          redirecting.current = true;
+          navigate({ to: "/dashboard", replace: true });
+          return;
+        }
+        const profileComplete = !!profile?.onboarded && !!profile.full_name?.trim() && profile.age !== null && profile.age !== undefined;
         redirecting.current = true;
-        if (profile?.onboarded) {
+        if (profileComplete) {
           const params = new URLSearchParams({
             detail: pending.planId,
             resumeCheckout: "1",
