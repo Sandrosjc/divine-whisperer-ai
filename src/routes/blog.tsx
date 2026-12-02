@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUpRight, BookOpen, ChevronDown, MessageCircle, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, ChevronDown, Facebook, Instagram, Linkedin, Mail, MessageCircle } from "lucide-react";
 
 const ARTICLE = {
   title: "Sandro Chequetto: aos 62 anos, escritor brasileiro criou a Chequetto AI",
@@ -117,9 +117,13 @@ function BlogPage() {
             <a href={WHATSAPP_BUSINESS} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#187b45] px-5 py-3 text-sm font-bold text-white hover:opacity-90"><MessageCircle size={16} /> Personalizar para minha empresa</a>
             <p className="text-xs leading-5 text-muted-foreground sm:col-span-2">WhatsApp direto de Sandro Chequetto: +55 28 99903-8527. Solicitações personalizadas passam por avaliação de necessidades, viabilidade, escopo e orçamento. Reuniões podem ser combinadas pelo WhatsApp.</p>
           </div>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <a href={`https://wa.me/?text=${encodeURIComponent(ARTICLE.title + " — https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-4 py-2 text-xs font-semibold text-gold hover:bg-gold/10"><Share2 size={14} /> Compartilhar no WhatsApp</a>
-            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent("https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-semibold hover:border-gold/50">Compartilhar no LinkedIn</a>
+          <div aria-label="Compartilhar artigo" className="mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-border pt-4">
+            <span className="mr-1 shrink-0 text-xs font-semibold text-muted-foreground">Compartilhar:</span>
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" aria-label="Compartilhar no Facebook" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-gold/50"><Facebook size={15} /> Facebook</a>
+            <button type="button" onClick={() => { window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer"); void navigator.clipboard?.writeText("https://www.chequetto.online/blog"); }} aria-label="Copiar link e abrir Instagram" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-gold/50"><Instagram size={15} /> Instagram</button>
+            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent("https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" aria-label="Compartilhar no LinkedIn" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-gold/50"><Linkedin size={15} /> LinkedIn</a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(ARTICLE.title + " — https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" aria-label="Compartilhar no WhatsApp" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-gold/50"><MessageCircle size={15} /> WhatsApp</a>
+            <a href={`mailto:?subject=${encodeURIComponent(ARTICLE.title)}&body=${encodeURIComponent("Leia este artigo da Chequetto AI: https://www.chequetto.online/blog")}`} aria-label="Compartilhar por e-mail" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-gold/50"><Mail size={15} /> E-mail</a>
           </div>
         </article>
         <div className="mt-9 flex flex-wrap gap-3"><Link to="/faq" className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold transition hover:border-gold/50 hover:text-gold">FAQ / Dúvidas</Link></div>
