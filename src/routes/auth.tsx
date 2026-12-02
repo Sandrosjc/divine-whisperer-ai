@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
@@ -33,13 +33,53 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   useEffect(() => { setMode(search.mode ?? "up"); }, [search.mode]);
 
+  const redirecting = useRef(false);
   useEffect(() => {
     // Preserva o identificador de indicação vindo de um link compartilhado.
     const referral = new URLSearchParams(window.location.search).get("ref");
     if (referral && /^[0-9a-f-]{36}$/i.test(referral)) sessionStorage.setItem("chq-referral", referral);
-    supabase.auth.getSession().then(({ data }) => data.session && navigate({ to: "/dashboard" }));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (s) navigate({ to: "/dashboard" });
+
+    async function continueAfterAuth() {
+      if (redirecting.current) return;
+      const { data } = await supabase.auth.getSession();
+      const session = data.session;
+      if (!session) return;
+
+      let pending: { plan?: string; planId?: string; billingPeriod?: string } | null = null;
+      try {
+        const raw = sessionStorage.getItem("chq-pending-checkout");
+        if (raw) pending = JSON.parse(raw);
+      } catch {
+        sessionStorage.removeItem("chq-pending-checkout");
+      }
+
+      if (pending?.plan && pending.planId && ["monthly", "quarterly", "annual"].includes(pending.billingPeriod ?? "")) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("onboarded")
+          .eq("id", session.user.id)
+          .maybeSingle();
+        redirecting.current = true;
+        if (profile?.onboarded) {
+          const params = new URLSearchParams({
+            detail: pending.planId,
+            resumeCheckout: "1",
+            billingPeriod: pending.billingPeriod!,
+          });
+          window.location.replace(`/plans?${params.toString()}`);
+        } else {
+          navigate({ to: "/dashboard", replace: true });
+        }
+        return;
+      }
+
+      redirecting.current = true;
+      navigate({ to: "/dashboard", replace: true });
+    }
+
+    void continueAfterAuth();
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (session) void continueAfterAuth();
     });
     return () => data.subscription.unsubscribe();
   }, [navigate]);
@@ -62,7 +102,7 @@ function AuthPage() {
   async function google() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + "/auth" },
+      options: { redirectTo: window.location.origin + window.location.pathname + window.location.search },
     });
     if (error) toast.error(error.message);
   }
