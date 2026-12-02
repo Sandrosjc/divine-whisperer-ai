@@ -93,7 +93,7 @@ Objetivos centrais:
 | Profissões | R$ 79,90 | R$ 203,75 | R$ 575,28 | 15% | 40% |
 | Empresa | R$ 299,90 | R$ 674,78 | R$ 1.799,40 | 25% | 50% |
 
-Os valores trimestrais e anuais são totais cobrados por ciclo, não parcelas mensais. A cobrança recorrente renova a cada 3 ou 12 meses, conforme a opção escolhida. Os descontos são calculados sobre o equivalente de 3 ou 12 mensalidades. O checkout atual usa cartão de crédito; outras formas de pagamento ficam fora desta etapa até implementação e testes específicos.
+Os valores trimestrais e anuais são totais cobrados por ciclo, não parcelas mensais. A cobrança recorrente renova a cada 3 ou 12 meses, conforme a opção escolhida. Os descontos são calculados sobre o equivalente de 3 ou 12 mensalidades. O checkout oferece cartão de crédito, Pix e boleto; a homologação de cada combinação permanece obrigatória antes da ativação em produção.
 
 Os oito planos devem aparecer juntos em uma única tela sem rolagem vertical em desktop, com adaptação responsiva para celular. O plano Família deve ter destaque visual/emocional, sem afirmar que é o mais vendido sem dados reais.
 

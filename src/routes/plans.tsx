@@ -119,7 +119,7 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
 
   async function subscribe() {
     if (busy) return;
-    const document = cpfCnpj.replace(/\\D/g, "");
+    const document = cpfCnpj.replace(/\D/g, "");
     if (paymentMethod !== "CREDIT_CARD" && document.length !== 11 && document.length !== 14) {
       toast.error("Informe um CPF ou CNPJ válido para gerar a cobrança.");
       return;
@@ -183,7 +183,7 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
         </div>
         {paymentMethod !== "CREDIT_CARD" && <div className="mt-4">
           <label htmlFor={`cpf-cnpj-${plan.id}`} className="mb-1 block text-sm font-medium">CPF ou CNPJ do pagador</label>
-          <input id={`cpf-cnpj-${plan.id}`} inputMode="numeric" autoComplete="off" maxLength={18} value={cpfCnpj} onChange={(event) => setCpfCnpj(event.target.value.replace(/[^0-9.\\/-]/g, "").slice(0, 18))} placeholder="Digite somente os números" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-gold focus:ring-1 focus:ring-gold" />
+          <input id={`cpf-cnpj-${plan.id}`} inputMode="numeric" autoComplete="off" maxLength={18} value={cpfCnpj} onChange={(event) => setCpfCnpj(event.target.value.replace(/[^0-9]/g, "").slice(0, 14))} placeholder="CPF com 11 ou CNPJ com 14 dígitos" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-gold focus:ring-1 focus:ring-gold" />
           <p className="mt-1 text-xs text-muted-foreground">Necessário para cadastrar o pagador e emitir a cobrança pelo Asaas.</p>
         </div>}
         <div className="mt-5 flex gap-2">

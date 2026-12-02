@@ -18,13 +18,13 @@ function nextDueDate() {
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
-function digits(value: string) { return value.replace(/\\D/g, ""); }
+function digits(value: string) { return value.replace(/\D/g, ""); }
 
 export const Route = createFileRoute("/api/billing/checkout")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+        const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
         if (!token) return json(401, { error: "unauthorized" });
         const user = await authUser(token);
         if (!user || user.is_anonymous) return json(401, { error: "registered_account_required" });
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
         }
         if (environment !== "sandbox" && environment !== "production") return json(500, { error: "invalid_asaas_environment" });
 
-        const appUrl = (process.env["APP_URL"] ?? "https://www.chequetto.online").replace(/\\/$/, "");
+        const appUrl = (process.env["APP_URL"] ?? "https://www.chequetto.online").replace(/\/$/, "");
         const apiBase = environment === "production" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
         const checkoutHost = environment === "production" ? "https://asaas.com" : "https://sandbox.asaas.com";
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -131,7 +131,12 @@ export const Route = createFileRoute("/api/billing/checkout")({
           let customerId = typeof profile.asaas_customer_id === "string" ? profile.asaas_customer_id : "";
           if (!customerId) {
             const lookup = await asaasRequest(`/customers?externalReference=${encodeURIComponent(user.id)}&limit=1`, "GET");
-            if (lookup.response.ok && Array.isArray(lookup.result.data) && typeof lookup.result.data[0]?.id === "string") {
+            if (!lookup.response.ok) {
+              await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
+              console.error("[billing] Asaas customer lookup failed", lookup.response.status);
+              return json(502, { error: "asaas_customer_failed" });
+            }
+            if (Array.isArray(lookup.result.data) && typeof lookup.result.data[0]?.id === "string") {
               customerId = lookup.result.data[0].id;
             } else {
               const customerPayload = {
@@ -149,7 +154,12 @@ export const Route = createFileRoute("/api/billing/checkout")({
               }
               customerId = created.result.id;
             }
-            await admin.from("profiles").update({ asaas_customer_id: customerId }).eq("id", user.id);
+            const { error: customerLinkError } = await admin.from("profiles").update({ asaas_customer_id: customerId }).eq("id", user.id);
+            if (customerLinkError) {
+              await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
+              console.error("[billing] could not link Asaas customer", customerLinkError.message);
+              return json(500, { error: "customer_persistence_failed" });
+            }
           }
 
           const subscriptionPayload = {
