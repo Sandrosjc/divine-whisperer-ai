@@ -2,13 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, BookOpen, ChevronDown, MessageCircle, Share2 } from "lucide-react";
 
 const ARTICLE = {
-  title: "Depois dos 60 anos, Sandro Chequetto criou sua própria inteligência artificial",
+  title: "Aos 62 anos, Sandro Chequetto criou sua própria inteligência artificial",
   description: "Conheça Sandro Chequetto, escritor brasileiro e criador da Chequetto AI. Uma história de aprendizado, programação, tecnologia e visão empreendedora.",
   category: "Nossa história",
   readingTime: "7 min de leitura",
   paragraphs: [
     "Existe uma idade certa para começar de novo? Existe um momento em que devemos deixar nossos sonhos de lado porque o tempo passou? Sandro Chequetto decidiu responder a essas perguntas de uma maneira diferente: continuando a aprender, estudando e construindo.",
-    "Escritor brasileiro e autor de e-books em português, inglês e alemão, Sandro iniciou um novo capítulo de sua trajetória quando decidiu, depois dos 60 anos, mergulhar profundamente no universo da programação. Seu objetivo era transformar uma ideia em realidade: construir sua própria inteligência artificial.",
+    "Escritor brasileiro e autor de e-books em português, inglês e alemão, Sandro, nascido em 18 de fevereiro de 1964, iniciou um novo capítulo de sua trajetória quando decidiu mergulhar profundamente no universo da programação. Seu objetivo era transformar uma ideia em realidade: construir sua própria inteligência artificial.",
     "Não era simplesmente aprender a utilizar uma inteligência artificial pronta. Era estudar ferramentas, compreender sistemas, conhecer tecnologias e trabalhar para transformar uma ideia em um produto. Foi dessa decisão que nasceu a Chequetto AI.",
     "## Uma decisão que abriu um novo caminho",
     "Muitas pessoas chegam a determinada idade acreditando que já fizeram tudo o que poderiam fazer. Outras ainda carregam sonhos, projetos e ideias que esperam uma oportunidade para sair do papel. Sandro decidiu que não queria deixar a curiosidade de lado.",
@@ -36,7 +36,7 @@ const ARTICLE = {
     "Sandro recebe consultas de profissionais e empresas interessados em estudar possibilidades com inteligência artificial. Conte qual é o seu negócio, que processo deseja melhorar e qual resultado pretende alcançar. A partir dessas informações, será possível avaliar caminhos e, se fizer sentido, combinar uma reunião pelo WhatsApp.",
     "## Uma história que ainda está sendo escrita",
     "Talvez o maior significado da Chequetto AI não esteja somente nos computadores, nos sistemas ou nas ferramentas utilizadas para construí-la. Está também na decisão de continuar aprendendo.",
-    "Depois dos 60 anos, Sandro decidiu estudar uma nova área, enfrentar desafios e transformar uma ideia em um projeto de tecnologia. A Chequetto AI representa esse novo capítulo: uma iniciativa brasileira que busca transformar conhecimento em tecnologia e tecnologia em possibilidades para outras pessoas.",
+    "Aos 62 anos, Sandro decidiu estudar uma nova área, enfrentar desafios e transformar uma ideia em um projeto de tecnologia. A Chequetto AI representa esse novo capítulo: uma iniciativa brasileira que busca transformar conhecimento em tecnologia e tecnologia em possibilidades para outras pessoas.",
     "O futuro do projeto será construído com estudo, trabalho, melhorias e a participação de quem acredita nessa proposta. Se você também acredita que a inteligência artificial pode ser mais próxima, humana e útil, venha conhecer.",
     "Experimente. Conheça os planos. Converse com Sandro. E, se gostar da proposta, torne-se assinante e ajude a Chequetto AI a crescer.",
   ],
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/blog")({
     meta: [
       { title: "Sandro Chequetto: escritor que criou a Chequetto AI depois dos 60 anos" },
       { name: "description", content: ARTICLE.description },
-      { name: "keywords", content: "Sandro Chequetto, Chequetto AI, inteligência artificial brasileira, programação depois dos 60 anos, IA para empresas, planos personalizados de IA" },
+      { name: "keywords", content: "Sandro Chequetto, Chequetto AI, inteligência artificial brasileira, programação aos 62 anos, IA para empresas, planos personalizados de IA" },
       { property: "og:type", content: "article" },
       { property: "og:title", content: ARTICLE.title },
       { property: "og:description", content: ARTICLE.description },
@@ -71,7 +71,7 @@ export const Route = createFileRoute("/blog")({
         mainEntityOfPage: "https://www.chequetto.online/blog",
         inLanguage: "pt-BR",
         articleSection: "Nossa história",
-        keywords: ["Sandro Chequetto", "Chequetto AI", "inteligência artificial brasileira", "programação depois dos 60 anos", "IA para empresas"],
+        keywords: ["Sandro Chequetto", "Chequetto AI", "inteligência artificial brasileira", "programação aos 62 anos", "IA para empresas"],
       }),
     }],
   }),
