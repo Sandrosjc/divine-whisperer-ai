@@ -74,7 +74,20 @@ function Onboarding() {
       <h1 className="mt-5 text-5xl font-semibold">{t("welcome", { name: form.fullName.split(" ")[0] ?? "" })}</h1>
       <p className="mt-3 text-sm text-muted-foreground">{t("completionSub")}</p>
       <article className="prose-chq mt-8 border-y py-6"><ReactMarkdown>{greeting}</ReactMarkdown></article>
-      <Button size="lg" className="mt-8 gap-3" onClick={() => navigate({ to: "/dashboard", replace: true })}>{t("continueChat")}<ArrowRight size={17} /></Button>
+      <Button size="lg" className="mt-8 gap-3" onClick={() => {
+        try {
+          const raw = sessionStorage.getItem("chq-pending-checkout");
+          if (raw) {
+            const pending = JSON.parse(raw) as { planId?: string; billingPeriod?: string };
+            if (pending.planId && ["monthly", "quarterly", "annual"].includes(pending.billingPeriod ?? "")) {
+              const params = new URLSearchParams({ detail: pending.planId, resumeCheckout: "1", billingPeriod: pending.billingPeriod! });
+              window.location.assign(`/plans?${params.toString()}`);
+              return;
+            }
+          }
+        } catch { /* Sem contratação pendente, segue para o chat. */ }
+        navigate({ to: "/dashboard", replace: true });
+      }}>{t("continueChat")}<ArrowRight size={17} /></Button>
     </main>
   );
   return (
