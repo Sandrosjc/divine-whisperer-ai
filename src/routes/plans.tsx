@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, Loader2, MessageCircle, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { BILLING_PERIODS, PLAN_CATALOG, formatBRL, getBillingDiscount, getBillingMonths, getBillingPrice, type BillingPeriod } from "@/lib/plan-catalog";
@@ -117,10 +117,12 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
   const [paymentMethod, setPaymentMethod] = useState<"CREDIT_CARD" | "PIX" | "BOLETO">("PIX");
   const [cpfCnpj, setCpfCnpj] = useState("");
 
-  async function subscribe() {
+  async function subscribe(resume?: { paymentMethod?: "CREDIT_CARD" | "PIX" | "BOLETO"; cpfCnpj?: string }) {
     if (busy) return;
-    const document = cpfCnpj.replace(/\D/g, "");
-    if (paymentMethod !== "CREDIT_CARD" && document.length !== 11 && document.length !== 14) {
+    const selectedPaymentMethod = resume?.paymentMethod ?? paymentMethod;
+    const selectedCpfCnpj = resume?.cpfCnpj ?? cpfCnpj;
+    const document = selectedCpfCnpj.replace(/\D/g, "");
+    if (selectedPaymentMethod !== "CREDIT_CARD" && document.length !== 11 && document.length !== 14) {
       toast.error("Informe um CPF ou CNPJ válido para gerar a cobrança.");
       return;
     }
@@ -128,13 +130,20 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
     try {
       const { data } = await supabase.auth.getSession();
       if (!data.session || data.session.user.is_anonymous) {
-        window.location.assign("/auth");
+        sessionStorage.setItem("chq-pending-checkout", JSON.stringify({
+          plan: plan.dbPlan,
+          planId: plan.id,
+          billingPeriod,
+          paymentMethod: selectedPaymentMethod,
+          cpfCnpj: document,
+        }));
+        window.location.assign("/auth?next=checkout");
         return;
       }
       const response = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
-        body: JSON.stringify({ plan: plan.dbPlan, billingPeriod, paymentMethod, ...(paymentMethod !== "CREDIT_CARD" ? { cpfCnpj: document } : {}) }),
+        body: JSON.stringify({ plan: plan.dbPlan, billingPeriod, paymentMethod: selectedPaymentMethod, ...(selectedPaymentMethod !== "CREDIT_CARD" ? { cpfCnpj: document } : {}) }),
       });
       const result = await response.json().catch(() => ({})) as { checkoutUrl?: string; paymentUrl?: string; error?: string };
       const destination = result.checkoutUrl ?? result.paymentUrl;
@@ -155,6 +164,7 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
         toast.error(message);
         return;
       }
+      sessionStorage.removeItem("chq-pending-checkout");
       window.location.assign(destination);
     } catch {
       toast.error("Não foi possível conectar ao pagamento. Tente novamente.");
@@ -162,6 +172,25 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
       setBusy(false);
     }
   }
+
+  const resumeStarted = useRef(false);
+  useEffect(() => {
+    if (resumeStarted.current || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("resumeCheckout") !== "1") return;
+    try {
+      const raw = sessionStorage.getItem("chq-pending-checkout");
+      if (!raw) return;
+      const pending = JSON.parse(raw) as { plan?: string; planId?: string; billingPeriod?: BillingPeriod; paymentMethod?: "CREDIT_CARD" | "PIX" | "BOLETO"; cpfCnpj?: string };
+      if (pending.plan !== plan.dbPlan || pending.billingPeriod !== billingPeriod) return;
+      resumeStarted.current = true;
+      setPaymentMethod(pending.paymentMethod ?? "PIX");
+      setCpfCnpj(pending.cpfCnpj ?? "");
+      void subscribe(pending);
+    } catch {
+      toast.error("Não foi possível recuperar sua contratação. Escolha o pagamento novamente.");
+    }
+  }, [plan.dbPlan, billingPeriod]);
 
   return <>
     <Button onClick={() => setOpen(true)} disabled={busy} className="w-full">Escolher pagamento</Button>
@@ -199,7 +228,11 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
 export function PlanDetailPage({ planId }: { planId: string }) {
   const selectedPlan = PLAN_CATALOG.find((plan) => plan.id === planId);
   const detail = selectedPlan ? PLAN_DETAILS[selectedPlan.id] : undefined;
-  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("annual");
+  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>(() => {
+    if (typeof window === "undefined") return "annual";
+    const requested = new URLSearchParams(window.location.search).get("billingPeriod");
+    return requested === "monthly" || requested === "quarterly" || requested === "annual" ? requested : "annual";
+  });
   const selectedPrice = selectedPlan ? getBillingPrice(selectedPlan, billingPeriod) : 0;
   const periodMonths = getBillingMonths(billingPeriod);
   const monthlyEquivalent = periodMonths > 0 ? selectedPrice / periodMonths : 0;
