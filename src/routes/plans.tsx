@@ -137,7 +137,8 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
           paymentMethod: selectedPaymentMethod,
           cpfCnpj: document,
         }));
-        window.location.assign("/auth?next=checkout");
+        const params = new URLSearchParams({ next: "checkout", plan: plan.dbPlan, planId: plan.id, billingPeriod, paymentMethod: selectedPaymentMethod });
+        window.location.assign(`/auth?${params.toString()}`);
         return;
       }
       const response = await fetch("/api/billing/checkout", {
