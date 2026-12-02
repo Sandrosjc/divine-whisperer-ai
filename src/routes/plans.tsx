@@ -128,15 +128,20 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
     }
     setBusy(true);
     try {
+      // Preserve the complete selection before any authentication/profile check.
+      // This is required both for new accounts and for authenticated accounts whose
+      // onboarding profile is not yet complete.
+      const pendingCheckout = {
+        plan: plan.dbPlan,
+        planId: plan.id,
+        billingPeriod,
+        paymentMethod: selectedPaymentMethod,
+        cpfCnpj: document,
+      };
+      sessionStorage.setItem("chq-pending-checkout", JSON.stringify(pendingCheckout));
+
       const { data } = await supabase.auth.getSession();
       if (!data.session || data.session.user.is_anonymous) {
-        sessionStorage.setItem("chq-pending-checkout", JSON.stringify({
-          plan: plan.dbPlan,
-          planId: plan.id,
-          billingPeriod,
-          paymentMethod: selectedPaymentMethod,
-          cpfCnpj: document,
-        }));
         const params = new URLSearchParams({ next: "checkout", plan: plan.dbPlan, planId: plan.id, billingPeriod, paymentMethod: selectedPaymentMethod });
         window.location.assign(`/auth?${params.toString()}`);
         return;
@@ -149,9 +154,12 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
       const result = await response.json().catch(() => ({})) as { checkoutUrl?: string; paymentUrl?: string; error?: string };
       const destination = result.checkoutUrl ?? result.paymentUrl;
       if (!response.ok || !destination) {
-        const message = result.error === "onboarding_required"
-          ? "Conclua seu cadastro com nome e idade antes de contratar um plano."
-          : result.error === "payment_not_configured"
+        if (result.error === "onboarding_required") {
+          // Keep the pending plan/payment selection and complete the required profile.
+          window.location.assign("/onboarding?resumeCheckout=1");
+          return;
+        }
+        const message = result.error === "payment_not_configured"
             ? "O pagamento ainda não está configurado no servidor."
             : result.error === "invalid_cpf_cnpj"
               ? "Confira o CPF ou CNPJ informado."
