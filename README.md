@@ -633,3 +633,13 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 - [ ] Ordem cronológica do Blog conferida: publicação mais recente em primeiro lugar.
 - [ ] Links, acessibilidade, visual desktop/mobile e funcionamento dos CTAs verificados.
 - [ ] Registrar no README o que foi realmente publicado e os testes realizados.
+
+
+### Referência visual do fundador — atualização 02/12/2026
+
+- A composição promocional criada nesta conversa foi escolhida pelo responsável como referência visual editorial de Sandro Chequetto: Sandro sentado em escritório acolhedor, camisa escura, sem chapéu e sem óculos, apresentando a dashboard Chequetto AI no notebook.
+- Nas futuras artes de artigos em que Sandro aparecer, manter a mesma identidade visual e usar essa composição como guia de cenário, roupa, enquadramento e presença da marca; preservar o rosto com a foto oficial de Sandro já cadastrada como referência pessoal.
+- A dashboard enviada pelo responsável deve ser usada como referência de interface exibida no computador, sem inventar telas ou funcionalidades.
+- Arquivo planejado no repositório: `public/images/sandro-chequetto-ai.webp`.
+- **Pendente:** a imagem gerada está disponível nesta conversa, mas a ferramenta de referência de imagens não aceitou o arquivo gerado como upload do usuário; para registrá-la também como referência persistente de geração, o responsável deverá anexá-la novamente como imagem. A inclusão do binário no GitHub também permanece pendente de um canal de upload binário disponível.
+- Até o arquivo binário ser efetivamente enviado e conferido no GitHub, não afirmar que a imagem já está no repositório nem usar um caminho de imagem inexistente.
