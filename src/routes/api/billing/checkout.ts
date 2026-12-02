@@ -62,6 +62,14 @@ export const Route = createFileRoute("/api/billing/checkout")({
           .eq("id", user.id)
           .maybeSingle();
         if (profileError || !profile?.onboarded || !profile.full_name?.trim() || profile.age == null) {
+          console.error("[billing] profile not ready for checkout", {
+            profileQueryError: profileError?.message ?? null,
+            profileFound: !!profile,
+            onboarded: profile?.onboarded ?? null,
+            hasFullName: !!profile?.full_name?.trim(),
+            hasAge: profile?.age != null,
+            userId: user.id,
+          });
           return json(409, { error: "onboarding_required" });
         }
 
