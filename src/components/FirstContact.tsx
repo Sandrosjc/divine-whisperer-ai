@@ -24,7 +24,7 @@ const PLAN_LINKS = [
   { name: "Grátis", href: "/planos/gratis" },
   { name: "Social", href: "/planos/social" },
   { name: "Estudante", href: "/planos/estudante" },
-  { name: "Culinário", href: "/plans" },
+  { name: "Culinário", href: "/planos/culinario" },
   { name: "Família", href: "/planos/familia", featured: true },
   { name: "Casa Inteligente", href: "/planos/casa-inteligente" },
   { name: "Profissões", href: "/planos/profissoes" },
