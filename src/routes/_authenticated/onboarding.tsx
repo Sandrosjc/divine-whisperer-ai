@@ -135,7 +135,7 @@ function Onboarding() {
           const { data: sessionData } = await supabase.auth.getSession();
           const session = sessionData.session;
           if (!session) throw new Error("Sua sessão expirou. Entre novamente para continuar o pagamento.");
-          const document = (pending.cpfCnpj ?? "").replace(/\\D/g, "");
+          const document = (pending.cpfCnpj ?? "").replace(/\D/g, "");
           if (pending.paymentMethod !== "CREDIT_CARD" && document.length !== 11 && document.length !== 14) {
             const params = new URLSearchParams({ detail: pending.planId, billingPeriod: pending.billingPeriod });
             window.location.assign(`/plans?${params.toString()}`);
