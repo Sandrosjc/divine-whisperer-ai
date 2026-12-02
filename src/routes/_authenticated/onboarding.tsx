@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import sculpture from "@/assets/chequetto-sculpture.jpg";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [
@@ -34,12 +35,45 @@ function Onboarding() {
   const qc = useQueryClient();
   const run = useServerFn(completeOnboarding);
   const [form, setForm] = useState({ fullName: "", age: "" });
+  const [savedName, setSavedName] = useState(false);
   const [busy, setBusy] = useState(false);
   const [greeting, setGreeting] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [hasPendingCheckout, setHasPendingCheckout] = useState(false);
   useEffect(() => {
     setHasPendingCheckout(!!sessionStorage.getItem("chq-pending-checkout"));
+    let active = true;
+    async function restoreExistingDetails() {
+      const [{ data: userResult }, { data: sessionResult }] = await Promise.all([
+        supabase.auth.getUser(),
+        supabase.auth.getSession(),
+      ]);
+      if (!active) return;
+      const user = userResult.user ?? sessionResult.session?.user;
+      if (!user) return;
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name, age")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (!active) return;
+
+      const metadataName =
+        typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name :
+        typeof user.user_metadata?.name === "string" ? user.user_metadata.name : "";
+      const existingName = profile?.full_name?.trim() || metadataName.trim();
+      const existingAge = profile?.age != null ? String(profile.age) : "";
+      if (existingName || existingAge) {
+        setForm((current) => ({
+          fullName: current.fullName || existingName,
+          age: current.age || existingAge,
+        }));
+      }
+      setSavedName(!!profile?.full_name?.trim());
+    }
+    void restoreExistingDetails();
+    return () => { active = false; };
   }, []);
   const progress = (form.fullName.trim() ? 1 : 0) + (form.age.trim() ? 1 : 0);
   async function submit(e: React.FormEvent) {
@@ -102,7 +136,7 @@ function Onboarding() {
           <div className="mb-8 flex items-center gap-3 text-xs"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">1</span><span>{t("detailsStep")}</span></div>
           <h1 className="text-4xl font-semibold">{t("onbTitle")}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">{t("onbSub")}</p>
           <div className="mt-8 space-y-5">
-            <div className="space-y-2"><Label htmlFor="full-name">{t("fullName")}</Label><Input id="full-name" autoComplete="name" required minLength={2} maxLength={120} placeholder={t("namePlaceholder")} disabled={busy} value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} className="h-12" /></div>
+            <div className="space-y-2"><Label htmlFor="full-name">{t("fullName")}</Label>{savedName ? <p className="flex h-12 items-center rounded-md border bg-muted/40 px-3 text-sm">{form.fullName}</p> : <Input id="full-name" autoComplete="name" required minLength={2} maxLength={120} placeholder={t("namePlaceholder")} disabled={busy} value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} className="h-12" />}</div>
             <div className="space-y-2"><Label htmlFor="age">{t("age")}</Label><Input id="age" type="number" inputMode="numeric" autoComplete="off" required min={5} max={120} step={1} placeholder={t("agePlaceholder")} disabled={busy} value={form.age} onChange={e => setForm({ ...form, age: e.target.value })} className="h-12" /></div>
           </div>
           <p className="mt-5 text-end text-xs text-muted-foreground">{progress} / 2</p>
