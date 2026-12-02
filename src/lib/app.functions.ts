@@ -118,9 +118,35 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       _guest_messages: data.guestMessages ?? [],
     });
     if (saveError) {
-      console.error("complete_user_onboarding failed", saveError);
-      throw new Error("Your profile and conversation could not be saved. Please try again.");
+      // A RPC pode falhar por divergência de migration/assinatura. Não deixe a
+      // pessoa parecer cadastrada sem garantir os campos exigidos pelo checkout.
+      console.error("complete_user_onboarding failed; applying profile fallback", saveError);
     }
+
+    // Confirma os dados essenciais diretamente com service role. O checkout
+    // consulta esta mesma linha em profiles e exige onboarded, full_name e age.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: savedProfile, error: profileSaveError } = await supabaseAdmin
+      .from("profiles")
+      .update({
+        full_name: data.fullName.trim(),
+        age: data.age,
+        language: data.language,
+        welcome_message: greeting,
+        onboarded: true,
+      })
+      .eq("id", context.userId)
+      .select("id, full_name, age, onboarded")
+      .maybeSingle();
+
+    if (profileSaveError || !savedProfile ||
+        !savedProfile.onboarded ||
+        !savedProfile.full_name?.trim() ||
+        savedProfile.age === null || savedProfile.age === undefined) {
+      console.error("Could not confirm completed onboarding profile", profileSaveError);
+      throw new Error("O servidor não conseguiu confirmar seu cadastro. Seus dados foram mantidos; tente novamente.");
+    }
+
     if (data.referralId && data.referralId !== context.userId) {
       const { error: referralError } = await appClient.rpc("register_referral_pending", { _referrer: data.referralId });
       if (referralError) console.warn("Referral registration pending failed", referralError.message);
