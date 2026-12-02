@@ -916,3 +916,11 @@ Em `src/routes/plans.tsx`:
 - [ ] Build/deploy e teste ponta a ponta continuam pendentes; o Render ainda precisa aceitar a publicação.
 - **Commit:** `114f2ef369c6bcb1e90710c2b4baad1ffab58423`.
 
+### Correção definitiva do campo ausente no perfil — onboarding/checkout (02/12/2026)
+
+- [x] Identificada a causa estrutural: a migração inicial criou `profiles.birth_date`, mas nenhuma migração adicionou `profiles.age`, embora o onboarding, a RPC `complete_user_onboarding` e o checkout consultem/gravam `age`.
+- [x] Criada migração idempotente `supabase/migrations/20261202180000_add_profile_age_for_onboarding.sql` adicionando `profiles.age` e validação de faixa 5–120.
+- [x] O código do onboarding e checkout já usa esse campo; não foi alterado chat, limites ou catálogo de planos.
+- **Commit da migração:** `615bb899fae46fc28a3d1d8943eb494d949a90fd`.
+- **Ação necessária no Supabase de produção:** executar o SQL desta migração uma vez antes de testar o cadastro/pagamento. O deploy do Render não aplica migrations do Supabase automaticamente.
+
