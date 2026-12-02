@@ -65,7 +65,9 @@ export const Route = createFileRoute("/blog")({
       { property: "og:description", content: ARTICLE.description },
       { property: "og:url", content: "https://www.chequetto.online/blog" },
       { property: "og:site_name", content: "Chequetto AI" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: "https://www.chequetto.online/images/sandro-chequetto-ai.jpg" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://www.chequetto.online/images/sandro-chequetto-ai.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.chequetto.online/blog" }],
     scripts: [{
@@ -101,6 +103,18 @@ function BlogPage() {
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gold"><span>{ARTICLE.category}</span><span className="text-muted-foreground">·</span><span className="text-muted-foreground">{ARTICLE.readingTime}</span><span className="text-muted-foreground">·</span><span className="text-muted-foreground">Publicação de estreia</span></div>
           <h2 className="mt-3 text-2xl font-semibold leading-snug sm:text-3xl">{ARTICLE.title}</h2>
           <p className="mt-4 text-base leading-8 text-muted-foreground">{ARTICLE.description}</p>
+          <figure className="my-6 overflow-hidden rounded-2xl border border-gold/30 shadow-lg">
+            <img
+              src="/images/sandro-chequetto-ai.jpg"
+              alt="Sandro Chequetto, escritor e criador da Chequetto AI aos 62 anos, apresentando a plataforma no computador"
+              className="h-auto max-h-[520px] w-full object-contain"
+              loading="eager"
+              fetchPriority="high"
+            />
+            <figcaption className="bg-card/60 p-3 text-center text-xs text-muted-foreground">
+              Sandro Chequetto apresenta a Chequetto AI: tecnologia brasileira com acolhimento e inovação.
+            </figcaption>
+          </figure>
           <details className="group mt-5" open>
             <summary className="inline-flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-gold hover:underline">Ler artigo completo <ChevronDown size={16} className="transition group-open:rotate-180" /></summary>
             <div className="mt-5 space-y-4 border-t border-border pt-5 text-sm leading-8 text-muted-foreground">
