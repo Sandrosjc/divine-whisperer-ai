@@ -746,3 +746,17 @@ O catálogo de imagens oficiais do Blog está centralizado em `src/lib/blog-imag
 6. **Validação:** antes de considerar a inclusão concluída, confirmar que o arquivo existe em `public/images/`, que a imagem carrega no artigo e que o build passa sem erros.
 
 **Atenção ao estado dos arquivos:** este catálogo e esta documentação definem os nomes e caminhos oficiais. A inclusão dos seis arquivos binários na pasta `public/images/` e a validação do build devem ser confirmadas separadamente; não considerar os caminhos publicados enquanto os respectivos arquivos não estiverem no repositório.
+
+
+### Foto oficial da apresentação no artigo do Blog — 02/12/2026
+
+- Imagem escolhida: `/images/sandro-chequetto-ai.jpg`.
+- Inserida em `src/routes/blog.tsx`, logo após o título e a descrição de abertura do artigo.
+- Alt text: **Sandro Chequetto, escritor e criador da Chequetto AI aos 62 anos, apresentando a plataforma no computador**.
+- Legenda: **Sandro Chequetto apresenta a Chequetto AI: tecnologia brasileira com acolhimento e inovação.**
+- Metadados sociais sincronizados: `og:image` e `twitter:image` apontam para `https://www.chequetto.online/images/sandro-chequetto-ai.jpg`; cartão do X/Twitter configurado como `summary_large_image`.
+- Layout responsivo: imagem com largura total, altura automática, proporção preservada, sem cortes, borda dourada discreta e sombra.
+
+**Regra permanente:** Publicações do blog usam exatamente 1 imagem por artigo, escolhida pelo Sandro no catálogo existente em `public/images/`, com alt text acessível, metatags sociais sincronizadas e layout responsivo intacto.
+
+**Validação pendente:** confirmar a imagem no navegador e executar o build. A presença do arquivo no repositório foi confirmada pelo retorno da API do GitHub ao tentar lê-lo como texto (erro de decodificação binária); seu conteúdo não foi alterado.
