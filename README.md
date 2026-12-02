@@ -711,3 +711,13 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 - [ ] TypeScript, lint, build, conferência visual e deploy ainda pendentes.
 
 **Arquivo alterado:** `src/routes/blog.tsx`. Commit: `e647b006ee911366013c63a658ad0f266c748924`.
+
+
+### Correção da faixa de compartilhamento do Blog — 02/12/2026
+
+- [x] Removidos Instagram, TikTok, YouTube e Kwai da faixa: não oferecem compartilhamento direto universal de um artigo por link neste fluxo.
+- [x] Mantidos somente destinos com fluxo direto de compartilhamento: Facebook, LinkedIn, WhatsApp, X, Telegram, Pinterest e e-mail, cada um com logotipo SVG e cor identificável.
+- [x] Corrigido o import do ícone `MessageCircle`, utilizado nos CTAs do artigo, que havia sido removido durante a alteração visual anterior e poderia causar falha ao renderizar a rota.
+- [ ] Build, testes e validação visual em produção ainda pendentes.
+
+**Arquivo alterado:** `src/routes/blog.tsx`. Commit: `f64fee7b3e15aa3b35ab654c860d295377c38075`.
