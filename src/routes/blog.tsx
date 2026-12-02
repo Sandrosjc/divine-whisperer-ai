@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUpRight, BookOpen, ChevronDown, Facebook, Instagram, Linkedin, Mail, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, ChevronDown, Mail } from "lucide-react";
 
 const ARTICLE = {
   title: "Sandro Chequetto: aos 62 anos, escritor brasileiro criou a Chequetto AI",
@@ -117,14 +117,34 @@ function BlogPage() {
             <a href={WHATSAPP_BUSINESS} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#187b45] px-5 py-3 text-sm font-bold text-white hover:opacity-90"><MessageCircle size={16} /> Personalizar para minha empresa</a>
             <p className="text-xs leading-5 text-muted-foreground sm:col-span-2">WhatsApp direto de Sandro Chequetto: +55 28 99903-8527. Solicitações personalizadas passam por avaliação de necessidades, viabilidade, escopo e orçamento. Reuniões podem ser combinadas pelo WhatsApp.</p>
           </div>
-          <div aria-label="Compartilhar artigo" className="mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-border pt-4">
-            <span className="mr-1 shrink-0 text-xs font-semibold text-muted-foreground">Compartilhar:</span>
-            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" aria-label="Compartilhar no Facebook" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-gold/50"><Facebook size={15} /> Facebook</a>
-            <button type="button" onClick={() => { window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer"); void navigator.clipboard?.writeText("https://www.chequetto.online/blog"); }} aria-label="Copiar link e abrir Instagram" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-gold/50"><Instagram size={15} /> Instagram</button>
-            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent("https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" aria-label="Compartilhar no LinkedIn" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-gold/50"><Linkedin size={15} /> LinkedIn</a>
-            <a href={`https://wa.me/?text=${encodeURIComponent(ARTICLE.title + " — https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" aria-label="Compartilhar no WhatsApp" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-gold/50"><MessageCircle size={15} /> WhatsApp</a>
-            <a href={`mailto:?subject=${encodeURIComponent(ARTICLE.title)}&body=${encodeURIComponent("Leia este artigo da Chequetto AI: https://www.chequetto.online/blog")}`} aria-label="Compartilhar por e-mail" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-gold/50"><Mail size={15} /> E-mail</a>
-          </div>
+          <section aria-label="Compartilhe este artigo" className="mt-7 border-t border-border pt-5">
+            <div className="mb-3">
+              <h3 className="text-sm font-bold tracking-wide text-foreground">Gostou da história? Compartilhe!</h3>
+              <p className="mt-1 text-xs text-muted-foreground">Escolha uma rede social ou envie o artigo por e-mail.</p>
+            </div>
+            <div className="flex flex-nowrap items-center gap-3 overflow-x-auto pb-2">
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" aria-label="Compartilhar no Facebook" className="inline-flex min-h-12 shrink-0 items-center gap-2.5 rounded-xl bg-[#1877F2] px-4 py-3 text-sm font-bold text-white shadow-md shadow-[#1877F2]/20 transition hover:-translate-y-0.5 hover:shadow-lg">
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.55c0-.93.26-1.56 1.6-1.56h1.7V3.12c-.3-.04-1.34-.12-2.55-.12-2.52 0-4.25 1.54-4.25 4.37V9.6H7.2v3.2H10V21h3.5Z"/></svg>
+                Facebook
+              </a>
+              <button type="button" onClick={() => { void navigator.clipboard?.writeText("https://www.chequetto.online/blog"); window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer"); }} aria-label="Copiar link e abrir Instagram" className="inline-flex min-h-12 shrink-0 items-center gap-2.5 rounded-xl bg-gradient-to-br from-[#833AB4] via-[#E1306C] to-[#FCAF45] px-4 py-3 text-sm font-bold text-white shadow-md shadow-[#E1306C]/20 transition hover:-translate-y-0.5 hover:shadow-lg">
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                Instagram
+              </button>
+              <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent("https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" aria-label="Compartilhar no LinkedIn" className="inline-flex min-h-12 shrink-0 items-center gap-2.5 rounded-xl bg-[#0A66C2] px-4 py-3 text-sm font-bold text-white shadow-md shadow-[#0A66C2]/20 transition hover:-translate-y-0.5 hover:shadow-lg">
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M5.2 3.5a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4ZM3.4 9.5h3.6V21H3.4V9.5Zm5.8 0h3.45v1.57h.05c.48-.91 1.66-1.87 3.42-1.87 3.66 0 4.34 2.41 4.34 5.55V21h-3.6v-5.54c0-1.32-.02-3.02-1.84-3.02-1.84 0-2.12 1.44-2.12 2.92V21H9.2V9.5Z"/></svg>
+                LinkedIn
+              </a>
+              <a href={`https://wa.me/?text=${encodeURIComponent(ARTICLE.title + " — https://www.chequetto.online/blog")}`} target="_blank" rel="noreferrer" aria-label="Compartilhar no WhatsApp" className="inline-flex min-h-12 shrink-0 items-center gap-2.5 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-[#073B20] shadow-md shadow-[#25D366]/25 transition hover:-translate-y-0.5 hover:shadow-lg">
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.5 0 .15 5.35.15 11.93c0 2.1.55 4.15 1.6 5.96L.05 24l6.27-1.64a11.9 11.9 0 0 0 5.75 1.47h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.19-3.49-8.42ZM12.08 21.8a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.72.97.99-3.63-.23-.37a9.86 9.86 0 1 1 8.37 4.62Zm5.42-7.39c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.64.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+                WhatsApp
+              </a>
+              <a href={`mailto:?subject=${encodeURIComponent(ARTICLE.title)}&body=${encodeURIComponent("Leia este artigo da Chequetto AI: https://www.chequetto.online/blog")}`} aria-label="Compartilhar por e-mail" className="inline-flex min-h-12 shrink-0 items-center gap-2.5 rounded-xl bg-[#596579] px-4 py-3 text-sm font-bold text-white shadow-md shadow-slate-500/20 transition hover:-translate-y-0.5 hover:shadow-lg">
+                <Mail size={20} strokeWidth={2.5} /> E-mail
+              </a>
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">No Instagram, o link é copiado para você colar na publicação ou mensagem.</p>
+          </section>
         </article>
         <div className="mt-9 flex flex-wrap gap-3"><Link to="/faq" className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold transition hover:border-gold/50 hover:text-gold">FAQ / Dúvidas</Link></div>
         <p className="mt-12 text-center text-xs text-muted-foreground">Chequetto AI · Conhecimento que vira ação.</p>
