@@ -869,3 +869,15 @@ Em `src/routes/plans.tsx`:
 - Falha temporária ao consultar o perfil durante o login não deve ser interpretada como cadastro incompleto; encaminha ao dashboard para carregar o perfil e evitar enviar um cliente completo novamente ao onboarding.
 - O endpoint de checkout continua validando o perfil no servidor antes de criar a cobrança.
 - Não foram alterados planos, preços, chat, limites ou regras de ativação.
+
+
+### Correção — não solicitar novamente o nome após login Google (02/12/2026)
+
+- [x] A tela de onboarding recupera o nome já salvo em `profiles.full_name`.
+- [x] Quando o perfil ainda não tem nome salvo, usa o nome disponibilizado pelo Google em `user_metadata.full_name` ou `user_metadata.name`, preenchendo o campo automaticamente.
+- [x] Se o nome já está gravado no perfil, ele é exibido como dado confirmado, sem pedir que a pessoa o digite novamente.
+- [x] A idade já salva também é recuperada; se estiver faltando, somente esse dado continua sendo solicitado.
+- [x] Preservada a contratação pendente: depois de completar somente os dados ausentes, a pessoa continua para o checkout do plano escolhido.
+- [ ] Testar no site publicado o fluxo de conta nova via Google, perfil já existente e retomada do Pix no Asaas. Build e teste de produção ainda não executados nesta alteração.
+
+**Arquivo alterado:** `src/routes/_authenticated/onboarding.tsx`. Commit: `e31c28621c1e260d76b788fdc46b959788010952`.
