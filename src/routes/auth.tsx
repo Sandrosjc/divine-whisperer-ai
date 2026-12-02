@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import type { Session } from "@supabase/supabase-js";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,10 +40,9 @@ function AuthPage() {
     const referral = new URLSearchParams(window.location.search).get("ref");
     if (referral && /^[0-9a-f-]{36}$/i.test(referral)) sessionStorage.setItem("chq-referral", referral);
 
-    async function continueAfterAuth() {
+    async function continueAfterAuth(sessionFromEvent?: Session | null) {
       if (redirecting.current) return;
-      const { data } = await supabase.auth.getSession();
-      const session = data.session;
+      const session = sessionFromEvent ?? (await supabase.auth.getSession()).data.session;
       if (!session) return;
 
       let pending: { plan?: string; planId?: string; billingPeriod?: string; paymentMethod?: "CREDIT_CARD" | "PIX" | "BOLETO"; cpfCnpj?: string } | null = null;
@@ -92,7 +92,7 @@ function AuthPage() {
 
     void continueAfterAuth();
     const { data } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) void continueAfterAuth();
+      if (session) void continueAfterAuth(session);
     });
     return () => data.subscription.unsubscribe();
   }, [navigate]);
