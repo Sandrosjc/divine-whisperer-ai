@@ -687,3 +687,15 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 - [ ] Deploy no Render e conferência em produção ainda não verificados.
 
 **Arquivo alterado:** `src/routes/blog.tsx`. Commit: `77dc7e093bb4fee0aaa675414f00e45b6716c5e0`.
+
+
+### Destaque visual dos compartilhamentos do Blog — 02/12/2026
+
+- [x] Botões de Facebook, Instagram, LinkedIn e WhatsApp receberam cores de marca reconhecíveis, ícones SVG e maior destaque visual; e-mail recebeu botão próprio em tom neutro.
+- [x] A faixa mantém os cinco canais em uma linha, com rolagem horizontal em telas estreitas, botões maiores, cantos arredondados e estados de hover.
+- [x] Título e instrução de compartilhamento adicionados para dar contexto à faixa.
+- [x] Instagram continua copiando o link do artigo e abrindo o Instagram para publicação manual; não existe endpoint web universal para publicar diretamente.
+- [ ] TypeScript, lint, build e conferência visual desktop/mobile ainda pendentes.
+- [ ] Deploy no Render e validação em produção ainda não verificados.
+
+**Arquivo alterado:** `src/routes/blog.tsx`. Commit: `f69305a9f6aa39fd41f8a23e0aae9e4bb8c74435`.
