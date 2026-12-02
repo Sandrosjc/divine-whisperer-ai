@@ -40,6 +40,7 @@ function Onboarding() {
   const [greeting, setGreeting] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [hasPendingCheckout, setHasPendingCheckout] = useState(false);
+  const [paymentBusy, setPaymentBusy] = useState(false);
   useEffect(() => {
     setHasPendingCheckout(!!sessionStorage.getItem("chq-pending-checkout"));
     let active = true;
@@ -112,20 +113,62 @@ function Onboarding() {
       <h1 className="mt-5 text-5xl font-semibold">{t("welcome", { name: form.fullName.split(" ")[0] ?? "" })}</h1>
       <p className="mt-3 text-sm text-muted-foreground">{t("completionSub")}</p>
       <article className="prose-chq mt-8 border-y py-6"><ReactMarkdown>{greeting}</ReactMarkdown></article>
-      <Button size="lg" className="mt-8 gap-3" onClick={() => {
+      <Button size="lg" className="mt-8 gap-3" disabled={paymentBusy} onClick={async () => {
+        if (!hasPendingCheckout) {
+          navigate({ to: "/dashboard", replace: true });
+          return;
+        }
+        setPaymentBusy(true);
         try {
           const raw = sessionStorage.getItem("chq-pending-checkout");
-          if (raw) {
-            const pending = JSON.parse(raw) as { planId?: string; billingPeriod?: string };
-            if (pending.planId && ["monthly", "quarterly", "annual"].includes(pending.billingPeriod ?? "")) {
-              const params = new URLSearchParams({ detail: pending.planId, resumeCheckout: "1", billingPeriod: pending.billingPeriod! });
-              window.location.assign(`/plans?${params.toString()}`);
-              return;
-            }
+          if (!raw) throw new Error("Não encontramos o plano escolhido. Volte à página de planos e selecione novamente.");
+          const pending = JSON.parse(raw) as {
+            plan?: string;
+            planId?: string;
+            billingPeriod?: string;
+            paymentMethod?: "CREDIT_CARD" | "PIX" | "BOLETO";
+            cpfCnpj?: string;
+          };
+          if (!pending.plan || !pending.planId || !["monthly", "quarterly", "annual"].includes(pending.billingPeriod ?? "") || !pending.paymentMethod) {
+            throw new Error("A contratação está incompleta. Volte à página de planos e escolha novamente a forma de pagamento.");
           }
-        } catch { /* Sem contratação pendente, segue para o chat. */ }
-        navigate({ to: "/dashboard", replace: true });
-      }}>{hasPendingCheckout ? "Continuar para o pagamento" : t("continueChat")}<ArrowRight size={17} /></Button>
+          const { data: sessionData } = await supabase.auth.getSession();
+          const session = sessionData.session;
+          if (!session) throw new Error("Sua sessão expirou. Entre novamente para continuar o pagamento.");
+          const document = (pending.cpfCnpj ?? "").replace(/\\D/g, "");
+          if (pending.paymentMethod !== "CREDIT_CARD" && document.length !== 11 && document.length !== 14) {
+            const params = new URLSearchParams({ detail: pending.planId, billingPeriod: pending.billingPeriod });
+            window.location.assign(`/plans?${params.toString()}`);
+            return;
+          }
+          const response = await fetch("/api/billing/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({
+              plan: pending.plan,
+              billingPeriod: pending.billingPeriod,
+              paymentMethod: pending.paymentMethod,
+              ...(pending.paymentMethod !== "CREDIT_CARD" ? { cpfCnpj: document } : {}),
+            }),
+          });
+          const result = await response.json().catch(() => ({})) as { checkoutUrl?: string; paymentUrl?: string; error?: string };
+          const destination = result.checkoutUrl ?? result.paymentUrl;
+          if (!response.ok || !destination) {
+            if (result.error === "onboarding_required") {
+              throw new Error("O cadastro ainda não foi confirmado pelo servidor. Seus dados foram mantidos; não vamos reiniciar o cadastro. Tente novamente em instantes.");
+            }
+            if (result.error === "payment_not_configured") throw new Error("O pagamento ainda não está configurado no servidor.");
+            if (result.error === "first_payment_not_ready") throw new Error("O Asaas está preparando a primeira cobrança. Tente novamente em instantes.");
+            throw new Error("Não foi possível abrir o pagamento no Asaas. Tente novamente.");
+          }
+          sessionStorage.removeItem("chq-pending-checkout");
+          window.location.assign(destination);
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : "Não foi possível continuar para o pagamento.");
+        } finally {
+          setPaymentBusy(false);
+        }
+      }}>{paymentBusy ? <><Loader2 size={17} className="animate-spin" />Abrindo pagamento...</> : <>{hasPendingCheckout ? "Continuar para o pagamento" : t("continueChat")}<ArrowRight size={17} /></>}</Button>
     </main>
   );
   return (
