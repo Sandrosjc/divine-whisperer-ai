@@ -7,7 +7,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/plans")({
-  head: () => ({ meta: [{ title: "Planos Chequetto" }, { name: "description", content: "Conheça os planos Chequetto e descubra em detalhes como a IA pode ajudar sua rotina, estudos, família e trabalho." }] }),
+  head: () => ({
+    meta: [
+      { title: "Planos e Preços de IA — Chequetto | A Mais Acessível do Brasil" },
+      { name: "description", content: "Conheça todos os planos da Chequetto: Grátis, Estudante, Família, Profissionais Liberais e Empresas. Inteligência artificial potente com planos justos e transparentes." },
+      { property: "og:title", content: "Planos e Preços Chequetto AI" },
+      { property: "og:url", content: "https://www.chequetto.online/plans" },
+    ],
+    links: [{ rel: "canonical", href: "https://www.chequetto.online/plans" }],
+  }),
   component: Plans,
 });
 
