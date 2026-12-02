@@ -113,8 +113,17 @@ function BillingPeriodSelector({ value, onChange }: { value: BillingPeriod; onCh
 
 function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[number]; billingPeriod: BillingPeriod }) {
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"CREDIT_CARD" | "PIX" | "BOLETO">("PIX");
+  const [cpfCnpj, setCpfCnpj] = useState("");
+
   async function subscribe() {
     if (busy) return;
+    const document = cpfCnpj.replace(/\\D/g, "");
+    if (paymentMethod !== "CREDIT_CARD" && document.length !== 11 && document.length !== 14) {
+      toast.error("Informe um CPF ou CNPJ válido para gerar a cobrança.");
+      return;
+    }
     setBusy(true);
     try {
       const { data } = await supabase.auth.getSession();
@@ -125,30 +134,67 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
       const response = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
-        body: JSON.stringify({ plan: plan.dbPlan, billingPeriod }),
+        body: JSON.stringify({ plan: plan.dbPlan, billingPeriod, paymentMethod, ...(paymentMethod !== "CREDIT_CARD" ? { cpfCnpj: document } : {}) }),
       });
-      const result = await response.json().catch(() => ({})) as { checkoutUrl?: string; error?: string };
-      if (!response.ok || !result.checkoutUrl) {
+      const result = await response.json().catch(() => ({})) as { checkoutUrl?: string; paymentUrl?: string; error?: string };
+      const destination = result.checkoutUrl ?? result.paymentUrl;
+      if (!response.ok || !destination) {
         const message = result.error === "onboarding_required"
           ? "Conclua seu cadastro com nome e idade antes de contratar um plano."
           : result.error === "payment_not_configured"
             ? "O pagamento ainda não está configurado no servidor."
-            : "Não foi possível iniciar o pagamento. Tente novamente.";
+            : result.error === "invalid_cpf_cnpj"
+              ? "Confira o CPF ou CNPJ informado."
+              : result.error === "asaas_customer_failed"
+                ? "Não foi possível validar seus dados de cobrança no Asaas."
+                : result.error === "asaas_subscription_failed"
+                  ? "O Asaas não conseguiu criar a assinatura. Confira os dados e tente novamente."
+                  : result.error === "first_payment_not_ready"
+                    ? "A assinatura foi criada, mas a primeira cobrança ainda está sendo preparada. Tente novamente em instantes ou fale com nosso atendimento."
+                    : "Não foi possível iniciar o pagamento. Tente novamente.";
         toast.error(message);
         return;
       }
-      window.location.assign(result.checkoutUrl);
+      window.location.assign(destination);
     } catch {
       toast.error("Não foi possível conectar ao pagamento. Tente novamente.");
     } finally {
       setBusy(false);
     }
   }
-  return <Button onClick={subscribe} disabled={busy} className="w-full">
-    {busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando checkout...</> : "Assinar com cartão"}
-  </Button>;
-}
 
+  return <>
+    <Button onClick={() => setOpen(true)} disabled={busy} className="w-full">Escolher pagamento</Button>
+    {open && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>
+      <section role="dialog" aria-modal="true" aria-labelledby={`payment-title-${plan.id}`} className="w-full max-w-md rounded-2xl border border-gold/40 bg-card p-5 shadow-2xl">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div><p className="text-xs uppercase tracking-wider text-gold">Chequetto · Contratação</p><h2 id={`payment-title-${plan.id}`} className="mt-1 text-xl font-semibold">Como deseja pagar?</h2><p className="mt-1 text-sm text-muted-foreground">{plan.name} · {formatBRL(getBillingPrice(plan, billingPeriod))} por {billingPeriod === "monthly" ? "mês" : billingPeriod === "quarterly" ? "trimestre" : "ano"}</p></div>
+          <button type="button" aria-label="Fechar" disabled={busy} onClick={() => setOpen(false)} className="rounded-lg px-2 py-1 text-xl text-muted-foreground hover:bg-muted">×</button>
+        </div>
+        <div className="grid gap-2">
+          {([
+            ["CREDIT_CARD", "Cartão de crédito", "Cobrança recorrente automática no cartão."],
+            ["PIX", "Pix", "Cobrança recorrente; Pix Automático pode ser oferecido pelo Asaas se a conta for elegível."],
+            ["BOLETO", "Boleto bancário", "O Asaas gera os boletos de cada ciclo; o pagamento é feito pelo cliente."],
+          ] as const).map(([value, label, description]) => <button key={value} type="button" onClick={() => setPaymentMethod(value)} aria-pressed={paymentMethod === value} className={`rounded-xl border p-3 text-left transition ${paymentMethod === value ? "border-gold bg-gold/10" : "border-border hover:border-gold/50"}`}>
+            <span className="flex items-center gap-2 font-semibold"><span className={`flex h-4 w-4 items-center justify-center rounded-full border ${paymentMethod === value ? "border-gold" : "border-muted-foreground"}`}>{paymentMethod === value && <span className="h-2 w-2 rounded-full bg-gold" />}</span>{label}</span>
+            <span className="mt-1 block pl-6 text-xs leading-5 text-muted-foreground">{description}</span>
+          </button>)}
+        </div>
+        {paymentMethod !== "CREDIT_CARD" && <div className="mt-4">
+          <label htmlFor={`cpf-cnpj-${plan.id}`} className="mb-1 block text-sm font-medium">CPF ou CNPJ do pagador</label>
+          <input id={`cpf-cnpj-${plan.id}`} inputMode="numeric" autoComplete="off" maxLength={18} value={cpfCnpj} onChange={(event) => setCpfCnpj(event.target.value.replace(/[^0-9.\\/-]/g, "").slice(0, 18))} placeholder="Digite somente os números" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-gold focus:ring-1 focus:ring-gold" />
+          <p className="mt-1 text-xs text-muted-foreground">Necessário para cadastrar o pagador e emitir a cobrança pelo Asaas.</p>
+        </div>}
+        <div className="mt-5 flex gap-2">
+          <Button type="button" variant="outline" className="flex-1" disabled={busy} onClick={() => setOpen(false)}>Voltar</Button>
+          <Button type="button" className="flex-1" disabled={busy} onClick={subscribe}>{busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : "Continuar para pagar"}</Button>
+        </div>
+        <p className="mt-3 text-center text-[11px] leading-4 text-muted-foreground">O plano só é ativado após a confirmação do pagamento pelo Asaas.</p>
+      </section>
+    </div>}
+  </>;
+}
 
 export function PlanDetailPage({ planId }: { planId: string }) {
   const selectedPlan = PLAN_CATALOG.find((plan) => plan.id === planId);
@@ -179,7 +225,7 @@ export function PlanDetailPage({ planId }: { planId: string }) {
               <div>
                 <p className="text-3xl font-bold md:text-4xl">{formatBRL(selectedPrice)}<span className="text-base font-normal text-muted-foreground">/{billingPeriod === "monthly" ? "mês" : billingPeriod === "quarterly" ? "trimestre" : "ano"}</span></p>
                 <p className="mt-1 text-xs text-muted-foreground">Equivale a {formatBRL(monthlyEquivalent)} por mês{discount > 0 ? ` · economia de ${discount}%` : ""}.</p>
-                {billingPeriod !== "monthly" && <p className="mt-1 text-xs text-muted-foreground">Cobrança recorrente a cada {periodMonths === 3 ? "3 meses" : "12 meses"} no cartão.</p>}
+                {billingPeriod !== "monthly" && <p className="mt-1 text-xs text-muted-foreground">Cobrança recorrente a cada {periodMonths === 3 ? "3 meses" : "12 meses"}, conforme a forma de pagamento escolhida.</p>}
               </div>
               <div className="w-full max-w-sm"><SubscribeButton plan={selectedPlan} billingPeriod={billingPeriod} /></div>
               <Button asChild variant="outline"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Falar sobre este plano</a></Button>
@@ -193,7 +239,7 @@ export function PlanDetailPage({ planId }: { planId: string }) {
             <ul className="space-y-3">{section.items.map((item) => <li key={item} className="flex gap-3 text-sm leading-6 md:text-base"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />{item}</li>)}</ul>
           </section>)}
         </div>
-        <p className="mt-8 text-center text-xs leading-6 text-muted-foreground">Recursos, ações externas, integrações e automações dependem de disponibilidade técnica, compatibilidade e autorização. Personalizações podem exigir avaliação e orçamento prévios. Assinatura mensal recorrente pelo checkout do Asaas; o plano é liberado após confirmação do pagamento.</p>
+        <p className="mt-8 text-center text-xs leading-6 text-muted-foreground">Recursos, ações externas, integrações e automações dependem de disponibilidade técnica, compatibilidade e autorização. Personalizações podem exigir avaliação e orçamento prévios. Assinatura recorrente via Asaas por cartão, Pix ou boleto; o plano é liberado somente após confirmação do pagamento.</p>
       </div>
     </main>;;
 }
@@ -245,7 +291,7 @@ function Plans() {
           {plan.price > 0 && <Button asChild variant="ghost" size="sm" className="mt-0.5 w-full text-xs"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-1 h-3.5 w-3.5" />Personalizar</a></Button>}
         </article>)}
       </div>
-      <p className="mx-auto mt-2 shrink-0 max-w-3xl text-center text-[10px] leading-4 text-muted-foreground">Assinaturas recorrentes no cartão via checkout Asaas. O plano é liberado somente após confirmação do pagamento por webhook.</p>
+      <p className="mx-auto mt-2 shrink-0 max-w-3xl text-center text-[10px] leading-4 text-muted-foreground">Assinaturas recorrentes via Asaas: cartão, Pix ou boleto. Pix Automático pode ser oferecido em contas elegíveis. O plano é liberado somente após confirmação do pagamento por webhook.</p>
     </div>
   </main>;
 }

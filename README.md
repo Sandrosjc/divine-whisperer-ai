@@ -781,3 +781,28 @@ O catálogo de imagens oficiais do Blog está centralizado em `src/lib/blog-imag
 **Oferta futura, fora deste commit:** serviço para empresas que utilizem sua própria chave da OpenAI, com mensalidade Chequetto de R$ 98,00 e opções trimestral/anual. A oferta ainda não foi implementada nem adicionada ao catálogo público; depende de definição de escopo, limites, política de custos e página comercial.
 
 **Arquivos desta etapa:** `src/lib/plan-catalog.ts`, `src/routes/plans.tsx`, `src/routes/api/billing/checkout.ts`, `src/components/FirstContact.tsx`, `src/routes/planos/culinario.tsx`, `src/routeTree.gen.ts`, `public/sitemap.xml`, migration e README.
+
+
+### Checkout recorrente por cartão, Pix e boleto — 02/12/2026
+
+**Implementação registrada no repositório (aguardando migration e homologação):**
+
+- O cliente escolhe plano, periodicidade e forma de pagamento antes de sair do Chequetto.
+- Cartão de crédito mantém o Checkout hospedado do Asaas com recorrência.
+- Pix e boleto usam a API de Assinaturas do Asaas, que gera cobranças recorrentes para cada ciclo.
+- Para Pix e boleto, a tela solicita CPF/CNPJ do pagador porque o cadastro de cliente do Asaas exige esse documento; o identificador do cliente é reutilizado por meio de `profiles.asaas_customer_id`.
+- Assinaturas Pix e boleto enviam `pixAutomaticAuthorizationMode: OPTIONAL`. O Asaas só apresenta Pix Automático quando a conta e a assinatura atendem aos critérios de elegibilidade; isso não é garantido pelo código.
+- O link da primeira cobrança é recuperado pela API de pagamentos da assinatura e o cliente é encaminhado à página hospedada pelo Asaas.
+- O plano continua sendo ativado somente após confirmação por webhook. Criar uma assinatura não significa que o primeiro pagamento foi recebido.
+- Migration criada: `20261202170000_enable_asaas_pix_boleto_subscriptions.sql`, com campos de periodicidade, meio de pagamento, cliente e primeira cobrança.
+- Variáveis existentes necessárias: `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_ENV`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` e `APP_URL`.
+
+**Pendências obrigatórias antes de produção:**
+
+- [ ] Aplicar a migration no Supabase.
+- [ ] Confirmar que o webhook Asaas está inscrito em `PAYMENT_CREATED`, `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `PAYMENT_OVERDUE`, `PAYMENT_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `SUBSCRIPTION_CREATED`, `SUBSCRIPTION_INACTIVATED` e `SUBSCRIPTION_DELETED`.
+- [ ] Homologar no Sandbox as combinações mensal, trimestral e anual para cartão, Pix e boleto.
+- [ ] Verificar criação/reutilização do cliente, emissão do primeiro link de pagamento, confirmação de webhook e renovação/cancelamento.
+- [ ] Validar Pix Automático na conta Asaas; a elegibilidade é controlada pelo próprio Asaas.
+- [ ] Executar TypeScript, lint e build; esta edição remota não executa o ambiente local.
+- [ ] Não ativar cobranças reais antes da homologação e da conferência no painel Asaas.
