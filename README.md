@@ -665,3 +665,13 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 - Arquivo planejado no repositório: `public/images/sandro-chequetto-ai.webp`.
 - **Pendente:** a imagem gerada está disponível nesta conversa, mas a ferramenta de referência de imagens não aceitou o arquivo gerado como upload do usuário; para registrá-la também como referência persistente de geração, o responsável deverá anexá-la novamente como imagem. A inclusão do binário no GitHub também permanece pendente de um canal de upload binário disponível.
 - Até o arquivo binário ser efetivamente enviado e conferido no GitHub, não afirmar que a imagem já está no repositório nem usar um caminho de imagem inexistente.
+
+
+### WhatsApp comercial em todas as páginas — 02/12/2026
+
+- O botão flutuante global de WhatsApp deve aparecer em todas as rotas do site por meio de `src/routes/__root.tsx`, sem duplicar botões por página.
+- Usar o símbolo de marca do WhatsApp em verde oficial (`#25D366`), com texto claro **“Fale pelo WhatsApp”**, contraste alto, cantos arredondados, sombra discreta e estados acessíveis de foco/hover.
+- Link comercial confirmado: `https://wa.me/5528999038527`; manter mensagem inicial contextual e não inventar outro número ou link.
+- Componente compartilhado: `src/components/WhatsAppFloatingButton.tsx`.
+- Preservar espaço e não bloquear controles essenciais, especialmente o campo e o botão de envio do chat; revisar em telas desktop e mobile.
+- Não afirmar que o site publicado foi validado sem testar a versão em produção.
