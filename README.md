@@ -80,18 +80,20 @@ Objetivos centrais:
 - [ ] Repetição de cadastro, atualização de perfil e falhas de rede tratadas sem duplicar bônus.
 - [ ] Privacidade e finalidade dos dados explicadas de forma simples.
 
-## 4. Planos e preços mensais aprovados
+## 4. Planos e preços mensais, trimestrais e anuais aprovados
 
-| Plano | Preço mensal | Público e especialização |
-|---|---:|---|
-| Grátis | R$ 0,00 | Assistência geral e tarefas básicas, com limite diário aprovado |
-| Culinário | R$ 39,90 | Receitas, planejamento de refeições, técnicas culinárias, substituições e solução de dúvidas na cozinha |
-| Social | R$ 19,90 | Organização pessoal, escrita, ideias e projetos |
-| Estudante | R$ 24,90 | Estudos, explicações, exercícios, idiomas, resumos e provas |
-| Família | R$ 39,90 | Rotina, calendário, compromissos, compras e organização familiar |
-| Casa Inteligente | R$ 59,90 | Dispositivos compatíveis, rotinas, automações, consumo quando suportado e manutenção |
-| Profissões | R$ 79,90 | Clientes, propostas, agenda, projetos, vendas e marketing |
-| Empresa | R$ 299,90 | Atendimento, vendas, processos, equipes, gestão, relatórios e integrações |
+| Plano | Mensal | Trimestral (total / 3 meses) | Anual (total / 12 meses) | Desconto trimestral | Desconto anual |
+|---|---:|---:|---:|---:|---:|
+| Grátis | R$ 0,00 | R$ 0,00 | R$ 0,00 | — | — |
+| Culinário | R$ 39,90 | R$ 101,75 | R$ 287,28 | 15% | 40% |
+| Social | R$ 19,90 | R$ 50,75 | R$ 143,28 | 15% | 40% |
+| Estudante | R$ 24,90 | R$ 63,50 | R$ 179,28 | 15% | 40% |
+| Família | R$ 39,90 | R$ 101,75 | R$ 287,28 | 15% | 40% |
+| Casa Inteligente | R$ 59,90 | R$ 152,75 | R$ 431,28 | 15% | 40% |
+| Profissões | R$ 79,90 | R$ 203,75 | R$ 575,28 | 15% | 40% |
+| Empresa | R$ 299,90 | R$ 674,78 | R$ 1.799,40 | 25% | 50% |
+
+Os valores trimestrais e anuais são totais cobrados por ciclo, não parcelas mensais. A cobrança recorrente renova a cada 3 ou 12 meses, conforme a opção escolhida. Os descontos são calculados sobre o equivalente de 3 ou 12 mensalidades. O checkout atual usa cartão de crédito; outras formas de pagamento ficam fora desta etapa até implementação e testes específicos.
 
 Os oito planos devem aparecer juntos em uma única tela sem rolagem vertical em desktop, com adaptação responsiva para celular. O plano Família deve ter destaque visual/emocional, sem afirmar que é o mais vendido sem dados reais.
 
@@ -182,7 +184,7 @@ Integração planejada com Asaas:
 
 Variáveis de ambiente esperadas (somente nomes; nunca valores): `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_ENV` (`sandbox` por padrão; `production` somente após aprovação), `APP_URL`, `SUPABASE_URL`, `VITE_SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SERVICE_ROLE_KEY` (segredo exclusivo do servidor, necessário às rotinas administrativas/webhook já usadas pelo projeto).
 
-**Checkout recorrente implementado nesta cópia:** utiliza o Checkout hospedado do Asaas, assinatura mensal (`RECURRENT`) e cartão de crédito. A documentação atual do Asaas descreve esse fluxo recorrente com cartão; Pix permanece fora deste checkout recorrente até existir uma solução compatível aprovada e testada. O redirecionamento de sucesso nunca ativa o plano: somente webhook autenticado pode fazê-lo. Para a integração, habilitar no webhook do Asaas os eventos `CHECKOUT_PAID`, `CHECKOUT_CANCELED`, `CHECKOUT_EXPIRED`, `SUBSCRIPTION_CREATED`, `SUBSCRIPTION_UPDATED`, `SUBSCRIPTION_INACTIVATED`, `SUBSCRIPTION_DELETED`, `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `PAYMENT_OVERDUE`, `PAYMENT_REFUNDED` e `PAYMENT_CHARGEBACK_REQUESTED`. O token do webhook deve ser diferente da API Key e ter pelo menos 32 caracteres. `PAYMENT_OVERDUE` marca a assinatura como `past_due`, mas não revoga automaticamente o plano nesta etapa; o prazo de tolerância e a regra de suspensão ainda precisam de aprovação do responsável antes da produção.
+**Checkout recorrente implementado nesta cópia:** utiliza o Checkout hospedado do Asaas, com cartão de crédito e ciclos mensal (`MONTHLY`), trimestral (`QUARTERLY`) e anual (`YEARLY`). Os totais de cada ciclo são enviados ao Asaas no item do checkout. Pix e boleto não são oferecidos neste checkout recorrente; somente serão anunciados depois de uma integração própria, homologada e testada. O redirecionamento de sucesso nunca ativa o plano: somente webhook autenticado pode fazê-lo. Para a integração, habilitar no webhook do Asaas os eventos `CHECKOUT_PAID`, `CHECKOUT_CANCELED`, `CHECKOUT_EXPIRED`, `SUBSCRIPTION_CREATED`, `SUBSCRIPTION_UPDATED`, `SUBSCRIPTION_INACTIVATED`, `SUBSCRIPTION_DELETED`, `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `PAYMENT_OVERDUE`, `PAYMENT_REFUNDED` e `PAYMENT_CHARGEBACK_REQUESTED`. O token do webhook deve ser diferente da API Key e ter pelo menos 32 caracteres. `PAYMENT_OVERDUE` marca a assinatura como `past_due`, mas não revoga automaticamente o plano nesta etapa; o prazo de tolerância e a regra de suspensão ainda precisam de aprovação do responsável antes da produção.
 
 ## 7. Programa de afiliados — regra aprovada
 
@@ -760,3 +762,22 @@ O catálogo de imagens oficiais do Blog está centralizado em `src/lib/blog-imag
 **Regra permanente:** Publicações do blog usam exatamente 1 imagem por artigo, escolhida pelo Sandro no catálogo existente em `public/images/`, com alt text acessível, metatags sociais sincronizadas e layout responsivo intacto.
 
 **Validação pendente:** confirmar a imagem no navegador e executar o build. A presença do arquivo no repositório foi confirmada pelo retorno da API do GitHub ao tentar lê-lo como texto (erro de decodificação binária); seu conteúdo não foi alterado.
+
+
+### Atualização — catálogo e periodicidade dos planos (02/12/2026)
+
+- [x] Incluído o oitavo plano **Culinário**, com página individual, especialização, preço e link no painel de entrada.
+- [x] Catálogo atualizado com valores mensais, trimestrais e anuais; descontos de 15%/40% nos planos comuns e 25%/50% no plano Empresa.
+- [x] Página geral permite alternar entre mensal, trimestral e anual, mostrando total do ciclo e equivalente mensal; anual vem selecionado inicialmente para destacar a economia.
+- [x] Páginas individuais permitem escolher a periodicidade antes de iniciar a contratação.
+- [x] Checkout envia a periodicidade e o valor total ao Asaas, usando os ciclos `MONTHLY`, `QUARTERLY` e `YEARLY`; continua limitado a cartão de crédito.
+- [x] Criada migration `20261202150000_expand_plan_catalog_and_billing_cycles.sql` para aceitar o plano Culinário e armazenar o ciclo do pedido.
+- [x] Atualizados o painel de entrada, a rota gerada e o sitemap para a página Culinário.
+- [ ] Aplicar a migration no Supabase antes de testar a contratação do plano Culinário ou os novos ciclos.
+- [ ] Executar TypeScript, lint, build e testes do checkout no Asaas Sandbox para os três ciclos; não executados nesta alteração remota.
+- [ ] Conferir as páginas no navegador em desktop e celular e validar o deploy no Render.
+- [ ] Não habilitar cobranças reais antes da homologação Sandbox e aprovação explícita.
+
+**Oferta futura, fora deste commit:** serviço para empresas que utilizem sua própria chave da OpenAI, com mensalidade Chequetto de R$ 98,00 e opções trimestral/anual. A oferta ainda não foi implementada nem adicionada ao catálogo público; depende de definição de escopo, limites, política de custos e página comercial.
+
+**Arquivos desta etapa:** `src/lib/plan-catalog.ts`, `src/routes/plans.tsx`, `src/routes/api/billing/checkout.ts`, `src/components/FirstContact.tsx`, `src/routes/planos/culinario.tsx`, `src/routeTree.gen.ts`, `public/sitemap.xml`, migration e README.
