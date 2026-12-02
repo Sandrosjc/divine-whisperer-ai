@@ -111,7 +111,7 @@ function BillingPeriodSelector({ value, onChange }: { value: BillingPeriod; onCh
   </div>;
 }
 
-function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[number]; billingPeriod: BillingPeriod }) {
+function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: { plan: (typeof PLAN_CATALOG)[number]; billingPeriod: BillingPeriod; label?: string }) {
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"CREDIT_CARD" | "PIX" | "BOLETO">("PIX");
@@ -201,7 +201,7 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
   }, [plan.dbPlan, billingPeriod]);
 
   return <>
-    <Button onClick={() => setOpen(true)} disabled={busy} className="w-full">Escolher pagamento</Button>
+    <Button onClick={() => setOpen(true)} disabled={busy} className="w-full">{label}</Button>
     {open && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>
       <section role="dialog" aria-modal="true" aria-labelledby={`payment-title-${plan.id}`} className="w-full max-w-md rounded-2xl border border-gold/40 bg-card p-5 shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-3">
@@ -241,10 +241,6 @@ export function PlanDetailPage({ planId }: { planId: string }) {
     const requested = new URLSearchParams(window.location.search).get("billingPeriod");
     return requested === "monthly" || requested === "quarterly" || requested === "annual" ? requested : "annual";
   });
-  const selectedPrice = selectedPlan ? getBillingPrice(selectedPlan, billingPeriod) : 0;
-  const periodMonths = getBillingMonths(billingPeriod);
-  const monthlyEquivalent = periodMonths > 0 ? selectedPrice / periodMonths : 0;
-  const discount = selectedPlan ? getBillingDiscount(selectedPlan, billingPeriod) : 0;
   if (!selectedPlan || !detail) return <main className="min-h-screen p-8 text-center"><h1 className="text-2xl font-semibold">Plano não encontrado</h1><Button asChild className="mt-4"><Link to="/plans">Ver todos os planos</Link></Button></main>;
   return <main className="min-h-screen px-4 py-8 md:px-8">
       <div className="mx-auto max-w-5xl">
@@ -260,17 +256,23 @@ export function PlanDetailPage({ planId }: { planId: string }) {
             <div className="rounded-xl border bg-background/70 p-3"><p className="font-semibold">Família organizada</p><p className="mt-1 text-sm text-muted-foreground">Planeje contas, tarefas, compras e compromissos em um só lugar.</p></div>
             <div className="rounded-xl border bg-background/70 p-3"><p className="font-semibold">Aprendizado gratuito</p><p className="mt-1 text-sm text-muted-foreground">Descubra cursos, e-books e materiais educativos gratuitos.</p></div>
           </div>}
-          {selectedPlan.price > 0 && <div className="mt-6 space-y-4">
-            <BillingPeriodSelector value={billingPeriod} onChange={setBillingPeriod} />
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-3xl font-bold md:text-4xl">{formatBRL(selectedPrice)}<span className="text-base font-normal text-muted-foreground">/{billingPeriod === "monthly" ? "mês" : billingPeriod === "quarterly" ? "trimestre" : "ano"}</span></p>
-                <p className="mt-1 text-xs text-muted-foreground">Equivale a {formatBRL(monthlyEquivalent)} por mês{discount > 0 ? ` · economia de ${discount}%` : ""}.</p>
-                {billingPeriod !== "monthly" && <p className="mt-1 text-xs text-muted-foreground">Cobrança recorrente a cada {periodMonths === 3 ? "3 meses" : "12 meses"}, conforme a forma de pagamento escolhida.</p>}
-              </div>
-              <div className="w-full max-w-sm"><SubscribeButton plan={selectedPlan} billingPeriod={billingPeriod} /></div>
-              <Button asChild variant="outline"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Falar sobre este plano</a></Button>
+          {selectedPlan.price > 0 && <div className="mt-6 space-y-3">
+            <h2 className="text-lg font-semibold">Escolha como deseja pagar</h2>
+            <div className="grid gap-3 md:grid-cols-3">
+              {BILLING_PERIODS.map((period) => {
+                const price = getBillingPrice(selectedPlan, period.id);
+                const months = getBillingMonths(period.id);
+                const discount = getBillingDiscount(selectedPlan, period.id);
+                return <section key={period.id} className={`rounded-xl border p-4 ${billingPeriod === period.id ? "border-gold bg-gold/10 ring-1 ring-gold/30" : "border-border bg-background/60"}`}>
+                  <p className="text-sm font-semibold">{period.label}</p>
+                  <p className="mt-2 text-2xl font-bold">{formatBRL(price)}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{period.id === "monthly" ? "Cobrança todo mês" : `Cobrança a cada ${months} meses`}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{formatBRL(price / months)} por mês equivalente{discount > 0 ? ` · economia de ${discount}%` : ""}</p>
+                  <div className="mt-3"><SubscribeButton plan={selectedPlan} billingPeriod={period.id} label={`Contratar ${period.label.toLowerCase()}`} /></div>
+                </section>;
+              })}
             </div>
+            <Button asChild variant="outline"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Falar sobre este plano</a></Button>
           </div>}
           {selectedPlan.price === 0 && <div className="mt-6"><p className="text-3xl font-bold">Grátis</p><Button asChild className="mt-3 w-full max-w-sm"><Link to="/">Começar grátis</Link></Button></div>}
         </header>
@@ -291,7 +293,10 @@ function Plans() {
   const selectedPlan = PLAN_CATALOG.find((plan) => plan.id === detailId);
   const detail = selectedPlan ? PLAN_DETAILS[selectedPlan.id] : undefined;
   const paymentState = query?.get("payment");
-  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("annual");
+  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>(() => {
+    const requested = query?.get("billingPeriod");
+    return requested === "monthly" || requested === "quarterly" || requested === "annual" ? requested : "annual";
+  });
 
   if (selectedPlan && detail) return <PlanDetailPage planId={selectedPlan.id} />;
 
@@ -318,12 +323,15 @@ function Plans() {
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto pb-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 xl:grid-rows-2 xl:overflow-visible">
         {PLAN_CATALOG.map((plan) => <article key={plan.id} className={`chq-plan-card flex min-h-[290px] flex-col rounded-xl border bg-card p-3 md:min-h-0 md:p-2.5 xl:h-full ${plan.id === "family" ? "border-gold ring-1 ring-gold/30" : "border-border"}`}>
           {plan.id === "family" && <div className="mb-1 inline-flex w-fit items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-background"><Sparkles className="h-3 w-3" />RECOMENDADO</div>}
-          <a href={`/planos/${({ free: "gratis", social: "social", student: "estudante", culinary: "culinario", family: "familia", "smart-home": "casa-inteligente", professionals: "profissoes", business: "empresa" } as const)[plan.id]}`} className="flex flex-1 flex-col rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+          <a href={`/plans?detail=${plan.id}&billingPeriod=${billingPeriod}`} className="flex flex-1 flex-col rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
             <h2 className="text-base font-semibold leading-tight">{plan.name}</h2>
             <p className="mt-1 min-h-8 text-[11px] leading-4 text-muted-foreground">{plan.description}</p>
-            {plan.price > 0 ? <div className="my-2">
-              <p className="text-xl font-bold leading-tight">{formatBRL(getBillingPrice(plan, billingPeriod))}<span className="text-[10px] font-normal text-muted-foreground">/{billingPeriod === "monthly" ? "mês" : billingPeriod === "quarterly" ? "trimestre" : "ano"}</span></p>
-              <p className="mt-0.5 text-[10px] text-muted-foreground">{formatBRL(getBillingPrice(plan, billingPeriod) / getBillingMonths(billingPeriod))}/mês equivalente{getBillingDiscount(plan, billingPeriod) > 0 ? ` · -${getBillingDiscount(plan, billingPeriod)}%` : ""}</p>
+            {plan.price > 0 ? <div className="my-2 space-y-1.5">
+              {BILLING_PERIODS.map((period) => <div key={period.id} className={`flex items-center justify-between gap-2 rounded-md px-2 py-1 ${billingPeriod === period.id ? "bg-gold/10 ring-1 ring-gold/30" : "bg-background/50"}`}>
+                <span className="text-[10px] text-muted-foreground">{period.label}</span>
+                <span className="text-xs font-bold">{formatBRL(getBillingPrice(plan, period.id))}</span>
+              </div>)}
+              <p className="text-[9px] text-muted-foreground">Valores totais por ciclo. Anual: 40% de desconto nos planos gerais; condições empresariais conforme o plano.</p>
             </div> : <p className="my-2 text-xl font-bold">Grátis</p>}
             <ul className="mb-2 space-y-1.5">{plan.features.map((feature) => <li key={feature} className="flex gap-1.5 text-[11px] leading-4"><Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500" />{feature}</li>)}</ul>
             <span className="mt-auto pt-1 text-xs font-medium text-gold">Detalhes completos →</span>
