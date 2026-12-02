@@ -58,7 +58,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
 
         const { data: order, error: orderError } = await admin
           .from("billing_orders")
-          .insert({ user_id: user.id, plan: plan.dbPlan, amount, billing_cycle: asaasCycle, external_reference: crypto.randomUUID(), status: "pending" })
+          .insert({ user_id: user.id, plan: plan.dbPlan, amount, external_reference: crypto.randomUUID(), status: "pending" })
           .select("id,external_reference")
           .single();
         if (orderError || !order) {
