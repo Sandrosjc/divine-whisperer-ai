@@ -924,3 +924,14 @@ Em `src/routes/plans.tsx`:
 - **Commit da migração:** `615bb899fae46fc28a3d1d8943eb494d949a90fd`.
 - **Ação necessária no Supabase de produção:** executar o SQL desta migração uma vez antes de testar o cadastro/pagamento. O deploy do Render não aplica migrations do Supabase automaticamente.
 
+
+
+### Correção — consistência da conexão Supabase no checkout (02/12/2026)
+
+- [x] Identificado um risco real de divergência: a validação de token no endpoint de checkout priorizava `VITE_SUPABASE_URL`, enquanto o middleware de autenticação, o salvamento do onboarding e o cliente administrativo usam `SUPABASE_URL`.
+- [x] `src/server/supabase-rest.ts`: no código executado no servidor, `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` agora têm prioridade; as variáveis Vite ficam apenas como fallback. Isso mantém validação de sessão e leitura/gravação administrativa no mesmo projeto Supabase.
+- [x] `src/routes/api/billing/checkout.ts`: quando o perfil não atende aos critérios, registra no log do Render se houve erro de consulta, se o perfil foi encontrado e quais campos obrigatórios estão ausentes, sem expor nome ou idade.
+- [ ] Publicar no Render e conferir os logs após um novo teste. Build e teste ponta a ponta ainda não foram executados nesta alteração remota.
+- **Não alterado:** planos, preços, chat, limites, créditos, onboarding visual ou regras de ativação por webhook.
+
+**Commits:** `6ccca4be902e9fb6b0509345b6be13badfafb6df` e `8191d5da71127855dd053a79ae8713b05f3b24a7`.
