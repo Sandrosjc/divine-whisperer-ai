@@ -806,3 +806,25 @@ O catálogo de imagens oficiais do Blog está centralizado em `src/lib/blog-imag
 - [ ] Validar Pix Automático na conta Asaas; a elegibilidade é controlada pelo próprio Asaas.
 - [ ] Executar TypeScript, lint e build; esta edição remota não executa o ambiente local.
 - [ ] Não ativar cobranças reais antes da homologação e da conferência no painel Asaas.
+
+## Correção — continuidade da contratação paga após autenticação (02/12/2026)
+
+**Implementado no repositório oficial:**
+
+- `src/routes/plans.tsx`: ao selecionar um plano pago sem sessão autenticada, salva a contratação pendente (plano, ciclo, forma de pagamento e CPF/CNPJ somente em `sessionStorage`) e encaminha para autenticação preservando os dados não sensíveis na URL.
+- `src/routes/auth.tsx`: após login, OAuth ou retorno da confirmação de e-mail, recupera a contratação pendente. Se o perfil estiver completo, retorna à tela do plano e retoma a criação do checkout; se o perfil ainda não estiver completo, segue para o dashboard/onboarding.
+- `src/routes/_authenticated/onboarding.tsx`: após concluir o cadastro obrigatório de nome e idade, retoma a contratação pendente em vez de mandar a pessoa diretamente ao chat.
+- Para Pix e boleto, se a confirmação de e-mail ocorrer em outra aba e o CPF/CNPJ não estiver disponível na sessão, a tela reabre a escolha de pagamento para a pessoa informar o documento.
+
+**Limites preservados:** nenhuma alteração no chat, nos limites de mensagens, na lógica de créditos, no catálogo de planos ou no webhook Asaas.
+
+**Fluxo esperado:** plano pago → login/cadastro → onboarding, se necessário → checkout Asaas → liberação somente após confirmação do pagamento pelo webhook.
+
+**Commits publicados:**
+- `a298df99502b06ee294fb0e916f7607ba9413657` — retomada do checkout em `plans.tsx`.
+- `6ac3af54b1203e98adf21f3e784060420943bf00` — preservação da contratação na autenticação.
+- `5d3ce78b5db401c5e6b46555b610577d0b0e78e7` — retomada após onboarding.
+- `67440e9ca1d6a19898a762c284e31e9001b9c0cc` e `aff44d9f0a04396f6bc428f0693eb39413f8a472` — recuperação após confirmação de e-mail.
+- `b57df0223817eec93e72af57f43180056aedc561` — reabertura do formulário para CPF/CNPJ quando necessário.
+
+**Verificação:** arquivos conferidos após publicação. Testes automatizados/build e pagamento Sandbox ainda não foram executados nesta sessão; a correção está publicada, mas o fluxo precisa ser validado no site antes de ativar cobrança real.
