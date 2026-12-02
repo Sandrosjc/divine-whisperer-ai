@@ -174,6 +174,8 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
     }
   }
 
+  const subscribeRef = useRef(subscribe);
+  subscribeRef.current = subscribe;
   const resumeStarted = useRef(false);
   useEffect(() => {
     if (resumeStarted.current || typeof window === "undefined") return;
@@ -192,7 +194,7 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
         setOpen(true);
         return;
       }
-      void subscribe(pending);
+      void subscribeRef.current(pending);
     } catch {
       toast.error("Não foi possível recuperar sua contratação. Escolha o pagamento novamente.");
     }
