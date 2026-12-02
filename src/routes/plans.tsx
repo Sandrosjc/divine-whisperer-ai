@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, Check, Loader2, MessageCircle, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { PLAN_CATALOG, formatBRL } from "@/lib/plan-catalog";
+import { BILLING_PERIODS, PLAN_CATALOG, formatBRL, getBillingDiscount, getBillingMonths, getBillingPrice, type BillingPeriod } from "@/lib/plan-catalog";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -45,6 +45,15 @@ const PLAN_DETAILS: Record<string, { headline: string; intro: string; sections: 
       { title: "Aprendizagem guiada", items: ["Explique matérias difíceis em linguagem simples", "Exemplos passo a passo e analogias", "Adapte a explicação ao nível informado"] },
       { title: "Exercícios e revisão", items: ["Crie questões e simulados de prática", "Corrija respostas e explique os erros", "Faça resumos, mapas de ideias e fichas de revisão"] },
       { title: "Estudos e cursos", items: ["Monte cronogramas para provas e trabalhos", "Organize trilhas de estudo e cursos que você escolher", "Pratique idiomas, vocabulário e conversação"] },
+    ],
+  },
+  culinary: {
+    headline: "Receitas melhores, cozinha organizada e criatividade todos os dias",
+    intro: "Uma assistente especializada em culinária para transformar ingredientes disponíveis em refeições, ensinar técnicas e ajudar você a planejar cardápios com praticidade.",
+    sections: [
+      { title: "Receitas com o que você tem", items: ["Crie receitas a partir dos ingredientes disponíveis", "Adapte preparos ao tempo, orçamento e utensílios", "Sugira substituições quando faltar algum ingrediente", "Aproveite melhor alimentos e reduza desperdícios"] },
+      { title: "Técnicas e soluções na cozinha", items: ["Explique técnicas culinárias passo a passo", "Ajude a corrigir preparos que deram errado", "Oriente sobre ponto, textura, temperatura e conservação", "Adapte quantidades e porções"] },
+      { title: "Cardápios e planejamento", items: ["Monte cardápios para a semana e ocasiões especiais", "Organize listas de compras por categoria", "Sugira opções para diferentes preferências alimentares", "Planeje refeições práticas para a rotina"] },
     ],
   },
   family: {
@@ -93,7 +102,16 @@ const PLAN_DETAILS: Record<string, { headline: string; intro: string; sections: 
   },
 };
 
-function SubscribeButton({ plan }: { plan: (typeof PLAN_CATALOG)[number] }) {
+function BillingPeriodSelector({ value, onChange }: { value: BillingPeriod; onChange: (value: BillingPeriod) => void }) {
+  return <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Periodicidade da assinatura">
+    {BILLING_PERIODS.map((period) => <button key={period.id} type="button" onClick={() => onChange(period.id)} aria-pressed={value === period.id}
+      className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${value === period.id ? "border-gold bg-gold text-background shadow-sm" : "border-border bg-card text-muted-foreground hover:border-gold/60 hover:text-foreground"}`}>
+      {period.label}{period.id === "annual" ? " · maior economia" : ""}
+    </button>)}
+  </div>;
+}
+
+function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[number]; billingPeriod: BillingPeriod }) {
   const [busy, setBusy] = useState(false);
   async function subscribe() {
     if (busy) return;
@@ -107,7 +125,7 @@ function SubscribeButton({ plan }: { plan: (typeof PLAN_CATALOG)[number] }) {
       const response = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
-        body: JSON.stringify({ plan: plan.dbPlan }),
+        body: JSON.stringify({ plan: plan.dbPlan, billingPeriod }),
       });
       const result = await response.json().catch(() => ({})) as { checkoutUrl?: string; error?: string };
       if (!response.ok || !result.checkoutUrl) {
@@ -135,6 +153,11 @@ function SubscribeButton({ plan }: { plan: (typeof PLAN_CATALOG)[number] }) {
 export function PlanDetailPage({ planId }: { planId: string }) {
   const selectedPlan = PLAN_CATALOG.find((plan) => plan.id === planId);
   const detail = selectedPlan ? PLAN_DETAILS[selectedPlan.id] : undefined;
+  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("annual");
+  const selectedPrice = selectedPlan ? getBillingPrice(selectedPlan, billingPeriod) : 0;
+  const periodMonths = getBillingMonths(billingPeriod);
+  const monthlyEquivalent = periodMonths > 0 ? selectedPrice / periodMonths : 0;
+  const discount = selectedPlan ? getBillingDiscount(selectedPlan, billingPeriod) : 0;
   if (!selectedPlan || !detail) return <main className="min-h-screen p-8 text-center"><h1 className="text-2xl font-semibold">Plano não encontrado</h1><Button asChild className="mt-4"><Link to="/plans">Ver todos os planos</Link></Button></main>;
   return <main className="min-h-screen px-4 py-8 md:px-8">
       <div className="mx-auto max-w-5xl">
@@ -150,11 +173,19 @@ export function PlanDetailPage({ planId }: { planId: string }) {
             <div className="rounded-xl border bg-background/70 p-3"><p className="font-semibold">Família organizada</p><p className="mt-1 text-sm text-muted-foreground">Planeje contas, tarefas, compras e compromissos em um só lugar.</p></div>
             <div className="rounded-xl border bg-background/70 p-3"><p className="font-semibold">Aprendizado gratuito</p><p className="mt-1 text-sm text-muted-foreground">Descubra cursos, e-books e materiais educativos gratuitos.</p></div>
           </div>}
-          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div><p className="text-3xl font-bold md:text-4xl">{formatBRL(selectedPlan.price)}<span className="text-base font-normal text-muted-foreground">{selectedPlan.price ? "/mês" : ""}</span></p><p className="mt-1 text-xs text-muted-foreground">Assinatura mensal recorrente.</p></div>
-            {selectedPlan.price ? <div className="w-full max-w-sm"><SubscribeButton plan={selectedPlan} /></div> : <Button asChild className="w-full max-w-sm"><Link to="/">Começar grátis</Link></Button>}
-            {selectedPlan.price > 0 && <Button asChild variant="outline"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Falar sobre este plano</a></Button>}
-          </div>
+          {selectedPlan.price > 0 && <div className="mt-6 space-y-4">
+            <BillingPeriodSelector value={billingPeriod} onChange={setBillingPeriod} />
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-3xl font-bold md:text-4xl">{formatBRL(selectedPrice)}<span className="text-base font-normal text-muted-foreground">/{billingPeriod === "monthly" ? "mês" : billingPeriod === "quarterly" ? "trimestre" : "ano"}</span></p>
+                <p className="mt-1 text-xs text-muted-foreground">Equivale a {formatBRL(monthlyEquivalent)} por mês{discount > 0 ? ` · economia de ${discount}%` : ""}.</p>
+                {billingPeriod !== "monthly" && <p className="mt-1 text-xs text-muted-foreground">Cobrança recorrente a cada {periodMonths === 3 ? "3 meses" : "12 meses"} no cartão.</p>}
+              </div>
+              <div className="w-full max-w-sm"><SubscribeButton plan={selectedPlan} billingPeriod={billingPeriod} /></div>
+              <Button asChild variant="outline"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-2 h-4 w-4" />Falar sobre este plano</a></Button>
+            </div>
+          </div>}
+          {selectedPlan.price === 0 && <div className="mt-6"><p className="text-3xl font-bold">Grátis</p><Button asChild className="mt-3 w-full max-w-sm"><Link to="/">Começar grátis</Link></Button></div>}
         </header>
         <div className="grid gap-5 md:grid-cols-2">
           {detail.sections.map((section) => <section key={section.title} className="rounded-xl border bg-card p-5 md:p-6">
@@ -173,6 +204,7 @@ function Plans() {
   const selectedPlan = PLAN_CATALOG.find((plan) => plan.id === detailId);
   const detail = selectedPlan ? PLAN_DETAILS[selectedPlan.id] : undefined;
   const paymentState = query?.get("payment");
+  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("annual");
 
   if (selectedPlan && detail) return <PlanDetailPage planId={selectedPlan.id} />;
 
@@ -185,7 +217,8 @@ function Plans() {
       <header className="mx-auto mb-3 shrink-0 text-center">
         <p className="mb-1 text-[10px] uppercase tracking-[0.25em] text-gold">Chequetto · Planos</p>
         <h1 className="font-display text-2xl font-semibold md:text-3xl">Escolha o assistente ideal para sua vida</h1>
-        <p className="mt-1 text-xs text-muted-foreground">Passe o mouse sobre um plano para destacá-lo. Clique para ver todos os benefícios.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Escolha a periodicidade e veja o valor total e a economia de cada plano.</p>
+        <div className="mt-3"><BillingPeriodSelector value={billingPeriod} onChange={setBillingPeriod} /></div>
       </header>
       <style>{`
         @media (min-width: 768px) {
@@ -195,21 +228,24 @@ function Plans() {
           .chq-plan-card:nth-child(7):hover { transform-origin: right center; }
         }
       `}</style>
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto pb-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 xl:overflow-visible">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto pb-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 xl:grid-rows-2 xl:overflow-visible">
         {PLAN_CATALOG.map((plan) => <article key={plan.id} className={`chq-plan-card flex min-h-[290px] flex-col rounded-xl border bg-card p-3 md:min-h-0 md:p-2.5 xl:h-full ${plan.id === "family" ? "border-gold ring-1 ring-gold/30" : "border-border"}`}>
           {plan.id === "family" && <div className="mb-1 inline-flex w-fit items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-background"><Sparkles className="h-3 w-3" />RECOMENDADO</div>}
-          <a href={`/planos/${({ free: "gratis", social: "social", student: "estudante", family: "familia", "smart-home": "casa-inteligente", professionals: "profissoes", business: "empresa" } as const)[plan.id]}`} className="flex flex-1 flex-col rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+          <a href={`/planos/${({ free: "gratis", social: "social", student: "estudante", culinary: "culinario", family: "familia", "smart-home": "casa-inteligente", professionals: "profissoes", business: "empresa" } as const)[plan.id]}`} className="flex flex-1 flex-col rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
             <h2 className="text-base font-semibold leading-tight">{plan.name}</h2>
             <p className="mt-1 min-h-8 text-[11px] leading-4 text-muted-foreground">{plan.description}</p>
-            <p className="my-2 text-xl font-bold leading-tight">{formatBRL(plan.price)}<span className="text-[10px] font-normal text-muted-foreground">{plan.price ? "/mês" : ""}</span></p>
+            {plan.price > 0 ? <div className="my-2">
+              <p className="text-xl font-bold leading-tight">{formatBRL(getBillingPrice(plan, billingPeriod))}<span className="text-[10px] font-normal text-muted-foreground">/{billingPeriod === "monthly" ? "mês" : billingPeriod === "quarterly" ? "trimestre" : "ano"}</span></p>
+              <p className="mt-0.5 text-[10px] text-muted-foreground">{formatBRL(getBillingPrice(plan, billingPeriod) / getBillingMonths(billingPeriod))}/mês equivalente{getBillingDiscount(plan, billingPeriod) > 0 ? ` · -${getBillingDiscount(plan, billingPeriod)}%` : ""}</p>
+            </div> : <p className="my-2 text-xl font-bold">Grátis</p>}
             <ul className="mb-2 space-y-1.5">{plan.features.map((feature) => <li key={feature} className="flex gap-1.5 text-[11px] leading-4"><Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500" />{feature}</li>)}</ul>
             <span className="mt-auto pt-1 text-xs font-medium text-gold">Detalhes completos →</span>
           </a>
-          {plan.price ? <div className="mt-2"><SubscribeButton plan={plan} /></div> : <Button asChild variant="outline" size="sm" className="mt-2 w-full"><Link to="/">Começar grátis</Link></Button>}
+          {plan.price ? <div className="mt-2"><SubscribeButton plan={plan} billingPeriod={billingPeriod} /></div> : <Button asChild variant="outline" size="sm" className="mt-2 w-full"><Link to="/">Começar grátis</Link></Button>}
           {plan.price > 0 && <Button asChild variant="ghost" size="sm" className="mt-0.5 w-full text-xs"><a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer"><MessageCircle className="me-1 h-3.5 w-3.5" />Personalizar</a></Button>}
         </article>)}
       </div>
-      <p className="mx-auto mt-2 shrink-0 max-w-3xl text-center text-[10px] leading-4 text-muted-foreground">Assinatura mensal recorrente via checkout seguro Asaas. O plano é liberado após confirmação do pagamento por webhook. Ambiente Sandbox durante a validação.</p>
+      <p className="mx-auto mt-2 shrink-0 max-w-3xl text-center text-[10px] leading-4 text-muted-foreground">Assinaturas recorrentes no cartão via checkout Asaas. O plano é liberado somente após confirmação do pagamento por webhook.</p>
     </div>
   </main>;
 }
