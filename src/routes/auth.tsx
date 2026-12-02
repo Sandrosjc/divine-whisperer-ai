@@ -45,12 +45,25 @@ function AuthPage() {
       const session = data.session;
       if (!session) return;
 
-      let pending: { plan?: string; planId?: string; billingPeriod?: string } | null = null;
+      let pending: { plan?: string; planId?: string; billingPeriod?: string; paymentMethod?: "CREDIT_CARD" | "PIX" | "BOLETO"; cpfCnpj?: string } | null = null;
       try {
         const raw = sessionStorage.getItem("chq-pending-checkout");
         if (raw) pending = JSON.parse(raw);
       } catch {
         sessionStorage.removeItem("chq-pending-checkout");
+      }
+      // Recupera a seleção também após confirmação de e-mail, que pode abrir outra aba.
+      if (!pending) {
+        const params = new URLSearchParams(window.location.search);
+        const plan = params.get("plan") ?? "";
+        const planId = params.get("planId") ?? "";
+        const billingPeriod = params.get("billingPeriod") ?? "";
+        const paymentMethod = params.get("paymentMethod") ?? "";
+        const validPlans = ["social", "student", "culinary", "family", "smart_home", "professionals", "business"];
+        if (validPlans.includes(plan) && planId && ["monthly", "quarterly", "annual"].includes(billingPeriod) && ["CREDIT_CARD", "PIX", "BOLETO"].includes(paymentMethod)) {
+          pending = { plan, planId, billingPeriod, paymentMethod: paymentMethod as "CREDIT_CARD" | "PIX" | "BOLETO" };
+          sessionStorage.setItem("chq-pending-checkout", JSON.stringify(pending));
+        }
       }
 
       if (pending?.plan && pending.planId && ["monthly", "quarterly", "annual"].includes(pending.billingPeriod ?? "")) {
@@ -89,7 +102,7 @@ function AuthPage() {
     setBusy(true);
     const res =
       mode === "up"
-        ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + "/auth", data: { referral_id: sessionStorage.getItem("chq-referral") || null } } })
+        ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + "/auth" + window.location.search, data: { referral_id: sessionStorage.getItem("chq-referral") || null } } })
         : await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (res.error) {
