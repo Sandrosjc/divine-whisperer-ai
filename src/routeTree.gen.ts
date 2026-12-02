@@ -24,6 +24,7 @@ import { Route as AuthenticatedSanctumRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as PlanosCasaInteligenteRouteImport } from './routes/planos/casa-inteligente'
+import { Route as PlanosCulinarioRouteImport } from './routes/planos/culinario'
 import { Route as PlanosEmpresaRouteImport } from './routes/planos/empresa'
 import { Route as PlanosEstudanteRouteImport } from './routes/planos/estudante'
 import { Route as PlanosFamiliaRouteImport } from './routes/planos/familia'
@@ -110,6 +111,11 @@ const PlanosCasaInteligenteRoute = PlanosCasaInteligenteRouteImport.update({
   path: '/planos/casa-inteligente',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlanosCulinarioRoute = PlanosCulinarioRouteImport.update({
+  id: '/planos/culinario',
+  path: '/planos/culinario',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlanosEmpresaRoute = PlanosEmpresaRouteImport.update({
   id: '/planos/empresa',
   path: '/planos/empresa',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
+  '/planos/culinario': typeof PlanosCulinarioRoute
   '/planos/empresa': typeof PlanosEmpresaRoute
   '/planos/estudante': typeof PlanosEstudanteRoute
   '/planos/familia': typeof PlanosFamiliaRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
+  '/planos/culinario': typeof PlanosCulinarioRoute
   '/planos/empresa': typeof PlanosEmpresaRoute
   '/planos/estudante': typeof PlanosEstudanteRoute
   '/planos/familia': typeof PlanosFamiliaRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
+  '/planos/culinario': typeof PlanosCulinarioRoute
   '/planos/empresa': typeof PlanosEmpresaRoute
   '/planos/estudante': typeof PlanosEstudanteRoute
   '/planos/familia': typeof PlanosFamiliaRoute
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/chat'
     | '/planos/casa-inteligente'
+    | '/planos/culinario'
     | '/planos/empresa'
     | '/planos/estudante'
     | '/planos/familia'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/chat'
     | '/planos/casa-inteligente'
+    | '/planos/culinario'
     | '/planos/empresa'
     | '/planos/estudante'
     | '/planos/familia'
@@ -321,6 +332,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/api/chat'
     | '/planos/casa-inteligente'
+    | '/planos/culinario'
     | '/planos/empresa'
     | '/planos/estudante'
     | '/planos/familia'
@@ -345,6 +357,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
   PlanosCasaInteligenteRoute: typeof PlanosCasaInteligenteRoute
+  PlanosCulinarioRoute: typeof PlanosCulinarioRoute
   PlanosEmpresaRoute: typeof PlanosEmpresaRoute
   PlanosEstudanteRoute: typeof PlanosEstudanteRoute
   PlanosFamiliaRoute: typeof PlanosFamiliaRoute
@@ -465,6 +478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlanosCasaInteligenteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/planos/culinario': {
+      id: '/planos/culinario'
+      path: '/planos/culinario'
+      fullPath: '/planos/culinario'
+      preLoaderRoute: typeof PlanosCulinarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/planos/empresa': {
       id: '/planos/empresa'
       path: '/planos/empresa'
@@ -575,6 +595,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
   PlanosCasaInteligenteRoute: PlanosCasaInteligenteRoute,
+  PlanosCulinarioRoute: PlanosCulinarioRoute,
   PlanosEmpresaRoute: PlanosEmpresaRoute,
   PlanosEstudanteRoute: PlanosEstudanteRoute,
   PlanosFamiliaRoute: PlanosFamiliaRoute,
