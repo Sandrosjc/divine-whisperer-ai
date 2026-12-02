@@ -649,6 +649,14 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 - [ ] Registrar no README o que foi realmente publicado e os testes realizados.
 
 
+### Dados biográficos oficiais do fundador — atualização 02/12/2026
+
+- Nome público: **Sandro Chequetto**.
+- Data de nascimento confirmada pelo responsável: **18 de fevereiro de 1964**.
+- Idade de referência nesta atualização (02/12/2026): **62 anos**. Atualizar a idade exibida conforme a data corrente; não deixar a idade desatualizada em textos permanentes.
+- Apresentação biográfica aprovada: **Sandro Chequetto, escritor brasileiro, nascido em 18 de fevereiro de 1964, autor de e-books em português, inglês e alemão e criador da Chequetto AI.**
+- Não mencionar cidade de nascimento ou origem em artigos, páginas ou materiais biográficos, salvo pedido explícito do responsável.
+
 ### Referência visual do fundador — atualização 02/12/2026
 
 - A composição promocional criada nesta conversa foi escolhida pelo responsável como referência visual editorial de Sandro Chequetto: Sandro sentado em escritório acolhedor, camisa escura, sem chapéu e sem óculos, apresentando a dashboard Chequetto AI no notebook.
