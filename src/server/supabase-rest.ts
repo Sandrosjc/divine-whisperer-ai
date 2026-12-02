@@ -22,9 +22,9 @@ export class SupabaseRestError extends Error {
 }
 
 function readEnv(): Env {
-  const url = import.meta.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"];
+  const url = process.env["SUPABASE_URL"] || import.meta.env["VITE_SUPABASE_URL"];
   const key =
-    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"];
+    process.env["SUPABASE_PUBLISHABLE_KEY"] || import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) {
     throw new SupabaseRestError("Missing SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY", 500);
   }
