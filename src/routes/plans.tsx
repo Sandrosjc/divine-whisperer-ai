@@ -328,7 +328,7 @@ function Plans() {
             <p className="mt-1 min-h-8 text-[11px] leading-4 text-muted-foreground">{plan.description}</p>
             {plan.price > 0 ? <div className="my-2 space-y-1.5">
               {BILLING_PERIODS.map((period) => <div key={period.id} className={`flex items-center justify-between gap-2 rounded-md px-2 py-1 ${billingPeriod === period.id ? "bg-gold/10 ring-1 ring-gold/30" : "bg-background/50"}`}>
-                <span className="text-[10px] text-muted-foreground">{period.label}</span>
+                <span className="text-[10px] text-muted-foreground">{period.label}{getBillingDiscount(plan, period.id) > 0 ? ` · -${getBillingDiscount(plan, period.id)}%` : ""}</span>
                 <span className="text-xs font-bold">{formatBRL(getBillingPrice(plan, period.id))}</span>
               </div>)}
               <p className="text-[9px] text-muted-foreground">Valores totais por ciclo. Anual: 40% de desconto nos planos gerais; condições empresariais conforme o plano.</p>
