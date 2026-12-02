@@ -187,6 +187,11 @@ function SubscribeButton({ plan, billingPeriod }: { plan: (typeof PLAN_CATALOG)[
       resumeStarted.current = true;
       setPaymentMethod(pending.paymentMethod ?? "PIX");
       setCpfCnpj(pending.cpfCnpj ?? "");
+      const pendingDocument = (pending.cpfCnpj ?? "").replace(/\D/g, "");
+      if (pending.paymentMethod !== "CREDIT_CARD" && pendingDocument.length !== 11 && pendingDocument.length !== 14) {
+        setOpen(true);
+        return;
+      }
       void subscribe(pending);
     } catch {
       toast.error("Não foi possível recuperar sua contratação. Escolha o pagamento novamente.");
