@@ -699,3 +699,15 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 - [ ] Deploy no Render e validação em produção ainda não verificados.
 
 **Arquivo alterado:** `src/routes/blog.tsx`. Commit: `f69305a9f6aa39fd41f8a23e0aae9e4bb8c74435`.
+
+
+### Compartilhamento ampliado do Blog — 02/12/2026
+
+- [x] Faixa de compartilhamento ampliada com Facebook, Instagram, LinkedIn, WhatsApp, X, Telegram, Pinterest, TikTok, YouTube, Kwai e e-mail.
+- [x] Botões com cores reconhecíveis de cada plataforma e ícones SVG embutidos; mantida uma única linha com rolagem horizontal em telas estreitas.
+- [x] Facebook, LinkedIn, WhatsApp, X, Telegram e Pinterest usam seus endereços de compartilhamento.
+- [x] Instagram, TikTok, YouTube e Kwai copiam o endereço do artigo e abrem a plataforma para publicação manual, pois não há um destino web universal para publicar diretamente.
+- [ ] Foto de destaque do artigo e metadados og:image/twitter:image ainda pendentes: o arquivo está disponível no ambiente de trabalho, mas ainda não foi enviado ao repositório. Não apontar para um caminho inexistente.
+- [ ] TypeScript, lint, build, conferência visual e deploy ainda pendentes.
+
+**Arquivo alterado:** `src/routes/blog.tsx`. Commit: `e647b006ee911366013c63a658ad0f266c748924`.
