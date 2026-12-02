@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
@@ -37,6 +37,10 @@ function Onboarding() {
   const [busy, setBusy] = useState(false);
   const [greeting, setGreeting] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [hasPendingCheckout, setHasPendingCheckout] = useState(false);
+  useEffect(() => {
+    setHasPendingCheckout(!!sessionStorage.getItem("chq-pending-checkout"));
+  }, []);
   const progress = (form.fullName.trim() ? 1 : 0) + (form.age.trim() ? 1 : 0);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -87,7 +91,7 @@ function Onboarding() {
           }
         } catch { /* Sem contratação pendente, segue para o chat. */ }
         navigate({ to: "/dashboard", replace: true });
-      }}>{t("continueChat")}<ArrowRight size={17} /></Button>
+      }}>{hasPendingCheckout ? "Continuar para o pagamento" : t("continueChat")}<ArrowRight size={17} /></Button>
     </main>
   );
   return (
