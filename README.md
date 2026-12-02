@@ -562,3 +562,19 @@ Validação: alterações publicadas no GitHub. Ainda não foi executado build l
 - [ ] Indexação e posicionamento no Google: dependem de rastreamento, indexação, concorrência e avaliação do próprio Google; não há garantia de primeira página.
 
 Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/planos/empresa.tsx`, `src/routes/planos/estudante.tsx`, `src/routes/planos/profissoes.tsx`, `src/routes/planos/casa-inteligente.tsx`, `src/routes/plans.tsx`.
+
+
+## PASSO 2 — FAQ, Blog e links de conteúdo (02/12/2026)
+
+- [x] Criada a rota pública `/faq` com title, description, canonical e JSON-LD `FAQPage` contendo cinco perguntas e respostas.
+- [x] FAQ com acordeão expansível, apresentação escura/dourada e links para Home/Chat e planos.
+- [x] Criada a rota pública `/blog` com metadados SEO e quatro artigos expansíveis, leitura na própria página e compartilhamento via WhatsApp.
+- [x] Adicionadas as rotas `/faq` e `/blog` ao sitemap, com as frequências e prioridades solicitadas.
+- [x] Adicionados links FAQ / Dúvidas e Blog & Artigos no painel lateral e na área de rodapé do `FirstContact.tsx`.
+- [x] Mantidos inalterados os fluxos de chat, autenticação, cotas, planos, checkout e banco de dados.
+- [ ] Executar `vite build`, TypeScript e testes; ainda pendentes nesta execução, portanto o build não está certificado como verde.
+- [ ] Validar as páginas e os dados estruturados no navegador e após deploy.
+
+**Nota de conteúdo:** textos de economia e produtividade são apresentados como possibilidades condicionais, sem promessa de percentual garantido. A resposta sobre privacidade não afirma segurança absoluta; orienta o usuário a consultar as políticas e evitar compartilhar dados sensíveis.
+
+**Arquivos desta etapa:** `src/routes/faq.tsx`, `src/routes/blog.tsx`, `public/sitemap.xml`, `src/components/FirstContact.tsx`.
