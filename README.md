@@ -578,3 +578,15 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 **Nota de conteúdo:** textos de economia e produtividade são apresentados como possibilidades condicionais, sem promessa de percentual garantido. A resposta sobre privacidade não afirma segurança absoluta; orienta o usuário a consultar as políticas e evitar compartilhar dados sensíveis.
 
 **Arquivos desta etapa:** `src/routes/faq.tsx`, `src/routes/blog.tsx`, `public/sitemap.xml`, `src/components/FirstContact.tsx`.
+
+
+### Refinamento da Central de Ajuda / FAQ — 02/12/2026
+
+- Atualizado `src/routes/faq.tsx` para seguir a identidade visual clara do Blog: fundo/superfícies do tema, marfim, dourado, cartões com bordas suaves e cabeçalho decorativo.
+- Reescritas as cinco respostas com linguagem mais acolhedora, inspiradora e explicativa.
+- A apresentação da origem do produto agora identifica Sandro Chequetto como brasileiro, escritor de 63 anos, de Cachoeiro de Itapemirim, Espírito Santo, conforme informação confirmada pelo responsável.
+- O JSON-LD `FAQPage` continua sendo gerado a partir das mesmas perguntas e respostas exibidas na página, mantendo consistência entre conteúdo visível e schema.
+- Mantidos os metadados principais, canonical, rota, links para planos e retorno ao chat.
+- Blog, sitemap, FirstContact, chat, autenticação, cotas e planos não foram alterados nesta correção.
+- Commit: `dcb92de4252e1e7a78d3f026010cd29e6a0bab89`.
+- Build, TypeScript e conferência visual no navegador ainda precisam ser executados; não declarar validação completa antes desses testes.
