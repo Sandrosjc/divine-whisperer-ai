@@ -675,3 +675,15 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 - Componente compartilhado: `src/components/WhatsAppFloatingButton.tsx`.
 - Preservar espaço e não bloquear controles essenciais, especialmente o campo e o botão de envio do chat; revisar em telas desktop e mobile.
 - Não afirmar que o site publicado foi validado sem testar a versão em produção.
+
+
+### Compartilhamento social do artigo do Blog — 02/12/2026
+
+- [x] Substituída a linha antiga de compartilhamento parcial por uma única faixa horizontal com Facebook, Instagram, LinkedIn, WhatsApp e e-mail.
+- [x] Facebook e LinkedIn usam seus destinos oficiais de compartilhamento; WhatsApp prepara a mensagem com título e endereço do artigo; e-mail abre uma mensagem com assunto e link.
+- [x] Instagram copia o endereço do artigo e abre o Instagram para que o usuário publique/cole o link manualmente; a plataforma não oferece endpoint web padrão para compartilhar diretamente em uma publicação.
+- [x] Faixa configurada sem quebra de linha, com rolagem horizontal em telas estreitas para manter os cinco canais na mesma linha.
+- [ ] TypeScript, lint, build e validação visual desktop/mobile ainda pendentes.
+- [ ] Deploy no Render e conferência em produção ainda não verificados.
+
+**Arquivo alterado:** `src/routes/blog.tsx`. Commit: `77dc7e093bb4fee0aaa675414f00e45b6716c5e0`.
