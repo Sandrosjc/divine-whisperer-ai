@@ -847,3 +847,15 @@ Em `src/routes/plans.tsx`:
 **Commit:** `f3e4b4e3d9684cedc94d75e2bfbdc42556c5885f` (ajuste final dos descontos visíveis). A implementação principal foi publicada no commit `567a9d4bd0bccab2f1ce217bb019e535250effb1`.
 
 **Validação pendente:** aguardar deploy e testar links de cada plano, seleção dos três ciclos, retomada pós-login e criação de checkout em Sandbox Asaas. Build/testes automatizados não foram executados nesta sessão.
+
+
+ 
+### Correção — não perder a contratação quando o perfil exige onboarding (02/12/2026)
+
+- [x] `src/routes/plans.tsx`: a seleção completa (plano, ciclo, Pix/cartão/boleto e CPF/CNPJ) é salva em `sessionStorage` antes de consultar a sessão e antes de chamar o endpoint de cobrança, inclusive para usuários que já estão autenticados.
+- [x] Se o servidor responder `onboarding_required`, a pessoa é encaminhada diretamente para `/onboarding` sem perder a seleção; o aviso que apenas mandava tentar novamente foi removido desse caso.
+- [x] `src/routes/_authenticated/onboarding.tsx`: quando existe contratação pendente, o botão de conclusão informa **Continuar para o pagamento** e retoma o plano/ciclo/meio de pagamento salvos.
+- [x] Após o retorno à página do plano, a retomada chama novamente o endpoint de checkout; se estiver tudo certo, abre a cobrança hospedada pelo Asaas.
+- **Não alterado:** catálogo, preços, descontos, chat, limites de mensagens, créditos, ativação por webhook ou configuração do Asaas.
+- **Validação pendente:** executar build/testes e percorrer cadastro novo, login existente e Pix no Sandbox Asaas. A alteração remota não comprova que o ambiente Render/Supabase/Asaas está homologado.
+
