@@ -721,3 +721,28 @@ Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/pl
 - [ ] Build, testes e validação visual em produção ainda pendentes.
 
 **Arquivo alterado:** `src/routes/blog.tsx`. Commit: `f64fee7b3e15aa3b35ab654c860d295377c38075`.
+
+
+### Galeria Oficial de Imagens e Regras do Blog — 02/12/2026
+
+O catálogo de imagens oficiais do Blog está centralizado em `src/lib/blog-images.ts`, na constante `BLOG_IMAGES`. Cada entrada contém identificador, nome do arquivo, caminho público, título e texto alternativo.
+
+| Nome Solicitado pelo Sandro | Caminho Exato no Repositório | Descrição / Alt Text Obrigatório |
+|---|---|---|
+| **Foto 1: Oficial Chequetto AI** | `/images/sandro-chequetto-ai.jpg` | Sandro Chequetto apresenta a plataforma Chequetto AI |
+| **Foto 2: Copacabana** | `/images/sandro-copacabana.webp` | Sandro Chequetto em Copacabana, Rio de Janeiro |
+| **Foto 3: Mirante do Rio** | `/images/sandro-mirante-rio.webp` | Chequetto AI no Mirante do Rio |
+| **Foto 4: Pão de Açúcar** | `/images/sandro-pao-de-acucar.webp` | Sandro Chequetto no Pão de Açúcar, Rio de Janeiro |
+| **Foto 5: Pôr do Sol** | `/images/sandro-por-do-sol.webp` | Aventura ao Pôr do Sol com Chequetto AI |
+| **Foto 6: Montanhas** | `/images/sandro-montanhas.webp` | Sandro Chequetto - Aventura nas montanhas em cinco momentos |
+
+#### Regras de implementação
+
+1. **Caminhos:** os arquivos devem ficar em `public/images/`; os caminhos públicos usados no código começam com `/images/`. Não inventar nem alterar nomes.
+2. **Padrão visual:** renderizar uma imagem por vez, com largura de 100%, altura automática e sem cortes ou distorção. Usar as classes `h-auto w-full object-contain rounded-2xl border border-gold/30 shadow-sm`.
+3. **Texto alternativo:** utilizar o `alt` definido no catálogo correspondente à imagem escolhida.
+4. **Redes sociais:** quando a imagem for a principal do artigo, configurar `og:image` e `twitter:image` com a URL canônica absoluta, por exemplo `https://www.chequetto.online/images/sandro-chequetto-ai.jpg`.
+5. **Uma imagem por vez:** inserir somente a foto específica solicitada para aquele artigo. Não montar galerias nem inserir várias imagens sem autorização explícita.
+6. **Validação:** antes de considerar a inclusão concluída, confirmar que o arquivo existe em `public/images/`, que a imagem carrega no artigo e que o build passa sem erros.
+
+**Atenção ao estado dos arquivos:** este catálogo e esta documentação definem os nomes e caminhos oficiais. A inclusão dos seis arquivos binários na pasta `public/images/` e a validação do build devem ser confirmadas separadamente; não considerar os caminhos publicados enquanto os respectivos arquivos não estiverem no repositório.
