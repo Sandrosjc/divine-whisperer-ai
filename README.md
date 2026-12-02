@@ -897,3 +897,15 @@ Em `src/routes/plans.tsx`:
 - [ ] Build, deploy Render e teste real no Asaas Sandbox ainda pendentes.
 
 **Commits:** `0b6b1a1` (rota direta para checkout) e `ad780a0` (correção de normalização do CPF/CNPJ).
+
+### Correção — confirmação efetiva do perfil antes do checkout Asaas (02/12/2026)
+
+- [x] Arquivo corrigido: `src/lib/app.functions.ts`.
+- [x] Após a tentativa de gravação via RPC `complete_user_onboarding`, o servidor agora garante diretamente na linha do usuário em `profiles` os campos `full_name`, `age`, `language`, `welcome_message` e `onboarded = true`, usando a conexão administrativa do servidor.
+- [x] A conclusão do onboarding só é apresentada como bem-sucedida depois de reler/confirmar que `onboarded` está verdadeiro, nome não está vazio e idade foi gravada — os mesmos critérios exigidos por `POST /api/billing/checkout`.
+- [x] Se a RPC falhar, a aplicação registra o erro e tenta a gravação segura de fallback; se a confirmação final falhar, informa que o servidor não confirmou o cadastro e mantém os dados para nova tentativa.
+- [ ] Build, deploy Render e teste ponta a ponta com cadastro Google + Pix no Asaas Sandbox ainda pendentes. Não afirmar que o pagamento está homologado até concluir esse teste.
+- **Não alterado:** planos, preços, ciclos, chat, limites de mensagens, créditos ou webhook Asaas.
+
+**Commit:** `566b76a517a91c99b79e1fdd9cddd9fcfdb05e2a`.
+
