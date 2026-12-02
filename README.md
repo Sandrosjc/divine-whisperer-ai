@@ -547,3 +547,18 @@ Validação: alterações publicadas no GitHub. Ainda não foi executado build l
 - Arquivos: `src/routes/__root.tsx`, `src/styles.css`.
 - Commits: `522b8738` e `91cfc10a`.
 - Verificação de build, testes, visual no navegador e deploy ainda não executados; não considerar a correção visual completa até revisar Dashboard e Chat contra a imagem/documento de referência.
+
+
+## Registro de execução — otimização SEO (02/12/2026)
+
+**Escopo executado:** somente metadados SEO, dados estruturados da página inicial e sitemap. Nenhuma lógica de autenticação, chat, checkout, banco de dados, componentes ou funcionamento das páginas foi alterada nesta etapa.
+
+- [x] Substituído `public/sitemap.xml` pela lista de nove URLs públicas e prioridades solicitadas.
+- [x] Atualizados title, description, keywords, Open Graph, Twitter e canonical da Home em `src/routes/index.tsx`.
+- [x] Mantido o grafo JSON-LD existente (WebSite, Person e SoftwareApplication) e enriquecidas as descrições e audiências para empresas, estudantes/cursos profissionalizantes e profissionais autônomos.
+- [x] Atualizados os metadados e canonical das páginas Empresa, Estudante, Profissões e Casa Inteligente.
+- [x] Atualizados os metadados e canonical do catálogo `/plans`.
+- [ ] Build, testes automatizados, validação de URLs/canonicals no navegador e inspeção do sitemap publicado: pendentes nesta execução.
+- [ ] Indexação e posicionamento no Google: dependem de rastreamento, indexação, concorrência e avaliação do próprio Google; não há garantia de primeira página.
+
+Arquivos alterados: `public/sitemap.xml`, `src/routes/index.tsx`, `src/routes/planos/empresa.tsx`, `src/routes/planos/estudante.tsx`, `src/routes/planos/profissoes.tsx`, `src/routes/planos/casa-inteligente.tsx`, `src/routes/plans.tsx`.
