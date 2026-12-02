@@ -195,6 +195,8 @@ export function FirstContact() {
           <div className="mt-7 border-t border-border pt-4">
             <a href="/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Settings size={17} /> Configurações</a>
             <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Home size={17} /> Minha conta</a>
+            <a href="/faq" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> FAQ / Dúvidas</a>
+            <a href="/blog" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> Blog &amp; Artigos</a>
           </div>
           <div className="mt-5 rounded-xl border border-gold/20 bg-gold/5 p-3">
             <p className="text-xs font-semibold text-gold">Chequetto</p>
@@ -281,7 +283,11 @@ export function FirstContact() {
             <p className="mt-1.5 text-[11px] leading-5 text-muted-foreground">Quer indicar o Chequetto? Conheça o programa e fale com nossa equipe.</p>
             <a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline"><MessageCircle size={14} /> Falar com a equipe</a>
           </div>
-          <p className="mt-5 text-center text-[10px] leading-4 text-muted-foreground">Uma experiência inteligente, acolhedora e em constante evolução.</p>
+          <nav aria-label="Conteúdo e ajuda" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
+            <a href="/faq" className="transition hover:text-gold">FAQ / Dúvidas</a>
+            <a href="/blog" className="transition hover:text-gold">Blog &amp; Artigos</a>
+          </nav>
+          <p className="mt-4 text-center text-[10px] leading-4 text-muted-foreground">Uma experiência inteligente, acolhedora e em constante evolução.</p>
         </aside>
       </div>
     </main>
