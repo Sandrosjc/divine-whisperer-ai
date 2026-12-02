@@ -830,3 +830,20 @@ O catálogo de imagens oficiais do Blog está centralizado em `src/lib/blog-imag
 - `c8c3cfd35b43a04df7ccc5ef6e7bdce123bf1381` — estabiliza a retomada automática do checkout.
 
 **Verificação:** arquivos conferidos após publicação. Testes automatizados/build e pagamento Sandbox ainda não foram executados nesta sessão; a correção está publicada, mas o fluxo precisa ser validado no site antes de ativar cobrança real.
+
+## Atualização — preços visíveis por ciclo e navegação para detalhes (02/12/2026)
+
+Em `src/routes/plans.tsx`:
+- Corrigida a navegação dos cartões de planos: os links agora usam a rota existente `/plans?detail=<id>&billingPeriod=<cycle>`, em vez de caminhos `/planos/...` que não correspondem à rota de detalhes implementada neste arquivo.
+- A página geral de planos mostra simultaneamente os valores Mensal, Trimestral e Anual de cada plano, com o desconto aplicável ao lado de cada ciclo. O seletor superior continua determinando o ciclo usado pelo botão de contratação do cartão.
+- Cada página de detalhes mostra três ofertas lado a lado, com valor total do ciclo, equivalente mensal, desconto e botão próprio para contratar Mensal, Trimestral ou Anual.
+- Cada botão envia seu ciclo específico ao checkout Asaas; a retomada da contratação após login/onboarding continua usando o ciclo salvo.
+- Os preços continuam vindo de `src/lib/plan-catalog.ts`; não foram alterados nesta atualização.
+
+**Tabela de preços mantida conforme seção 4 deste README:** Grátis; Culinário; Social; Estudante; Família; Casa Inteligente; Profissões; Empresa. Para os planos gerais, trimestral tem 15% e anual 40%; Empresa mantém os descontos específicos de 25% trimestral e 50% anual.
+
+**Não alterado:** chat, limites de mensagens, créditos, regras de onboarding, preços do catálogo, integração/webhook Asaas.
+
+**Commit:** `f3e4b4e3d9684cedc94d75e2bfbdc42556c5885f` (ajuste final dos descontos visíveis). A implementação principal foi publicada no commit `567a9d4bd0bccab2f1ce217bb019e535250effb1`.
+
+**Validação pendente:** aguardar deploy e testar links de cada plano, seleção dos três ciclos, retomada pós-login e criação de checkout em Sandbox Asaas. Build/testes automatizados não foram executados nesta sessão.
