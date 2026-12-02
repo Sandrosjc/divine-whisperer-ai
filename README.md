@@ -859,3 +859,13 @@ Em `src/routes/plans.tsx`:
 - **Não alterado:** catálogo, preços, descontos, chat, limites de mensagens, créditos, ativação por webhook ou configuração do Asaas.
 - **Validação pendente:** executar build/testes e percorrer cadastro novo, login existente e Pix no Sandbox Asaas. A alteração remota não comprova que o ambiente Render/Supabase/Asaas está homologado.
 
+
+
+### Regra de cadastro na contratação (02/12/2026)
+
+- Conta autenticada com perfil completo (onboarded, nome e idade): retorna à contratação pendente e tenta abrir diretamente a cobrança no Asaas; não passa novamente pelo onboarding.
+- Conta autenticada sem perfil completo: conclui apenas o onboarding necessário e depois retoma o checkout pendente.
+- Conta nova: cria/valida a conta, conclui o perfil e então retoma o checkout.
+- Falha temporária ao consultar o perfil durante o login não deve ser interpretada como cadastro incompleto; encaminha ao dashboard para carregar o perfil e evitar enviar um cliente completo novamente ao onboarding.
+- O endpoint de checkout continua validando o perfil no servidor antes de criar a cobrança.
+- Não foram alterados planos, preços, chat, limites ou regras de ativação.
