@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { authUser } from "@/server/supabase-rest";
-import { PLAN_CATALOG } from "@/lib/plan-catalog";
+import { PLAN_CATALOG, getAsaasCycle, getBillingPrice, type BillingPeriod } from "@/lib/plan-catalog";
 
-const Body = z.object({ plan: z.enum(["social", "student", "family", "smart_home", "professionals", "business"]) });
+const Body = z.object({ plan: z.enum(["social", "student", "culinary", "family", "smart_home", "professionals", "business"]), billingPeriod: z.enum(["monthly", "quarterly", "annual"]) });
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
   status,
   headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
@@ -28,6 +28,9 @@ export const Route = createFileRoute("/api/billing/checkout")({
 
         const plan = PLAN_CATALOG.find((p) => p.dbPlan === parsed.data.plan);
         if (!plan || plan.price <= 0) return json(400, { error: "invalid_plan" });
+        const billingPeriod = parsed.data.billingPeriod as BillingPeriod;
+        const amount = getBillingPrice(plan, billingPeriod);
+        const asaasCycle = getAsaasCycle(billingPeriod);
 
         const apiKey = process.env["ASAAS_API_KEY"];
         const webhookToken = process.env["ASAAS_WEBHOOK_TOKEN"];
@@ -55,7 +58,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
 
         const { data: order, error: orderError } = await admin
           .from("billing_orders")
-          .insert({ user_id: user.id, plan: plan.dbPlan, amount: plan.price, external_reference: crypto.randomUUID(), status: "pending" })
+          .insert({ user_id: user.id, plan: plan.dbPlan, amount, billing_cycle: asaasCycle, external_reference: crypto.randomUUID(), status: "pending" })
           .select("id,external_reference")
           .single();
         if (orderError || !order) {
@@ -73,8 +76,8 @@ export const Route = createFileRoute("/api/billing/checkout")({
             cancelUrl: `${appUrl}/plans?payment=canceled`,
             expiredUrl: `${appUrl}/plans?payment=expired`,
           },
-          items: [{ name: `Plano Chequetto ${plan.name}`, description: "Assinatura mensal Chequetto", quantity: 1, value: plan.price }],
-          subscription: { cycle: "MONTHLY", nextDueDate: nextDueDate() },
+          items: [{ name: `Plano Chequetto ${plan.name}`, description: `Assinatura Chequetto ${billingPeriod === "monthly" ? "mensal" : billingPeriod === "quarterly" ? "trimestral" : "anual"}`, quantity: 1, value: amount }],
+          subscription: { cycle: asaasCycle, nextDueDate: nextDueDate() },
           ...(profile.email ? { customerData: { name: profile.full_name, email: profile.email } } : {}),
         };
 
