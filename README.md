@@ -771,7 +771,7 @@ O catálogo de imagens oficiais do Blog está centralizado em `src/lib/blog-imag
 - [x] Página geral permite alternar entre mensal, trimestral e anual, mostrando total do ciclo e equivalente mensal; anual vem selecionado inicialmente para destacar a economia.
 - [x] Páginas individuais permitem escolher a periodicidade antes de iniciar a contratação.
 - [x] Checkout envia a periodicidade e o valor total ao Asaas, usando os ciclos `MONTHLY`, `QUARTERLY` e `YEARLY`; continua limitado a cartão de crédito.
-- [x] Criada migration `20261202150000_expand_plan_catalog_and_billing_cycles.sql` para aceitar o plano Culinário e armazenar o ciclo do pedido.
+- [x] Criada migration `20261202150000_expand_plan_catalog_and_billing_cycles.sql` para aceitar o plano Culinário nas tabelas de cobrança; a periodicidade é enviada ao Asaas e o valor total fica registrado no pedido.
 - [x] Atualizados o painel de entrada, a rota gerada e o sitemap para a página Culinário.
 - [ ] Aplicar a migration no Supabase antes de testar a contratação do plano Culinário ou os novos ciclos.
 - [ ] Executar TypeScript, lint, build e testes do checkout no Asaas Sandbox para os três ciclos; não executados nesta alteração remota.
