@@ -126,7 +126,8 @@ export const completeOnboarding = createServerFn({ method: "POST" })
     // Confirma os dados essenciais diretamente com service role. O checkout
     // consulta esta mesma linha em profiles e exige onboarded, full_name e age.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: savedProfile, error: profileSaveError } = await supabaseAdmin
+    const adminClient = supabaseAdmin as SupabaseClient<AppDatabase>;
+    const { data: savedProfile, error: profileSaveError } = await adminClient
       .from("profiles")
       .update({
         full_name: data.fullName.trim(),
