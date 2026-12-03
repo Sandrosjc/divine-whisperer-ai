@@ -991,9 +991,31 @@ Esta seção é planejamento aprovado; não afirma que os provedores, modelos, r
 - [ ] Chequetto Dev: rotas e arquitetura técnica implementadas somente após autorização da fase.
 - [ ] Chequetto Dev: CI/CD, integração Render e contexto inteligente testados antes de produção.
 
-## Monetização do blog com anúncios
+## Monetização, ofertas e automações em todas as páginas — 03/12/2026
 
-- Implementar futuramente anúncios da **Adsterra** no blog/site Chequetto, com um espaço no topo (acima do conteúdo) e outro no rodapé (abaixo do conteúdo).
-- Priorizar formatos não invasivos, sem interromper o chat, o fluxo de cadastro, a assinatura ou a experiência do usuário.
-- Acompanhar tráfego, receita por mil visualizações, velocidade e impacto na conversão; ajustar ou remover os anúncios se prejudicarem a experiência.
-- **Google AdSense** fica como etapa futura, depois que o Chequetto/blog tiverem conteúdo e tráfego consolidados e puderem passar pela análise de aprovação.
+### Publicidade
+- **Rede inicial planejada:** Adsterra, sujeita à aprovação da conta e à validação dos formatos permitidos.
+- Planejar espaços discretos no topo e no rodapé das páginas públicas e internas, incluindo blog, páginas de conteúdo e interface do chat.
+- No chat, os anúncios devem ficar visualmente separados das mensagens e dos controles. Nunca podem parecer respostas da IA, cobrir mensagens, campo de digitação, avisos de segurança, cadastro ou pagamento.
+- Não transmitir conversas, prompts, histórico ou dados pessoais/de perfil à rede de anúncios. Respeitar consentimento, privacidade, legislação e políticas da rede.
+- Medir pageviews, impressões válidas, RPM, velocidade e impacto sobre a experiência e a conversão. Ajustar ou remover formatos prejudiciais.
+- **Google AdSense:** avaliar como etapa futura, após consolidar conteúdo e tráfego e obter aprovação.
+
+### Oferta de automação empresarial
+- Exibir, de forma discreta e responsiva, preferencialmente abaixo ou ao lado do chat, a chamada: **“Automatize sua empresa com a Chequetto IA”**.
+- O link deve levar a uma página própria com os planos e serviços de automação empresarial, escopo, benefícios, preços ou solicitação de orçamento.
+- A IA poderá apresentar ocasionalmente ofertas relevantes de planos Chequetto e de automações/serviços da empresa, considerando o contexto e a necessidade demonstrada pelo usuário.
+- As ofertas devem ser moderadas, identificadas como ofertas comerciais e nunca interromper ou substituir a resposta útil. Não repetir a chamada em toda mensagem nem pressionar o usuário.
+- Não inventar funcionalidades, resultados, preços ou prazos de automação ainda não aprovados.
+
+### Projeção financeira conservadora — cenário de planejamento, não garantia
+Para dar uma referência inicial até existirem dados reais de Analytics, adotar apenas estas hipóteses ilustrativas para o 12º mês:
+- 1.000 usuários gratuitos ativos no mês.
+- Conversão acumulada de 1% em assinantes pagos: 10 assinantes.
+- Ticket médio mensal hipotético de R$ 35 por assinante: **R$ 350/mês** de receita recorrente bruta.
+- 3 páginas/sessões monetizadas por usuário no mês, com 2 posições publicitárias: cerca de 6.000 impressões; usando RPM hipotético de R$ 2: **R$ 12/mês** em anúncios.
+- Serviços de automação: hipótese provisória de 1 projeto de R$ 600 a cada 3 meses, equivalente a **R$ 200/mês em média**. O valor é apenas uma hipótese de cálculo, não preço aprovado; a receita efetiva entra nos meses em que houver venda.
+- **Referência conservadora no mês 12: aproximadamente R$ 562/mês brutos em média** (R$ 350 assinaturas + R$ 12 anúncios + R$ 200 média de serviços). Se um projeto de R$ 600 for fechado naquele mês, o caixa bruto daquele mês seria aproximadamente R$ 962, antes de taxas, impostos e custos.
+- Essa simulação não é previsão validada. O resultado real depende de tráfego, páginas vistas, RPM efetivo, conversão, cancelamentos, mix de planos e vendas de automação. Substituir as hipóteses pelos dados reais assim que houver métricas.
+
+**Status:** diretriz comercial aprovada para planejamento. Anúncios, ofertas e automações não devem ser considerados ativos ou implementados até desenvolvimento, testes, aprovação das redes e autorização comercial correspondentes.
