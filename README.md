@@ -1092,3 +1092,15 @@ Trabalho realizado exclusivamente na branch `feature/admin-dashboard`; não foi 
 - Essa exceção vale exclusivamente para usuários cuja função administrativa tenha sido validada no servidor/banco. Não liberar acesso gratuito ou ilimitado para usuários comuns.
 - Preservar integralmente os limites, planos e regras de cobrança dos demais usuários.
 - Implementar essa regra sem alterar páginas ou fluxos existentes além do estritamente necessário; validar autorização no servidor, nunca confiar apenas em estado do navegador.
+
+
+### Chat ADM sem travas — implementação na branch (03/12/2026)
+
+- [x] Adicionado acesso **Chat ADM — sem travas** ao menu lateral e botão **Abrir Chat ADM** no painel principal.
+- [x] Criada a rota protegida `/admin/chat`, com ação **Voltar ao painel** e opção de iniciar nova conversa.
+- [x] Criada a rota `POST /api/admin-chat`; autentica a sessão e valida a função `admin` no servidor por meio de `has_role` antes de processar mensagens.
+- [x] O modo administrativo chama o motor de IA sem executar a RPC de consumo de mensagens, sem verificar assinatura/plano e sem gravar mensagens em `chat_messages` ou no histórico dos clientes.
+- [x] A conversa fica apenas no estado da página do navegador; ao atualizar ou sair, não é recuperada.
+- [x] Alterações restritas à experiência do painel/chat administrativo; não foram alterados limites dos clientes, planos, preços, checkout, webhook Asaas ou variáveis do Render.
+- [ ] Build, geração da árvore TanStack, TypeScript/lint e testes de acesso autorizado/negado e envio de mensagens ainda pendentes.
+- [ ] A branch ainda precisa ser integrada à branch de produção e publicada no Render. A rota não deve ser considerada disponível no domínio público até o deploy.
