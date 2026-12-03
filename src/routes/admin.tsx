@@ -4,11 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { claimOwner } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
-import { LayoutDashboard, ChartNoAxesCombined, Globe2, Users, Handshake, Wallet, CreditCard, FileText, ShieldCheck, Settings, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, ChartNoAxesCombined, Globe2, Users, Handshake, Wallet, CreditCard, FileText, ShieldCheck, Settings, LogOut, Menu, X, MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({ head:()=>({meta:[{title:"Administração | Chequetto"},{name:"robots",content:"noindex,nofollow"}]}), component:AdminLayout });
 const links = [
-  ["/admin","Visão geral",LayoutDashboard],[ "/admin/visits","Visitas e tráfego",ChartNoAxesCombined],
+  ["/admin","Visão geral",LayoutDashboard],
+  ["/admin/chat","Chat ADM — sem travas",MessageSquare],[ "/admin/visits","Visitas e tráfego",ChartNoAxesCombined],
   ["/admin/geography","Países e dispositivos",Globe2],["/admin/customers","Clientes",Users],
   ["/admin/affiliates","Afiliados",Handshake],["/admin/commissions","Comissões",Wallet],
   ["/admin/subscriptions","Assinaturas",CreditCard],["/admin/finance","Financeiro",ChartNoAxesCombined],
