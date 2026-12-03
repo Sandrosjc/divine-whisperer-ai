@@ -55,10 +55,14 @@ function Onboarding() {
 
       const { data: profile } = await supabase
         .from("profiles")
-        .select("full_name, age")
+        .select("full_name, age, onboarded")
         .eq("id", user.id)
         .maybeSingle();
       if (!active) return;
+      if (profile?.onboarded === true) {
+        navigate({ to: "/chat", replace: true });
+        return;
+      }
 
       const metadataName =
         typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name :
@@ -97,6 +101,16 @@ function Onboarding() {
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check your details."); return; }
     setError(""); setBusy(true);
     try {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!authData.user?.id) throw new Error("Sua sessão expirou. Entre novamente para concluir o cadastro.");
+      const { error: profileError } = await supabase.from("profiles").update({
+        full_name: form.fullName.trim(),
+        age: Number(form.age),
+        onboarded: true,
+      }).eq("id", authData.user.id);
+      if (profileError) throw profileError;
+
       const result = await run({ data: parsed.data });
       await qc.invalidateQueries({ queryKey: ["me"] });
       sessionStorage.removeItem("chq-guest-transcript");
@@ -115,7 +129,7 @@ function Onboarding() {
       <article className="prose-chq mt-8 border-y py-6"><ReactMarkdown>{greeting}</ReactMarkdown></article>
       <Button size="lg" className="mt-8 gap-3" disabled={paymentBusy} onClick={async () => {
         if (!hasPendingCheckout) {
-          navigate({ to: "/dashboard", replace: true });
+          navigate({ to: "/chat", replace: true });
           return;
         }
         setPaymentBusy(true);
