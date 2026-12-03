@@ -1083,3 +1083,12 @@ Trabalho realizado exclusivamente na branch `feature/admin-dashboard`; não foi 
 - O painel exibe dados disponíveis de visitas, perfis, pedidos, assinaturas e eventos de indicação. Relatório compatível com Word (.doc) e exportações CSV foram incluídos.
 - Limitações confirmadas no esquema atual: país, dispositivo, navegador e tempo de permanência não são coletados; eventos de indicação não representam comissões financeiras; não existe razão financeira para calcular 30% no primeiro pagamento e 10% nas renovações. As telas informam essas limitações e não simulam dados.
 - **Pendente antes de considerar concluído:** gerar/validar a árvore de rotas pelo build do TanStack, executar TypeScript/lint/testes, completar coleta de analytics e o razão de comissões com desenho seguro, validar relatório no Word e realizar testes de acesso negado/autorizado. Nenhuma migration foi aplicada ao Supabase e nenhuma alteração foi publicada no Render.
+
+### Requisito adicional — navegação livre do administrador no chat (03/12/2026)
+
+- O administrador autorizado deve poder sair do painel administrativo e retornar ao chat pelo botão/ação **Voltar ao chat**, sem bloqueios de navegação.
+- A conta com função administrativa deve ter acesso livre ao chat para testes e operação, sem consumir créditos/limites de mensagens e sem exigir contratação ou pagamento de mensalidade.
+- A navegação entre painel e chat não pode remover a sessão autenticada nem provocar novo fluxo de assinatura, checkout ou cobrança.
+- Essa exceção vale exclusivamente para usuários cuja função administrativa tenha sido validada no servidor/banco. Não liberar acesso gratuito ou ilimitado para usuários comuns.
+- Preservar integralmente os limites, planos e regras de cobrança dos demais usuários.
+- Implementar essa regra sem alterar páginas ou fluxos existentes além do estritamente necessário; validar autorização no servidor, nunca confiar apenas em estado do navegador.
