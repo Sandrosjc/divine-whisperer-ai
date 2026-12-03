@@ -1115,3 +1115,16 @@ Trabalho realizado exclusivamente na branch `feature/admin-dashboard`; não foi 
 - [ ] A execução local do build não foi possível neste ambiente por indisponibilidade de acesso de rede ao GitHub.
 - [ ] A branch `feature/admin-dashboard` está 26 commits à frente de `main` e reúne também as demais telas administrativas e a migration de comissões. Não foi criada PR nem feita integração automática para evitar publicar essas mudanças adicionais sem revisão/testes.
 - [ ] Não houve deploy nem alteração de configurações do Render.
+
+
+### Modo Programador integrado ao chat geral — 03/12/2026
+
+- [x] O endpoint do chat geral valida a função administrativa no servidor antes de liberar o bypass.
+- [x] Para administradores, o chat geral não chama a RPC de consumo de créditos; a mensagem é registrada no histórico normal e a resposta usa o motor comum sem exigir plano pago.
+- [x] Para usuários sem função administrativa, a RPC, os limites por plano e o bloqueio por suspensão permanecem ativos.
+- [x] O botão **Modo Programador** aparece no chat geral somente quando a função administrativa é confirmada no servidor.
+- [x] O painel e o Chat ADM oferecem retorno ao chat geral sem encerrar a sessão.
+- [x] O Chat ADM temporário continua separado e não grava conversas no histórico de clientes.
+- [ ] Build, TypeScript, lint e testes reais de administrador/usuário comum ainda pendentes.
+- [ ] Não houve merge, deploy no Render ou alteração no Supabase/Asaas. O recurso só estará disponível no site após integração e publicação.
+- **Escopo preservado:** afiliados e comissões ficam para depois; não aplicar a migration de comissões para testar o Modo Programador.
