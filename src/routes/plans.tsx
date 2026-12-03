@@ -181,8 +181,11 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
             ? "O pagamento ainda não está configurado no servidor."
             : result.error === "invalid_cpf_cnpj"
               ? "Confira o CPF ou CNPJ informado."
-              : result.error === "asaas_customer_failed"
-                ? "Não foi possível validar seus dados de cobrança no Asaas."
+              : result.error === "asaas_customer_lookup_failed"
+                ? "Não foi possível consultar sua conta no Asaas. Tente novamente em instantes."
+                : result.error === "asaas_customer_create_failed"
+                  ? "O Asaas recusou o cadastro do pagador. Confira o nome completo e o CPF/CNPJ."
+
                 : result.error === "asaas_subscription_failed"
                   ? "O Asaas não conseguiu criar a assinatura. Confira os dados e tente novamente."
                   : result.error === "first_payment_not_ready"
