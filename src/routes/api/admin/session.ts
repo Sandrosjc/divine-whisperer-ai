@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { adminSessionCookie, clearAdminSessionCookie, createAdminSessionToken, isValidAdminSession } from "@/lib/admin-session.server";
 
+const ADMIN_EMAIL = "sjc369sjc@gmail.com";
 const MAX_ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
 const attempts = new Map<string, { count: number; since: number }>();
@@ -34,11 +35,13 @@ export const Route = createFileRoute("/api/admin/session")({
         if (previous && now - previous.since < WINDOW_MS && previous.count >= MAX_ATTEMPTS) {
           return json(429, { error: "too_many_attempts" }, { "Retry-After": String(Math.ceil((WINDOW_MS - (now - previous.since)) / 1000)) });
         }
-        const body = await request.json().catch(() => null) as { password?: unknown } | null;
+        const body = await request.json().catch(() => null) as { email?: unknown; password?: unknown } | null;
+        const suppliedEmail = typeof body?.email === "string" && body.email.length <= 255 ? body.email.trim().toLowerCase() : "";
         const supplied = typeof body?.password === "string" && body.password.length <= 256 ? body.password : "";
         const digest = async (value: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
-        const [expected, received] = await Promise.all([digest(password), digest(supplied)]);
+        const [expectedEmail, receivedEmail, expected, received] = await Promise.all([digest(ADMIN_EMAIL), digest(suppliedEmail), digest(password), digest(supplied)]);
         let difference = 0;
+        for (let i = 0; i < expectedEmail.length; i++) difference |= expectedEmail[i] ^ receivedEmail[i];
         for (let i = 0; i < expected.length; i++) difference |= expected[i] ^ received[i];
         if (difference !== 0) {
           const active = previous && now - previous.since < WINDOW_MS ? previous : { count: 0, since: now };
