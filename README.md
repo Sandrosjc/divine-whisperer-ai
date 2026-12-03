@@ -1072,14 +1072,17 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 
 
 
-## 2026-12-03 — Acesso administrativo por senha do Render
+## 2026-12-03 — Acesso administrativo por e-mail e senha do Render
 
-- Requisito autorizado: o painel `/admin` deve solicitar somente a senha administrativa privada configurada no Render, sem e-mail e sem login de usuário Supabase.
-- Implementação nesta etapa: endpoint de sessão administrativo com cookie `HttpOnly`, `SameSite=Strict`, assinatura HMAC, expiração de 8 horas e limite básico de tentativas por IP em cada instância.
-- Variável obrigatória no Render: `ADMIN_PASSWORD` (mínimo de 12 caracteres). Opcional: `ADMIN_SESSION_SECRET` para separar a chave de assinatura da senha. Se a variável obrigatória não existir ou for curta, o acesso permanece bloqueado; nenhum segredo é incluído no Git.
-- As consultas do painel são protegidas no servidor pela sessão assinada e usam a chave de serviço Supabase somente no backend. O login normal dos clientes permanece inalterado.
+- Requisito vigente: o painel `/admin` solicita o e-mail administrativo autorizado e a senha privada configurada no Render.
+- E-mail administrativo autorizado: `sjc369sjc@gmail.com`.
+- A senha **não é fixa no código**: o servidor lê exclusivamente o valor atual de `process.env.ADMIN_PASSWORD` no Render para validar a senha digitada. Nenhum valor secreto é gravado no Git, README, navegador ou logs.
+- `ADMIN_PASSWORD` deve ter no mínimo 12 caracteres. `ADMIN_SESSION_SECRET` é opcional e serve somente para assinar os cookies de sessão; se ausente, a assinatura usa `ADMIN_PASSWORD`.
+- O endpoint administrativo confere e-mail e senha no servidor antes de emitir cookie `HttpOnly`, `SameSite=Strict`, assinado por HMAC e com expiração de 8 horas. Há limite básico de tentativas por IP em cada instância.
+- As consultas do painel são protegidas no servidor pela sessão administrativa assinada e usam a chave de serviço Supabase somente no backend. O login normal dos clientes permanece inalterado.
+- Não usar autenticação da conta Supabase nem da conta Lovable para entrar no painel.
 - Asaas, checkout, webhooks, assinaturas e pagamento manual de comissões não foram alterados.
-- Estado: código preparado nesta branch; build, testes e deploy Render precisam ser confirmados antes de considerar a etapa publicada.
+- Estado: código preparado na branch `fix/admin-password-render`; build, testes e publicação no Render ainda precisam ser confirmados.
 
 
 ## 2026-12-03 — Correção do identificador do administrador
