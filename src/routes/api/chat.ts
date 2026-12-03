@@ -28,6 +28,15 @@ export const Route = createFileRoute("/api/chat")({
         const ai = await import("@/lib/ai.server");
         const userId = u.id;
 
+        // O Modo Programador só é liberado após validação server-side da função admin.
+        let isAdmin = false;
+        try {
+          isAdmin = await rpc<boolean>("has_role", { _user_id: userId, _role: "admin" }, token);
+        } catch (error) {
+          console.error("Falha ao validar Modo Programador:", error);
+          return json(403, "Não foi possível validar a autorização administrativa.");
+        }
+
         const readProfile = async () => {
           const rows = await selectRows<Profile[]>(`profiles?id=eq.${userId}&select=*`, token);
           return rows?.[0] ?? null;
@@ -38,26 +47,32 @@ export const Route = createFileRoute("/api/chat")({
           return json(409, "ONBOARDING_REQUIRED");
         }
 
-        // Limites por plano: o grátis tem 15 mensagens/dia; os limites pagos
-        // preservam os valores existentes. A RPC contabiliza atomicamente no UTC.
+        // Administradores usam o chat geral sem consumir cotas; clientes mantêm a RPC.
         const caps: Record<string, number> = { trial: DAY_LIMIT, free: DAY_LIMIT, social: 50, student: 70, family: 100, smart_home: 150, professionals: 200, business: 500 };
-        const quotaLimit = profile.plan === "lifetime" ? 500 : (caps[profile.plan ?? "trial"] ?? DAY_LIMIT);
-        const quota = await rpc<Array<{ allowed: boolean; used: number; plan: string }>>(
-          "consume_chat_message",
-          { _content: parsed.data.message, _limit: quotaLimit },
-          token,
-        );
-        const result = quota?.[0];
-        if (result?.plan === "suspended") return json(403, "Your account is suspended.");
-        if (!result?.allowed) return json(402, "DAILY_LIMIT");
-        const cap = caps[result.plan] ?? (result.plan === "lifetime" ? -1 : DAY_LIMIT);
-        const remaining = cap < 0 ? -1 : Math.max(0, cap - result.used);
-        const creditRows = await selectRows<Array<{ balance: number }>>(`referral_credits?user_id=eq.${userId}&select=balance`, token).catch(() => []);
-        const bonusBalance = creditRows?.[0]?.balance ?? 0;
+        let result: { allowed: boolean; used: number; plan: string } | null = null;
+        let remaining = -1;
+        let bonusBalance = 0;
+        if (isAdmin) {
+          await insertRow("chat_messages", { user_id: userId, role: "user", content: parsed.data.message }, token);
+        } else {
+          const quotaLimit = profile.plan === "lifetime" ? 500 : (caps[profile.plan ?? "trial"] ?? DAY_LIMIT);
+          const quota = await rpc<Array<{ allowed: boolean; used: number; plan: string }>>(
+            "consume_chat_message",
+            { _content: parsed.data.message, _limit: quotaLimit },
+            token,
+          );
+          result = quota?.[0] ?? null;
+          if (result?.plan === "suspended") return json(403, "Your account is suspended.");
+          if (!result?.allowed) return json(402, "DAILY_LIMIT");
+          const cap = caps[result.plan] ?? (result.plan === "lifetime" ? -1 : DAY_LIMIT);
+          remaining = cap < 0 ? -1 : Math.max(0, cap - result.used);
+          const creditRows = await selectRows<Array<{ balance: number }>>(`referral_credits?user_id=eq.${userId}&select=balance`, token).catch(() => []);
+          bonusBalance = creditRows?.[0]?.balance ?? 0;
+        }
 
         let engine: Awaited<ReturnType<typeof ai.resolveEngine>>;
         try {
-          engine = await ai.resolveEngine(userId, profile.plan);
+          engine = await ai.resolveEngine(userId, isAdmin ? "free" : profile.plan);
         } catch (e) {
           if (e instanceof ai.EngineError) return json(e.status, e.message);
           // Se a rotação de chaves do servidor falhar, usamos o provedor alternativo disponível.
@@ -99,11 +114,11 @@ export const Route = createFileRoute("/api/chat")({
             }
             await ai.compressMemory(engine, userId).catch((e) => console.error("compress failed", e));
           });
-          if (remaining < 0) return answer;
+          if (isAdmin || remaining < 0) return answer;
           const headers = new Headers(answer.headers);
           headers.set("X-Chequetto-Remaining", String(remaining + bonusBalance));
           headers.set("X-Chequetto-Daily-Limit", String(cap));
-          headers.set("X-Chequetto-Plan", result.plan);
+          if (result) headers.set("X-Chequetto-Plan", result.plan);
           return new Response(answer.body, { status: answer.status, headers });
         } catch (e) {
           if (e instanceof ai.EngineError) return json(e.status, e.message);
