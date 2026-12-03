@@ -23,6 +23,7 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSanctumRouteImport } from './routes/_authenticated/sanctum'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiTranscribeRouteImport } from './routes/api.transcribe'
 import { Route as PlanosCasaInteligenteRouteImport } from './routes/planos/casa-inteligente'
 import { Route as PlanosCulinarioRouteImport } from './routes/planos/culinario'
 import { Route as PlanosEmpresaRouteImport } from './routes/planos/empresa'
@@ -106,6 +107,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTranscribeRoute = ApiTranscribeRouteImport.update({
+  id: '/api/transcribe',
+  path: '/api/transcribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlanosCasaInteligenteRoute = PlanosCasaInteligenteRouteImport.update({
   id: '/planos/casa-inteligente',
   path: '/planos/casa-inteligente',
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/transcribe': typeof ApiTranscribeRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
   '/planos/culinario': typeof PlanosCulinarioRoute
   '/planos/empresa': typeof PlanosEmpresaRoute
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/transcribe': typeof ApiTranscribeRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
   '/planos/culinario': typeof PlanosCulinarioRoute
   '/planos/empresa': typeof PlanosEmpresaRoute
@@ -244,6 +252,7 @@ export interface FileRoutesById {
   '/_authenticated/sanctum': typeof AuthenticatedSanctumRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/transcribe': typeof ApiTranscribeRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
   '/planos/culinario': typeof PlanosCulinarioRoute
   '/planos/empresa': typeof PlanosEmpresaRoute
@@ -274,6 +283,7 @@ export interface FileRouteTypes {
     | '/sanctum'
     | '/settings'
     | '/api/chat'
+    | '/api/transcribe'
     | '/planos/casa-inteligente'
     | '/planos/culinario'
     | '/planos/empresa'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/sanctum'
     | '/settings'
     | '/api/chat'
+    | '/api/transcribe'
     | '/planos/casa-inteligente'
     | '/planos/culinario'
     | '/planos/empresa'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/_authenticated/sanctum'
     | '/_authenticated/settings'
     | '/api/chat'
+    | '/api/transcribe'
     | '/planos/casa-inteligente'
     | '/planos/culinario'
     | '/planos/empresa'
@@ -356,6 +368,7 @@ export interface RootRouteChildren {
   PlansRoute: typeof PlansRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiTranscribeRoute: typeof ApiTranscribeRoute
   PlanosCasaInteligenteRoute: typeof PlanosCasaInteligenteRoute
   PlanosCulinarioRoute: typeof PlanosCulinarioRoute
   PlanosEmpresaRoute: typeof PlanosEmpresaRoute
@@ -469,6 +482,13 @@ declare module '@tanstack/react-router' {
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/transcribe': {
+      id: '/api/transcribe'
+      path: '/api/transcribe'
+      fullPath: '/api/transcribe'
+      preLoaderRoute: typeof ApiTranscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/planos/casa-inteligente': {
@@ -594,6 +614,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlansRoute: PlansRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiTranscribeRoute: ApiTranscribeRoute,
   PlanosCasaInteligenteRoute: PlanosCasaInteligenteRoute,
   PlanosCulinarioRoute: PlanosCulinarioRoute,
   PlanosEmpresaRoute: PlanosEmpresaRoute,
