@@ -935,3 +935,58 @@ Em `src/routes/plans.tsx`:
 - **Não alterado:** planos, preços, chat, limites, créditos, onboarding visual ou regras de ativação por webhook.
 
 **Commits:** `6ccca4be902e9fb6b0509345b6be13badfafb6df` e `8191d5da71127855dd053a79ae8713b05f3b24a7`.
+
+
+## Diretriz oficial — Chequetto Dev (/dev e /programacao) — 03/12/2026
+
+**Aprovada por Sandro. Esta especificação registra a oferta futura e não autoriza sua ativação comercial ou cobrança neste momento.**
+
+### 1. Ordem de execução
+
+- **PRIORIDADE ZERO:** concluir e homologar a cobrança do Asaas, incluindo SQL das tabelas de billing e variáveis de ambiente.
+- **FASE CHEQUETTO DEV:** a implementação só poderá entrar em produção depois que o fluxo de pagamento atual estiver 100% liso, testado e homologado.
+- Até a conclusão e homologação da fase Asaas, não liberar cobrança do Chequetto Dev.
+
+### 2. Especificação comercial
+
+- **Nome:** Chequetto Dev.
+- **Rota principal:** `/dev`.
+- **Alias compatível:** `/programacao`.
+- **Posicionamento:** Super IA para código e engenharia, alternativa nacional com cobrança em reais, PIX, boleto e cartão, sem IOF.
+- **Mensal:** R$ 89,90/mês.
+- **Trimestral:** R$ 229,00 por ciclo (15% de desconto).
+- **Anual:** R$ 647,00 por ciclo (40% de desconto).
+
+### 3. Arquitetura técnica planejada
+
+- **Motores de inteligência:** rotação de chaves com modelos de alta capacidade em código, incluindo Claude 3.5 Sonnet, GPT-4o e DeepSeek Coder.
+- **Contexto inteligente:** leitura da árvore do repositório, regras de arquitetura e histórico de commits.
+- **Automação CI/CD:** validação por GitHub Actions antes de mesclar alterações.
+- **Integração Render:** Deploy Hooks para publicação contínua e leitura de status/logs via API.
+
+Esta seção é planejamento aprovado; não afirma que os provedores, modelos, rotação, automações ou integrações já estejam implementados ou contratados.
+
+### 4. Ação no catálogo e na interface
+
+- Preparar no catálogo visual de planos um card destacado **Chequetto Dev**.
+- Exibir selo **Em Breve** ou **Lista de Espera**.
+- Não disponibilizar checkout, link de pagamento, assinatura ou cobrança para este plano antes da conclusão da fase Asaas.
+- Rotas `/dev` e `/programacao` devem permanecer indisponíveis para contratação até autorização posterior.
+
+### 5. Preservação obrigatória
+
+- Manter intactos o cérebro da IA existente.
+- Manter intactos os limites de teste existentes.
+- Manter intactas as regras de login e autenticação existentes.
+- Não alterar planos, preços ou fluxos já aprovados fora do escopo desta diretriz.
+- Não iniciar a fase Chequetto Dev antes da homologação integral do Asaas.
+
+### Checklist de status
+
+- [ ] Prioridade Zero: SQL das tabelas billing concluído e aplicado no Supabase.
+- [ ] Prioridade Zero: variáveis de ambiente conferidas no ambiente de produção.
+- [ ] Prioridade Zero: checkout e webhook Asaas homologados ponta a ponta.
+- [ ] Prioridade Zero: aprovação de Sandro para considerar a cobrança atual 100% concluída.
+- [ ] Chequetto Dev: card visual com selo Em Breve/Lista de Espera preparado, sem cobrança.
+- [ ] Chequetto Dev: rotas e arquitetura técnica implementadas somente após autorização da fase.
+- [ ] Chequetto Dev: CI/CD, integração Render e contexto inteligente testados antes de produção.
