@@ -1019,3 +1019,15 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 - Essa simulação não é previsão validada. O resultado real depende de tráfego, páginas vistas, RPM efetivo, conversão, cancelamentos, mix de planos e vendas de automação. Substituir as hipóteses pelos dados reais assim que houver métricas.
 
 **Status:** diretriz comercial aprovada para planejamento. Anúncios, ofertas e automações não devem ser considerados ativos ou implementados até desenvolvimento, testes, aprovação das redes e autorização comercial correspondentes.
+
+
+## Correção — ditado por voz no chat Android (03/12/2026)
+
+- [x] Arquivo alterado: `src/routes/_authenticated/chat.tsx`.
+- [x] O controle do microfone agora separa a intenção de continuar ditando do estado visual do botão, evitando que um evento `end` do navegador desligue indevidamente o modo de ditado.
+- [x] Ativado reconhecimento contínuo e reinício da sessão quando o serviço Android encerra uma sessão durante o ditado.
+- [x] O estado visual passa a acompanhar o início real do reconhecimento (`onstart`); ao tocar novamente, a intenção de ditar é cancelada e a sessão é parada.
+- [x] Erros fatais de permissão, captura de áudio e idioma encerram o modo e exibem orientação ao usuário.
+- **Commit:** `05f285400dc3a4681352e08def2533181d50d2f1`.
+- [ ] Validação pendente em aparelho Redmi/Chrome Android e em desktop. A alteração foi publicada no GitHub, mas ainda não foi testada no aparelho nem confirmada em produção.
+- **Observação técnica:** o reconhecimento de voz do navegador depende do suporte e do serviço de fala do Android/Chrome; a documentação alerta que o modo contínuo pode reiniciar o microfone repetidamente em Chrome Android. Se o teste no Redmi ainda apresentar interrupções ou bipes, será necessário validar uma estratégia alternativa de captura/transcrição, sem declarar a função homologada.
