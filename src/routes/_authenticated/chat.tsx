@@ -221,6 +221,7 @@ function Chat() {
 
   const p = me.data;
   const plan = p?.profile?.plan ?? "trial";
+  const isFreePlan = plan === "trial" || plan === "free";
 
   return (
     <div className="flex h-screen flex-col">
@@ -238,6 +239,24 @@ function Chat() {
           <Button variant="ghost" size="icon" asChild aria-label={t("settings")}><Link to="/settings"><Settings className="h-4 w-4" /></Link></Button>
         </div>
       </header>
+
+      {isFreePlan && (
+        <div className="border-b border-gold/20 bg-gold/5 px-4 py-2.5">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="rounded border border-gold/30 bg-gold/15 px-2 py-0.5 font-medium text-gold">
+                Plano Gratuito
+              </span>
+              <span className="text-muted-foreground">
+                Desenvolva seus projetos sem esquecimento, com memória contínua e respostas completas.
+              </span>
+            </div>
+            <Link to="/plans" className="font-medium text-gold transition hover:underline">
+              Conhecer planos completos →
+            </Link>
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
