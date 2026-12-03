@@ -1080,3 +1080,13 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 - As consultas do painel são protegidas no servidor pela sessão assinada e usam a chave de serviço Supabase somente no backend. O login normal dos clientes permanece inalterado.
 - Asaas, checkout, webhooks, assinaturas e pagamento manual de comissões não foram alterados.
 - Estado: código preparado nesta branch; build, testes e deploy Render precisam ser confirmados antes de considerar a etapa publicada.
+
+
+## 2026-12-03 — Correção do identificador do administrador
+
+- O acesso administrativo deve solicitar **e-mail e senha**, e não somente senha.
+- E-mail administrativo autorizado: `sjc369sjc@gmail.com` (comparação sem diferenciar maiúsculas/minúsculas e removendo espaços externos).
+- A senha continua privada e é validada exclusivamente no servidor pela variável `ADMIN_PASSWORD` do Render. Não usar autenticação da conta Supabase nem da conta Lovable para o painel administrativo.
+- A tela `/admin-access` envia e-mail e senha ao endpoint de sessão; o servidor confere os dois dados antes de emitir o cookie de sessão administrativa.
+- Esta decisão substitui o requisito anterior de “somente senha” registrado acima. O login normal dos clientes permanece inalterado.
+- Estado: alteração preparada na branch `fix/admin-password-render`; ainda depende de integração, testes e publicação no Render.
