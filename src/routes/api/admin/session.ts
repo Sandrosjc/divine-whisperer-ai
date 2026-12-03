@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/admin/session")({
           return json(429, { error: "too_many_attempts" }, { "Retry-After": String(Math.ceil((WINDOW_MS - (now - previous.since)) / 1000)) });
         }
         const body = await request.json().catch(() => null) as { password?: unknown } | null;
-        const supplied = typeof body?.password === "string" ? body.password : "";
+        const supplied = typeof body?.password === "string" && body.password.length <= 256 ? body.password : "";
         const digest = async (value: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
         const [expected, received] = await Promise.all([digest(password), digest(supplied)]);
         let difference = 0;
