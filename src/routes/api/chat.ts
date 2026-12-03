@@ -51,6 +51,7 @@ export const Route = createFileRoute("/api/chat")({
         const caps: Record<string, number> = { trial: DAY_LIMIT, free: DAY_LIMIT, social: 50, student: 70, family: 100, smart_home: 150, professionals: 200, business: 500 };
         let result: { allowed: boolean; used: number; plan: string } | null = null;
         let remaining = -1;
+        let cap = -1;
         let bonusBalance = 0;
         if (isAdmin) {
           await insertRow("chat_messages", { user_id: userId, role: "user", content: parsed.data.message }, token);
@@ -64,7 +65,7 @@ export const Route = createFileRoute("/api/chat")({
           result = quota?.[0] ?? null;
           if (result?.plan === "suspended") return json(403, "Your account is suspended.");
           if (!result?.allowed) return json(402, "DAILY_LIMIT");
-          const cap = caps[result.plan] ?? (result.plan === "lifetime" ? -1 : DAY_LIMIT);
+          cap = caps[result.plan] ?? (result.plan === "lifetime" ? -1 : DAY_LIMIT);
           remaining = cap < 0 ? -1 : Math.max(0, cap - result.used);
           const creditRows = await selectRows<Array<{ balance: number }>>(`referral_credits?user_id=eq.${userId}&select=balance`, token).catch(() => []);
           bonusBalance = creditRows?.[0]?.balance ?? 0;
@@ -80,7 +81,7 @@ export const Route = createFileRoute("/api/chat")({
           engine = { kind: "lovable" };
         }
 
-        // A mensagem do usuário já foi gravada pela RPC da cota.
+        // A mensagem do cliente foi gravada pela RPC; a do administrador foi inserida diretamente sem consumir cota.
         const recent = await selectRows<Array<{ role: string; content: string }> | null>(
           `chat_messages?user_id=eq.${userId}&summarized=eq.false&select=role,content&order=created_at.desc&limit=16`,
           token,
