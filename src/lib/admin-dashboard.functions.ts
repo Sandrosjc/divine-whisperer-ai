@@ -1,15 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-async function assertAdmin(context: { supabase: any; userId: string }) {
-  const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-  if (error || !data) throw new Error("Forbidden");
-}
+import { requireAdminSession } from "@/lib/admin-session.server";
 
 export const getAdminDashboardData = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    await assertAdmin(context);
+  .middleware([requireAdminSession])
+  .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [visits, profiles, orders, subscriptions, referrals] = await Promise.all([
       supabaseAdmin.from("page_visits").select("id, visitor_hash, path, day, created_at").order("created_at", { ascending: false }).limit(5000),
