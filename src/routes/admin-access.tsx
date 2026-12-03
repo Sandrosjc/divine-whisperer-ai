@@ -31,15 +31,27 @@ function AdminAccess() {
         body: JSON.stringify({ email, password }),
       });
       if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        setError(body.error === "not_configured"
-          ? "A senha administrativa ainda não está configurada no Render (ADMIN_PASSWORD)."
-          : "E-mail ou senha incorretos. Confira e tente novamente.");
+        const body = await response.json().catch(() => ({})) as { error?: string };
+        if (body.error === "not_configured") {
+          setError("A senha administrativa não está configurada corretamente no serviço do Render (ADMIN_PASSWORD).");
+        } else if (body.error === "too_many_attempts" || response.status === 429) {
+          const retryAfter = Number(response.headers.get("Retry-After"));
+          const waitMinutes = Number.isFinite(retryAfter) && retryAfter > 0
+            ? Math.ceil(retryAfter / 60)
+            : 15;
+          setError(`Muitas tentativas de acesso. Aguarde aproximadamente ${waitMinutes} minuto(s) antes de tentar novamente.`);
+        } else if (body.error === "forbidden" || response.status === 403) {
+          setError("A solicitação de acesso foi bloqueada pelo servidor. Atualize a página e tente novamente.");
+        } else if (response.status === 401 || body.error === "invalid_password") {
+          setError("E-mail ou senha não conferem com as credenciais administrativas configuradas.");
+        } else {
+          setError(`O servidor não conseguiu validar o acesso (erro HTTP ${response.status}). Tente novamente mais tarde.`);
+        }
         return;
       }
       navigate({ to: "/admin", replace: true });
     } catch {
-      setError("Não foi possível validar a senha. Tente novamente.");
+      setError("Não foi possível comunicar com o servidor. Verifique sua conexão e tente novamente.");
     } finally {
       setBusy(false);
       setPassword("");
