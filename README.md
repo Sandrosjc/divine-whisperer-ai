@@ -1070,3 +1070,16 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 
 **Limite técnico:** este documento e o arquivo `AGENTS.md` registram instruções para orientar agentes de programação que leiam as regras do repositório. Eles não constituem, por si só, um bloqueio técnico inviolável contra qualquer ferramenta ou usuário. A proteção técnica efetiva também depende das permissões e das proteções de branch configuradas no GitHub/Lovable.
 
+
+
+## 2026-12-03 — Painel administrativo Chequetto (em andamento)
+
+Trabalho realizado exclusivamente na branch `feature/admin-dashboard`; não foi feito merge em `main` nem publicação em produção.
+
+- Criada a rota principal `/admin` com navegação lateral e verificação de sessão/função administrativa.
+- Criadas as rotas: `/admin`, `/admin/visits`, `/admin/geography`, `/admin/customers`, `/admin/affiliates`, `/admin/commissions`, `/admin/subscriptions`, `/admin/finance`, `/admin/reports`, `/admin/security` e `/admin/settings`.
+- Criada função de leitura server-side com validação de `has_role(..., 'admin')`; consultas administrativas usam o cliente service-role somente no servidor.
+- O login administrativo existente agora direciona para `/admin` após a validação.
+- O painel exibe dados disponíveis de visitas, perfis, pedidos, assinaturas e eventos de indicação. Relatório compatível com Word (.doc) e exportações CSV foram incluídos.
+- Limitações confirmadas no esquema atual: país, dispositivo, navegador e tempo de permanência não são coletados; eventos de indicação não representam comissões financeiras; não existe razão financeira para calcular 30% no primeiro pagamento e 10% nas renovações. As telas informam essas limitações e não simulam dados.
+- **Pendente antes de considerar concluído:** gerar/validar a árvore de rotas pelo build do TanStack, executar TypeScript/lint/testes, completar coleta de analytics e o razão de comissões com desenho seguro, validar relatório no Word e realizar testes de acesso negado/autorizado. Nenhuma migration foi aplicada ao Supabase e nenhuma alteração foi publicada no Render.
