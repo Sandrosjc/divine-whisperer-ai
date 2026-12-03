@@ -130,72 +130,76 @@ function Chat() {
   function toggleMic() {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      toast.error("Seu navegador não oferece transcrição por voz. Abra o Chequetto no Google Chrome.");
+      toast.error("Este navegador não oferece reconhecimento de voz. Use a versão atual do Google Chrome ou Microsoft Edge.");
       return;
     }
 
-    // O estado desejado é separado do estado visual: no Android, o serviço
-    // de reconhecimento pode encerrar uma sessão mesmo enquanto a pessoa
-    // ainda quer ditar. Nesse caso, iniciamos uma nova sessão.
     if (micWantedRef.current) {
       micWantedRef.current = false;
       setListening(false);
       try {
         recRef.current?.stop();
       } catch {
-        // A sessão pode já ter sido encerrada pelo navegador.
+        // O navegador pode já ter encerrado a sessão.
       }
       return;
     }
 
     const rec = new SR();
-    rec.lang = lang;
+    const speechLang = /^pt(?:-|$)/i.test(lang) ? "pt-BR" : lang;
+    rec.lang = speechLang;
     rec.continuous = true;
     rec.interimResults = true;
     micWantedRef.current = true;
     recRef.current = rec;
 
     rec.onstart = () => setListening(true);
-    rec.onresult = (e: any) => {
-      const transcript = Array.from(e.results)
-        .map((r: any) => r[0]?.transcript ?? "")
+    rec.onresult = (event: any) => {
+      const transcript = Array.from(event.results)
+        .map((result: any) => result[0]?.transcript ?? "")
         .join("");
       setInput(transcript);
     };
-    rec.onerror = (e: any) => {
-      const fatalErrors = ["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported"];
-      if (fatalErrors.includes(e.error)) {
-        micWantedRef.current = false;
-        setListening(false);
-        toast.error(
-          e.error === "not-allowed" || e.error === "service-not-allowed"
-            ? "Permita o acesso ao microfone nas configurações do navegador."
-            : "Não foi possível iniciar o microfone. Verifique o dispositivo e o idioma."
-        );
-      }
+    rec.onerror = (event: any) => {
+      micWantedRef.current = false;
+      setListening(false);
+      const messages: Record<string, string> = {
+        "not-allowed": "Acesso ao microfone bloqueado. Autorize o microfone nas permissões do site.",
+        "service-not-allowed": "O navegador bloqueou o serviço de reconhecimento de voz.",
+        "audio-capture": "Nenhum microfone foi encontrado. Verifique a entrada de áudio do computador.",
+        "no-speech": "Nenhuma fala foi detectada. Verifique o microfone e tente novamente.",
+        "network": "O reconhecimento de voz não conseguiu conectar ao serviço. Verifique a internet e tente novamente.",
+        "language-not-supported": "O idioma selecionado não é aceito pelo reconhecimento de voz.",
+        "aborted": "O reconhecimento de voz foi interrompido."
+      };
+      toast.error(messages[event.error] ?? `Falha no reconhecimento de voz: ${event.error ?? "erro desconhecido"}.`);
     };
     rec.onend = () => {
       if (!micWantedRef.current) {
         setListening(false);
         return;
       }
-      // Alguns aparelhos Android encerram a sessão após uma pausa.
-      // Mantém o modo de ditado ativo e tenta reabrir o reconhecimento.
+      // Alguns navegadores encerram a sessão após pausas curtas.
       try {
         rec.start();
       } catch {
         micWantedRef.current = false;
         setListening(false);
-        toast.error("A gravação foi interrompida pelo navegador. Toque no microfone para tentar novamente.");
+        toast.error("O navegador encerrou o reconhecimento. Clique no microfone para iniciar novamente.");
       }
     };
 
     try {
       rec.start();
-    } catch {
+      // Mostra imediatamente o estado ativo; onstart confirma a inicialização.
+      setListening(true);
+    } catch (error) {
       micWantedRef.current = false;
       setListening(false);
-      toast.error("Não foi possível iniciar o microfone. Verifique a permissão do navegador.");
+      const message = error instanceof Error && error.name === "NotAllowedError"
+        ? "Acesso ao microfone bloqueado. Autorize o microfone nas permissões do site."
+        : "Não foi possível iniciar o reconhecimento. Verifique as permissões e se outro aplicativo está usando o microfone.";
+      toast.error(message);
     }
   }
 
@@ -264,8 +268,8 @@ function Chat() {
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             className="max-h-40 min-h-10 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
           />
-          <Button type="button" variant={listening ? "default" : "ghost"} size="icon" onClick={toggleMic} aria-label={t("listen")}>
-            {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          <Button type="button" variant="ghost" size="icon" onClick={toggleMic} aria-label={listening ? "Parar ditado por voz" : "Iniciar ditado por voz"} title={listening ? "Parar ditado por voz" : "Iniciar ditado por voz"} className={listening ? "bg-red-600 text-white hover:bg-red-700 hover:text-white" : "text-muted-foreground"}>
+            {listening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
           </Button>
           <Button type="submit" size="icon" disabled={busy || !input.trim() || !!limitNotice} aria-label={t("send")}><Send className="h-4 w-4" /></Button>
         </div>
