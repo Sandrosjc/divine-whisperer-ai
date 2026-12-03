@@ -1104,3 +1104,14 @@ Trabalho realizado exclusivamente na branch `feature/admin-dashboard`; não foi 
 - [x] Alterações restritas à experiência do painel/chat administrativo; não foram alterados limites dos clientes, planos, preços, checkout, webhook Asaas ou variáveis do Render.
 - [ ] Build, geração da árvore TanStack, TypeScript/lint e testes de acesso autorizado/negado e envio de mensagens ainda pendentes.
 - [ ] A branch ainda precisa ser integrada à branch de produção e publicada no Render. A rota não deve ser considerada disponível no domínio público até o deploy.
+
+
+#### Revisão de validação e publicação (03/12/2026)
+
+- [x] Revisão estática confirmou que a rota usa `authUser` e valida `has_role` no servidor antes de chamar o motor de IA.
+- [x] Revisão estática confirmou que o endpoint do Chat ADM não chama `consume_chat_message` e não insere registros em `chat_messages`.
+- [x] Os componentes usados pela tela (`Button` com `asChild` e `Textarea` com `ref`) existem na base.
+- [ ] O repositório não apresentou status checks nem execuções de GitHub Actions para o commit atual; portanto, build e testes automatizados não foram comprovados.
+- [ ] A execução local do build não foi possível neste ambiente por indisponibilidade de acesso de rede ao GitHub.
+- [ ] A branch `feature/admin-dashboard` está 26 commits à frente de `main` e reúne também as demais telas administrativas e a migration de comissões. Não foi criada PR nem feita integração automática para evitar publicar essas mudanças adicionais sem revisão/testes.
+- [ ] Não houve deploy nem alteração de configurações do Render.
