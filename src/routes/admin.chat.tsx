@@ -80,6 +80,7 @@ function AdminChat() {
         </div>
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => { setMessages([]); setError(""); }} disabled={busy}><Trash2 className="mr-2 h-4 w-4" /> Nova conversa</Button>
+          <Button asChild type="button" variant="outline" size="sm"><Link to="/chat"><MessageSquare className="mr-2 h-4 w-4" /> Voltar ao chat</Link></Button>
           <Button asChild type="button" variant="outline" size="sm"><Link to="/admin"><ArrowLeft className="mr-2 h-4 w-4" /> Voltar ao painel</Link></Button>
         </div>
       </header>
