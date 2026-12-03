@@ -1,8 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import { FirstContact } from "@/components/FirstContact";
-import { supabase } from "@/integrations/supabase/client";
-import { canResumeAccount } from "@/lib/account-entry";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -36,13 +33,5 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 function Index() {
-  const navigate = useNavigate();
-   useEffect(() => {
-     let active = true;
-     supabase.auth.getUser().then(({ data }) => {
-       if (active && canResumeAccount(data.user)) navigate({ to: "/dashboard", replace: true });
-     }).catch(() => { /* Visitors remain in the public chat when session validation is unavailable. */ });
-     return () => { active = false; };
-   }, [navigate]);
   return <FirstContact />;
 }
