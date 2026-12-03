@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import { Mic, MicOff, Send, Settings, Volume2, VolumeX, LayoutDashboard, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getHistory, getMe } from "@/lib/app.functions";
+import { claimOwner } from "@/lib/admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Logo } from "@/components/Logo";
@@ -55,6 +56,7 @@ function Chat() {
   const qc = useQueryClient();
   const me = useQuery({ queryKey: ["me"], queryFn: useServerFn(getMe) });
   const history = useQuery({ queryKey: ["history"], queryFn: useServerFn(getHistory) });
+  const adminMode = useQuery({ queryKey: ["admin-mode"], queryFn: useServerFn(claimOwner), enabled: !!me.data });
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -231,6 +233,7 @@ function Chat() {
           <span className="font-display text-xl font-semibold">Chequetto</span>
         </div>
         <div className="flex items-center gap-2">
+          {adminMode.data?.admin && <Button asChild variant="outline" size="sm"><Link to="/programador">Modo Programador</Link></Button>}
           <LanguageSelect />
           <Button variant="ghost" size="icon" aria-label={voice ? t("voiceOn") : t("voiceOff")} onClick={() => { setVoice(!voice); window.speechSynthesis?.cancel(); }}>
             {voice ? <Volume2 className="h-4 w-4 text-gold" /> : <VolumeX className="h-4 w-4" />}
