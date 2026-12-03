@@ -116,12 +116,29 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
   const [open, setOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"CREDIT_CARD" | "PIX" | "BOLETO">("PIX");
   const [cpfCnpj, setCpfCnpj] = useState("");
+  const [fullName, setFullName] = useState("");
 
-  async function subscribe(resume?: { paymentMethod?: "CREDIT_CARD" | "PIX" | "BOLETO"; cpfCnpj?: string }) {
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session || data.session.user.is_anonymous) return;
+      const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", data.session.user.id).maybeSingle();
+      if (active && profile?.full_name) setFullName(profile.full_name);
+    })();
+    return () => { active = false; };
+  }, []);
+
+  async function subscribe(resume?: { paymentMethod?: "CREDIT_CARD" | "PIX" | "BOLETO"; cpfCnpj?: string; fullName?: string }) {
     if (busy) return;
     const selectedPaymentMethod = resume?.paymentMethod ?? paymentMethod;
     const selectedCpfCnpj = resume?.cpfCnpj ?? cpfCnpj;
+    const selectedFullName = (resume?.fullName ?? fullName).trim().replace(/\s+/g, " ");
     const document = selectedCpfCnpj.replace(/\D/g, "");
+    if (selectedPaymentMethod !== "CREDIT_CARD" && selectedFullName.split(" ").filter(Boolean).length < 2) {
+      toast.error("Por favor, informe seu nome completo com sobrenome.");
+      return;
+    }
     if (selectedPaymentMethod !== "CREDIT_CARD" && document.length !== 11 && document.length !== 14) {
       toast.error("Informe um CPF ou CNPJ válido para gerar a cobrança.");
       return;
@@ -137,6 +154,7 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
         billingPeriod,
         paymentMethod: selectedPaymentMethod,
         cpfCnpj: document,
+        fullName: selectedFullName,
       };
       sessionStorage.setItem("chq-pending-checkout", JSON.stringify(pendingCheckout));
 
@@ -149,7 +167,7 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
       const response = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
-        body: JSON.stringify({ plan: plan.dbPlan, billingPeriod, paymentMethod: selectedPaymentMethod, ...(selectedPaymentMethod !== "CREDIT_CARD" ? { cpfCnpj: document } : {}) }),
+        body: JSON.stringify({ plan: plan.dbPlan, billingPeriod, paymentMethod: selectedPaymentMethod, cpfCnpj: document, fullName: selectedFullName }),
       });
       const result = await response.json().catch(() => ({})) as { checkoutUrl?: string; paymentUrl?: string; error?: string };
       const destination = result.checkoutUrl ?? result.paymentUrl;
@@ -192,11 +210,12 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
     try {
       const raw = sessionStorage.getItem("chq-pending-checkout");
       if (!raw) return;
-      const pending = JSON.parse(raw) as { plan?: string; planId?: string; billingPeriod?: BillingPeriod; paymentMethod?: "CREDIT_CARD" | "PIX" | "BOLETO"; cpfCnpj?: string };
+      const pending = JSON.parse(raw) as { plan?: string; planId?: string; billingPeriod?: BillingPeriod; paymentMethod?: "CREDIT_CARD" | "PIX" | "BOLETO"; cpfCnpj?: string; fullName?: string };
       if (pending.plan !== plan.dbPlan || pending.billingPeriod !== billingPeriod) return;
       resumeStarted.current = true;
       setPaymentMethod(pending.paymentMethod ?? "PIX");
       setCpfCnpj(pending.cpfCnpj ?? "");
+      setFullName(pending.fullName ?? "");
       const pendingDocument = (pending.cpfCnpj ?? "").replace(/\D/g, "");
       if (pending.paymentMethod !== "CREDIT_CARD" && pendingDocument.length !== 11 && pendingDocument.length !== 14) {
         setOpen(true);
@@ -227,6 +246,8 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
           </button>)}
         </div>
         {paymentMethod !== "CREDIT_CARD" && <div className="mt-4">
+          <label htmlFor={`full-name-${plan.id}`} className="mb-1 block text-sm font-medium">Nome completo do pagador</label>
+          <input id={`full-name-${plan.id}`} type="text" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Seu nome e sobrenome" className="mb-3 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-gold focus:ring-1 focus:ring-gold" />
           <label htmlFor={`cpf-cnpj-${plan.id}`} className="mb-1 block text-sm font-medium">CPF ou CNPJ do pagador</label>
           <input id={`cpf-cnpj-${plan.id}`} inputMode="numeric" autoComplete="off" maxLength={18} value={cpfCnpj} onChange={(event) => setCpfCnpj(event.target.value.replace(/[^0-9]/g, "").slice(0, 14))} placeholder="CPF com 11 ou CNPJ com 14 dígitos" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-gold focus:ring-1 focus:ring-gold" />
           <p className="mt-1 text-xs text-muted-foreground">Necessário para cadastrar o pagador e emitir a cobrança pelo Asaas.</p>
