@@ -39,7 +39,7 @@ function AdminAccess() {
       }
       const result = await check();
       if (!result.admin) { setError(t("adminDenied")); return; }
-      navigate({ to: "/sanctum", replace: true });
+      navigate({ to: "/admin", replace: true });
     } catch { setError(t("adminDenied")); }
     finally { setBusy(false); setPassword(""); }
   }
