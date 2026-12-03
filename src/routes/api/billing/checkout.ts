@@ -8,6 +8,7 @@ const Body = z.object({
   billingPeriod: z.enum(["monthly", "quarterly", "annual"]),
   paymentMethod: z.enum(["CREDIT_CARD", "PIX", "BOLETO"]).default("CREDIT_CARD"),
   cpfCnpj: z.string().optional(),
+  fullName: z.string().optional(),
 });
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
   status,
@@ -61,7 +62,16 @@ export const Route = createFileRoute("/api/billing/checkout")({
           .select("id,email,full_name,age,onboarded,asaas_customer_id")
           .eq("id", user.id)
           .maybeSingle();
-        if (profileError || !profile?.onboarded || !profile.full_name?.trim() || profile.age == null) {
+        const payerName = (parsed.data.fullName?.trim() || profile?.full_name?.trim() || "").trim();
+        if (parsed.data.fullName?.trim() && profile) {
+          const { error: nameUpdateError } = await admin.from("profiles").update({ full_name: payerName }).eq("id", user.id);
+          if (nameUpdateError) {
+            console.error("[billing] could not sync payer name", nameUpdateError.message);
+            return json(500, { error: "profile_name_update_failed" });
+          }
+          profile.full_name = payerName;
+        }
+        if (profileError || !profile?.onboarded || !payerName || profile.age == null) {
           console.error("[billing] profile not ready for checkout", {
             profileQueryError: profileError?.message ?? null,
             profileFound: !!profile,
@@ -148,7 +158,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
               customerId = lookup.result.data[0].id;
             } else {
               const customerPayload = {
-                name: profile.full_name,
+                name: payerName,
                 cpfCnpj,
                 externalReference: user.id,
                 notificationDisabled: false,
