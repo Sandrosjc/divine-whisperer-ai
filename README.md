@@ -1070,3 +1070,18 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 
 **Limite técnico:** este documento e o arquivo `AGENTS.md` registram instruções para orientar agentes de programação que leiam as regras do repositório. Eles não constituem, por si só, um bloqueio técnico inviolável contra qualquer ferramenta ou usuário. A proteção técnica efetiva também depende das permissões e das proteções de branch configuradas no GitHub/Lovable.
 
+
+
+## Modo Programador independente — implementação isolada (03/12/2026)
+
+- [x] Criada a rota independente `/programador`, fora da área administrativa geral e separada do chat dos clientes.
+- [x] Criada a API exclusiva `POST /api/programador-chat`, que valida a sessão e o papel `admin` no servidor por meio de `has_role`.
+- [x] O Modo Programador usa o mecanismo de IA gratuito sem consultar plano, consumir créditos ou executar a RPC de cotas; as conversas ficam apenas na sessão do navegador e não entram no histórico dos clientes.
+- [x] O chat normal mostra o atalho “Modo Programador” somente quando a consulta server-side confirma a função administrativa.
+- [x] A rota independente oferece “Voltar ao chat normal”.
+- [x] Implementação isolada em branch `feature/modo-programador-independente`, criada a partir de `main`; não inclui painel administrativo, afiliados, comissões ou migrações financeiras.
+- [ ] Build, lint e testes automatizados ainda precisam ser executados antes do merge/publicação.
+- [ ] A implantação em produção só será considerada concluída após merge e confirmação do deploy no Render.
+- **Limites desta entrega:** não alterar Render, Supabase, Asaas, webhooks, pagamentos, planos, limites dos clientes ou tabelas/migrações.
+
+**Exceção pontual de autorização:** em 03/12/2026, Sandro autorizou diretamente alterações no GitHub para esta tarefa específica do Modo Programador independente, sem Lovable. Esta exceção não revoga a regra geral de autorização e não vale para outras tarefas.
