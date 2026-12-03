@@ -147,6 +147,26 @@ export const Route = createFileRoute("/api/billing/checkout")({
 
         try {
           let customerId = typeof profile.asaas_customer_id === "string" ? profile.asaas_customer_id : "";
+
+          // Customer IDs are environment-specific. Validate any saved ID against the
+          // currently configured Asaas API before reusing it (e.g. after sandbox -> production).
+          if (customerId) {
+            const validation = await asaasRequest(`/customers/${encodeURIComponent(customerId)}`, "GET");
+            if (!validation.response.ok) {
+              if (validation.response.status === 404) {
+                console.warn("[billing] saved Asaas customer does not exist in current environment; resolving again", {
+                  environment,
+                  status: validation.response.status,
+                });
+                customerId = "";
+              } else {
+                await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
+                console.error("[billing] Asaas saved customer validation failed", validation.response.status, validation.result.errors?.[0]?.description ?? JSON.stringify(validation.result).slice(0, 500));
+                return json(502, { error: "asaas_customer_lookup_failed" });
+              }
+            }
+          }
+
           if (!customerId) {
             const lookup = await asaasRequest(`/customers?externalReference=${encodeURIComponent(user.id)}&limit=1`, "GET");
             if (!lookup.response.ok) {
