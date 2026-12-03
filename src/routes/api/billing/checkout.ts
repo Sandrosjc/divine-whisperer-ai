@@ -45,7 +45,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
         const apiKey = process.env["ASAAS_API_KEY"];
         const webhookToken = process.env["ASAAS_WEBHOOK_TOKEN"];
         const serviceRoleKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-        const environment = (process.env["ASAAS_ENV"] ?? "sandbox").toLowerCase();
+        const environment = (process.env["ASAAS_ENV"] ?? "production").toLowerCase();
         if (!apiKey || !webhookToken || !serviceRoleKey || !process.env["SUPABASE_URL"]) {
           return json(503, { error: "payment_not_configured" });
         }
@@ -105,7 +105,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
         const asaasRequest = async (path: string, method: "GET" | "POST", body?: unknown) => {
           const response = await fetch(`${apiBase}${path}`, {
             method,
-            headers: { "Content-Type": "application/json", accept: "application/json", access_token: apiKey },
+            headers: { "Content-Type": "application/json", accept: "application/json", "User-Agent": "Chequetto-AI", access_token: apiKey },
             ...(body ? { body: JSON.stringify(body) } : {}),
           });
           const result = await response.json().catch(() => ({})) as Record<string, any>;
