@@ -1031,3 +1031,15 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 - **Commit:** `05f285400dc3a4681352e08def2533181d50d2f1`.
 - [ ] Validação pendente em aparelho Redmi/Chrome Android e em desktop. A alteração foi publicada no GitHub, mas ainda não foi testada no aparelho nem confirmada em produção.
 - **Observação técnica:** o reconhecimento de voz do navegador depende do suporte e do serviço de fala do Android/Chrome; a documentação alerta que o modo contínuo pode reiniciar o microfone repetidamente em Chrome Android. Se o teste no Redmi ainda apresentar interrupções ou bipes, será necessário validar uma estratégia alternativa de captura/transcrição, sem declarar a função homologada.
+
+
+### Complemento — correção do ditado por voz no navegador de computador (03/12/2026)
+
+- [x] Ajustado `src/routes/_authenticated/chat.tsx` para tratar explicitamente erros de reconhecimento em desktop, incluindo permissão negada, microfone ausente, ausência de fala, falha de rede e idioma não suportado.
+- [x] Normalizado o idioma português para `pt-BR` no reconhecimento.
+- [x] O estado visual do botão é ativado ao iniciar e confirmado por `onstart`; enquanto ativo, o botão fica vermelho. O clique seguinte encerra o ditado.
+- [x] O campo de mensagem recebe os resultados de transcrição.
+- [x] Mensagens de erro agora são exibidas em vez de deixar o botão aparentemente sem resposta.
+- **Commit do código:** `d8d8087a3ef6e40528c83ad04291ab03f91f57fb`.
+- [ ] Teste manual em Chrome/Edge desktop ainda pendente. O commit foi publicado no GitHub; não foi possível executar o navegador do usuário nesta sessão.
+- **Nota:** a Web Speech API depende do navegador e do serviço de reconhecimento disponível. Se o navegador emitir erro `network`, o botão agora informa isso; uma solução independente do serviço do navegador exigiria implementar outro provedor de transcrição.
