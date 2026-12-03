@@ -1070,3 +1070,61 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 
 **Limite técnico:** este documento e o arquivo `AGENTS.md` registram instruções para orientar agentes de programação que leiam as regras do repositório. Eles não constituem, por si só, um bloqueio técnico inviolável contra qualquer ferramenta ou usuário. A proteção técnica efetiva também depende das permissões e das proteções de branch configuradas no GitHub/Lovable.
 
+
+
+## 2026-12-03 — Painel administrativo Chequetto (em andamento)
+
+Trabalho realizado exclusivamente na branch `feature/admin-dashboard`; não foi feito merge em `main` nem publicação em produção.
+
+- Criada a rota principal `/admin` com navegação lateral e verificação de sessão/função administrativa.
+- Criadas as rotas: `/admin`, `/admin/visits`, `/admin/geography`, `/admin/customers`, `/admin/affiliates`, `/admin/commissions`, `/admin/subscriptions`, `/admin/finance`, `/admin/reports`, `/admin/security` e `/admin/settings`.
+- Criada função de leitura server-side com validação de `has_role(..., 'admin')`; consultas administrativas usam o cliente service-role somente no servidor.
+- O login administrativo existente agora direciona para `/admin` após a validação.
+- O painel exibe dados disponíveis de visitas, perfis, pedidos, assinaturas e eventos de indicação. Relatório compatível com Word (.doc) e exportações CSV foram incluídos.
+- Limitações confirmadas no esquema atual: país, dispositivo, navegador e tempo de permanência não são coletados; eventos de indicação não representam comissões financeiras; não existe razão financeira para calcular 30% no primeiro pagamento e 10% nas renovações. As telas informam essas limitações e não simulam dados.
+- **Pendente antes de considerar concluído:** gerar/validar a árvore de rotas pelo build do TanStack, executar TypeScript/lint/testes, completar coleta de analytics e o razão de comissões com desenho seguro, validar relatório no Word e realizar testes de acesso negado/autorizado. Nenhuma migration foi aplicada ao Supabase e nenhuma alteração foi publicada no Render.
+
+### Requisito adicional — navegação livre do administrador no chat (03/12/2026)
+
+- O administrador autorizado deve poder sair do painel administrativo e retornar ao chat pelo botão/ação **Voltar ao chat**, sem bloqueios de navegação.
+- A conta com função administrativa deve ter acesso livre ao chat para testes e operação, sem consumir créditos/limites de mensagens e sem exigir contratação ou pagamento de mensalidade.
+- A navegação entre painel e chat não pode remover a sessão autenticada nem provocar novo fluxo de assinatura, checkout ou cobrança.
+- Essa exceção vale exclusivamente para usuários cuja função administrativa tenha sido validada no servidor/banco. Não liberar acesso gratuito ou ilimitado para usuários comuns.
+- Preservar integralmente os limites, planos e regras de cobrança dos demais usuários.
+- Implementar essa regra sem alterar páginas ou fluxos existentes além do estritamente necessário; validar autorização no servidor, nunca confiar apenas em estado do navegador.
+
+
+### Chat ADM sem travas — implementação na branch (03/12/2026)
+
+- [x] Adicionado acesso **Chat ADM — sem travas** ao menu lateral e botão **Abrir Chat ADM** no painel principal.
+- [x] Criada a rota protegida `/admin/chat`, com ação **Voltar ao painel** e opção de iniciar nova conversa.
+- [x] Criada a rota `POST /api/admin-chat`; autentica a sessão e valida a função `admin` no servidor por meio de `has_role` antes de processar mensagens.
+- [x] O modo administrativo chama o motor de IA sem executar a RPC de consumo de mensagens, sem verificar assinatura/plano e sem gravar mensagens em `chat_messages` ou no histórico dos clientes.
+- [x] A conversa fica apenas no estado da página do navegador; ao atualizar ou sair, não é recuperada.
+- [x] Alterações restritas à experiência do painel/chat administrativo; não foram alterados limites dos clientes, planos, preços, checkout, webhook Asaas ou variáveis do Render.
+- [ ] Build, geração da árvore TanStack, TypeScript/lint e testes de acesso autorizado/negado e envio de mensagens ainda pendentes.
+- [ ] A branch ainda precisa ser integrada à branch de produção e publicada no Render. A rota não deve ser considerada disponível no domínio público até o deploy.
+
+
+#### Revisão de validação e publicação (03/12/2026)
+
+- [x] Revisão estática confirmou que a rota usa `authUser` e valida `has_role` no servidor antes de chamar o motor de IA.
+- [x] Revisão estática confirmou que o endpoint do Chat ADM não chama `consume_chat_message` e não insere registros em `chat_messages`.
+- [x] Os componentes usados pela tela (`Button` com `asChild` e `Textarea` com `ref`) existem na base.
+- [ ] O repositório não apresentou status checks nem execuções de GitHub Actions para o commit atual; portanto, build e testes automatizados não foram comprovados.
+- [ ] A execução local do build não foi possível neste ambiente por indisponibilidade de acesso de rede ao GitHub.
+- [ ] A branch `feature/admin-dashboard` está 26 commits à frente de `main` e reúne também as demais telas administrativas e a migration de comissões. Não foi criada PR nem feita integração automática para evitar publicar essas mudanças adicionais sem revisão/testes.
+- [ ] Não houve deploy nem alteração de configurações do Render.
+
+
+### Modo Programador integrado ao chat geral — 03/12/2026
+
+- [x] O endpoint do chat geral valida a função administrativa no servidor antes de liberar o bypass.
+- [x] Para administradores, o chat geral não chama a RPC de consumo de créditos; a mensagem é registrada no histórico normal e a resposta usa o motor comum sem exigir plano pago.
+- [x] Para usuários sem função administrativa, a RPC, os limites por plano e o bloqueio por suspensão permanecem ativos.
+- [x] O botão **Modo Programador** aparece no chat geral somente quando a função administrativa é confirmada no servidor.
+- [x] O painel e o Chat ADM oferecem retorno ao chat geral sem encerrar a sessão.
+- [x] O Chat ADM temporário continua separado e não grava conversas no histórico de clientes.
+- [ ] Build, TypeScript, lint e testes reais de administrador/usuário comum ainda pendentes.
+- [ ] Não houve merge, deploy no Render ou alteração no Supabase/Asaas. O recurso só estará disponível no site após integração e publicação.
+- **Escopo preservado:** afiliados e comissões ficam para depois; não aplicar a migration de comissões para testar o Modo Programador.
