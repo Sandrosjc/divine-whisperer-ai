@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Mic, MicOff, Send, Settings, Volume2, VolumeX, LayoutDashboard } from "lucide-react";
+import { Mic, MicOff, Send, Settings, Volume2, VolumeX, LayoutDashboard, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getHistory, getMe } from "@/lib/app.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,8 +61,10 @@ function Chat() {
   const [voice, setVoice] = useState(false);
   const [limitNotice, setLimitNotice] = useState<"free" | "paid" | null>(null);
   const [listening, setListening] = useState(false);
-  const recRef = useRef<any>(null);
-  const micWantedRef = useRef(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
 
@@ -82,6 +84,10 @@ function Chat() {
   useEffect(() => {
     taRef.current?.focus();
   }, [busy]);
+  useEffect(() => () => {
+    try { recorderRef.current?.stop(); } catch { /* gravação já encerrada */ }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+  }, []);
 
   async function send(text: string) {
     const message = text.trim();
@@ -127,79 +133,89 @@ function Chat() {
     }
   }
 
-  function toggleMic() {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) {
-      toast.error("Este navegador não oferece reconhecimento de voz. Use a versão atual do Google Chrome ou Microsoft Edge.");
+  async function toggleMic() {
+    if (transcribing) return;
+    const activeRecorder = recorderRef.current;
+    if (activeRecorder?.state === "recording") {
+      activeRecorder.stop();
+      setListening(false);
       return;
     }
 
-    if (micWantedRef.current) {
-      micWantedRef.current = false;
-      setListening(false);
-      try {
-        recRef.current?.stop();
-      } catch {
-        // O navegador pode já ter encerrado a sessão.
-      }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      toast.error("Este navegador não permite gravar áudio. Atualize o navegador ou use Chrome, Edge ou Safari recentes.");
       return;
     }
-
-    const rec = new SR();
-    const speechLang = /^pt(?:-|$)/i.test(lang) ? "pt-BR" : lang;
-    rec.lang = speechLang;
-    rec.continuous = true;
-    rec.interimResults = true;
-    micWantedRef.current = true;
-    recRef.current = rec;
-
-    rec.onstart = () => setListening(true);
-    rec.onresult = (event: any) => {
-      const transcript = Array.from(event.results)
-        .map((result: any) => result[0]?.transcript ?? "")
-        .join("");
-      setInput(transcript);
-    };
-    rec.onerror = (event: any) => {
-      micWantedRef.current = false;
-      setListening(false);
-      const messages: Record<string, string> = {
-        "not-allowed": "Acesso ao microfone bloqueado. Autorize o microfone nas permissões do site.",
-        "service-not-allowed": "O navegador bloqueou o serviço de reconhecimento de voz.",
-        "audio-capture": "Nenhum microfone foi encontrado. Verifique a entrada de áudio do computador.",
-        "no-speech": "Nenhuma fala foi detectada. Verifique o microfone e tente novamente.",
-        "network": "O reconhecimento de voz não conseguiu conectar ao serviço. Verifique a internet e tente novamente.",
-        "language-not-supported": "O idioma selecionado não é aceito pelo reconhecimento de voz.",
-        "aborted": "O reconhecimento de voz foi interrompido."
-      };
-      toast.error(messages[event.error] ?? `Falha no reconhecimento de voz: ${event.error ?? "erro desconhecido"}.`);
-    };
-    rec.onend = () => {
-      if (!micWantedRef.current) {
-        setListening(false);
-        return;
-      }
-      // Alguns navegadores encerram a sessão após pausas curtas.
-      try {
-        rec.start();
-      } catch {
-        micWantedRef.current = false;
-        setListening(false);
-        toast.error("O navegador encerrou o reconhecimento. Clique no microfone para iniciar novamente.");
-      }
-    };
 
     try {
-      rec.start();
-      // Mostra imediatamente o estado ativo; onstart confirma a inicialização.
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      audioChunksRef.current = [];
+
+      const supportedTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      const mimeType = supportedTypes.find((type) => MediaRecorder.isTypeSupported(type));
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      recorderRef.current = recorder;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+      recorder.onerror = () => {
+        toast.error("O navegador teve um problema ao gravar o áudio. Tente novamente.");
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        if (streamRef.current === stream) streamRef.current = null;
+        if (recorderRef.current === recorder) recorderRef.current = null;
+
+        const audio = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        audioChunksRef.current = [];
+        if (audio.size < 1000) {
+          toast.error("Não recebemos áudio suficiente. Fale por alguns segundos e tente novamente.");
+          return;
+        }
+
+        setTranscribing(true);
+        try {
+          const { data } = await supabase.auth.getSession();
+          if (!data.session?.access_token) throw new Error("Sua sessão expirou. Entre novamente para transcrever.");
+          const form = new FormData();
+          form.append("audio", audio, audio.type.includes("mp4") ? "voice.mp4" : audio.type.includes("ogg") ? "voice.ogg" : "voice.webm");
+          form.append("language", /^pt(?:-|$)/i.test(lang) ? "pt" : lang.slice(0, 2));
+          const response = await fetch("/api/transcribe", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${data.session.access_token}` },
+            body: form,
+          });
+          const payload = await response.json().catch(() => ({})) as { text?: string; error?: string };
+          if (!response.ok || !payload.text?.trim()) {
+            throw new Error(payload.error || "Não foi possível transcrever o áudio. Tente novamente.");
+          }
+          const transcript = payload.text.trim();
+          setInput((previous) => previous.trim() ? `${previous.trim()} ${transcript}` : transcript);
+          toast.success("Voz transcrita. Confira o texto antes de enviar.");
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : "Falha ao enviar o áudio para transcrição.");
+        } finally {
+          setTranscribing(false);
+        }
+      };
+
+      recorder.start(1000);
       setListening(true);
     } catch (error) {
-      micWantedRef.current = false;
-      setListening(false);
-      const message = error instanceof Error && error.name === "NotAllowedError"
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      const name = error instanceof Error ? error.name : "";
+      const message = name === "NotAllowedError" || name === "PermissionDeniedError"
         ? "Acesso ao microfone bloqueado. Autorize o microfone nas permissões do site."
-        : "Não foi possível iniciar o reconhecimento. Verifique as permissões e se outro aplicativo está usando o microfone.";
+        : name === "NotFoundError"
+          ? "Nenhum microfone foi encontrado no dispositivo."
+          : name === "NotReadableError"
+            ? "O microfone está ocupado por outro aplicativo. Feche-o e tente novamente."
+            : "Não foi possível iniciar a gravação. Verifique as permissões do microfone.";
       toast.error(message);
+      setListening(false);
     }
   }
 
@@ -268,8 +284,8 @@ function Chat() {
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             className="max-h-40 min-h-10 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
           />
-          <Button type="button" variant="ghost" size="icon" onClick={toggleMic} aria-label={listening ? "Parar ditado por voz" : "Iniciar ditado por voz"} title={listening ? "Parar ditado por voz" : "Iniciar ditado por voz"} className={listening ? "bg-red-600 text-white hover:bg-red-700 hover:text-white" : "text-muted-foreground"}>
-            {listening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+          <Button type="button" variant="ghost" size="icon" onClick={toggleMic} disabled={transcribing} aria-label={transcribing ? "Transcrevendo áudio" : listening ? "Parar gravação de voz" : "Iniciar gravação de voz"} title={transcribing ? "Transcrevendo áudio" : listening ? "Parar gravação de voz" : "Iniciar gravação de voz"} className={listening ? "bg-red-600 text-white hover:bg-red-700 hover:text-white" : "text-muted-foreground"}>
+            {transcribing ? <LoaderCircle className="h-4 w-4 animate-spin" /> : listening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
           </Button>
           <Button type="submit" size="icon" disabled={busy || !input.trim() || !!limitNotice} aria-label={t("send")}><Send className="h-4 w-4" /></Button>
         </div>
