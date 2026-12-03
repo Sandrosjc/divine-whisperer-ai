@@ -1055,3 +1055,18 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 - [ ] Confirmar que pelo menos uma chave de provedor de transcrição está cadastrada no ambiente de produção do Render.
 - [ ] Executar build, lint e teste real em Chrome/Edge desktop e Chrome/Safari mobile; implantação em produção ainda não confirmada nesta etapa.
 - **Limitação declarada:** a captura de áudio depende da permissão do microfone e do suporte a MediaRecorder no navegador; a transcrição não depende mais do serviço remoto de reconhecimento de voz do navegador.
+
+## TRAVA DE SEGURANÇA — AUTORIZAÇÃO OBRIGATÓRIA PARA ALTERAÇÕES
+
+**Regra permanente, aprovada pelo proprietário em 03/12/2026. Esta regra tem prioridade sobre sugestões, conveniências técnicas ou iniciativas autônomas do assistente.**
+
+1. **Obedecer exatamente ao pedido:** executar somente o que Sandro solicitar de forma explícita. Não ampliar o escopo, não presumir autorização e não fazer melhorias extras.
+2. **Nenhuma alteração autônoma:** o assistente não está autorizado a editar, criar, apagar, reorganizar ou publicar arquivos, código, configurações, banco de dados, integrações ou funcionalidades por iniciativa própria.
+3. **Lovable como único caminho de implementação:** quando uma mudança for solicitada, o assistente deve preparar o prompt completo para o Lovable. A implementação deve ocorrer pelo Lovable, conforme o pedido autorizado por Sandro. Não fazer commits ou alterações diretas no GitHub como substituto desse fluxo.
+4. **Trava antes de qualquer mudança:** antes de uma implementação, apresentar e respeitar este aviso: **“TRAVA DE SEGURANÇA: nenhuma alteração será feita sem pedido explícito de Sandro e execução autorizada pelo prompt do Lovable. Escopo autorizado: [descrever exatamente].”**
+5. **Confirmar escopo e preservar o restante:** se o pedido estiver ambíguo, parar e perguntar. Alterar apenas os itens expressamente autorizados; preservar todo o restante, especialmente regras, telas, planos, preços, limites, banco de dados e integrações.
+6. **Proibido declarar como concluído sem comprovação:** diferenciar claramente prompt preparado, alteração executada no Lovable, testes realizados e publicação em produção.
+7. **Sem exceções por iniciativa do assistente:** identificar um bug, risco, oportunidade de melhoria ou incompatibilidade não concede autorização para corrigir. Informar o problema e aguardar instrução.
+
+**Limite técnico:** este documento e o arquivo `AGENTS.md` registram instruções para orientar agentes de programação que leiam as regras do repositório. Eles não constituem, por si só, um bloqueio técnico inviolável contra qualquer ferramenta ou usuário. A proteção técnica efetiva também depende das permissões e das proteções de branch configuradas no GitHub/Lovable.
+
