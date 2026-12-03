@@ -1,8 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
-import { claimOwner } from "@/lib/admin.functions";
-import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { LayoutDashboard, ChartNoAxesCombined, Globe2, Users, Handshake, Wallet, CreditCard, FileText, ShieldCheck, Settings, LogOut, Menu, X, MessageSquare } from "lucide-react";
 
@@ -16,12 +13,12 @@ const links = [
   ["/admin/security","Segurança",ShieldCheck],["/admin/settings","Configurações",Settings],
 ] as const;
 function AdminLayout(){
- const check=useServerFn(claimOwner), navigate=useNavigate();
+ const navigate=useNavigate();
  const [access,setAccess]=useState<"checking"|"allowed"|"denied">("checking"), [open,setOpen]=useState(false);
- useEffect(()=>{check().then(r=>setAccess(r.admin?"allowed":"denied")).catch(()=>setAccess("denied"));},[check]);
- async function leave(){await supabase.auth.signOut();navigate({to:"/admin-access"});}
- if(access==="checking") return <main className="grid min-h-screen place-items-center bg-background text-muted-foreground">Verificando autorização administrativa…</main>;
- if(access==="denied") return <main className="grid min-h-screen place-items-center bg-background p-6"><div className="max-w-sm rounded-2xl border bg-card p-8 text-center"><h1 className="text-2xl font-semibold">Acesso restrito</h1><p className="mt-2 text-sm text-muted-foreground">Entre com uma conta autorizada para administrar o Chequetto.</p><Link to="/admin-access" className="mt-5 inline-flex rounded-lg bg-primary px-4 py-2 text-primary-foreground">Entrar como administrador</Link></div></main>;
+ useEffect(()=>{let active=true;fetch("/api/admin/session",{credentials:"same-origin",cache:"no-store"}).then(r=>{if(active)setAccess(r.ok?"allowed":"denied");}).catch(()=>{if(active)setAccess("denied");});return()=>{active=false;};},[]);
+ async function leave(){await fetch("/api/admin/session",{method:"DELETE",credentials:"same-origin"});navigate({to:"/admin-access",replace:true});}
+ if(access==="checking") return <main className="grid min-h-screen place-items-center bg-background text-muted-foreground">Verificando senha administrativa…</main>;
+ if(access==="denied") return <main className="grid min-h-screen place-items-center bg-background p-6"><div className="max-w-sm rounded-2xl border bg-card p-8 text-center"><h1 className="text-2xl font-semibold">Acesso restrito</h1><p className="mt-2 text-sm text-muted-foreground">Informe a senha administrativa configurada no Render.</p><Link to="/admin-access" className="mt-5 inline-flex rounded-lg bg-primary px-4 py-2 text-primary-foreground">Entrar como administrador</Link></div></main>;
  return <div className="min-h-screen bg-background text-foreground lg:flex">
   <button aria-label="Abrir menu" onClick={()=>setOpen(!open)} className="fixed right-4 top-4 z-50 rounded-lg border bg-card p-2 lg:hidden">{open?<X/>:<Menu/>}</button>
   <aside className={(open?"translate-x-0":"-translate-x-full")+" fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r bg-card p-5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"}>
