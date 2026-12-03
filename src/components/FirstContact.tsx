@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowUp, BookOpen, BriefcaseBusiness, ChevronRight, Clock3, GraduationCap,
   Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles,
-  Sun, Users, Utensils, X, MessageCircle, Cpu, Music2, HeartPulse,
+  Sun, Users, Utensils, X, MessageCircle, Cpu, Music2, HeartPulse, Mic, MicOff,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,12 @@ export function FirstContact() {
   const [lang, setLang] = useState<Lang>("pt");
   const name = "";
   const [draft, setDraft] = useState("");
+  const [recording, setRecording] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const recognitionRef = useRef<any>(null);
+  const shouldRecordRef = useRef(false);
+  const voiceBaseRef = useRef("");
+  const voiceFinalRef = useRef("");
   const [ageN] = useState(0);
   const [burst, setBurst] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -90,6 +96,78 @@ export function FirstContact() {
   }
 
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, locked]);
+
+  useEffect(() => () => {
+    shouldRecordRef.current = false;
+    recognitionRef.current?.stop();
+  }, []);
+
+  function toggleVoice() {
+    if (shouldRecordRef.current) {
+      shouldRecordRef.current = false;
+      recognitionRef.current?.stop();
+      setRecording(false);
+      setVoiceError("");
+      return;
+    }
+
+    const speechWindow = window as Window & {
+      SpeechRecognition?: new () => any;
+      webkitSpeechRecognition?: new () => any;
+    };
+    const SpeechRecognitionAPI = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+    if (!SpeechRecognitionAPI) {
+      setVoiceError(lang === "pt" ? "Seu navegador não oferece transcrição de voz. Experimente o Chrome atualizado." : lang === "es" ? "Tu navegador no admite la transcripción de voz. Prueba Chrome actualizado." : "Your browser does not support voice transcription. Try the latest Chrome.");
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognitionAPI();
+      recognitionRef.current = recognition;
+      voiceBaseRef.current = draft.trim();
+      voiceFinalRef.current = "";
+      shouldRecordRef.current = true;
+      setVoiceError("");
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = lang === "pt" ? "pt-BR" : lang === "es" ? "es-ES" : "en-US";
+      recognition.onstart = () => setRecording(true);
+      recognition.onresult = (event: any) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0]?.transcript ?? "";
+          if (event.results[i].isFinal) voiceFinalRef.current += `${transcript} `;
+          else interim += transcript;
+        }
+        const parts = [voiceBaseRef.current, voiceFinalRef.current.trim(), interim.trim()].filter(Boolean);
+        setDraft(parts.join(" ").slice(0, 2000));
+      };
+      recognition.onerror = (event: any) => {
+        if (["not-allowed", "service-not-allowed", "audio-capture"].includes(event.error)) {
+          shouldRecordRef.current = false;
+          setRecording(false);
+          setVoiceError(lang === "pt" ? "Não foi possível acessar o microfone. Verifique a permissão do navegador." : lang === "es" ? "No se pudo acceder al micrófono. Comprueba los permisos del navegador." : "Could not access the microphone. Check your browser permissions.");
+        }
+      };
+      recognition.onend = () => {
+        if (!shouldRecordRef.current) {
+          setRecording(false);
+          return;
+        }
+        // Alguns navegadores móveis encerram o reconhecimento após uma pausa; mantém a sessão ativa até o segundo toque.
+        window.setTimeout(() => {
+          if (shouldRecordRef.current) {
+            try { recognition.start(); } catch { /* já está iniciando */ }
+          }
+        }, 250);
+      };
+      recognition.start();
+    } catch {
+      shouldRecordRef.current = false;
+      setRecording(false);
+      setVoiceError(lang === "pt" ? "Não foi possível iniciar o microfone. Tente novamente." : lang === "es" ? "No se pudo iniciar el micrófono. Inténtalo de nuevo." : "Could not start the microphone. Please try again.");
+    }
+  }
 
   const t = soulText(lang);
   const visibleMessages = useMemo(() => {
@@ -262,8 +340,11 @@ export function FirstContact() {
           <form onSubmit={send} className="sticky bottom-0 mt-auto bg-background/95 pb-5 pt-2 backdrop-blur">
             <div className="flex gap-2 rounded-2xl border border-gold/25 bg-card p-2 shadow-sm focus-within:border-gold/60">
               <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="h-11 border-0 bg-transparent shadow-none focus-visible:ring-0" />
+              <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-11 w-11 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
               <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || !draft.trim() || busy} className="h-11 w-11 shrink-0 rounded-xl bg-gold text-background hover:bg-gold/90"><ArrowUp size={19} /></Button>
             </div>
+            {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
+            {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
             <p className="mt-2 text-center text-[10px] text-muted-foreground">Crie sua conta gratuita para salvar e continuar nossas conversas com calma.</p>
           </form>
         </section>
