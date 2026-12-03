@@ -990,3 +990,10 @@ Esta seção é planejamento aprovado; não afirma que os provedores, modelos, r
 - [ ] Chequetto Dev: card visual com selo Em Breve/Lista de Espera preparado, sem cobrança.
 - [ ] Chequetto Dev: rotas e arquitetura técnica implementadas somente após autorização da fase.
 - [ ] Chequetto Dev: CI/CD, integração Render e contexto inteligente testados antes de produção.
+
+## Monetização do blog com anúncios
+
+- Implementar futuramente anúncios da **Adsterra** no blog/site Chequetto, com um espaço no topo (acima do conteúdo) e outro no rodapé (abaixo do conteúdo).
+- Priorizar formatos não invasivos, sem interromper o chat, o fluxo de cadastro, a assinatura ou a experiência do usuário.
+- Acompanhar tráfego, receita por mil visualizações, velocidade e impacto na conversão; ajustar ou remover os anúncios se prejudicarem a experiência.
+- **Google AdSense** fica como etapa futura, depois que o Chequetto/blog tiverem conteúdo e tráfego consolidados e puderem passar pela análise de aprovação.
