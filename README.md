@@ -1070,3 +1070,13 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 
 **Limite técnico:** este documento e o arquivo `AGENTS.md` registram instruções para orientar agentes de programação que leiam as regras do repositório. Eles não constituem, por si só, um bloqueio técnico inviolável contra qualquer ferramenta ou usuário. A proteção técnica efetiva também depende das permissões e das proteções de branch configuradas no GitHub/Lovable.
 
+
+
+## 2026-12-03 — Acesso administrativo por senha do Render
+
+- Requisito autorizado: o painel `/admin` deve solicitar somente a senha administrativa privada configurada no Render, sem e-mail e sem login de usuário Supabase.
+- Implementação nesta etapa: endpoint de sessão administrativo com cookie `HttpOnly`, `SameSite=Strict`, assinatura HMAC, expiração de 8 horas e limite básico de tentativas por IP em cada instância.
+- Variável obrigatória no Render: `ADMIN_PASSWORD` (mínimo de 12 caracteres). Opcional: `ADMIN_SESSION_SECRET` para separar a chave de assinatura da senha. Se a variável obrigatória não existir ou for curta, o acesso permanece bloqueado; nenhum segredo é incluído no Git.
+- As consultas do painel são protegidas no servidor pela sessão assinada e usam a chave de serviço Supabase somente no backend. O login normal dos clientes permanece inalterado.
+- Asaas, checkout, webhooks, assinaturas e pagamento manual de comissões não foram alterados.
+- Estado: código preparado nesta branch; build, testes e deploy Render precisam ser confirmados antes de considerar a etapa publicada.
