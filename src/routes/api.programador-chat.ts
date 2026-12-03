@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/programador-chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+        const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
         if (!token) return json(401, "Sessão não encontrada. Entre novamente.");
 
         const user = await authUser(token);
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/api/programador-chat")({
           const instructions = [
             ai.persona(profile, parsed.data.language),
             "Você está no Modo Programador do Chequetto. O interlocutor é um administrador autorizado. Responda normalmente, com profundidade e objetividade. Este modo não consome créditos, não aplica limite diário e não depende de assinatura. Não grave nem solicite gravação de conversas neste fluxo.",
-          ].join("\\n\\n");
+          ].join("\n\n");
           const messages = parsed.data.messages as ModelMessage[];
           return await ai.streamAnswer(engine, instructions, messages, async () => {
             // Intencionalmente sem persistência: a conversa fica somente na sessão do navegador.
