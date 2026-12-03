@@ -1043,3 +1043,15 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 - **Commit do código:** `d8d8087a3ef6e40528c83ad04291ab03f91f57fb`.
 - [ ] Teste manual em Chrome/Edge desktop ainda pendente. O commit foi publicado no GitHub; não foi possível executar o navegador do usuário nesta sessão.
 - **Nota:** a Web Speech API depende do navegador e do serviço de reconhecimento disponível. Se o navegador emitir erro `network`, o botão agora informa isso; uma solução independente do serviço do navegador exigiria implementar outro provedor de transcrição.
+
+
+## Correção — ditado por voz com transcrição no servidor (03/12/2026)
+
+- [x] Substituída a dependência exclusiva da Web Speech API por captura de áudio com `MediaRecorder`, compatível com navegadores modernos de computador e celular que oferecem `getUserMedia`/MediaRecorder.
+- [x] O navegador solicita permissão para usar o microfone, grava o trecho e envia o arquivo por HTTPS à rota autenticada `POST /api/transcribe`.
+- [x] A rota valida sessão, tamanho do arquivo (máximo 20 MB) e idioma; não expõe chaves ao navegador.
+- [x] Transcrição no servidor tenta Groq Whisper (`GROQ_API_KEY`) e usa Gemini 2.5 Flash como alternativa (`GEMINI_API_KEY`/ `GOOGLE_AI_API_KEY`), aproveitando credenciais já cadastradas no ambiente. Nenhuma chave deve ser adicionada ao repositório.
+- [x] O texto transcrito é inserido no campo de mensagem, sem envio automático; a pessoa pode revisar antes de enviar.
+- [ ] Confirmar que pelo menos uma chave de provedor de transcrição está cadastrada no ambiente de produção do Render.
+- [ ] Executar build, lint e teste real em Chrome/Edge desktop e Chrome/Safari mobile; implantação em produção ainda não confirmada nesta etapa.
+- **Limitação declarada:** a captura de áudio depende da permissão do microfone e do suporte a MediaRecorder no navegador; a transcrição não depende mais do serviço remoto de reconhecimento de voz do navegador.
