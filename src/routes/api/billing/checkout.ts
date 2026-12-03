@@ -151,8 +151,8 @@ export const Route = createFileRoute("/api/billing/checkout")({
             const lookup = await asaasRequest(`/customers?externalReference=${encodeURIComponent(user.id)}&limit=1`, "GET");
             if (!lookup.response.ok) {
               await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
-              console.error("[billing] Asaas customer lookup failed", lookup.response.status);
-              return json(502, { error: "asaas_customer_failed" });
+              console.error("[billing] Asaas customer lookup failed", lookup.response.status, lookup.result.errors?.[0]?.description ?? JSON.stringify(lookup.result).slice(0, 500));
+              return json(502, { error: "asaas_customer_lookup_failed" });
             }
             if (Array.isArray(lookup.result.data) && typeof lookup.result.data[0]?.id === "string") {
               customerId = lookup.result.data[0].id;
@@ -167,8 +167,8 @@ export const Route = createFileRoute("/api/billing/checkout")({
               const created = await asaasRequest("/customers", "POST", customerPayload);
               if (!created.response.ok || typeof created.result.id !== "string") {
                 await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
-                console.error("[billing] Asaas customer failed", created.response.status, created.result.errors?.[0]?.description ?? "unknown");
-                return json(502, { error: "asaas_customer_failed" });
+                console.error("[billing] Asaas customer creation failed", created.response.status, created.result.errors?.[0]?.description ?? JSON.stringify(created.result).slice(0, 500));
+                return json(502, { error: "asaas_customer_create_failed" });
               }
               customerId = created.result.id;
             }
