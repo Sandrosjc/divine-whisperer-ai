@@ -55,29 +55,29 @@
   --radius: 0.5rem;
   --background: oklch(1 0 0); /* branco puro límpido */
   --card: oklch(1 0 0); /* branco puro nos cartões */
-  --card-foreground: oklch(0.08 0 0); /* texto principal em preto profundo */
+  --card-foreground: oklch(0.05 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.12 0.01 65);
-  --foreground: oklch(0.08 0 0); /* preto profundo de máximo contraste */
-  --gold: oklch(0.60 0.14 78); /* dourado nobre metálico para o logotipo e marcas */
-  --gold-soft: oklch(0.74 0.12 82);
+  --popover-foreground: oklch(0.05 0 0);
+  --foreground: oklch(0.05 0 0); /* preto profundo de máximo contraste */
+  --gold: oklch(0.78 0.15 85); /* ouro nobre vibrante #D4AF37, sem tom marrom */
+  --gold-soft: oklch(0.85 0.13 88);
   --sage: oklch(0.75 0.08 175);
   --lilac: oklch(0.76 0.08 305);
   --rose: oklch(0.76 0.09 15);
   --primary: oklch(0.55 0.17 150); /* verde dólar / esmeralda de máxima conversão nos botões */
   --primary-foreground: oklch(0.99 0 0); /* texto branco puro de alto contraste sobre o verde */
   --secondary: oklch(0.98 0 0); /* cinza ultra claro neutro sem tom marfim */
-  --secondary-foreground: oklch(0.10 0 0);
+  --secondary-foreground: oklch(0.08 0 0);
   --muted: oklch(0.97 0 0); /* cinza neutro límpido */
-  --muted-foreground: oklch(0.22 0 0); /* texto secundário bem escuro e legível */
-  --accent: oklch(0.95 0.015 85);
-  --accent-foreground: oklch(0.18 0.015 65);
+  --muted-foreground: oklch(0.20 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.08 0 0);
   --destructive: oklch(0.62 0.2 27);
   --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(0.88 0 0 / 80%); /* bordas nítidas para delimitar os blocos */
   --input: oklch(0.85 0 0);
   --ring: oklch(0.55 0.17 150 / 55%);
-  --glow: 0 8px 28px oklch(0.60 0.14 78 / 15%);
+  --glow: 0 8px 28px oklch(0.78 0.15 85 / 18%);
 }
 
 .dark {
