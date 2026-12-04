@@ -285,7 +285,7 @@ function Chat() {
               ? "Você aproveitou bastante o Chequetto hoje! 💛 Atingimos o limite do seu plano por hoje. Estamos cuidando de tudo com carinho para oferecer uma experiência cada vez melhor. Sua cota será renovada amanhã. Obrigado por confiar no Chequetto! 💛"
               : "Você chegou ao limite de mensagens gratuitas de hoje! 😊 Que tal conhecer nossos planos e descobrir tudo o que o Chequetto pode fazer por você? Amanhã você poderá voltar a conversar gratuitamente. Será sempre um prazer receber você por aqui! 💛"}
           </p>
-          <Button asChild className="border-gold/50 bg-gold font-medium text-black hover:bg-gold/90">
+          <Button asChild className="border-[#0F172A] bg-[#0F172A] font-medium text-white hover:bg-[#1E293B]">
             <Link to="/plans">Conhecer planos completos →</Link>
           </Button>
         </div>
