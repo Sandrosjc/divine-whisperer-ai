@@ -5,7 +5,7 @@ const COOKIE_NAME = "chq_admin_session";
 const encoder = new TextEncoder();
 
 function getSecret(): string | null {
-  return process.env["ADMIN_SESSION_SECRET"] || process.env["ADMIN_PASSWORD"] || null;
+  return process.env["ADMIN_SESSION_SECRET"] || process.env["ADMIN_PASSWORD"] || process.env["SUPABASE_SERVICE_ROLE_KEY"] || null;
 }
 
 function readCookie(request: Request, name: string): string | undefined {
@@ -27,7 +27,7 @@ async function signature(payload: string, secret: string): Promise<string> {
 
 export async function createAdminSessionToken(): Promise<string> {
   const secret = getSecret();
-  if (!secret || secret.length < 12) throw new Error("ADMIN_PASSWORD must contain at least 12 characters.");
+  if (!secret || secret.length < 6) throw new Error("Administrative session secret must contain at least 6 characters.");
   const expiresAt = Math.floor(Date.now() / 1000) + 8 * 60 * 60;
   const payload = String(expiresAt);
   return payload + "." + await signature(payload, secret);
@@ -35,7 +35,7 @@ export async function createAdminSessionToken(): Promise<string> {
 
 export async function isValidAdminSession(request: Request): Promise<boolean> {
   const secret = getSecret();
-  if (!secret || secret.length < 12) return false;
+  if (!secret || secret.length < 6) return false;
   const token = readCookie(request, COOKIE_NAME);
   if (!token) return false;
   const [expiresText, suppliedSignature, extra] = token.split(".");
@@ -51,12 +51,12 @@ export async function isValidAdminSession(request: Request): Promise<boolean> {
 
 export function adminSessionCookie(request: Request, token: string): string {
   const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-  return `${COOKIE_NAME}=${token}; Path=/; Max-Age=28800; HttpOnly; SameSite=Strict${secure}`;
+  return `${COOKIE_NAME}=${token}; Path=/; Max-Age=28800; HttpOnly; SameSite=Lax${secure}`;
 }
 
 export function clearAdminSessionCookie(request: Request): string {
   const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-  return `${COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict${secure}`;
+  return `${COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure}`;
 }
 
 export const requireAdminSession = createMiddleware({ type: "function" }).server(async ({ next }) => {
