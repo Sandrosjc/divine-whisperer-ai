@@ -7,8 +7,8 @@ const Body = z.object({
   plan: z.enum(["social", "student", "culinary", "family", "smart_home", "professionals", "business"]),
   billingPeriod: z.enum(["monthly", "quarterly", "annual"]),
   paymentMethod: z.enum(["CREDIT_CARD", "PIX", "BOLETO"]).default("CREDIT_CARD"),
-  cpfCnpj: z.string().optional(),
-  fullName: z.string().optional(),
+  cpfCnpj: z.string().min(1),
+  fullName: z.string().min(1),
 });
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
   status,
@@ -38,8 +38,12 @@ export const Route = createFileRoute("/api/billing/checkout")({
         const amount = getBillingPrice(plan, billingPeriod as BillingPeriod);
         const asaasCycle = getAsaasCycle(billingPeriod as BillingPeriod);
         const cpfCnpj = digits(parsed.data.cpfCnpj ?? "");
-        if (paymentMethod !== "CREDIT_CARD" && cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
+        if (cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
           return json(400, { error: "invalid_cpf_cnpj" });
+        }
+        const submittedName = (parsed.data.fullName ?? "").trim().replace(/\\s+/g, " ");
+        if (submittedName.split(" ").filter(Boolean).length < 2) {
+          return json(400, { error: "invalid_full_name" });
         }
 
         const apiKey = process.env["ASAAS_API_KEY"];
@@ -53,8 +57,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
 
         const appUrl = (process.env["APP_URL"] ?? "https://www.chequetto.online").replace(/\/$/, "");
         const apiBase = environment === "production" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
-        const checkoutHost = environment === "production" ? "https://asaas.com" : "https://sandbox.asaas.com";
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+                const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const admin = supabaseAdmin as any;
 
         const { data: profile, error: profileError } = await admin
@@ -62,7 +65,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
           .select("id,email,full_name,age,onboarded,asaas_customer_id")
           .eq("id", user.id)
           .maybeSingle();
-        const payerName = (parsed.data.fullName?.trim() || profile?.full_name?.trim() || "").trim();
+        const payerName = submittedName;
         if (parsed.data.fullName?.trim() && profile) {
           const { error: nameUpdateError } = await admin.from("profiles").update({ full_name: payerName }).eq("id", user.id);
           if (nameUpdateError) {
@@ -102,7 +105,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
           return json(500, { error: "could_not_create_order" });
         }
 
-        const asaasRequest = async (path: string, method: "GET" | "POST", body?: unknown) => {
+        const asaasRequest = async (path: string, method: "GET" | "POST" | "PUT", body?: unknown) => {
           const response = await fetch(`${apiBase}${path}`, {
             method,
             headers: { "Content-Type": "application/json", accept: "application/json", "User-Agent": "Chequetto-AI", access_token: apiKey },
@@ -112,38 +115,6 @@ export const Route = createFileRoute("/api/billing/checkout")({
           return { response, result };
         };
 
-        if (paymentMethod === "CREDIT_CARD") {
-          const payload = {
-            billingTypes: ["CREDIT_CARD"],
-            chargeTypes: ["RECURRENT"],
-            minutesToExpire: 60,
-            externalReference: order.external_reference,
-            callback: {
-              successUrl: `${appUrl}/plans?payment=processing`,
-              cancelUrl: `${appUrl}/plans?payment=canceled`,
-              expiredUrl: `${appUrl}/plans?payment=expired`,
-            },
-            items: [{ name: `Plano Chequetto ${plan.name}`, description: `Assinatura Chequetto ${billingPeriod === "monthly" ? "mensal" : billingPeriod === "quarterly" ? "trimestral" : "anual"}`, quantity: 1, value: amount }],
-            subscription: { cycle: asaasCycle, nextDueDate: nextDueDate() },
-            ...(profile.email ? { customerData: { name: profile.full_name, email: profile.email } } : {}),
-          };
-          try {
-            const { response, result } = await asaasRequest("/checkouts", "POST", payload);
-            if (!response.ok || typeof result.id !== "string") {
-              await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
-              console.error("[billing] Asaas checkout failed", response.status, result.errors?.[0]?.description ?? "unknown error");
-              return json(502, { error: "asaas_checkout_failed" });
-            }
-            const checkoutUrl = `${checkoutHost}/checkoutSession/show?id=${encodeURIComponent(result.id)}`;
-            const { error: updateError } = await admin.from("billing_orders").update({ asaas_checkout_id: result.id, checkout_url: checkoutUrl, updated_at: new Date().toISOString() }).eq("id", order.id);
-            if (updateError) return json(500, { error: "checkout_persistence_failed" });
-            return json(200, { checkoutUrl });
-          } catch (error) {
-            await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
-            console.error("[billing] Asaas checkout request failed", error instanceof Error ? error.message : "unknown");
-            return json(502, { error: "asaas_unavailable" });
-          }
-        }
 
         try {
           let customerId = typeof profile.asaas_customer_id === "string" ? profile.asaas_customer_id : "";
@@ -198,6 +169,18 @@ export const Route = createFileRoute("/api/billing/checkout")({
               console.error("[billing] could not link Asaas customer", customerLinkError.message);
               return json(500, { error: "customer_persistence_failed" });
             }
+          }
+
+          // Atualiza também clientes já existentes para usar os dados informados nesta contratação.
+          const customerUpdate = await asaasRequest(`/customers/${encodeURIComponent(customerId)}`, "PUT", {
+            name: payerName,
+            cpfCnpj,
+            ...(profile.email ? { email: profile.email } : {}),
+          });
+          if (!customerUpdate.response.ok) {
+            await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
+            console.error("[billing] Asaas customer update failed", customerUpdate.response.status, customerUpdate.result.errors?.[0]?.description ?? "unknown");
+            return json(502, { error: "asaas_customer_create_failed" });
           }
 
           const subscriptionPayload = {
