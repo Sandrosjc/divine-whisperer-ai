@@ -41,7 +41,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
         if (cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
           return json(400, { error: "invalid_cpf_cnpj" });
         }
-        const submittedName = (parsed.data.fullName ?? "").trim().replace(/\\s+/g, " ");
+        const submittedName = (parsed.data.fullName ?? "").trim().replace(/\s+/g, " ");
         if (submittedName.split(" ").filter(Boolean).length < 2) {
           return json(400, { error: "invalid_full_name" });
         }
