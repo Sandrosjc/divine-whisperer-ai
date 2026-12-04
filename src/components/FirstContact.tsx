@@ -396,10 +396,10 @@ export function FirstContact() {
               </a>
             ))}
           </div>
-          <div className="mt-5 rounded-xl border border-gold/25 bg-gold/5 p-3">
-            <div className="flex items-center gap-2 text-gold"><Users size={16} /><p className="text-sm font-semibold">Programa de afiliados</p></div>
-            <p className="mt-1.5 text-[11px] leading-5 text-muted-foreground">Quer indicar o Chequetto? Conheça o programa e fale com nossa equipe.</p>
-            <a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline"><MessageCircle size={14} /> Falar com a equipe</a>
+          <div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-black shadow-sm dark:border-gold/25 dark:bg-gold/5 dark:text-foreground">
+            <div className="flex items-center gap-2 text-black dark:text-gold"><Users size={16} /><p className="text-sm font-semibold">Programa de afiliados</p></div>
+            <p className="mt-1.5 text-[11px] leading-5 text-neutral-700 dark:text-muted-foreground">Quer indicar o Chequetto? Conheça o programa e fale com nossa equipe.</p>
+            <a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-black hover:underline dark:text-gold"><MessageCircle size={14} /> Falar com a equipe</a>
           </div>
           <nav aria-label="Conteúdo e ajuda" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
             <a href="/faq" className="transition hover:text-gold">FAQ / Dúvidas</a>
