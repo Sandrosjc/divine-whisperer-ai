@@ -182,7 +182,7 @@ function Onboarding() {
         } finally {
           setPaymentBusy(false);
         }
-      }}>{paymentBusy ? <><Loader2 size={17} className="animate-spin" />Abrindo pagamento...</> : <>{hasPendingCheckout ? "Continuar para o pagamento" : t("continueChat")}<ArrowRight size={17} /></>}</Button>
+      }}>{paymentBusy ? <><Loader2 size={17} className="animate-spin" />Abrindo pagamento...</> : <>{hasPendingCheckout ? "Continuar para o pagamento" : "Ir para o chat"}<ArrowRight size={17} /></>}</Button>
     </main>
   );
   return (
