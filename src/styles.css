@@ -53,12 +53,12 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.997 0.001 90); /* fundo ultra claro límpido */
+  --background: oklch(1 0 0); /* branco puro límpido */
   --card: oklch(1 0 0); /* branco puro nos cartões */
-  --card-foreground: oklch(0.12 0.01 65); /* texto preto carvão nítido */
+  --card-foreground: oklch(0.08 0 0); /* texto principal em preto profundo */
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.12 0.01 65);
-  --foreground: oklch(0.12 0.01 65);
+  --foreground: oklch(0.08 0 0); /* preto profundo de máximo contraste */
   --gold: oklch(0.60 0.14 78); /* dourado nobre metálico para o logotipo e marcas */
   --gold-soft: oklch(0.74 0.12 82);
   --sage: oklch(0.75 0.08 175);
@@ -66,16 +66,16 @@
   --rose: oklch(0.76 0.09 15);
   --primary: oklch(0.55 0.17 150); /* verde dólar / esmeralda de máxima conversão nos botões */
   --primary-foreground: oklch(0.99 0 0); /* texto branco puro de alto contraste sobre o verde */
-  --secondary: oklch(0.96 0.008 85);
-  --secondary-foreground: oklch(0.18 0.015 65);
-  --muted: oklch(0.965 0.004 90);
-  --muted-foreground: oklch(0.35 0.015 65); /* texto auxiliar nítido e legível */
+  --secondary: oklch(0.98 0 0); /* cinza ultra claro neutro sem tom marfim */
+  --secondary-foreground: oklch(0.10 0 0);
+  --muted: oklch(0.97 0 0); /* cinza neutro límpido */
+  --muted-foreground: oklch(0.22 0 0); /* texto secundário bem escuro e legível */
   --accent: oklch(0.95 0.015 85);
   --accent-foreground: oklch(0.18 0.015 65);
   --destructive: oklch(0.62 0.2 27);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.86 0.02 85 / 65%); /* bordas definidas para delimitar os blocos */
-  --input: oklch(0.82 0.02 85 / 75%);
+  --border: oklch(0.88 0 0 / 80%); /* bordas nítidas para delimitar os blocos */
+  --input: oklch(0.85 0 0);
   --ring: oklch(0.55 0.17 150 / 55%);
   --glow: 0 8px 28px oklch(0.60 0.14 78 / 15%);
 }
@@ -161,11 +161,13 @@
 
 @keyframes shimmer { to { background-position: 200% center; } }
 
-.prose-chq { font-size: 1rem; line-height: 1.65; }\n.prose-chq p { margin: 0.65em 0; line-height: 1.65; }
-.prose-chq h1, .prose-chq h2, .prose-chq h3 { color: var(--gold); font-size: 1.35em; margin: 0.8em 0 0.3em; }
+.prose-chq { color: var(--foreground); font-size: 1rem; line-height: 1.65; }
+.prose-chq p { margin: 0.65em 0; line-height: 1.65; }
+.prose-chq h1, .prose-chq h2, .prose-chq h3, h1, h2, h3 { color: oklch(0.05 0 0); font-weight: 700; }
+.prose-chq h1, .prose-chq h2, .prose-chq h3 { font-size: 1.35em; margin: 0.8em 0 0.3em; }
 .prose-chq ul { list-style: disc; padding-inline-start: 1.25em; }
 .prose-chq ol { list-style: decimal; padding-inline-start: 1.25em; }
-.prose-chq strong { color: var(--gold-soft); }
+.prose-chq strong, strong, b { color: oklch(0.02 0 0) !important; font-weight: 700 !important; }
 .prose-chq code { background: var(--muted); padding: 0.1em 0.35em; border-radius: 4px; }
 .prose-chq pre { background: var(--muted); padding: 0.8em; border-radius: 8px; overflow-x: auto; }
 .prose-chq a { color: var(--gold); text-decoration: underline; }
