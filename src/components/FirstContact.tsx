@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowUp, BookOpen, BriefcaseBusiness, ChevronRight, Clock3, GraduationCap,
+  ArrowUp, BookOpen, BriefcaseBusiness, ChevronDown, ChevronRight, Clock3, GraduationCap,
   Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles,
-  Sun, Users, Utensils, X, MessageCircle, Cpu, Music2, HeartPulse, Mic, MicOff,
+  Sun, Users, Utensils, X, MessageCircle, Globe, Cpu, Music2, HeartPulse, Mic, MicOff,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,19 @@ const SPECIALTIES = [
   { label: "Tecnologia", icon: Cpu, prompt: "Quero ajuda com tecnologia." },
 ];
 
+
+const WORLD_COUNTRY_CODES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+const COUNTRY_LANGUAGE: Record<string, Lang> = {
+  BR: "pt", AO: "pt", MZ: "pt", PT: "pt", CV: "pt", GW: "pt", ST: "pt", TL: "pt",
+  ES: "es", MX: "es", AR: "es", BO: "es", CL: "es", CO: "es", CR: "es", CU: "es",
+  DO: "es", EC: "es", SV: "es", GQ: "es", GT: "es", HN: "es", NI: "es", PA: "es",
+  PY: "es", PE: "es", PR: "es", UY: "es", VE: "es",
+};
+const COUNTRY_NAMES = new Intl.DisplayNames(["pt-BR"], { type: "region" });
+function countryFlag(code: string) {
+  return String.fromCodePoint(...code.toUpperCase().split("").map(c => 127397 + c.charCodeAt(0)));
+}
+
 export function FirstContact() {
   const { setLang: setAppLanguage } = useI18n();
   const [lang, setLang] = useState<Lang>("pt");
@@ -61,6 +74,7 @@ export function FirstContact() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [ready, setReady] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [mobilePlansOpen, setMobilePlansOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -83,9 +97,16 @@ export function FirstContact() {
   }, [setAppLanguage]);
 
   function chooseLang(l: Lang) {
+    localStorage.setItem("chq-lang", l);
     setLang(l);
     setAppLanguage(l);
     document.documentElement.lang = l;
+  }
+
+  function chooseCountry(code: string) {
+    localStorage.setItem("chq-country", code);
+    chooseLang(COUNTRY_LANGUAGE[code] ?? "en");
+    setLanguageMenuOpen(false);
   }
 
   function toggleTheme() {
@@ -285,22 +306,34 @@ export function FirstContact() {
         <section className="flex min-h-[78vh] min-w-0 flex-col px-4 sm:px-6 lg:min-h-screen lg:px-8">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-4">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">Inteligência artificial brasileira</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-black dark:text-gold">Inteligência artificial brasileira</p>
               <p className="mt-1 text-xs text-muted-foreground">Inteligência, conhecimento e praticidade em um só lugar.</p>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-medium text-emerald-600 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online</div>
-              <div className="flex items-center rounded-lg border border-border p-0.5">
-                {(["pt", "en", "es"] as Lang[]).map(l => <Button key={l} variant="ghost" size="sm" type="button" onClick={() => chooseLang(l)} aria-label={l.toUpperCase()} aria-pressed={lang === l} className={`h-8 px-2 text-base ${lang === l ? "bg-secondary" : "opacity-60"}`}>{l === "en" ? "🇺🇸" : l === "pt" ? "🇧🇷" : "🇪🇸"}</Button>)}
+              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border px-1.5 py-1">
+                {([{ code: "BR", label: "Brasil", lang: "pt" }, { code: "US", label: "EUA", lang: "en" }, { code: "ES", label: "Espanha", lang: "es" }, { code: "FR", label: "França", lang: "en" }, { code: "DE", label: "Alemanha", lang: "en" }, { code: "IT", label: "Itália", lang: "en" }] as const).map(item => (
+                  <button key={item.code} type="button" onClick={() => chooseCountry(item.code)} aria-label={item.label} title={item.label} aria-pressed={lang === item.lang} className={`rounded-md px-1 py-1 text-lg leading-none transition hover:bg-secondary ${lang === item.lang ? "bg-secondary" : "opacity-75"}`}>{countryFlag(item.code)}</button>
+                ))}
+                <div className="relative" onMouseEnter={() => setLanguageMenuOpen(true)} onMouseLeave={() => setLanguageMenuOpen(false)}>
+                  <button type="button" onClick={() => setLanguageMenuOpen(v => !v)} aria-label="Todos os países e idiomas" aria-expanded={languageMenuOpen} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-foreground hover:bg-secondary"><Globe size={17}/><ChevronDown size={13}/></button>
+                  {languageMenuOpen && <div className="absolute right-0 top-full z-[100] mt-2 max-h-[min(70vh,520px)] w-72 overflow-y-auto rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl" onMouseEnter={() => setLanguageMenuOpen(true)}>
+                    <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wider">Idiomas disponíveis</p>
+                    {([{ code: "pt" as Lang, flag: "🇧🇷", label: "Português" }, { code: "en" as Lang, flag: "🇺🇸", label: "English" }, { code: "es" as Lang, flag: "🇪🇸", label: "Español" }]).map(item => <button key={item.code} type="button" onClick={() => { chooseLang(item.code); setLanguageMenuOpen(false); }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-secondary"><span className="text-lg">{item.flag}</span><span>{item.label}</span></button>)}
+                    <div className="my-2 border-t border-border"/>
+                    <p className="px-2 py-2 text-xs font-bold uppercase tracking-wider">Todos os países</p>
+                    {WORLD_COUNTRY_CODES.map(code => <button key={code} type="button" onClick={() => chooseCountry(code)} className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-secondary"><span className="w-7 text-center text-lg">{countryFlag(code)}</span><span>{COUNTRY_NAMES.of(code) ?? code}</span><span className="ms-auto text-[10px] text-muted-foreground">{COUNTRY_LANGUAGE[code] === "pt" ? "Português" : COUNTRY_LANGUAGE[code] === "es" ? "Español" : "English"}</span></button>)}
+                  </div>}
+                </div>
               </div>
               <Button variant="ghost" size="icon" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={toggleTheme}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</Button>
               <Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={17} /></Button>
-              <Button asChild size="sm" variant="outline" className="border-gold/50 bg-gold/10 text-gold hover:bg-gold/20"><Link to="/auth" search={{ mode: "in" }}><LogIn size={14} className="mr-1.5" />Entrar</Link></Button>
+              <Button asChild size="sm" variant="outline" className="border-black/30 text-black font-semibold hover:bg-neutral-100 dark:border-gold/50 dark:bg-gold/10 dark:text-gold dark:hover:bg-gold/20"><Link to="/auth" search={{ mode: "in" }}><LogIn size={14} className="mr-1.5" />Entrar</Link></Button>
               <Button asChild size="sm" className="hidden bg-[#0F172A] text-white hover:bg-[#1E293B] sm:inline-flex"><Link to="/auth">Criar conta</Link></Button>
             </div>
           </header>
 
-          <div className="mt-4 rounded-xl border border-gold/30 bg-gold/5 px-4 py-3 text-center shadow-sm">
+          <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-black shadow-sm dark:border-gold/30 dark:bg-gold/5 dark:text-foreground">
             <p className="text-sm font-semibold leading-relaxed text-foreground sm:text-base">{dailyPill(lang)}</p>
           </div>
 
@@ -308,7 +341,7 @@ export function FirstContact() {
             {msgs.length === 0 && (
               <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
                 <div className="rounded-[28px] border border-gold/25 bg-card p-5 shadow-glow"><Logo size={76} /></div>
-                <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.3em] text-gold">Seu assistente inteligente</p>
+                <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.3em] text-black dark:text-gold">Seu assistente inteligente</p>
                 <h1 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Chequetto AI</h1>
                 <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{lang === "pt" ? "Olá! Como posso ajudar você hoje?" : lang === "es" ? "¡Hola! ¿Cómo puedo ayudarte hoy?" : "Hello! How can I help you today?"}</p>
                 <Link to="/auth" search={{ mode: "in" }} className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs text-gold transition hover:bg-gold/10"><LogIn size={14} /> Já tem uma conta? Entrar</Link>
@@ -351,7 +384,7 @@ export function FirstContact() {
 
         <aside className="border-t border-border bg-card/70 px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-5 lg:py-6">
           <div className="flex items-center justify-between">
-            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Escolha sua experiência</p><h2 className="mt-1 font-display text-2xl font-semibold">Planos / Modelos</h2></div>
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black dark:text-gold">Escolha sua experiência</p><h2 className="mt-1 font-display text-2xl font-semibold">Planos / Modelos</h2></div>
             <button type="button" onClick={() => setMobilePlansOpen(v => !v)} className="rounded-lg border border-border p-2 lg:hidden" aria-label="Mostrar ou ocultar planos">{mobilePlansOpen ? <X size={16} /> : <Menu size={16} />}</button>
           </div>
           <p className="mt-2 text-xs leading-5 text-muted-foreground">Encontre o assistente que combina com seu momento. Conheça cada opção.</p>
