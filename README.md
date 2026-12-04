@@ -1093,3 +1093,13 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 - A tela `/admin-access` envia e-mail e senha ao endpoint de sessão; o servidor confere os dois dados antes de emitir o cookie de sessão administrativa.
 - Esta decisão substitui o requisito anterior de “somente senha” registrado acima. O login normal dos clientes permanece inalterado.
 - Estado: alteração preparada na branch `fix/admin-password-render`; ainda depende de integração, testes e publicação no Render.
+
+
+## 2026-12-04 — Correção da coleta de visitas no painel administrativo
+
+- [x] A navegação em páginas públicas registra uma visita pelo endpoint existente `POST /api/public/visits`, usando cookie aleatório HttpOnly e armazenando somente hash SHA-256, caminho e data.
+- [x] A coleta exclui rotas administrativas (`/admin*`) e endpoints (`/api/*`) para não inflar os números com acessos do administrador ou chamadas internas.
+- [x] A coleta não bloqueia a navegação se o endpoint ou o banco estiver indisponível.
+- [x] O painel `/admin` e a seção `/admin/visits` deixam de apresentar falha de consulta como zero e mostram indisponibilidade explicitamente.
+- **Escopo:** somente rastreamento de visitas públicas e apresentação dos dados de visitas na administração. Nenhum fluxo de chat, planos, pagamentos, cadastro, cotas, Adsterra ou identidade visual foi alterado.
+- **Validação:** alterações registradas na branch `fix/admin-password-render`; build e teste em produção ainda precisam ser executados após o deploy.
