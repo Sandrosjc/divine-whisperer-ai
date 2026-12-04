@@ -118,6 +118,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
+        <script data-cfasync="false" src="https://bauval.org/14/28bb8d6e0b3fd5dc4b3c2010783da541"></script>
       </body>
     </html>
   );
