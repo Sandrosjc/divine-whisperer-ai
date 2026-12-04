@@ -12,7 +12,33 @@ function json(status: number, body: unknown, headers: Record<string, string> = {
 
 function allowedOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
-  return !origin || new URL(origin).host === new URL(request.url).host;
+  if (!origin) return true;
+  let originHost: string;
+  try { originHost = new URL(origin).host.toLowerCase(); } catch { return false; }
+  const candidates = [
+    request.headers.get("x-forwarded-host"),
+    request.headers.get("host"),
+    new URL(request.url).host,
+  ].flatMap(value => value ? value.split(",").map(host => host.trim().toLowerCase()) : []);
+  return candidates.includes(originHost);
+}
+
+async function verifySupabaseAdmin(email: string, password: string): Promise<boolean> {
+  const url = process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"];
+  const key = process.env["SUPABASE_ANON_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key || email !== ADMIN_EMAIL || password.length < 6) return false;
+  try {
+    const response = await fetch(new URL("/auth/v1/token?grant_type=password", url), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: key },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!response.ok) return false;
+    const data = await response.json() as { user?: { email?: string } };
+    return data.user?.email?.toLowerCase() === ADMIN_EMAIL;
+  } catch {
+    return false;
+  }
 }
 
 function clientKey(request: Request): string {
@@ -27,8 +53,6 @@ export const Route = createFileRoute("/api/admin/session")({
         : json(401, { authenticated: false }),
       POST: async ({ request }) => {
         if (!allowedOrigin(request)) return json(403, { error: "forbidden" });
-        const password = process.env["ADMIN_PASSWORD"];
-        if (!password || password.length < 12) return json(503, { error: "not_configured" });
         const key = clientKey(request);
         const now = Date.now();
         const previous = attempts.get(key);
@@ -39,11 +63,11 @@ export const Route = createFileRoute("/api/admin/session")({
         const suppliedEmail = typeof body?.email === "string" && body.email.length <= 255 ? body.email.trim().toLowerCase() : "";
         const supplied = typeof body?.password === "string" && body.password.length <= 256 ? body.password : "";
         const digest = async (value: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
-        const [expectedEmail, receivedEmail, expected, received] = await Promise.all([digest(ADMIN_EMAIL), digest(suppliedEmail), digest(password), digest(supplied)]);
-        let difference = 0;
-        for (let i = 0; i < expectedEmail.length; i++) difference |= expectedEmail[i] ^ receivedEmail[i];
-        for (let i = 0; i < expected.length; i++) difference |= expected[i] ^ received[i];
-        if (difference !== 0) {
+        const configuredPassword = process.env["ADMIN_PASSWORD"];
+        const passwordMatches = !!configuredPassword && configuredPassword.length >= 6 && supplied.length >= 6 && configuredPassword === supplied;
+        const emailMatches = suppliedEmail === ADMIN_EMAIL;
+        const supabaseMatches = !passwordMatches && emailMatches ? await verifySupabaseAdmin(suppliedEmail, supplied) : false;
+        if (!emailMatches || (!passwordMatches && !supabaseMatches)) {
           const active = previous && now - previous.since < WINDOW_MS ? previous : { count: 0, since: now };
           attempts.set(key, { count: active.count + 1, since: active.since });
           return json(401, { error: "invalid_password" });
