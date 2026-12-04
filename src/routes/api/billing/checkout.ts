@@ -185,7 +185,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
 
           const subscriptionPayload = {
             customer: customerId,
-            billingType: paymentMethod,
+            billingType: paymentMethod === "CREDIT_CARD" ? "UNDEFINED" : paymentMethod,
             value: amount,
             nextDueDate: nextDueDate(),
             cycle: asaasCycle,
