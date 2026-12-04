@@ -113,7 +113,9 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-sans);\n    font-size: 16px;\n    line-height: 1.6;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
   }
   h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: 0; }
 }
