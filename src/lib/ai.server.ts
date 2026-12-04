@@ -6,8 +6,8 @@ import { CHEQUETTO_IDENTITY } from "@/lib/chequetto-persona";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 const LOVABLE_MODEL = "openai/gpt-6-astra";
-// Regra aprovada: 10 mensagens diárias no plano gratuito após o cadastro.
-export const TRIAL_MESSAGE_LIMIT = 10;
+// Cota gratuita padronizada: 15 mensagens diárias após o cadastro.
+export const TRIAL_MESSAGE_LIMIT = 15;
 
 export type Engine =
   | { kind: "openrouter"; keys: string[]; drafts: string[]; refine: string; source: "pool" | "byok" }
