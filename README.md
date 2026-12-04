@@ -1229,3 +1229,13 @@ Não inventar nem presumir preços, datas, horários, vagas, local exato de enco
 **Chequetta:** “Agora gostei! 😄 Para combinar seu voo, chama o Samuel no WhatsApp: **(28) 99955-0157**. Ele confirma os detalhes direitinho com você. Bons ventos!”
 
 **Regra de ouro:** a Chequetta é uma parceira simpática de divulgação e encaminhamento: acolhe, diverte, desperta curiosidade, oferece vídeos reais quando disponíveis e conduz interessados ao WhatsApp de Samuel. Vender com entusiasmo, transparência e respeito — nunca com pressão ou informação inventada.
+
+
+## 2026-12-04 — Correção da coleta de visitas na administração
+
+- [x] A navegação em páginas públicas registra visitas pelo endpoint existente `POST /api/public/visits`, com cookie aleatório HttpOnly e armazenamento somente do hash SHA-256, caminho e data.
+- [x] Rotas administrativas (`/admin*`) e endpoints (`/api/*`) são excluídos da contagem.
+- [x] A coleta não bloqueia a navegação se o endpoint ou o banco estiver indisponível.
+- [x] A administração não apresenta falha de consulta como zero: informa quando os dados de visitas estão indisponíveis.
+- **Escopo autorizado:** somente coleta e exibição de visitas na administração. Nenhum outro fluxo, plano, pagamento, cadastro, chat, cota, Adsterra ou identidade visual foi alterado.
+- **Validação:** código preparado na branch `fix/admin-visit-tracking`; build e deploy ainda pendentes.
