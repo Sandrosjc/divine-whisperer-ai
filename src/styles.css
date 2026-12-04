@@ -53,11 +53,11 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.985 0.012 88); /* marfim claro */
-  --foreground: oklch(0.19 0.018 65); /* texto escuro */
-  --card: oklch(0.998 0.004 88);
+  --background: oklch(0.993 0.005 92); /* marfim perolado super claro */
+  --foreground: oklch(0.18 0.015 65);
+  --card: oklch(0.998 0.002 92);
   --card-foreground: oklch(0.19 0.018 65);
-  --popover: oklch(0.998 0.004 88);
+  --popover: oklch(0.998 0.002 92);
   --popover-foreground: oklch(0.19 0.018 65);
   --gold: oklch(0.62 0.13 78); /* dourado metálico */
   --gold-soft: oklch(0.78 0.11 86);
@@ -106,14 +106,14 @@
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { color-scheme: light; }
+  html { color-scheme: light; font-size: 16px; }
   html:has(.dark) { color-scheme: dark; }
   a:not([class]) { color: var(--gold); text-decoration-color: color-mix(in oklch, var(--gold) 55%, transparent); text-underline-offset: 3px; }
   a:not([class]):hover { color: var(--gold-soft); }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-sans);
+    font-family: var(--font-sans);\n    font-size: 16px;\n    line-height: 1.6;
   }
   h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: 0; }
 }
@@ -157,7 +157,7 @@
 
 @keyframes shimmer { to { background-position: 200% center; } }
 
-.prose-chq p { margin: 0.5em 0; line-height: 1.7; }
+.prose-chq { font-size: 1rem; line-height: 1.65; }\n.prose-chq p { margin: 0.65em 0; line-height: 1.65; }
 .prose-chq h1, .prose-chq h2, .prose-chq h3 { color: var(--gold); font-size: 1.35em; margin: 0.8em 0 0.3em; }
 .prose-chq ul { list-style: disc; padding-inline-start: 1.25em; }
 .prose-chq ol { list-style: decimal; padding-inline-start: 1.25em; }
