@@ -135,11 +135,11 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
     const selectedCpfCnpj = resume?.cpfCnpj ?? cpfCnpj;
     const selectedFullName = (resume?.fullName ?? fullName).trim().replace(/\s+/g, " ");
     const document = selectedCpfCnpj.replace(/\D/g, "");
-    if (selectedPaymentMethod !== "CREDIT_CARD" && selectedFullName.split(" ").filter(Boolean).length < 2) {
+    if (selectedFullName.split(" ").filter(Boolean).length < 2) {
       toast.error("Por favor, informe seu nome completo com sobrenome.");
       return;
     }
-    if (selectedPaymentMethod !== "CREDIT_CARD" && document.length !== 11 && document.length !== 14) {
+    if (document.length !== 11 && document.length !== 14) {
       toast.error("Informe um CPF ou CNPJ válido para gerar a cobrança.");
       return;
     }
@@ -220,7 +220,7 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
       setCpfCnpj(pending.cpfCnpj ?? "");
       setFullName(pending.fullName ?? "");
       const pendingDocument = (pending.cpfCnpj ?? "").replace(/\D/g, "");
-      if (pending.paymentMethod !== "CREDIT_CARD" && pendingDocument.length !== 11 && pendingDocument.length !== 14) {
+      if (pendingDocument.length !== 11 && pendingDocument.length !== 14) {
         setOpen(true);
         return;
       }
@@ -248,13 +248,13 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
             <span className="mt-1 block pl-6 text-xs leading-5 text-muted-foreground">{description}</span>
           </button>)}
         </div>
-        {paymentMethod !== "CREDIT_CARD" && <div className="mt-4">
+        <div className="mt-4">
           <label htmlFor={`full-name-${plan.id}`} className="mb-1 block text-sm font-medium">Nome completo do pagador</label>
-          <input id={`full-name-${plan.id}`} type="text" autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Seu nome e sobrenome" className="mb-3 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-gold focus:ring-1 focus:ring-gold" />
+          <input id={`full-name-${plan.id}`} type="text" autoComplete="name" required value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Seu nome e sobrenome" className="mb-3 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-gold focus:ring-1 focus:ring-gold" />
           <label htmlFor={`cpf-cnpj-${plan.id}`} className="mb-1 block text-sm font-medium">CPF ou CNPJ do pagador</label>
-          <input id={`cpf-cnpj-${plan.id}`} inputMode="numeric" autoComplete="off" maxLength={18} value={cpfCnpj} onChange={(event) => setCpfCnpj(event.target.value.replace(/[^0-9]/g, "").slice(0, 14))} placeholder="CPF com 11 ou CNPJ com 14 dígitos" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-gold focus:ring-1 focus:ring-gold" />
-          <p className="mt-1 text-xs text-muted-foreground">Necessário para cadastrar o pagador e emitir a cobrança pelo Asaas.</p>
-        </div>}
+          <input id={`cpf-cnpj-${plan.id}`} inputMode="numeric" autoComplete="off" required maxLength={18} value={cpfCnpj} onChange={(event) => setCpfCnpj(event.target.value.replace(/[^0-9]/g, "").slice(0, 14))} placeholder="CPF com 11 ou CNPJ com 14 dígitos" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-gold focus:ring-1 focus:ring-gold" />
+          <p className="mt-1 text-xs text-muted-foreground">Obrigatório para cadastrar o pagador e emitir a cobrança pelo Asaas.</p>
+        </div>
         <div className="mt-5 flex gap-2">
           <Button type="button" variant="outline" className="flex-1" disabled={busy} onClick={() => setOpen(false)}>Voltar</Button>
           <Button type="button" className="flex-1" disabled={busy} onClick={subscribe}>{busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : "Continuar para pagar"}</Button>
