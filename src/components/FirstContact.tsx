@@ -259,7 +259,7 @@ export function FirstContact() {
               <Clock3 size={17} /> Histórico e conversas
             </a>
           </div>
-          {searchOpen && <div className="mt-2 px-1"><Input autoFocus value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Buscar nesta conversa..." className="h-9 text-xs" /></div>}
+          {searchOpen && <div className="mt-2 px-1"><Input autoFocus value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Buscar nesta conversa..." className="h-11 text-base" /></div>}
           <div className="mt-7">
             <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Especialidades</p>
             <nav className="mt-2 space-y-0.5">
@@ -289,7 +289,7 @@ export function FirstContact() {
               <p className="mt-1 text-xs text-muted-foreground">Inteligência, conhecimento e praticidade em um só lugar.</p>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="hidden items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-medium text-emerald-600 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online</div>
+              <div className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-medium text-emerald-600 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online</div>
               <div className="flex items-center rounded-lg border border-border p-0.5">
                 {(["pt", "en", "es"] as Lang[]).map(l => <Button key={l} variant="ghost" size="sm" type="button" onClick={() => chooseLang(l)} aria-label={l.toUpperCase()} aria-pressed={lang === l} className={`h-8 px-2 text-base ${lang === l ? "bg-secondary" : "opacity-60"}`}>{l === "en" ? "🇺🇸" : l === "pt" ? "🇧🇷" : "🇪🇸"}</Button>)}
               </div>
@@ -321,7 +321,7 @@ export function FirstContact() {
                 </div>
               </div>
             )}
-            {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto mb-4 max-w-[88%] rounded-2xl rounded-br-md border border-gold/15 bg-secondary px-4 py-3 text-sm leading-6" : "mb-5 max-w-[94%] text-sm leading-7"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
+            {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto mb-4 max-w-[88%] rounded-2xl rounded-br-md border border-gold/15 bg-secondary px-4 py-3 text-base leading-relaxed" : "prose-chq mb-5 max-w-[94%] text-base leading-relaxed"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
             {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
             {busy && <div className="flex gap-1 py-3 text-gold" aria-label="Chequetto está pensando"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
             {locked && <section className="rounded-xl border border-gold/40 bg-card p-4" role="status" aria-live="polite">
@@ -339,9 +339,9 @@ export function FirstContact() {
 
           <form onSubmit={send} className="sticky bottom-0 mt-auto bg-background/95 pb-5 pt-2 backdrop-blur">
             <div className="flex gap-2 rounded-2xl border border-gold/25 bg-card p-2 shadow-sm focus-within:border-gold/60">
-              <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="h-11 border-0 bg-transparent shadow-none focus-visible:ring-0" />
-              <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-11 w-11 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
-              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || !draft.trim() || busy} className="h-11 w-11 shrink-0 rounded-xl bg-gold text-background hover:bg-gold/90"><ArrowUp size={19} /></Button>
+              <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="h-12 min-h-12 border-0 bg-transparent text-base shadow-none focus-visible:ring-0" />
+              <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
+              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || !draft.trim() || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl bg-gold text-background hover:bg-gold/90"><ArrowUp size={19} /></Button>
             </div>
             {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
             {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
