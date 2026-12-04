@@ -15,7 +15,16 @@ const links = [
 function AdminLayout(){
  const navigate=useNavigate();
  const [access,setAccess]=useState<"checking"|"allowed"|"denied">("checking"), [open,setOpen]=useState(false);
- useEffect(()=>{let active=true;fetch("/api/admin/session",{credentials:"same-origin",cache:"no-store"}).then(r=>{if(active)setAccess(r.ok?"allowed":"denied");}).catch(()=>{if(active)setAccess("denied");});return()=>{active=false;};},[]);
+ useEffect(()=>{
+  let active=true;
+  const controller=new AbortController();
+  const timeout=window.setTimeout(()=>controller.abort(),8000);
+  fetch("/api/admin/session",{credentials:"same-origin",cache:"no-store",signal:controller.signal})
+   .then(r=>{if(active)setAccess(r.ok?"allowed":"denied");})
+   .catch(()=>{if(active)setAccess("denied");})
+   .finally(()=>window.clearTimeout(timeout));
+  return()=>{active=false;window.clearTimeout(timeout);controller.abort();};
+ },[]);
  async function leave(){await fetch("/api/admin/session",{method:"DELETE",credentials:"same-origin"});navigate({to:"/admin-access",replace:true});}
  if(access==="checking") return <main className="grid min-h-screen place-items-center bg-background text-muted-foreground">Verificando senha administrativa…</main>;
  if(access==="denied") return <main className="grid min-h-screen place-items-center bg-background p-6"><div className="max-w-sm rounded-2xl border bg-card p-8 text-center"><h1 className="text-2xl font-semibold">Acesso restrito</h1><p className="mt-2 text-sm text-muted-foreground">Informe a senha administrativa configurada no Render.</p><Link to="/admin-access" className="mt-5 inline-flex rounded-lg bg-primary px-4 py-2 text-primary-foreground">Entrar como administrador</Link></div></main>;
