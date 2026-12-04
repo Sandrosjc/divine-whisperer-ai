@@ -49,7 +49,7 @@ function AdminAccess() {
         }
         return;
       }
-      navigate({ to: "/admin", replace: true });
+      await navigate({ to: "/admin", replace: true });
     } catch {
       setError("Não foi possível comunicar com o servidor. Verifique sua conexão e tente novamente.");
     } finally {
@@ -64,9 +64,9 @@ function AdminAccess() {
     <p className="mt-4 text-sm leading-6 text-muted-foreground">Entre com o e-mail administrativo autorizado e a senha privada configurada no Render.</p>
     <form onSubmit={verify} className="mt-8 space-y-5">
       <div className="space-y-2"><Label htmlFor="admin-email">E-mail</Label><Input id="admin-email" type="email" autoComplete="username" maxLength={255} required value={email} onChange={e => setEmail(e.target.value)} /></div>
-      <div className="space-y-2"><Label htmlFor="admin-password">Senha</Label><Input id="admin-password" type="password" autoComplete="current-password" minLength={12} maxLength={256} required value={password} onChange={e => setPassword(e.target.value)} /></div>
+      <div className="space-y-2"><Label htmlFor="admin-password">Senha</Label><Input id="admin-password" type="password" autoComplete="current-password" minLength={6} maxLength={256} required value={password} onChange={e => setPassword(e.target.value)} /></div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" className="w-full" disabled={busy || !email.trim() || password.length < 12}>{busy ? "Verificando…" : "Entrar no painel"}</Button>
+      <Button type="submit" className="w-full" disabled={busy || !email.trim() || password.length < 6}>{busy ? "Verificando…" : "Entrar no painel"}</Button>
     </form>
     <Button asChild variant="ghost" className="mt-6 justify-start px-0"><Link to="/"><ArrowLeft size={16} />Voltar ao site</Link></Button>
   </main>;
