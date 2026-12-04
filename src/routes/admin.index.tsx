@@ -13,7 +13,7 @@ function AdminHome() {
           <h1 className="mt-1 text-xl font-semibold">Chat administrativo</h1>
           <p className="mt-1 text-sm text-muted-foreground">Converse com a Chequetto sem consumir créditos ou cota diária.</p>
         </div>
-        <Link to="/admin/chat" className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-gold/90">
+        <Link to="/chat" className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-gold/90">
           <MessageSquare size={17} /> Abrir Chat ADM
         </Link>
       </div>
