@@ -45,58 +45,24 @@ function AuthPage() {
       const session = sessionFromEvent ?? (await supabase.auth.getSession()).data.session;
       if (!session) return;
 
-      let pending: { plan?: string; planId?: string; billingPeriod?: string; paymentMethod?: "CREDIT_CARD" | "PIX" | "BOLETO"; cpfCnpj?: string } | null = null;
-      try {
-        const raw = sessionStorage.getItem("chq-pending-checkout");
-        if (raw) pending = JSON.parse(raw);
-      } catch {
-        sessionStorage.removeItem("chq-pending-checkout");
-      }
-      // Recupera a seleção também após confirmação de e-mail, que pode abrir outra aba.
-      if (!pending) {
-        const params = new URLSearchParams(window.location.search);
-        const plan = params.get("plan") ?? "";
-        const planId = params.get("planId") ?? "";
-        const billingPeriod = params.get("billingPeriod") ?? "";
-        const paymentMethod = params.get("paymentMethod") ?? "";
-        const validPlans = ["social", "student", "culinary", "family", "smart_home", "professionals", "business"];
-        if (validPlans.includes(plan) && planId && ["monthly", "quarterly", "annual"].includes(billingPeriod) && ["CREDIT_CARD", "PIX", "BOLETO"].includes(paymentMethod)) {
-          pending = { plan, planId, billingPeriod, paymentMethod: paymentMethod as "CREDIT_CARD" | "PIX" | "BOLETO" };
-          sessionStorage.setItem("chq-pending-checkout", JSON.stringify(pending));
-        }
-      }
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("onboarded,full_name")
+        .eq("id", session.user.id)
+        .maybeSingle();
 
-      if (pending?.plan && pending.planId && ["monthly", "quarterly", "annual"].includes(pending.billingPeriod ?? "")) {
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("onboarded,full_name,age")
-          .eq("id", session.user.id)
-          .maybeSingle();
-        if (profileError) {
-          console.error("[checkout] could not verify profile after authentication", profileError.message);
-          // Do not send a possibly complete customer through onboarding because of
-          // a temporary profile-read error. Let the authenticated dashboard load it.
-          redirecting.current = true;
-          navigate({ to: "/dashboard", replace: true });
-          return;
-        }
-        const profileComplete = !!profile?.onboarded && !!profile.full_name?.trim() && profile.age !== null && profile.age !== undefined;
-        redirecting.current = true;
-        if (profileComplete) {
-          const params = new URLSearchParams({
-            detail: pending.planId,
-            resumeCheckout: "1",
-            billingPeriod: pending.billingPeriod!,
-          });
-          window.location.replace(`/plans?${params.toString()}`);
-        } else {
-          navigate({ to: "/dashboard", replace: true });
-        }
+      if (profileError) {
+        console.error("[auth] could not verify profile after authentication", profileError.message);
+        toast.error("Não foi possível carregar seu perfil. Tente novamente.");
         return;
       }
 
       redirecting.current = true;
-      navigate({ to: "/dashboard", replace: true });
+      if (profile?.onboarded === true && !!profile.full_name?.trim()) {
+        navigate({ to: "/chat", replace: true });
+      } else {
+        navigate({ to: "/onboarding", replace: true });
+      }
     }
 
     void continueAfterAuth();
