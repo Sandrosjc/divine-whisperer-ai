@@ -1062,7 +1062,7 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 
 1. **Obedecer exatamente ao pedido:** executar somente o que Sandro solicitar de forma explícita. Não ampliar o escopo, não presumir autorização e não fazer melhorias extras.
 2. **Nenhuma alteração autônoma:** o assistente não está autorizado a editar, criar, apagar, reorganizar ou publicar arquivos, código, configurações, banco de dados, integrações ou funcionalidades por iniciativa própria.
-3. **Lovable como único caminho de implementação:** quando uma mudança for solicitada, o assistente deve preparar o prompt completo para o Lovable. A implementação deve ocorrer pelo Lovable, conforme o pedido autorizado por Sandro. Não fazer commits ou alterações diretas no GitHub como substituto desse fluxo.
+3. **Caminho de implementação autorizado:** o Lovable é o fluxo preferencial. Sandro pode autorizar expressamente, em uma solicitação específica, alterações diretas no GitHub; quando isso ocorrer, o assistente deve limitar-se ao escopo autorizado, inspecionar os arquivos atuais, preservar o restante e registrar as alterações. Sem essa autorização expressa, não fazer commits ou alterações diretas no GitHub.
 4. **Trava antes de qualquer mudança:** antes de uma implementação, apresentar e respeitar este aviso: **“TRAVA DE SEGURANÇA: nenhuma alteração será feita sem pedido explícito de Sandro e execução autorizada pelo prompt do Lovable. Escopo autorizado: [descrever exatamente].”**
 5. **Confirmar escopo e preservar o restante:** se o pedido estiver ambíguo, parar e perguntar. Alterar apenas os itens expressamente autorizados; preservar todo o restante, especialmente regras, telas, planos, preços, limites, banco de dados e integrações.
 6. **Proibido declarar como concluído sem comprovação:** diferenciar claramente prompt preparado, alteração executada no Lovable, testes realizados e publicação em produção.
@@ -1093,3 +1093,14 @@ Para dar uma referência inicial até existirem dados reais de Analytics, adotar
 - A tela `/admin-access` envia e-mail e senha ao endpoint de sessão; o servidor confere os dois dados antes de emitir o cookie de sessão administrativa.
 - Esta decisão substitui o requisito anterior de “somente senha” registrado acima. O login normal dos clientes permanece inalterado.
 - Estado: alteração preparada na branch `fix/admin-password-render`; ainda depende de integração, testes e publicação no Render.
+
+
+## Autorização específica — Adsterra e identidade visual (04/12/2026)
+
+Sandro autorizou expressamente nesta conversa a implementação direta no GitHub, substituindo para esta colaboração a regra anterior que restringia a implementação ao Lovable. Escopo executado:
+
+- Inserido em `src/routes/__root.tsx` o script Social Bar da Adsterra fornecido por Sandro, uma única vez no shell global, antes do fechamento de `</body>`.
+- Atualizado `src/styles.css` para fundo claro branco puro (`#FFFFFF`), texto e botões principais pretos (`#000000`), controles maiores em telas móveis (mínimo de 48px e fonte de 17px), e superfícies neutras no modo escuro para remover tons amarronzados.
+- Preservados os tokens dourados de marca e a alternância claro/escuro. Nenhum arquivo de Asaas, checkout, pagamentos, autenticação ou chat foi intencionalmente alterado.
+- Arquivos alterados nesta etapa: `src/routes/__root.tsx`, `src/styles.css`, `README.md`.
+- **Validação pendente:** não foram executados build, TypeScript, lint, testes de navegador nem deploy Render nesta operação remota. A presença do script no repositório não comprova que o anúncio já está ativo no site publicado.
