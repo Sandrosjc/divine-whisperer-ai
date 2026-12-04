@@ -62,7 +62,6 @@ export const Route = createFileRoute("/api/admin/session")({
         const body = await request.json().catch(() => null) as { email?: unknown; password?: unknown } | null;
         const suppliedEmail = typeof body?.email === "string" && body.email.length <= 255 ? body.email.trim().toLowerCase() : "";
         const supplied = typeof body?.password === "string" && body.password.length <= 256 ? body.password : "";
-        const digest = async (value: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
         const configuredPassword = process.env["ADMIN_PASSWORD"];
         const passwordMatches = !!configuredPassword && configuredPassword.length >= 6 && supplied.length >= 6 && configuredPassword === supplied;
         const emailMatches = suppliedEmail === ADMIN_EMAIL;
