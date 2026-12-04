@@ -283,10 +283,10 @@ function Chat() {
           <p className="mb-3 text-muted-foreground">
             {limitNotice === "paid"
               ? "Você aproveitou bastante o Chequetto hoje! 💛 Atingimos o limite do seu plano por hoje. Estamos cuidando de tudo com carinho para oferecer uma experiência cada vez melhor. Sua cota será renovada amanhã. Obrigado por confiar no Chequetto! 💛"
-              : "Foi um prazer enorme conversar com você hoje! 💛 Para continuar nossa conversa sem pausas e com ainda mais profundidade, conheça nossos planos de membro ou, se preferir, conversamos novamente amanhã."}
+              : "Você chegou ao limite de mensagens gratuitas de hoje! 😊 Que tal conhecer nossos planos e descobrir tudo o que o Chequetto pode fazer por você? Amanhã você poderá voltar a conversar gratuitamente. Será sempre um prazer receber você por aqui! 💛"}
           </p>
           <Button asChild className="border-gold/50 bg-gold font-medium text-black hover:bg-gold/90">
-            <Link to="/plans">Conhecer nossos planos</Link>
+            <Link to="/plans">Conhecer planos completos →</Link>
           </Button>
         </div>
       )}
