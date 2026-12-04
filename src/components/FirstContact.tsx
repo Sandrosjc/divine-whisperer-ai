@@ -248,7 +248,7 @@ export function FirstContact() {
             </a>
             <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-gold">AI</span>
           </div>
-          <Button onClick={newChat} className="mt-7 w-full justify-start gap-2 bg-gold text-background hover:bg-gold/90">
+          <Button onClick={newChat} className="mt-7 w-full justify-start gap-2 bg-[#0F172A] text-white hover:bg-[#1E293B]">
             <Sparkles size={16} /> Novo chat
           </Button>
           <div className="mt-5 space-y-1">
@@ -296,7 +296,7 @@ export function FirstContact() {
               <Button variant="ghost" size="icon" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={toggleTheme}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</Button>
               <Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={17} /></Button>
               <Button asChild size="sm" variant="outline" className="border-gold/50 bg-gold/10 text-gold hover:bg-gold/20"><Link to="/auth" search={{ mode: "in" }}><LogIn size={14} className="mr-1.5" />Entrar</Link></Button>
-              <Button asChild size="sm" className="hidden bg-gold text-background hover:bg-gold/90 sm:inline-flex"><Link to="/auth">Criar conta</Link></Button>
+              <Button asChild size="sm" className="hidden bg-[#0F172A] text-white hover:bg-[#1E293B] sm:inline-flex"><Link to="/auth">Criar conta</Link></Button>
             </div>
           </header>
 
@@ -341,7 +341,7 @@ export function FirstContact() {
             <div className="flex gap-2 rounded-2xl border border-gold/25 bg-card p-2 shadow-sm focus-within:border-gold/60">
               <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="h-12 min-h-12 border-0 bg-transparent text-base shadow-none focus-visible:ring-0" />
               <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
-              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || !draft.trim() || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl bg-gold text-background hover:bg-gold/90"><ArrowUp size={19} /></Button>
+              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || !draft.trim() || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl bg-[#0F172A] text-white hover:bg-[#1E293B]"><ArrowUp size={19} /></Button>
             </div>
             {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
             {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
