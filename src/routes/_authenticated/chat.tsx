@@ -263,7 +263,7 @@ function Chat() {
           {msgs.map((m) =>
             m.role === "user" ? (
               <div key={m.id} className="flex justify-end">
-                <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-ee-sm bg-primary px-4 py-2.5 text-base leading-relaxed text-primary-foreground">{m.content}</div>
+                <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-ee-sm bg-slate-100 border border-slate-200/80 px-4 py-2.5 text-base font-medium leading-relaxed text-slate-900 shadow-sm">{m.content}</div>
               </div>
             ) : (
               <div key={m.id} className="flex gap-3">
