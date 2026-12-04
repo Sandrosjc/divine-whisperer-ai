@@ -11,7 +11,7 @@ import sculpture from "@/assets/chequetto-sculpture.jpg";
 type Profile = { full_name: string | null; plan: string; onboarded: boolean };
 type History = { id: string; role: string; content: string; created_at: string };
 
-export function Workspace({ profile, history = [], used = 0, trialLimit = 25, signedIn = false }: { profile?: Profile | null; history?: History[]; used?: number; trialLimit?: number; signedIn?: boolean }) {
+export function Workspace({ profile, history = [], used = 0, trialLimit = 15, signedIn = false }: { profile?: Profile | null; history?: History[]; used?: number; trialLimit?: number; signedIn?: boolean }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [input, setInput] = useState("");
