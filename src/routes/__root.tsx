@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -127,6 +128,12 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const location = useLocation();
+  useEffect(() => {
+    const path = location.pathname;
+    if (path.startsWith("/admin") || path.startsWith("/api/")) return;
+    void fetch("/api/public/visits?path=" + encodeURIComponent(path), { method: "POST", credentials: "same-origin", keepalive: true }).catch(() => {});
+  }, [location.pathname]);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
