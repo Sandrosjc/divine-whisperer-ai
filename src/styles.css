@@ -91,7 +91,7 @@
   --gold: oklch(0.76 0.12 85);
   --gold-soft: oklch(0.86 0.08 88);
   --primary: oklch(0.76 0.12 85);
-  --primary-foreground: oklch(0.15 0.01 80);
+  --primary-foreground: oklch(0.15 0 0);
   --secondary: oklch(0.22 0 0);
   --secondary-foreground: oklch(0.94 0 0);
   --muted: oklch(0.21 0 0);
