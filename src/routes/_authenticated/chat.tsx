@@ -263,7 +263,7 @@ function Chat() {
           {msgs.map((m) =>
             m.role === "user" ? (
               <div key={m.id} className="flex justify-end">
-                <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-ee-sm bg-primary px-4 py-2.5 text-primary-foreground">{m.content}</div>
+                <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-ee-sm bg-primary px-4 py-2.5 text-base leading-relaxed text-primary-foreground">{m.content}</div>
               </div>
             ) : (
               <div key={m.id} className="flex gap-3">
@@ -301,12 +301,12 @@ function Chat() {
             disabled={!!limitNotice}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
-            className="max-h-40 min-h-10 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
+            className="max-h-40 min-h-12 resize-none border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
           />
-          <Button type="button" variant="ghost" size="icon" onClick={toggleMic} disabled={transcribing} aria-label={transcribing ? "Transcrevendo áudio" : listening ? "Parar gravação de voz" : "Iniciar gravação de voz"} title={transcribing ? "Transcrevendo áudio" : listening ? "Parar gravação de voz" : "Iniciar gravação de voz"} className={listening ? "bg-red-600 text-white hover:bg-red-700 hover:text-white" : "text-muted-foreground"}>
+          <Button type="button" variant="ghost" size="icon" onClick={toggleMic} disabled={transcribing} aria-label={transcribing ? "Transcrevendo áudio" : listening ? "Parar gravação de voz" : "Iniciar gravação de voz"} title={transcribing ? "Transcrevendo áudio" : listening ? "Parar gravação de voz" : "Iniciar gravação de voz"} className={`h-12 w-12 min-h-12 min-w-12 ${listening ? "bg-red-600 text-white hover:bg-red-700 hover:text-white" : "text-muted-foreground"}`}>
             {transcribing ? <LoaderCircle className="h-4 w-4 animate-spin" /> : listening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
           </Button>
-          <Button type="submit" size="icon" disabled={busy || !input.trim() || !!limitNotice} aria-label={t("send")}><Send className="h-4 w-4" /></Button>
+          <Button type="submit" size="icon" className="h-12 w-12 min-h-12 min-w-12" disabled={busy || !input.trim() || !!limitNotice} aria-label={t("send")}><Send className="h-4 w-4" /></Button>
         </div>
       </form>
     </div>
