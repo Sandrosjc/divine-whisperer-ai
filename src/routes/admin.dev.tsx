@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
-import { Bot, Check, Code2, Copy, Mic, MicOff, Plus, Send, Terminal } from "lucide-react";
+import { Bot, Code2, Copy, Globe, Mic, MicOff, Plus, Send, Terminal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,7 +12,8 @@ export const Route = createFileRoute("/admin/dev")({
   component: ChucksDeveloperChat,
 });
 
-type Message = { id: string; role: "user" | "assistant"; content: string };
+type ResearchSource = { title: string; url: string; snippet: string; kind: string };
+type Message = { id: string; role: "user" | "assistant"; content: string; sources?: ResearchSource[] };
 type RecognitionResult = { transcript: string };
 type RecognitionEvent = { results: ArrayLike<ArrayLike<RecognitionResult>> };
 type Recognition = {
@@ -34,7 +35,7 @@ function ChucksDeveloperChat() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);\n  const [searchEnabled, setSearchEnabled] = useState(true);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<Recognition | null>(null);
@@ -58,13 +59,13 @@ function ChucksDeveloperChat() {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-30).map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({ messages: next.slice(-30).map(({ role, content }) => ({ role, content })), message: text, searchEnabled }),
       });
       if (!response.ok || !response.body) {
         const payload = await response.json().catch(() => ({})) as { error?: string };
         throw new Error(payload.error || "Falha ao conversar com o Chucks Chat.");
       }
-      const reader = response.body.getReader();
+      const rawSources = response.headers.get("X-Chucks-Research-Sources");\n      let researchSources: ResearchSource[] = [];\n      if (rawSources) {\n        try { researchSources = JSON.parse(decodeURIComponent(rawSources)) as ResearchSource[]; } catch { researchSources = []; }\n      }\n      setMessages((current) => current.map((message) => message.id === assistantId ? { ...message, sources: researchSources } : message));\n      const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let answer = "";
       while (true) {
@@ -132,10 +133,10 @@ function ChucksDeveloperChat() {
           <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-2 text-emerald-300"><Code2 size={23} /></div>
           <div>
             <h1 className="text-base font-semibold sm:text-lg">Chucks Chat Programador — Chequetto Dev</h1>
-            <p className="mt-1 flex items-center gap-2 text-xs text-emerald-300"><span className="h-2 w-2 rounded-full bg-emerald-400" />Conectado · Sem limite de cota</p>
+            <p className="mt-1 flex items-center gap-2 text-xs text-emerald-300"><span className="h-2 w-2 rounded-full bg-emerald-400" />Cota Ilimitada · Engenheiro Sandro</p>
           </div>
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={clearConversation} disabled={busy} className="border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700">
+        <div className="flex flex-wrap items-center gap-2">\n        <Button type="button" variant="outline" size="sm" aria-pressed={searchEnabled} onClick={() => setSearchEnabled((value) => !value)} className={searchEnabled ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20" : "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"}>\n          <Globe className="mr-2 h-4 w-4" /> Pesquisa Online &amp; Dados Públicos ({searchEnabled ? "Ativa" : "Desativada"})\n        </Button>\n        <Button type="button" variant="outline" size="sm" onClick={clearConversation} disabled={busy} className="border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700">
           <Plus className="mr-2 h-4 w-4" /> Limpar conversa
         </Button>
       </header>
@@ -156,7 +157,7 @@ function ChucksDeveloperChat() {
                 {message.role === "user" ? message.content : message.content ? (
                   <div className="prose prose-invert max-w-none prose-pre:p-0 prose-pre:bg-transparent prose-code:text-emerald-200">
                     <ReactMarkdown components={{
-                      pre: ({ children }) => <div className="my-4 overflow-hidden rounded-xl border border-slate-700 bg-[#080f1d]"><div className="flex items-center justify-between border-b border-slate-700 px-3 py-2 text-xs text-slate-400"><span className="flex items-center gap-2"><Code2 size={13} /> Código</span><button type="button" onClick={() => { const code = extractCode(children); void navigator.clipboard.writeText(code).then(() => { setCopied(message.id); window.setTimeout(() => setCopied(null), 1500); }).catch(() => toast.error("Não foi possível copiar o código.")); }} className="inline-flex items-center gap-1 rounded px-2 py-1 hover:bg-slate-700"><Copy size={13} />{copied === message.id ? "Copiado" : "Copiar código"}</button></div><pre className="overflow-x-auto p-4 text-xs leading-6"><code>{children}</code></pre></div>,
+                      pre: ({ children }) => <div className="my-4 overflow-hidden rounded-xl border border-slate-700 bg-[#080f1d]"><div className="flex items-center justify-between border-b border-slate-700 px-3 py-2 text-xs text-slate-400"><span className="flex items-center gap-2"><Code2 size={13} /> {extractLanguage(children)}</span><button type="button" onClick={() => { const code = extractCode(children); void navigator.clipboard.writeText(code).then(() => { setCopied(message.id); window.setTimeout(() => setCopied(null), 1500); }).catch(() => toast.error("Não foi possível copiar o código.")); }} className="inline-flex items-center gap-1 rounded px-2 py-1 hover:bg-slate-700"><Copy size={13} />{copied === message.id ? "Copiado" : "Copiar código"}</button></div><pre className="overflow-x-auto p-4 text-xs leading-6"><code>{children}</code></pre></div>,
                     }}>{message.content}</ReactMarkdown>
                   </div>
                 ) : <span className="animate-pulse text-slate-500">Analisando e preparando a resposta…</span>}
@@ -181,7 +182,7 @@ function ChucksDeveloperChat() {
   );
 }
 
-function extractCode(node: ReactNode): string {
+function extractLanguage(node: ReactNode): string {\n  if (Array.isArray(node)) return node.map(extractLanguage).find(Boolean) ?? "Código";\n  if (node && typeof node === "object" && "props" in node) {\n    const props = (node as { props?: { className?: string; children?: ReactNode } }).props;\n    const match = props?.className?.match(/language-([\\w+-]+)/);\n    if (match?.[1]) return match[1].toUpperCase();\n    return extractLanguage(props?.children);\n  }\n  return "Código";\n}\n\nfunction extractCode(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
   if (Array.isArray(node)) return node.map(extractCode).join("");
   if (node && typeof node === "object" && "props" in node) return extractCode((node as { props?: { children?: ReactNode } }).props?.children);
