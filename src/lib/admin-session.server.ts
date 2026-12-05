@@ -50,7 +50,8 @@ export async function isValidAdminSession(request: Request): Promise<boolean> {
 }
 
 export function adminSessionCookie(request: Request, token: string): string {
-  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  const isHttps = new URL(request.url).protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
+  const secure = isHttps ? "; Secure" : "";
   return `${COOKIE_NAME}=${token}; Path=/; Max-Age=28800; HttpOnly; SameSite=Lax${secure}`;
 }
 
