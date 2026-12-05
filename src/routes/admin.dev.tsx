@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import { Bot, Check, Code2, Copy, Mic, MicOff, Plus, Send, Terminal } from "lucide-react";
 import { toast } from "sonner";
@@ -48,10 +49,10 @@ function ChucksDeveloperChat() {
     const text = input.trim();
     if (!text || busy) return;
     const next: Message[] = [...messages, { id: crypto.randomUUID(), role: "user", content: text }];
-    setMessages([...next, { id: crypto.randomUUID(), role: "assistant", content: "" }]);
+    const assistantId = crypto.randomUUID();
+    setMessages([...next, { id: assistantId, role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
-    const assistantId = [...next, { id: "", role: "assistant" as const, content: "" }].at(-1)!.id;
     try {
       const response = await fetch("/api/admin/dev-chat", {
         method: "POST",
@@ -180,9 +181,9 @@ function ChucksDeveloperChat() {
   );
 }
 
-function extractCode(node: React.ReactNode): string {
+function extractCode(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
   if (Array.isArray(node)) return node.map(extractCode).join("");
-  if (node && typeof node === "object" && "props" in node) return extractCode((node as { props?: { children?: React.ReactNode } }).props?.children);
+  if (node && typeof node === "object" && "props" in node) return extractCode((node as { props?: { children?: ReactNode } }).props?.children);
   return "";
 }
