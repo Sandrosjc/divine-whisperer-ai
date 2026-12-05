@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
-import { Bot, Code2, Copy, Globe, Mic, MicOff, Plus, Send, Terminal } from "lucide-react";
+import { Bot, Code2, Copy, ExternalLink, Globe, Mic, MicOff, Plus, Send, Terminal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,9 +37,30 @@ function ChucksDeveloperChat() {
   const [listening, setListening] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [searchEnabled, setSearchEnabled] = useState(true);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<Recognition | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("chq_dev_chat_history");
+      if (saved) {
+        const parsed = JSON.parse(saved) as Message[];
+        if (Array.isArray(parsed)) setMessages(parsed.filter((item) => item && typeof item.id === "string" && (item.role === "user" || item.role === "assistant") && typeof item.content === "string"));
+      }
+    } catch {
+      toast.error("Não foi possível recuperar o histórico salvo do Chucks.");
+    } finally {
+      setHistoryLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!historyLoaded) return;
+    try { localStorage.setItem("chq_dev_chat_history", JSON.stringify(messages)); }
+    catch { toast.error("Não foi possível salvar o histórico local desta conversa."); }
+  }, [messages, historyLoaded]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -127,8 +148,10 @@ function ChucksDeveloperChat() {
 
   function clearConversation() {
     if (busy) return;
+    if (!window.confirm("Limpar toda a conversa salva do Chucks e começar um raciocínio novo?")) return;
     setMessages([]);
     setInput("");
+    try { localStorage.removeItem("chq_dev_chat_history"); } catch { /* armazenamento pode estar indisponível */ }
     toast.success("Conversa limpa.");
     inputRef.current?.focus();
   }
@@ -144,6 +167,9 @@ function ChucksDeveloperChat() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+        <Button asChild type="button" variant="outline" size="sm" className="border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"><a href="https://github.com/Sandrosjc/divine-whisperer-ai" target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> GitHub</a></Button>
+        <Button asChild type="button" variant="outline" size="sm" className="border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"><a href="https://dashboard.render.com/" target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> Render</a></Button>
+        <Button asChild type="button" variant="outline" size="sm" className="border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"><a href="https://vercel.com/dashboard" target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> Vercel</a></Button>
         <Button type="button" variant="outline" size="sm" aria-pressed={searchEnabled} onClick={() => setSearchEnabled((value) => !value)} className={searchEnabled ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20" : "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"}>
           <Globe className="mr-2 h-4 w-4" /> Pesquisa Online &amp; Dados Públicos ({searchEnabled ? "Ativa" : "Desativada"})
         </Button>
@@ -160,6 +186,12 @@ function ChucksDeveloperChat() {
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-400/10 text-emerald-300"><Terminal size={28} /></div>
               <h2 className="text-xl font-semibold">Ambiente de engenharia Chequetto Dev</h2>
               <p className="mt-2 text-sm leading-6 text-slate-400">Descreva um bug, cole um trecho de código ou peça uma análise de arquitetura. Este chat usa uma instrução técnica dedicada e não consome a cota diária do chat público.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2">{[
+                "Auditar segurança de rotas",
+                "Gerar SQL de migration",
+                "Analisar erro de deploy",
+                "Otimizar performance React",
+              ].map((shortcut) => <Button key={shortcut} type="button" variant="outline" size="sm" onClick={() => { setInput(shortcut); inputRef.current?.focus(); }} className="border-emerald-500/30 bg-emerald-500/5 text-emerald-200 hover:bg-emerald-500/15">⚡ {shortcut}</Button>)}</div>
             </div>
           )}
           {messages.map((message) => (
@@ -187,6 +219,12 @@ function ChucksDeveloperChat() {
       </main>
 
       <form onSubmit={(event) => { event.preventDefault(); void sendMessage(); }} className="border-t border-slate-800 bg-slate-900 p-3 sm:p-4">
+        <div className="mx-auto mb-3 flex max-w-4xl flex-wrap gap-2">{[
+          "Auditar segurança de rotas",
+          "Gerar SQL de migration",
+          "Analisar erro de deploy",
+          "Otimizar performance React",
+        ].map((shortcut) => <Button key={shortcut} type="button" variant="outline" size="sm" onClick={() => { setInput(shortcut); inputRef.current?.focus(); }} className="border-slate-700 bg-slate-800 text-xs text-slate-200 hover:border-emerald-500/50 hover:bg-slate-700">⚡ {shortcut}</Button>)}</div>
         <div className="mx-auto flex max-w-4xl items-end gap-2">
           <Button type="button" variant="outline" size="icon" aria-label={listening ? "Parar microfone" : "Falar por voz"} onClick={toggleMicrophone} className="h-11 w-11 shrink-0 border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700">
             {listening ? <MicOff size={18} className="text-red-400" /> : <Mic size={18} />}
