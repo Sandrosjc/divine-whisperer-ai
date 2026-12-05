@@ -1248,3 +1248,60 @@ Não inventar nem presumir preços, datas, horários, vagas, local exato de enco
 - Migração dedicada: supabase/migrations/20261205120000_admin_visits_realtime.sql. Ela cria/garante a tabela e índices de visitas, habilita RLS e configura a RPC com limite de 40 registros por visitante/dia.
 - Escopo: somente coleta/consulta de visitas e atualização da seção administrativa. Nenhuma alteração em Asaas, pagamentos, checkout, assinaturas, webhooks, cotas, chat, logotipo, estilos ou paleta.
 - Validação pendente: executar a migração no projeto Supabase e confirmar build, deploy e gravação real em produção.
+
+
+## 2026-12-05 — Permissões GitHub previstas para o chat de programação da administração
+
+Sandro informou que criou no GitHub um Personal Access Token chamado **`chequetto`**, configurado para **todos os repositórios** e sem data de expiração. O token concede 39 permissões, conforme a configuração apresentada:
+
+| Permissão | Nível |
+|---|---|
+| Actions | Read-only |
+| Variables | Read-only |
+| Administration | Read-only |
+| Agent secrets | Read-only |
+| Agent tasks | Read-only |
+| Agent variables | Read-only |
+| Artifact metadata | Read-only |
+| Attestations | Read-only |
+| Code quality | Read-only |
+| Codespaces | Read-only |
+| Codespaces lifecycle admin | Read-only |
+| Codespaces metadata | Read-only |
+| Codespaces secrets | Read and write |
+| Contents | Read-only |
+| Dependabot secrets | Read-only |
+| Deployments | Read-only |
+| Discussions | Read-only |
+| Environments | Read-only |
+| GitHub App installation repository access | Read and write |
+| Issues | Read-only |
+| License compliance alerts | Read-only |
+| Merge queues | Read-only |
+| Metadata | Read-only |
+| Pages | Read-only |
+| Pull requests | Read-only |
+| Secret scanning alert dismissal requests | Read-only |
+| Repository security advisories | Read-only |
+| Repository creation | Read and write |
+| Custom properties | Read-only |
+| Webhooks | Read-only |
+| Repository license policy | Read-only |
+| Secret scanning alerts | Read-only |
+| Secret scanning push protection bypass requests | Read-only |
+| Secrets | Read-only |
+| Code scanning alerts | Read-only |
+| Commit statuses | Read-only |
+| Dependabot alerts | Read-only |
+| Workflows | Read and write |
+| Copilot agent settings | Read-only |
+
+### Regras de uso e segurança
+
+1. Esta lista registra as permissões configuradas no GitHub; **não comprova, por si só, que o chat de programação da administração já esteja conectado ou autenticado com esse token**. A conexão e os testes de leitura/escrita precisam ser confirmados separadamente.
+2. O token é uma credencial secreta. **Nunca colar seu valor no README, no código-fonte, em commits, no navegador, em logs ou em mensagens.** Guardá-lo somente em um cofre de segredos ou variável de ambiente segura do serviço autorizado.
+3. Como o token foi configurado para todos os repositórios e sem expiração, revisar periodicamente se esse escopo amplo continua necessário. Preferir acesso apenas ao repositório Chequetto e o menor conjunto de permissões que permita a tarefa.
+4. As permissões de escrita declaradas são específicas: Codespaces secrets, GitHub App installation repository access, criação de repositórios e Workflows. As demais permissões listadas são somente leitura. Não presumir permissão de escrita em Contents/código ou administração geral.
+5. Antes de qualquer operação de escrita, o chat deve mostrar o escopo da mudança, preservar alterações existentes, solicitar aprovação quando aplicável e verificar o resultado no GitHub. Nunca alterar segredos ou configurações críticas sem autorização explícita.
+6. Se o token for exposto, suspeito ou não for mais necessário, revogá-lo no GitHub e criar uma credencial substituta com escopo mínimo.
+7. **Estado:** permissões registradas conforme informação fornecida por Sandro em 05/12/2026. Conexão efetiva do chat administrativo, identidade usada na autenticação e testes de cada operação: pendentes de confirmação.
