@@ -1,11 +1,11 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
-import { LayoutDashboard, ChartNoAxesCombined, Globe2, Users, Handshake, Wallet, CreditCard, FileText, ShieldCheck, Settings, LogOut, Menu, X, MessageSquare } from "lucide-react";
+import { LayoutDashboard, ChartNoAxesCombined, Globe2, Users, Handshake, Wallet, CreditCard, FileText, ShieldCheck, Settings, LogOut, Menu, X, Code2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({ head:()=>({meta:[{title:"Administração | Chequetto"},{name:"robots",content:"noindex,nofollow"}]}), component:AdminLayout });
 const links = [
-  ["/admin","Visão geral",LayoutDashboard],["/chat","Voltar ao chat",MessageSquare],
+  ["/admin","Visão geral",LayoutDashboard],["/admin/dev","Chucks Chat Programador",Code2],
   ["/admin/visits","Visitas e tráfego",ChartNoAxesCombined],["/admin/geography","Países e dispositivos",Globe2],
   ["/admin/customers","Clientes",Users],["/admin/affiliates","Afiliados",Handshake],
   ["/admin/commissions","Comissões",Wallet],["/admin/subscriptions","Assinaturas",CreditCard],
