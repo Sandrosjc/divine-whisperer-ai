@@ -35,7 +35,8 @@ function ChucksDeveloperChat() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
-  const [copied, setCopied] = useState<string | null>(null);\n  const [searchEnabled, setSearchEnabled] = useState(true);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [searchEnabled, setSearchEnabled] = useState(true);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<Recognition | null>(null);
@@ -65,7 +66,13 @@ function ChucksDeveloperChat() {
         const payload = await response.json().catch(() => ({})) as { error?: string };
         throw new Error(payload.error || "Falha ao conversar com o Chucks Chat.");
       }
-      const rawSources = response.headers.get("X-Chucks-Research-Sources");\n      let researchSources: ResearchSource[] = [];\n      if (rawSources) {\n        try { researchSources = JSON.parse(decodeURIComponent(rawSources)) as ResearchSource[]; } catch { researchSources = []; }\n      }\n      setMessages((current) => current.map((message) => message.id === assistantId ? { ...message, sources: researchSources } : message));\n      const reader = response.body.getReader();
+      const rawSources = response.headers.get("X-Chucks-Research-Sources");
+      let researchSources: ResearchSource[] = [];
+      if (rawSources) {
+        try { researchSources = JSON.parse(decodeURIComponent(rawSources)) as ResearchSource[]; } catch { researchSources = []; }
+      }
+      setMessages((current) => current.map((message) => message.id === assistantId ? { ...message, sources: researchSources } : message));
+      const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let answer = "";
       while (true) {
@@ -136,9 +143,14 @@ function ChucksDeveloperChat() {
             <p className="mt-1 flex items-center gap-2 text-xs text-emerald-300"><span className="h-2 w-2 rounded-full bg-emerald-400" />Cota Ilimitada · Engenheiro Sandro</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">\n        <Button type="button" variant="outline" size="sm" aria-pressed={searchEnabled} onClick={() => setSearchEnabled((value) => !value)} className={searchEnabled ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20" : "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"}>\n          <Globe className="mr-2 h-4 w-4" /> Pesquisa Online &amp; Dados Públicos ({searchEnabled ? "Ativa" : "Desativada"})\n        </Button>\n        <Button type="button" variant="outline" size="sm" onClick={clearConversation} disabled={busy} className="border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700">
+        <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" size="sm" aria-pressed={searchEnabled} onClick={() => setSearchEnabled((value) => !value)} className={searchEnabled ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20" : "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"}>
+          <Globe className="mr-2 h-4 w-4" /> Pesquisa Online &amp; Dados Públicos ({searchEnabled ? "Ativa" : "Desativada"})
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={clearConversation} disabled={busy} className="border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700">
           <Plus className="mr-2 h-4 w-4" /> Limpar conversa
         </Button>
+        </div>
       </header>
 
       <main className="flex-1 overflow-y-auto px-3 py-5 sm:px-6">
@@ -161,6 +173,12 @@ function ChucksDeveloperChat() {
                     }}>{message.content}</ReactMarkdown>
                   </div>
                 ) : <span className="animate-pulse text-slate-500">Analisando e preparando a resposta…</span>}
+                {message.role === "assistant" && !!message.sources?.length && (
+                  <details className="mt-3 rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs">
+                    <summary className="cursor-pointer text-emerald-300">🌐 Fontes consultadas ({message.sources.length})</summary>
+                    <ul className="mt-2 space-y-2">{message.sources.map((source, index) => <li key={source.url + index}><a href={source.url} target="_blank" rel="noreferrer" className="font-medium text-sky-300 underline underline-offset-2">{source.title}</a><p className="mt-1 text-slate-400">{source.snippet}</p></li>)}</ul>
+                  </details>
+                )}
               </div>
             </div>
           ))}
@@ -182,7 +200,18 @@ function ChucksDeveloperChat() {
   );
 }
 
-function extractLanguage(node: ReactNode): string {\n  if (Array.isArray(node)) return node.map(extractLanguage).find(Boolean) ?? "Código";\n  if (node && typeof node === "object" && "props" in node) {\n    const props = (node as { props?: { className?: string; children?: ReactNode } }).props;\n    const match = props?.className?.match(/language-([\\w+-]+)/);\n    if (match?.[1]) return match[1].toUpperCase();\n    return extractLanguage(props?.children);\n  }\n  return "Código";\n}\n\nfunction extractCode(node: ReactNode): string {
+function extractLanguage(node: ReactNode): string {
+  if (Array.isArray(node)) return node.map(extractLanguage).find(Boolean) ?? "Código";
+  if (node && typeof node === "object" && "props" in node) {
+    const props = (node as { props?: { className?: string; children?: ReactNode } }).props;
+    const match = props?.className?.match(/language-([\w+-]+)/);
+    if (match?.[1]) return match[1].toUpperCase();
+    return extractLanguage(props?.children);
+  }
+  return "Código";
+}
+
+function extractCode(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
   if (Array.isArray(node)) return node.map(extractCode).join("");
   if (node && typeof node === "object" && "props" in node) return extractCode((node as { props?: { children?: ReactNode } }).props?.children);
