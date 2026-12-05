@@ -48,7 +48,7 @@ function clientKey(request: Request): string {
 export const Route = createFileRoute("/api/admin/session")({
   server: {
     handlers: {
-      GET: async ({ request }) => isValidAdminSession(request)
+      GET: async ({ request }) => (await isValidAdminSession(request))
         ? json(200, { authenticated: true })
         : json(401, { authenticated: false }),
       POST: async ({ request }) => {
