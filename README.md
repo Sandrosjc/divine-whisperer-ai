@@ -1239,3 +1239,12 @@ Não inventar nem presumir preços, datas, horários, vagas, local exato de enco
 - [x] A administração não apresenta falha de consulta como zero: informa quando os dados de visitas estão indisponíveis.
 - **Escopo autorizado:** somente coleta e exibição de visitas na administração. Nenhum outro fluxo, plano, pagamento, cadastro, chat, cota, Adsterra ou identidade visual foi alterado.
 - **Validação:** código preparado na branch `fix/admin-visit-tracking`; build e deploy ainda pendentes.
+
+
+## 2026-12-05 — Atualização automática do painel de visitas
+
+- O painel administrativo atualiza os dados automaticamente a cada 5 segundos (refetchInterval: 5000) e consulta sem tempo de cache (staleTime: 0).
+- A coleta continua usando POST /api/public/visits e a RPC track_visit; o banco mantém leitura restrita ao servidor administrativo e não expõe os registros anonimamente.
+- Migração dedicada: supabase/migrations/20261205120000_admin_visits_realtime.sql. Ela cria/garante a tabela e índices de visitas, habilita RLS e configura a RPC com limite de 40 registros por visitante/dia.
+- Escopo: somente coleta/consulta de visitas e atualização da seção administrativa. Nenhuma alteração em Asaas, pagamentos, checkout, assinaturas, webhooks, cotas, chat, logotipo, estilos ou paleta.
+- Validação pendente: executar a migração no projeto Supabase e confirmar build, deploy e gravação real em produção.

@@ -8,7 +8,7 @@ const date = (value?: string | null) => value ? new Date(value).toLocaleString("
 
 export function AdminSection({ section }: { section: SectionKey }) {
   const load = useServerFn(getAdminDashboardData);
-  const query = useQuery({ queryKey: ["chequetto-admin-dashboard"], queryFn: () => load(), staleTime: 30_000 });
+  const query = useQuery({ queryKey: ["chequetto-admin-dashboard"], queryFn: () => load(), refetchInterval: 5_000, staleTime: 0 });
   if (query.isLoading) return <div className="rounded-xl border bg-card p-8 text-sm text-muted-foreground">Carregando dados protegidos…</div>;
   if (query.isError || !query.data) return <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-6 text-sm">Não foi possível carregar os dados administrativos. Confirme seu acesso de administrador.</div>;
   const d = query.data;
