@@ -1382,3 +1382,15 @@ A lista exata depende do tipo de token (fine-grained PAT, classic PAT ou GitHub 
 - [ ] Fazer revisão de segurança antes de liberar qualquer ação de produção.
 
 **Estado em 05/12/2026:** visão e regras de autonomia documentadas. Não significa que o chat administrativo já tenha essas funções implementadas. O PAT descrito acima ainda precisa de permissão de escrita em Contents e Pull requests, ou de uma integração GitHub App equivalente. A conexão real, os testes e a integração com Render/Supabase permanecem pendentes até comprovação.
+
+
+
+## 2026-12-05 — Implementação Cloudflare R2 (branch de trabalho)
+
+- Criada a branch isolada `feature/cloudflare-r2`; a branch principal não foi alterada.
+- Implementação em andamento: cliente S3 compatível com Cloudflare R2, upload, URL pré-assinada, exclusão e verificação de acesso ao bucket.
+- Health check passa a informar apenas o booleano `r2_configured`, sem expor valores de variáveis.
+- Rota administrativa `/api/admin/r2` protegida por `isValidAdminSession`: GET informa configuração/acesso ao bucket; POST gera URL de upload pré-assinada com validação básica de entrada.
+- Variáveis necessárias no ambiente do servidor: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` e `R2_PUBLIC_URL`. Não inserir valores no Git ou neste documento.
+- Escopo preservado: nenhuma rota pública de produto, cobrança, Asaas, webhook, assinatura, identidade visual ou modo escuro foi alterada.
+- **Validação pendente:** instalar dependências no ambiente, executar build/testes, revisar diff e abrir PR. A implementação ainda não está publicada na branch principal nem implantada em produção.

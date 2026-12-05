@@ -29,6 +29,7 @@ export const Route = createFileRoute("/api/public/health")({
             service_role: Boolean(env["SUPABASE_SERVICE_ROLE_KEY"]),
           },
           firecrawl: Boolean(env["FIRECRAWL_API_KEY"]),
+          r2_configured: Boolean(env["R2_ACCOUNT_ID"] && env["R2_ACCESS_KEY_ID"] && env["R2_SECRET_ACCESS_KEY"] && env["R2_BUCKET"] && env["R2_PUBLIC_URL"]),
           dica: providers.some((p) => p.keys > 0)
             ? providers.some((p) => p.ultimo_erro)
               ? "Chaves encontradas, mas algum provedor está dando erro. Abra /api/public/health?testar=1 para ver o motivo."
