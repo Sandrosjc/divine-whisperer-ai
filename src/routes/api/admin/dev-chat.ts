@@ -80,7 +80,7 @@ export const Route = createFileRoute("/api/admin/dev-chat")({
           const answer = await ai.streamAnswer(engine, ENGINEER_SYSTEM_PROMPT, messages, async () => {});
           const headers = new Headers(answer.headers);
           headers.set("Cache-Control", "no-store");
-          headers.set("X-Chucks-Research-Sources", encodeURIComponent(JSON.stringify(research.sources)));
+          headers.set("X-Chucks-Research-Sources", encodeURIComponent(JSON.stringify(research.sources.map((source) => ({ ...source, snippet: source.snippet.slice(0, 420) })))));
           headers.set("X-Chucks-Research-Status", input.searchEnabled ? "enabled" : "disabled");
           return new Response(answer.body, { status: answer.status, headers });
         } catch (error) {
