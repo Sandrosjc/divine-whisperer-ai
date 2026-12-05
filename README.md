@@ -1382,3 +1382,11 @@ A lista exata depende do tipo de token (fine-grained PAT, classic PAT ou GitHub 
 - [ ] Fazer revisão de segurança antes de liberar qualquer ação de produção.
 
 **Estado em 05/12/2026:** visão e regras de autonomia documentadas. Não significa que o chat administrativo já tenha essas funções implementadas. O PAT descrito acima ainda precisa de permissão de escrita em Contents e Pull requests, ou de uma integração GitHub App equivalente. A conexão real, os testes e a integração com Render/Supabase permanecem pendentes até comprovação.
+
+## Governança Suprema de Código e Automação — Regra Sandro
+
+- **TRAVA DE AUTORIZAÇÃO OBRIGATÓRIA:** nenhuma alteração, linha de código, commit ou deploy pode ser executado sem a frase explícita **"Eu, Sandro, autorizo"** acompanhada do código exato **`CHQ-SANDRO-ENGENHEIRO-2026`**. Se o comando não contiver ambos exatamente, a IA deve recusar a execução imediatamente.
+- **ESTRUTURAÇÃO PRÉVIA:** todo novo projeto ou funcionalidade deve começar por um README com checklist completo de etapas (`[ ] Pendente` / `[x] Concluído`), previamente desenhado e alinhado.
+- **REGRA DE UMA ETAPA POR VEZ:** agir estritamente em uma etapa por vez. É proibido tentar executar duas etapas no mesmo ciclo.
+- **VALIDAÇÃO HUMANA OBRIGATÓRIA:** ao terminar uma etapa, atualizar o checklist, limitar alterações aos arquivos daquela etapa, registrar o commit/alteração e parar. Instruir Sandro a testar na prática (telas, rotas e funcionamento). Só avançar após Sandro confirmar que testou e está funcionando.
+- **AUTOAUDITORIA:** antes de entregar, verificar erros, arquivos fora do escopo, regressões e impacto sobre regras essenciais.
