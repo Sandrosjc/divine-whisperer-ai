@@ -17,6 +17,7 @@ type BlogCopy = {
   journalLabel: string;
   illustration: string;
   platformLine: string;
+  aiPath: string;
 };
 
 const BLOG: Record<EditionId, BlogCopy> = {
@@ -32,7 +33,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Para estudantes e profissionais, a mesma lógica funciona: usar a IA para organizar um plano de estudo, explicar um conceito de outra maneira, revisar um texto ou explorar alternativas. O aprendizado continua dependendo de participação, questionamento e verificação das fontes.",
       "A transformação digital não precisa começar com um projeto caro. Pode começar com uma tarefa pequena, um objetivo claro e uma revisão honesta dos resultados. Conheça o Chequetto AI para explorar possibilidades de apoio em escrita, planejamento e organização; integrações específicas dependem de avaliação técnica."
     ],
-    cta: "Conheça o Chequetto AI", slogan: "A melhor IA do mundo",
+    cta: "Conheça o Chequetto AI", slogan: "A melhor IA do mundo", aiPath: "/pt",
     blogLabel: "Blog", journalLabel: "Jornal Chequetto", illustration: "Ilustração editorial original da edição brasileira", platformLine: "Conheça a plataforma em"
   },
   us: {
@@ -47,7 +48,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "The same approach helps learners and independent professionals. AI can offer another explanation, help outline a project, or provide feedback on a draft, but it should not replace source checking, independent thinking, or professional judgment.",
       "A useful digital change can begin with one modest task and a clear success measure. Explore Chequetto AI for support with writing, planning, and organization. Custom integrations require a separate technical assessment."
     ],
-    cta: "Explore Chequetto AI", slogan: "The world's best AI",
+    cta: "Explore Chequetto AI", slogan: "The world's best AI", aiPath: "/en",
     blogLabel: "Blog", journalLabel: "Chequetto News", illustration: "Original editorial illustration for the United States edition", platformLine: "Explore the platform at"
   },
   es: {
@@ -62,7 +63,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "En el aprendizaje y el trabajo profesional, la IA puede ayudar a estructurar ideas, explicar un concepto o revisar un borrador. No sustituye la consulta de fuentes, el criterio propio ni la responsabilidad de quien firma un trabajo.",
       "La innovación puede empezar con una tarea pequeña, un objetivo medible y una evaluación sincera. Conoce Chequetto AI para explorar apoyo en escritura, planificación y organización; las integraciones a medida requieren un análisis técnico."
     ],
-    cta: "Conoce Chequetto AI", slogan: "La mejor IA del mundo",
+    cta: "Conoce Chequetto AI", slogan: "La mejor IA del mundo", aiPath: "/es",
     blogLabel: "Blog", journalLabel: "Noticias Chequetto", illustration: "Ilustración editorial original de la edición española", platformLine: "Explora la plataforma en"
   },
   fr: {
@@ -77,7 +78,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Pour apprendre ou préparer un projet professionnel, l'IA peut proposer une explication différente, organiser un plan ou relire un brouillon. Elle ne remplace ni la vérification des sources, ni l'esprit critique, ni la responsabilité humaine.",
       "Une démarche numérique utile peut commencer par une seule tâche et un objectif mesurable. Découvrez Chequetto AI pour explorer des aides à la rédaction, à la planification et à l'organisation. Les intégrations spécifiques nécessitent une étude technique."
     ],
-    cta: "Découvrir Chequetto AI", slogan: "La meilleure IA au monde",
+    cta: "Découvrir Chequetto AI", slogan: "La meilleure IA au monde", aiPath: "/fr",
     blogLabel: "Blog", journalLabel: "Journal Chequetto", illustration: "Illustration éditoriale originale de l'édition française", platformLine: "Découvrez la plateforme sur"
   },
   de: {
@@ -92,7 +93,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Auch in Ausbildung und Weiterbildung kann KI Erklärungen variieren, Lernpläne strukturieren oder Textentwürfe kommentieren. Sie ersetzt weder Quellenprüfung noch Fachwissen oder eigenständiges Denken.",
       "Eine verantwortungsvolle Digitalisierung kann mit einer einzigen Aufgabe beginnen. Entdecken Sie Chequetto AI für Unterstützung bei Texten, Planung und Organisation. Individuelle Schnittstellen setzen eine technische Prüfung voraus."
     ],
-    cta: "Chequetto AI kennenlernen", slogan: "Die beste KI der Welt",
+    cta: "Chequetto AI kennenlernen", slogan: "Die beste KI der Welt", aiPath: "/de",
     blogLabel: "Blog", journalLabel: "Chequetto Nachrichten", illustration: "Originale redaktionelle Illustration der deutschen Ausgabe", platformLine: "Entdecken Sie die Plattform unter"
   },
   it: {
@@ -107,7 +108,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Nello studio e nel lavoro professionale, l'IA può aiutare a organizzare un progetto, spiegare un argomento o rivedere una bozza. Non sostituisce la verifica delle fonti, l'esperienza e il giudizio umano.",
       "L'innovazione può cominciare da una sola attività e da un obiettivo misurabile. Scopri Chequetto AI per esplorare strumenti di supporto alla scrittura, alla pianificazione e all'organizzazione. Le integrazioni personalizzate richiedono una valutazione tecnica."
     ],
-    cta: "Scopri Chequetto AI", slogan: "La migliore IA del mondo",
+    cta: "Scopri Chequetto AI", slogan: "La migliore IA del mondo", aiPath: "/it",
     blogLabel: "Blog", journalLabel: "Notizie Chequetto", illustration: "Illustrazione editoriale originale dell'edizione italiana", platformLine: "Esplora la piattaforma su"
   }
 };
@@ -163,8 +164,8 @@ function ChequettoCallout({ copy }: { copy: BlogCopy }) {
   return <aside className="mt-9 rounded-2xl border border-gold/40 bg-card p-5 sm:p-7">
     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Chequetto AI</p>
     <h2 className="mt-2 text-xl font-semibold">{copy.cta}</h2>
-    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. {copy.platformLine} <a className="font-semibold text-gold underline underline-offset-4" href="https://www.chequetto.online/">chequetto.online</a>. Recursos específicos e integrações dependem da disponibilidade e de avaliação técnica.</p>
-    <a href="https://www.chequetto.online/" className="mt-4 inline-flex rounded-full bg-gold px-5 py-3 text-sm font-bold text-background transition hover:opacity-90">{copy.cta}</a>
+    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. {copy.platformLine} Chequetto AI {copy.country}.</p>
+    <a href={copy.aiPath} className="mt-4 inline-flex rounded-full bg-gold px-5 py-3 text-sm font-bold text-background transition hover:opacity-90">{copy.cta}</a>
   </aside>;
 }
 
