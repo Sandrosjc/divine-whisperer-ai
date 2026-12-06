@@ -1651,3 +1651,16 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Jornal e Blog obedecem ao mesmo horário e às mesmas regras, em todos os idiomas disponíveis.
 - Se a busca das 00:00 falhar, preservar a última edição válida, registrar a falha e tentar novamente sem publicar conteúdo vazio ou inventado.
 - O horário é uma regra editorial aprovada; o agendamento técnico ainda precisa ser implementado e validado. Não declarar a virada automática ativa antes de comprovar o scheduler e a publicação real.
+
+
+### Regra prioritária de abertura diária da conversa — esclarecimento aprovado em 06/12/2026
+
+**Esta regra substitui qualquer formulação anterior da pergunta diária.**
+
+- Considerar o dia pelo calendário e fuso **America/Sao_Paulo (horário de Brasília)**. A virada acontece exatamente às **00:00:00**.
+- Na primeira interação de Sandro com o assistente em cada novo dia, a primeira mensagem do assistente deve ser exatamente: **“Sandro, a prioridade agora é notícias e blog.”**
+- Fazer essa pergunta apenas uma vez por dia. Nas interações seguintes do mesmo dia, não repetir.
+- A prioridade anunciada abrange atualizar e conferir o **Jornal Chequetto e o Blog Chequetto**, aplicando todas as regras editoriais, multilíngues, de URLs permanentes, notícias urgentes e SEO já aprovadas neste README.
+- Não iniciar contato, enviar mensagem ou notificação por conta própria. A pergunta é feita quando Sandro iniciar a conversa naquele dia.
+- À meia-noite começa um novo ciclo diário; a primeira interação de Sandro após essa virada recebe novamente a pergunta exata acima.
+- Esta é uma regra de comportamento do assistente documentada no README. A execução automática depende da disponibilidade de contexto entre conversas; não afirmar que existe um agendador ou notificação ativa.
