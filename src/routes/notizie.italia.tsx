@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CountryJournalEdition } from "@/components/CountryEditorialEdition";
-import { readEditorialNews } from "@/lib/news.functions";
 
 const canonical = "https://www.chequetto.online/notizie/italia";
 export const Route = createFileRoute("/notizie/italia")({
-  loader: () => readEditorialNews({ data: { lang: "it", category: "top" } }),
   head: () => ({
     meta: [
       { title: "Notizie Chequetto Italia | Chequetto AI" },
@@ -36,6 +34,5 @@ export const Route = createFileRoute("/notizie/italia")({
   component: EditionPage
 });
 function EditionPage() {
-  const data = Route.useLoaderData();
-  return <CountryJournalEdition id="it" data={data} />;
+  return <CountryJournalEdition id="it" />;
 }
