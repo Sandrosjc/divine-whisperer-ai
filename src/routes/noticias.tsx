@@ -60,8 +60,8 @@ function NewsStory({ item, lang, lead = false }: { item: EditorialItem; lang: Ne
       {item.publishedAt && <p className="mt-4 text-xs text-muted-foreground">{t.date}: <time dateTime={item.publishedAt}>{new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(item.publishedAt))} UTC</time></p>}
     </div>
     <div className={lead ? "border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-8" : "mt-5 flex flex-1 flex-col border-t border-border pt-4"}>
-      <h3 className="text-base font-bold text-foreground">{t.analysis}</h3>
-      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6">{item.analysis.map((point, index) => <li key={index}>{point}</li>)}</ul>
+      {item.editorial && <><h3 className="text-base font-bold text-foreground">{t.analysis}</h3>
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6">{item.analysis.map((point, index) => <li key={index}>{point}</li>)}</ul></>}
       <p className="mt-5 break-words text-sm leading-6 text-muted-foreground">{t.credit} <a href={item.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-foreground underline underline-offset-4">{item.source}<ArrowUpRight className="ml-1 inline" size={13} /></a>.</p>
       <Button asChild variant="outline" className="mt-5 h-auto min-h-11 w-full whitespace-normal text-left"><Link to="/" search={{ news_topic: topic, news_lang: lang }}>{t.debate}</Link></Button>
     </div>
