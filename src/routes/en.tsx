@@ -41,7 +41,7 @@ export const Route = createFileRoute("/en")({
         inLanguage: "en-US",
         availableLanguage: ["en-US"],
         audience: { "@type": "Audience", geographicArea: { "@type": "Country", name: "United States" } },
-        keywords: "AI assistant USA, artificial intelligence, online AI assistant, productivity AI, Chequetto AI, United States",
+        keywords: "#ChequettoAI, #USAI, #ArtificialIntelligence, #USA",
         url: canonical,
         publisher: { "@type": "Organization", name: "Chequetto AI", url: "https://www.chequetto.online/" }
       })
