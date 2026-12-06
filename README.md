@@ -1798,3 +1798,25 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 **Critério de aceite:** em cada ciclo diário, comprovar seis edições nacionais distintas — EUA, Brasil, Espanha, França, Alemanha e Itália — com matérias pesquisadas e redigidas no idioma local, imagens específicas e chamadas para o Chequetto AI. O seletor existente apenas alterna entre essas edições; ele não representa traduções de uma única edição.
 
 **Estado de implementação em 06/12/2026:** requisito editorial registrado; a implementação completa das seis edições independentes e a automação diária ainda precisam ser desenvolvidas e verificadas. Não marcar como concluídas por causa apenas do registro desta regra.
+
+
+### Regra obrigatória — URL permanente e arquivo eterno de cada publicação em cada idioma (06/12/2026)
+
+**Decisão aprovada por Sandro Chequetto:** todo conteúdo publicado no Jornal ou no Blog, em qualquer um dos seis idiomas, deve receber seu próprio link permanente, exclusivo e arquivado. O link deve continuar sendo o endereço oficial daquele conteúdo, para que possa ser salvo, compartilhado, encontrado pelo Google e consultado no futuro.
+
+1. **Um conteúdo, um endereço permanente:** cada notícia e cada artigo do Blog, em cada idioma em que for publicado, recebe uma URL própria e estável. As seis versões nacionais/linguísticas não devem depender de um único link genérico.
+2. **Nunca reutilizar URL:** uma URL já atribuída a uma publicação não pode ser reaproveitada para outro texto, outra notícia, outro idioma ou outra data.
+3. **Não apagar o histórico:** publicações antigas permanecem acessíveis no arquivo histórico, mesmo depois da chegada de novas edições diárias. Atualizar a capa ou a edição do dia não substitui nem apaga os links anteriores.
+4. **Slug descritivo e estável:** criar o endereço com estrutura organizada por canal, idioma/país, data e identificador editorial legível, evitando parâmetros temporários, sessões, tokens ou links que expirem.
+5. **Canonical e idioma corretos:** cada página deve apontar para seu próprio canonical. hreflang deve relacionar somente versões correspondentes que realmente existam e estejam publicadas; não criar links falsos ou apontar todos os idiomas para a mesma página.
+6. **Arquivo navegável:** manter páginas de arquivo por dia, mês, ano, país/idioma e categoria, com links para cada publicação original. O arquivo deve continuar acessível e não pode ser substituído pela edição atual.
+7. **Sitemap persistente:** incluir as URLs permanentes no sitemap apropriado, atualizá-lo após cada publicação e manter os sitemaps por idioma/canal quando necessário. Remover uma URL do sitemap não autoriza apagar a página ou quebrar o endereço.
+8. **Links internos e compartilhamento:** páginas de arquivo, matérias relacionadas e chamadas editoriais devem apontar para a URL permanente exata. Os links compartilhados em redes sociais, mensagens e outros sites devem continuar levando à mesma publicação.
+9. **Correções sem perder o endereço:** corrigir erros factuais ou editoriais na própria página, preservando a URL. Se uma mudança excepcional de endereço for inevitável, criar redirecionamento permanente 301 do endereço antigo para o novo e manter o registro do redirecionamento; nunca deixar um link antigo sem destino.
+10. **Validação antes de concluir:** testar cada URL publicada, confirmar resposta válida, conteúdo correto, idioma, canonical, metadados, imagem e inclusão no arquivo/sitemap. Não registrar link inventado ou ainda não publicado como permanente.
+11. **Aplicação igual ao Jornal e ao Blog:** a regra vale para todas as seis edições nacionais — Estados Unidos (inglês), Brasil (português), Espanha (espanhol), França (francês), Alemanha (alemão) e Itália (italiano) — e para qualquer outro idioma que venha a ser aprovado.
+12. **Compromisso de permanência:** manter os endereços e o arquivo enquanto o Chequetto controlar o domínio e a infraestrutura, com política de backup e preservação. “Permanente/eterno” significa que o sistema não expira, não troca nem elimina os links por rotina; não prometer disponibilidade absoluta caso o domínio, a hospedagem ou o serviço deixem de existir.
+
+**Critério de aceite:** cada publicação em cada idioma tem link próprio, estável e testado; o link continua funcionando depois da virada diária e da publicação de novas matérias; o conteúdo antigo permanece no arquivo e pode ser encontrado por navegação e sitemap.
+
+**Estado em 06/12/2026:** regra aprovada e documentada. A implementação de URLs permanentes, arquivo histórico completo, redirecionamentos, backups e sitemaps deve ser conferida no código e em produção antes de ser declarada concluída.
