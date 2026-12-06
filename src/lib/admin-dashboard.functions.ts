@@ -6,7 +6,7 @@ export const getAdminDashboardData = createServerFn({ method: "GET" })
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [visits, visitStats, profiles, orders, subscriptions, referrals] = await Promise.all([
-      supabaseAdmin.from("page_visits").select("id, visitor_hash, path, day, created_at").order("created_at", { ascending: false }).limit(5000),
+      supabaseAdmin.from("page_visits").select("id, visitor_hash, path, day, created_at").gte("created_at", "2026-12-06T03:00:00.000Z").order("created_at", { ascending: false }).limit(5000),
       supabaseAdmin.rpc("admin_page_visits_stats"),
       supabaseAdmin.from("profiles").select("id, email, full_name, plan, created_at").order("created_at", { ascending: false }).limit(2000),
       supabaseAdmin.from("billing_orders").select("id, user_id, plan, amount, status, created_at, paid_at, asaas_subscription_id").order("created_at", { ascending: false }).limit(2000),
@@ -18,7 +18,6 @@ export const getAdminDashboardData = createServerFn({ method: "GET" })
       visitStats: visitStats.error ? null : {
         total: Number(visitStats.data?.[0]?.total ?? 0),
         unique: Number(visitStats.data?.[0]?.unique_visitors ?? 0),
-        returning: Number(visitStats.data?.[0]?.returning_visitors ?? 0),
       },
       profiles: profiles.error ? [] : profiles.data ?? [],
       orders: orders.error ? [] : orders.data ?? [],

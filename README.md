@@ -1521,3 +1521,32 @@ Aplicação global em `CHEQUETTO_IDENTITY`, compartilhada pelo chat autenticado 
 
 A implementação está no branch de trabalho; não foi mesclada em `main` nem implantada em produção nesta etapa.
 
+
+
+## 2026-12-06 — Métricas de tráfego sem apagar histórico
+
+**Regra aprovada por Sandro:** a partir de 06/12/2026 às 00:00 no horário de Brasília (UTC-03:00), exibir somente duas métricas:
+
+- **Visitas totais:** cada carregamento registrado de uma página pública soma uma visita, inclusive quando o mesmo navegador retorna ou recarrega a página.
+- **Visitantes únicos:** cada identificador anônimo de navegador conta uma única vez no período, independentemente de quantas páginas visitar.
+- O cookie aleatório `chq_vid` permanece por até um ano; o banco guarda somente seu hash SHA-256. A métrica representa navegadores, não pessoas: outro navegador/aparelho ou a limpeza do cookie pode gerar outro visitante único.
+- Rotas administrativas e endpoints continuam fora da coleta. Não são gerados eventos artificiais de teste.
+
+**Preservação:** o histórico anterior permanece na tabela. A migração `20261206150000_reset_visits_and_returning_stats.sql` foi corrigida no repositório para não executar exclusão; a nova migração `20261206170000_real_pageview_metrics_from_20261206.sql` aplica o filtro temporal e remove o limite de 40 registros por navegador/dia, para que cada pageview válido seja contado.
+
+**Arquivos alterados nesta etapa:**
+- `src/lib/admin-dashboard.functions.ts`: filtra detalhes e métricas a partir de 06/12/2026 00:00 BRT.
+- `src/components/admin/AdminSection.tsx`: mostra visitas totais e visitantes únicos; remove a métrica de retorno e atualiza a explicação.
+- `supabase/migrations/20261206150000_reset_visits_and_returning_stats.sql`: passa a definir apenas as duas métricas, preservando os registros.
+- `supabase/migrations/20261206170000_real_pageview_metrics_from_20261206.sql`: rastreia cada pageview e define as métricas com data inicial.
+
+**Checklist desta etapa:**
+- [x] Conferir a coleta existente: somente páginas públicas são enviadas pelo navegador; `/admin*` e `/api/*` são excluídos.
+- [x] Preservar registros históricos, sem excluir ou truncar registros.
+- [x] Contar cada pageview válido e visitantes únicos por cookie anônimo.
+- [x] Exibir apenas visitas totais e visitantes únicos desde a data aprovada.
+- [ ] Aplicar as migrações no projeto Supabase correto.
+- [ ] Executar testes, TypeScript e build.
+- [ ] Conferir contagens reais no painel e confirmar deploy em produção.
+
+**Estado:** alterações de código e migrações preparadas no branch `main`; a migração ainda não foi executada no Supabase e o deploy não foi confirmado. Não declarar as métricas ativas em produção até concluir essas validações.
