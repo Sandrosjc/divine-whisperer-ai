@@ -161,7 +161,7 @@ function BlogPage() {
             </div>
           </section>
         </article>
-        <div className="mt-9 flex flex-wrap gap-3"><Link to="/faq" className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold transition hover:border-gold/50 hover:text-gold">FAQ / Dúvidas</Link></div>
+        <div className="mt-9 flex flex-wrap gap-3"><Link to="/faq" className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold transition hover:border-gold/50 hover:text-gold">FAQ / Dúvidas</Link><Link to="/noticias" search={{ lang: "pt" }} className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold transition hover:border-gold/50 hover:text-gold">Jornal Chequetto</Link></div>
         <p className="mt-12 text-center text-xs text-muted-foreground">Chequetto AI · Conhecimento que vira ação.</p>
       </div>
     </main>

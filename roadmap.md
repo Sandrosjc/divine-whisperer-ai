@@ -49,3 +49,8 @@
 **Preservação:** cérebro da IA, limites de teste e regras de login existentes permanecem intactos. Não liberar cobrança do Chequetto Dev antes da homologação Asaas e autorização de Sandro.
 
 Detalhamento oficial: consultar a seção “Diretriz oficial — Chequetto Dev (/dev e /programacao)” no README.md.
+
+## Jornal Chequetto — escopo autorizado 06/12/2026
+- [ ] Coleta segura, redação limitada e fallback honesto em seis idiomas.
+- [ ] Página editorial, API pública, links e prefill sem envio automático.
+- [ ] SEO, sitemap, testes e documentação com evidências.

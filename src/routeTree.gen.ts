@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminAccessRouteImport } from './routes/admin-access'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as NoticiasRouteImport } from './routes/noticias'
 import { Route as PlansRouteImport } from './routes/plans'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
@@ -22,6 +24,18 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedSanctumRouteImport } from './routes/_authenticated/sanctum'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAffiliatesRouteImport } from './routes/admin.affiliates'
+import { Route as AdminCommissionsRouteImport } from './routes/admin.commissions'
+import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
+import { Route as AdminDevRouteImport } from './routes/admin.dev'
+import { Route as AdminFinanceRouteImport } from './routes/admin.finance'
+import { Route as AdminGeographyRouteImport } from './routes/admin.geography'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminSecurityRouteImport } from './routes/admin.security'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
+import { Route as AdminVisitsRouteImport } from './routes/admin.visits'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTranscribeRouteImport } from './routes/api.transcribe'
 import { Route as PlanosCasaInteligenteRouteImport } from './routes/planos/casa-inteligente'
@@ -32,10 +46,14 @@ import { Route as PlanosFamiliaRouteImport } from './routes/planos/familia'
 import { Route as PlanosGratisRouteImport } from './routes/planos/gratis'
 import { Route as PlanosProfissoesRouteImport } from './routes/planos/profissoes'
 import { Route as PlanosSocialRouteImport } from './routes/planos/social'
+import { Route as ApiAdminDevChatRouteImport } from './routes/api/admin/dev-chat'
+import { Route as ApiAdminSessionRouteImport } from './routes/api/admin/session'
 import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing/checkout'
 import { Route as ApiPublicGuestChatRouteImport } from './routes/api/public/guest-chat'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as ApiPublicNewsRouteImport } from './routes/api/public/news'
 import { Route as ApiPublicVisitsRouteImport } from './routes/api/public/visits'
+import { Route as ApiPublicWeatherRouteImport } from './routes/api/public/weather'
 import { Route as ApiWebhooksAsaasRouteImport } from './routes/api/webhooks/asaas'
 
 const IndexRoute = IndexRouteImport.update({
@@ -45,6 +63,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminAccessRoute = AdminAccessRouteImport.update({
@@ -65,6 +88,11 @@ const BlogRoute = BlogRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NoticiasRoute = NoticiasRouteImport.update({
+  id: '/noticias',
+  path: '/noticias',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlansRoute = PlansRouteImport.update({
@@ -101,6 +129,66 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAffiliatesRoute = AdminAffiliatesRouteImport.update({
+  id: '/affiliates',
+  path: '/affiliates',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCommissionsRoute = AdminCommissionsRouteImport.update({
+  id: '/commissions',
+  path: '/commissions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCustomersRoute = AdminCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDevRoute = AdminDevRouteImport.update({
+  id: '/dev',
+  path: '/dev',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFinanceRoute = AdminFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGeographyRoute = AdminGeographyRouteImport.update({
+  id: '/geography',
+  path: '/geography',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSecurityRoute = AdminSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSubscriptionsRoute = AdminSubscriptionsRouteImport.update({
+  id: '/subscriptions',
+  path: '/subscriptions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVisitsRoute = AdminVisitsRouteImport.update({
+  id: '/visits',
+  path: '/visits',
+  getParentRoute: () => AdminRoute,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
@@ -152,6 +240,16 @@ const PlanosSocialRoute = PlanosSocialRouteImport.update({
   path: '/planos/social',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminDevChatRoute = ApiAdminDevChatRouteImport.update({
+  id: '/api/admin/dev-chat',
+  path: '/api/admin/dev-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminSessionRoute = ApiAdminSessionRouteImport.update({
+  id: '/api/admin/session',
+  path: '/api/admin/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
   id: '/api/billing/checkout',
   path: '/api/billing/checkout',
@@ -167,9 +265,19 @@ const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   path: '/api/public/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicNewsRoute = ApiPublicNewsRouteImport.update({
+  id: '/api/public/news',
+  path: '/api/public/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVisitsRoute = ApiPublicVisitsRouteImport.update({
   id: '/api/public/visits',
   path: '/api/public/visits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWeatherRoute = ApiPublicWeatherRouteImport.update({
+  id: '/api/public/weather',
+  path: '/api/public/weather',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiWebhooksAsaasRoute = ApiWebhooksAsaasRouteImport.update({
@@ -180,10 +288,12 @@ const ApiWebhooksAsaasRoute = ApiWebhooksAsaasRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/admin-access': typeof AdminAccessRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/faq': typeof FaqRoute
+  '/noticias': typeof NoticiasRoute
   '/plans': typeof PlansRoute
   '/reset-password': typeof ResetPasswordRoute
   '/chat': typeof AuthenticatedChatRoute
@@ -191,6 +301,17 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/admin/affiliates': typeof AdminAffiliatesRoute
+  '/admin/commissions': typeof AdminCommissionsRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/dev': typeof AdminDevRoute
+  '/admin/finance': typeof AdminFinanceRoute
+  '/admin/geography': typeof AdminGeographyRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/security': typeof AdminSecurityRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/subscriptions': typeof AdminSubscriptionsRoute
+  '/admin/visits': typeof AdminVisitsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/transcribe': typeof ApiTranscribeRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
@@ -201,10 +322,15 @@ export interface FileRoutesByFullPath {
   '/planos/gratis': typeof PlanosGratisRoute
   '/planos/profissoes': typeof PlanosProfissoesRoute
   '/planos/social': typeof PlanosSocialRoute
+  '/admin/': typeof AdminIndexRoute
+  '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
+  '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/visits': typeof ApiPublicVisitsRoute
+  '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
 }
 export interface FileRoutesByTo {
@@ -213,6 +339,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/faq': typeof FaqRoute
+  '/noticias': typeof NoticiasRoute
   '/plans': typeof PlansRoute
   '/reset-password': typeof ResetPasswordRoute
   '/chat': typeof AuthenticatedChatRoute
@@ -220,6 +347,17 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/admin/affiliates': typeof AdminAffiliatesRoute
+  '/admin/commissions': typeof AdminCommissionsRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/dev': typeof AdminDevRoute
+  '/admin/finance': typeof AdminFinanceRoute
+  '/admin/geography': typeof AdminGeographyRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/security': typeof AdminSecurityRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/subscriptions': typeof AdminSubscriptionsRoute
+  '/admin/visits': typeof AdminVisitsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/transcribe': typeof ApiTranscribeRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
@@ -230,20 +368,27 @@ export interface FileRoutesByTo {
   '/planos/gratis': typeof PlanosGratisRoute
   '/planos/profissoes': typeof PlanosProfissoesRoute
   '/planos/social': typeof PlanosSocialRoute
+  '/admin': typeof AdminIndexRoute
+  '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
+  '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/visits': typeof ApiPublicVisitsRoute
+  '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
   '/admin-access': typeof AdminAccessRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/faq': typeof FaqRoute
+  '/noticias': typeof NoticiasRoute
   '/plans': typeof PlansRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
@@ -251,6 +396,17 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/sanctum': typeof AuthenticatedSanctumRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/admin/affiliates': typeof AdminAffiliatesRoute
+  '/admin/commissions': typeof AdminCommissionsRoute
+  '/admin/customers': typeof AdminCustomersRoute
+  '/admin/dev': typeof AdminDevRoute
+  '/admin/finance': typeof AdminFinanceRoute
+  '/admin/geography': typeof AdminGeographyRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/security': typeof AdminSecurityRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/subscriptions': typeof AdminSubscriptionsRoute
+  '/admin/visits': typeof AdminVisitsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/transcribe': typeof ApiTranscribeRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
@@ -261,20 +417,27 @@ export interface FileRoutesById {
   '/planos/gratis': typeof PlanosGratisRoute
   '/planos/profissoes': typeof PlanosProfissoesRoute
   '/planos/social': typeof PlanosSocialRoute
+  '/admin/': typeof AdminIndexRoute
+  '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
+  '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/visits': typeof ApiPublicVisitsRoute
+  '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/admin-access'
     | '/auth'
     | '/blog'
     | '/faq'
+    | '/noticias'
     | '/plans'
     | '/reset-password'
     | '/chat'
@@ -282,6 +445,17 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/sanctum'
     | '/settings'
+    | '/admin/affiliates'
+    | '/admin/commissions'
+    | '/admin/customers'
+    | '/admin/dev'
+    | '/admin/finance'
+    | '/admin/geography'
+    | '/admin/reports'
+    | '/admin/security'
+    | '/admin/settings'
+    | '/admin/subscriptions'
+    | '/admin/visits'
     | '/api/chat'
     | '/api/transcribe'
     | '/planos/casa-inteligente'
@@ -292,10 +466,15 @@ export interface FileRouteTypes {
     | '/planos/gratis'
     | '/planos/profissoes'
     | '/planos/social'
+    | '/admin/'
+    | '/api/admin/dev-chat'
+    | '/api/admin/session'
     | '/api/billing/checkout'
     | '/api/public/guest-chat'
     | '/api/public/health'
+    | '/api/public/news'
     | '/api/public/visits'
+    | '/api/public/weather'
     | '/api/webhooks/asaas'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -304,6 +483,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/blog'
     | '/faq'
+    | '/noticias'
     | '/plans'
     | '/reset-password'
     | '/chat'
@@ -311,6 +491,17 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/sanctum'
     | '/settings'
+    | '/admin/affiliates'
+    | '/admin/commissions'
+    | '/admin/customers'
+    | '/admin/dev'
+    | '/admin/finance'
+    | '/admin/geography'
+    | '/admin/reports'
+    | '/admin/security'
+    | '/admin/settings'
+    | '/admin/subscriptions'
+    | '/admin/visits'
     | '/api/chat'
     | '/api/transcribe'
     | '/planos/casa-inteligente'
@@ -321,19 +512,26 @@ export interface FileRouteTypes {
     | '/planos/gratis'
     | '/planos/profissoes'
     | '/planos/social'
+    | '/admin'
+    | '/api/admin/dev-chat'
+    | '/api/admin/session'
     | '/api/billing/checkout'
     | '/api/public/guest-chat'
     | '/api/public/health'
+    | '/api/public/news'
     | '/api/public/visits'
+    | '/api/public/weather'
     | '/api/webhooks/asaas'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/admin'
     | '/admin-access'
     | '/auth'
     | '/blog'
     | '/faq'
+    | '/noticias'
     | '/plans'
     | '/reset-password'
     | '/_authenticated/chat'
@@ -341,6 +539,17 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/sanctum'
     | '/_authenticated/settings'
+    | '/admin/affiliates'
+    | '/admin/commissions'
+    | '/admin/customers'
+    | '/admin/dev'
+    | '/admin/finance'
+    | '/admin/geography'
+    | '/admin/reports'
+    | '/admin/security'
+    | '/admin/settings'
+    | '/admin/subscriptions'
+    | '/admin/visits'
     | '/api/chat'
     | '/api/transcribe'
     | '/planos/casa-inteligente'
@@ -351,20 +560,27 @@ export interface FileRouteTypes {
     | '/planos/gratis'
     | '/planos/profissoes'
     | '/planos/social'
+    | '/admin/'
+    | '/api/admin/dev-chat'
+    | '/api/admin/session'
     | '/api/billing/checkout'
     | '/api/public/guest-chat'
     | '/api/public/health'
+    | '/api/public/news'
     | '/api/public/visits'
+    | '/api/public/weather'
     | '/api/webhooks/asaas'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
   AdminAccessRoute: typeof AdminAccessRoute
   AuthRoute: typeof AuthRoute
   BlogRoute: typeof BlogRoute
   FaqRoute: typeof FaqRoute
+  NoticiasRoute: typeof NoticiasRoute
   PlansRoute: typeof PlansRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
@@ -377,10 +593,14 @@ export interface RootRouteChildren {
   PlanosGratisRoute: typeof PlanosGratisRoute
   PlanosProfissoesRoute: typeof PlanosProfissoesRoute
   PlanosSocialRoute: typeof PlanosSocialRoute
+  ApiAdminDevChatRoute: typeof ApiAdminDevChatRoute
+  ApiAdminSessionRoute: typeof ApiAdminSessionRoute
   ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
   ApiPublicGuestChatRoute: typeof ApiPublicGuestChatRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
+  ApiPublicNewsRoute: typeof ApiPublicNewsRoute
   ApiPublicVisitsRoute: typeof ApiPublicVisitsRoute
+  ApiPublicWeatherRoute: typeof ApiPublicWeatherRoute
   ApiWebhooksAsaasRoute: typeof ApiWebhooksAsaasRoute
 }
 
@@ -398,6 +618,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin-access': {
@@ -426,6 +653,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/noticias': {
+      id: '/noticias'
+      path: '/noticias'
+      fullPath: '/noticias'
+      preLoaderRoute: typeof NoticiasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plans': {
@@ -476,6 +710,90 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/affiliates': {
+      id: '/admin/affiliates'
+      path: '/affiliates'
+      fullPath: '/admin/affiliates'
+      preLoaderRoute: typeof AdminAffiliatesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/commissions': {
+      id: '/admin/commissions'
+      path: '/commissions'
+      fullPath: '/admin/commissions'
+      preLoaderRoute: typeof AdminCommissionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/customers': {
+      id: '/admin/customers'
+      path: '/customers'
+      fullPath: '/admin/customers'
+      preLoaderRoute: typeof AdminCustomersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/dev': {
+      id: '/admin/dev'
+      path: '/dev'
+      fullPath: '/admin/dev'
+      preLoaderRoute: typeof AdminDevRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/finance': {
+      id: '/admin/finance'
+      path: '/finance'
+      fullPath: '/admin/finance'
+      preLoaderRoute: typeof AdminFinanceRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/geography': {
+      id: '/admin/geography'
+      path: '/geography'
+      fullPath: '/admin/geography'
+      preLoaderRoute: typeof AdminGeographyRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/security': {
+      id: '/admin/security'
+      path: '/security'
+      fullPath: '/admin/security'
+      preLoaderRoute: typeof AdminSecurityRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/subscriptions': {
+      id: '/admin/subscriptions'
+      path: '/subscriptions'
+      fullPath: '/admin/subscriptions'
+      preLoaderRoute: typeof AdminSubscriptionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/visits': {
+      id: '/admin/visits'
+      path: '/visits'
+      fullPath: '/admin/visits'
+      preLoaderRoute: typeof AdminVisitsRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/api/chat': {
       id: '/api/chat'
@@ -547,6 +865,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlanosSocialRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/dev-chat': {
+      id: '/api/admin/dev-chat'
+      path: '/api/admin/dev-chat'
+      fullPath: '/api/admin/dev-chat'
+      preLoaderRoute: typeof ApiAdminDevChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/session': {
+      id: '/api/admin/session'
+      path: '/api/admin/session'
+      fullPath: '/api/admin/session'
+      preLoaderRoute: typeof ApiAdminSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/billing/checkout': {
       id: '/api/billing/checkout'
       path: '/api/billing/checkout'
@@ -568,11 +900,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/news': {
+      id: '/api/public/news'
+      path: '/api/public/news'
+      fullPath: '/api/public/news'
+      preLoaderRoute: typeof ApiPublicNewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/visits': {
       id: '/api/public/visits'
       path: '/api/public/visits'
       fullPath: '/api/public/visits'
       preLoaderRoute: typeof ApiPublicVisitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/weather': {
+      id: '/api/public/weather'
+      path: '/api/public/weather'
+      fullPath: '/api/public/weather'
+      preLoaderRoute: typeof ApiPublicWeatherRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/webhooks/asaas': {
@@ -604,13 +950,47 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface AdminRouteChildren {
+  AdminAffiliatesRoute: typeof AdminAffiliatesRoute
+  AdminCommissionsRoute: typeof AdminCommissionsRoute
+  AdminCustomersRoute: typeof AdminCustomersRoute
+  AdminDevRoute: typeof AdminDevRoute
+  AdminFinanceRoute: typeof AdminFinanceRoute
+  AdminGeographyRoute: typeof AdminGeographyRoute
+  AdminReportsRoute: typeof AdminReportsRoute
+  AdminSecurityRoute: typeof AdminSecurityRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminSubscriptionsRoute: typeof AdminSubscriptionsRoute
+  AdminVisitsRoute: typeof AdminVisitsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAffiliatesRoute: AdminAffiliatesRoute,
+  AdminCommissionsRoute: AdminCommissionsRoute,
+  AdminCustomersRoute: AdminCustomersRoute,
+  AdminDevRoute: AdminDevRoute,
+  AdminFinanceRoute: AdminFinanceRoute,
+  AdminGeographyRoute: AdminGeographyRoute,
+  AdminReportsRoute: AdminReportsRoute,
+  AdminSecurityRoute: AdminSecurityRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminSubscriptionsRoute: AdminSubscriptionsRoute,
+  AdminVisitsRoute: AdminVisitsRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
   AdminAccessRoute: AdminAccessRoute,
   AuthRoute: AuthRoute,
   BlogRoute: BlogRoute,
   FaqRoute: FaqRoute,
+  NoticiasRoute: NoticiasRoute,
   PlansRoute: PlansRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
@@ -623,10 +1003,14 @@ const rootRouteChildren: RootRouteChildren = {
   PlanosGratisRoute: PlanosGratisRoute,
   PlanosProfissoesRoute: PlanosProfissoesRoute,
   PlanosSocialRoute: PlanosSocialRoute,
+  ApiAdminDevChatRoute: ApiAdminDevChatRoute,
+  ApiAdminSessionRoute: ApiAdminSessionRoute,
   ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
   ApiPublicGuestChatRoute: ApiPublicGuestChatRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
+  ApiPublicNewsRoute: ApiPublicNewsRoute,
   ApiPublicVisitsRoute: ApiPublicVisitsRoute,
+  ApiPublicWeatherRoute: ApiPublicWeatherRoute,
   ApiWebhooksAsaasRoute: ApiWebhooksAsaasRoute,
 }
 export const routeTree = rootRouteImport

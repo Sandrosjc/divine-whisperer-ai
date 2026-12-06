@@ -28,3 +28,5 @@
 - Nunca afirme que algo foi implementado, testado ou publicado sem evidência.
 - Encontrar um problema não autoriza corrigi-lo; relate-o e aguarde autorização.
 - Estas instruções orientam agentes que leem este arquivo, mas não são, sozinhas, um bloqueio técnico inviolável. A proteção efetiva também depende das permissões e proteções de branch configuradas no GitHub/Lovable.
+
+- News SSR reads use a public read-only server-function boundary; news feeds are fixed and never accept user-supplied fetch URLs, keeping credentials and network access server-only.

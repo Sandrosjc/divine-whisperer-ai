@@ -31,6 +31,8 @@ export const Route = createFileRoute("/faq")({
       { name: "description", content: "Tire suas dúvidas sobre o Chequetto AI: planos para empresas e estudantes, gratuidade, redução de custos com inteligência artificial e privacidade." },
       { property: "og:title", content: "Perguntas Frequentes (FAQ) & Ajuda | Chequetto AI" },
       { property: "og:description", content: "Conheça a história do Chequetto AI e encontre respostas sobre planos, estudos, negócios e privacidade." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://www.chequetto.online/faq" },
     ],
     links: [{ rel: "canonical", href: "https://www.chequetto.online/faq" }],
@@ -98,6 +100,7 @@ function FAQPage() {
             Voltar ao Chat
           </Link>
         </div>
+        <nav className="mt-5 flex flex-wrap gap-4 text-sm"><Link to="/noticias" search={{ lang: "pt" }}>Jornal Chequetto</Link></nav>
         <p className="mt-12 text-center text-xs text-muted-foreground">Chequetto AI · Que a tecnologia seja uma ponte para novas possibilidades.</p>
       </div>
     </main>

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowUp, BookOpen, BriefcaseBusiness, ChevronDown, ChevronRight, Clock3, GraduationCap,
   Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles,
-  Sun, Users, Utensils, X, MessageCircle, Globe, Cpu, Music2, HeartPulse, Mic, MicOff,
+  Sun, Users, Utensils, X, MessageCircle, Globe, Cpu, Music2, HeartPulse, Mic, MicOff, Newspaper,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import { CosmicBurst } from "@/components/CosmicBurst";
 import { ShareActions } from "@/components/ShareActions";
 import { dailyPill, pickLang, soulText, type Lang } from "@/lib/soul-engine";
 import { useI18n } from "@/lib/i18n";
+import { readEditorialNews } from "@/lib/news.functions";
+import type { NewsLang, EditorialItem } from "@/lib/news.server";
 
 type Msg = { role: "me" | "chq"; text: string };
 const LOCK_CARD: Record<Lang, { message: string; button: string; alternative: string }> = {
@@ -58,6 +60,8 @@ function countryFlag(code: string) {
 export function FirstContact() {
   const { setLang: setAppLanguage } = useI18n();
   const [lang, setLang] = useState<Lang>("pt");
+  const [newsLang, setNewsLang] = useState<NewsLang>("pt");
+  const [headlines, setHeadlines] = useState<EditorialItem[]>([]);
   const name = "";
   const [draft, setDraft] = useState("");
   const [recording, setRecording] = useState(false);
@@ -86,17 +90,44 @@ export function FirstContact() {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     const geo = /Sao_Paulo|Fortaleza|Recife|Bahia|Manaus|Belem|Cuiaba|Lisbon|Luanda|Maputo/.test(tz) ? "pt" : /Madrid|Mexico|Bogota|Lima|Santiago|Buenos_Aires|Caracas|Montevideo|Asuncion|La_Paz|Guayaquil/.test(tz) ? "es" : undefined;
     const detected = saved === "pt" || saved === "es" || saved === "en" ? saved : pickLang(geo);
-    setLang(detected);
-    setAppLanguage(detected);
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("news_lang");
+    const edition: NewsLang = requested === "en" || requested === "pt" || requested === "es" || requested === "fr" || requested === "de" || requested === "it" ? requested : detected;
+    setNewsLang(edition);
+    const topic = params.get("news_topic");
+    if (topic) setDraft(topic.replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").slice(0, 2000));
+    const chatLang = edition === "pt" || edition === "es" ? edition : "en";
+    setLang(chatLang);
+    setAppLanguage(chatLang);
     const savedTheme = localStorage.getItem("chq-theme");
     const nextTheme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
     setTheme(nextTheme);
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
-    document.documentElement.lang = detected;
+    document.documentElement.lang = chatLang;
     setReady(true);
   }, [setAppLanguage]);
 
+  useEffect(() => {
+    if (!ready) return;
+    let active = true;
+    setHeadlines([]);
+    void readEditorialNews({ data: { lang: newsLang, category: "top" } }).then(result => {
+      if (active) setHeadlines(result.items.filter(item => item.editorial).slice(0, 2));
+    }).catch(() => { if (active) setHeadlines([]); });
+    return () => { active = false; };
+  }, [ready, newsLang]);
+
+  const newsText = {
+    pt: ["Jornal Chequetto", "🔴 Jornal Chequetto: Notícias do Momento", "Acessar o Jornal Completo"],
+    en: ["Chequetto Journal", "🔴 Chequetto Journal: Latest News", "Read the Full Journal"],
+    es: ["Diario Chequetto", "🔴 Diario Chequetto: Noticias del Momento", "Leer el Diario Completo"],
+    fr: ["Journal Chequetto", "🔴 Journal Chequetto : Actualités", "Lire le Journal Complet"],
+    de: ["Chequetto Zeitung", "🔴 Chequetto Zeitung: Aktuelle Nachrichten", "Zur Vollständigen Zeitung"],
+    it: ["Giornale Chequetto", "🔴 Giornale Chequetto: Ultime Notizie", "Leggi il Giornale Completo"],
+  }[newsLang];
+
   function chooseLang(l: Lang) {
+    setNewsLang(l);
     localStorage.setItem("chq-lang", l);
     setLang(l);
     setAppLanguage(l);
@@ -296,6 +327,7 @@ export function FirstContact() {
             <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Home size={17} /> Minha conta</a>
             <a href="/faq" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> FAQ / Dúvidas</a>
             <a href="/blog" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> Blog &amp; Artigos</a>
+            <Link to="/noticias" search={{ lang: newsLang }} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Newspaper size={16} /> {newsText[0]}</Link>
           </div>
           <div className="mt-5 rounded-xl border border-gold/20 bg-gold/5 p-3">
             <p className="text-xs font-semibold text-gold">Chequetto</p>
@@ -336,6 +368,12 @@ export function FirstContact() {
           <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-black shadow-sm dark:border-gold/30 dark:bg-gold/5 dark:text-foreground">
             <p className="text-sm font-semibold leading-relaxed text-foreground sm:text-base">{dailyPill(lang)}</p>
           </div>
+
+          <section aria-label={newsText[0]} className="mt-3 border-y border-border py-3">
+            <p className="text-sm font-bold">{newsText[1]}</p>
+            {headlines.length > 0 && <ul className="mt-2 space-y-1">{headlines.map(item => <li key={item.url} className="text-sm leading-5"><Link to="/noticias" search={{ lang: newsLang }} hash={item.id} className="text-foreground hover:underline">{item.title}</Link></li>)}</ul>}
+            <Link to="/noticias" search={{ lang: newsLang }} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold hover:underline">{newsText[2]} <ChevronRight size={14} /></Link>
+          </section>
 
           <div className="flex flex-1 flex-col py-6">
             {msgs.length === 0 && (
@@ -404,6 +442,7 @@ export function FirstContact() {
           <nav aria-label="Conteúdo e ajuda" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
             <a href="/faq" className="transition hover:text-gold">FAQ / Dúvidas</a>
             <a href="/blog" className="transition hover:text-gold">Blog &amp; Artigos</a>
+            <Link to="/noticias" search={{ lang: newsLang }} className="transition hover:text-foreground">{newsText[0]}</Link>
           </nav>
           <p className="mt-4 text-center text-[10px] leading-4 text-muted-foreground">Uma experiência inteligente, acolhedora e em constante evolução.</p>
         </aside>
