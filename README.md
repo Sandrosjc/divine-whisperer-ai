@@ -2001,3 +2001,15 @@ Escopo aprovado para esta fase: priorizar a existência e a navegação das 18 U
 - [ ] Executar CI, TypeScript, testes e build; corrigir qualquer falha antes de integrar.
 - [ ] Testar visualmente as seis edições e confirmar que a versão brasileira permaneceu idêntica.
 - **Publicação:** não realizada. Esta etapa está somente na branch de trabalho; não declarar URLs como atualizadas em produção antes de CI, integração e deploy confirmado.
+
+
+### SEO técnico inicial das IAs nacionais — 06/12/2026
+
+- [x] Rotas `/en`, `/es`, `/fr`, `/de` e `/it` receberam títulos e descrições originais no idioma da edição, sem tradução automática em tempo de execução.
+- [x] Metadados incluem canonical, Open Graph, Twitter Card, idioma/região, indexação e termos de busca locais.
+- [x] Adicionados links hreflang entre as seis rotas nacionais para ajudar mecanismos de busca a identificar as versões linguísticas correspondentes.
+- [x] Dados estruturados Schema.org do tipo WebApplication identificam idioma, país, descrição e URL de cada IA internacional.
+- [x] Incluídas hashtags nacionais como metadado auxiliar junto aos termos locais. Hashtags não são um fator direto de ranqueamento do Google; a descoberta orgânica depende principalmente de conteúdo útil, indexabilidade, links internos, desempenho e hreflang correto.
+- [ ] A rota brasileira `/pt` foi preservada sem alterações nesta subetapa.
+- [ ] Ainda pendentes: construir/revisar o conteúdo integral de cada IA no idioma próprio, revisar os demais componentes e páginas, validar canonical/hreflang/sitemap, executar TypeScript, testes e build.
+- **Estado:** alterações feitas somente na branch `feature/national-ai-localization`; nenhuma publicação em produção realizada ou confirmada.
