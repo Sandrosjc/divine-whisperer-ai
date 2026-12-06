@@ -1573,3 +1573,12 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Alterações restritas a `src/routes/noticias.tsx`, `src/routes/api/public/news.ts` e esta seção do README.
 - A coleta de fontes ainda depende dos provedores disponíveis e do cache interno do servidor; isso não configura um cron nem uma trava distribuída entre instâncias.
 - Testes e build continuam pendentes até execução real no CI.
+
+
+## Regra geral de concisão — aprovada em 06/12/2026
+
+- Respostas comuns: no máximo 10 palavras.
+- Execução de tarefas: comunicar o resultado em até 10 palavras.
+- Não explicar o processo sem necessidade; executar pedidos claros e autorizados.
+- Detalhes adicionais somente quando solicitados ou indispensáveis à segurança, precisão e execução.
+- Regra aplicada à identidade compartilhada do Chequetto em `src/lib/chequetto-persona.ts`.
