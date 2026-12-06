@@ -1563,3 +1563,13 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - [ ] Conferir contagens reais no painel e confirmar deploy em produção.
 
 **Estado:** alterações de código e migrações preparadas no branch `main`; a migração ainda não foi executada no Supabase e o deploy não foi confirmado. Não declarar as métricas ativas em produção até concluir essas validações.
+
+
+## Jornal Chequetto — atualização visível de notícias (06/12/2026)
+
+- Edições e categorias passam a atualizar automaticamente a cada cinco minutos, ao recuperar o foco da página.
+- Botão **Atualizar notícias** adicionado nas seis línguas para solicitar atualização imediata da edição/categoria aberta.
+- Cache público da API reduzido para cinco minutos, com stale-while-revalidate de 60 segundos.
+- Alterações restritas a `src/routes/noticias.tsx`, `src/routes/api/public/news.ts` e esta seção do README.
+- A coleta de fontes ainda depende dos provedores disponíveis e do cache interno do servidor; isso não configura um cron nem uma trava distribuída entre instâncias.
+- Testes e build continuam pendentes até execução real no CI.
