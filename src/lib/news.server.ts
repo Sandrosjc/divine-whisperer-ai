@@ -28,7 +28,7 @@ const FEEDS: Feed[] = [
   { name: "Deutsche Welle", lang: "de", url: "https://rss.dw.com/rdf/rss-de-all", hosts: ["dw.com"] },
   { name: "ANSA", lang: "it", url: "https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml", hosts: ["ansa.it"] },
 ];
-const TTL = 60 * 60 * 1000;
+const TTL = 5 * 60 * 1000;
 const MAX_ITEMS = 6;
 const MAX_BODY = 750_000;
 const cache = new Map<string, { expires: number; value: NewsResult }>();
