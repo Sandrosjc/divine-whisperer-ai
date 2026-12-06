@@ -168,7 +168,7 @@ function ChequettoCallout({ copy }: { copy: BlogCopy }) {
     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Chequetto AI</p>
     <h2 className="mt-2 text-xl font-semibold">{copy.cta}</h2>
     <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. {copy.platformLine} Chequetto AI {copy.country}.</p>
-    <a href={copy.aiPath} className="mt-4 inline-flex rounded-full bg-gold px-5 py-3 text-sm font-bold text-background transition hover:opacity-90">{copy.cta}</a>
+    <a href="https://www.chequetto.online/" className="mt-4 inline-flex rounded-full bg-gold px-5 py-3 text-sm font-bold text-background transition hover:opacity-90">{copy.cta}</a>
   </aside>;
 }
 
@@ -179,7 +179,7 @@ export function CountryBlogEdition({ id }: { id: EditionId }) {
   return <main lang={copy.language} className="min-h-screen bg-background px-4 py-9 text-foreground sm:px-6">
     <div className="mx-auto max-w-5xl">
       <header className="border-b border-border pb-6">
-        <a href="/" className="text-sm font-semibold text-gold hover:underline">Chequetto AI</a>
+        <span className="text-sm font-semibold text-gold">Chequetto AI</span>
         <p className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-gold">{copy.country} · {copy.blogLabel}</p>
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">{copy.title}</h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{neutral.blogBody}</p>
