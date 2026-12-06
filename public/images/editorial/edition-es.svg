@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Chequetto editorial illustration — ESPAÑA</title>
+<desc id="desc">Original abstract editorial illustration for the ESPAÑA country edition, with a stylized cityscape and a golden idea motif.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E8D7"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5D77B"/><stop offset="1" stop-color="#E5B93D"/></linearGradient>
+ <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#B33C34" stroke-opacity=".08" stroke-width="2"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/>
+<circle cx="1270" cy="240" r="170" fill="url(#gold)" opacity=".88"/>
+<circle cx="1270" cy="240" r="210" fill="none" stroke="#E5B93D" stroke-width="4" opacity=".45"/>
+<path d="M0 690 Q240 610 470 690 T920 680 T1600 650 V900 H0Z" fill="#B33C34" opacity=".12"/>
+<path d="M0 760 Q280 680 520 760 T1020 730 T1600 720 V900 H0Z" fill="#B33C34" opacity=".18"/>
+<g fill="#512C2A" opacity=".92">
+ <path d="M120 730V460h130v270z"/><path d="M280 730V380h170v350z"/><path d="M480 730V510h120v220z"/>
+ <path d="M635 730V320h180v410z"/><path d="M850 730V455h135v275z"/><path d="M1020 730V520h120v210z"/>
+ <path d="M1180 730V430h155v300z"/><path d="M1370 730V555h110v175z"/>
+</g>
+<g stroke="#FFFFFF" stroke-opacity=".55" stroke-width="8">
+ <path d="M155 500h55M155 550h55M155 600h55M320 430h90M320 490h90M320 550h90M675 380h100M675 440h100M675 500h100M1215 485h85M1215 545h85"/>
+</g>
+<path d="M0 735H1600" stroke="#E5B93D" stroke-width="8" opacity=".8"/>
+<g transform="translate(1080 130)">
+ <path d="M190 25c-82 0-145 62-145 140 0 55 31 91 66 125 19 18 28 38 31 60h96c3-22 12-42 31-60 35-34 66-70 66-125C335 87 272 25 190 25Z" fill="none" stroke="#512C2A" stroke-width="18" stroke-linejoin="round"/>
+ <path d="M146 355h88M153 385h74" stroke="#512C2A" stroke-width="18" stroke-linecap="round"/>
+ <path d="M190 90v92M145 136l45 46 45-46" fill="none" stroke="#B33C34" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="100" y="150" fill="#B33C34" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="700" letter-spacing="10">CHEQUETTO EDITORIAL</text>
+<text x="100" y="245" fill="#512C2A" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="800" letter-spacing="2">ESPAÑA</text>
+<text x="105" y="310" fill="#B33C34" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" letter-spacing="5">IDEAS PARA UN FUTURO PRÁCTICO</text>
+<text x="100" y="835" fill="#512C2A" font-family="Arial,Helvetica,sans-serif" font-size="24" opacity=".75">Ilustração editorial original · Chequetto AI</text>
+</svg>
