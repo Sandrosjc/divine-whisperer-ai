@@ -1886,3 +1886,14 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - [ ] Abertura e inspeção visual das doze URLs públicas em produção: não confirmada nesta sessão; a ferramenta de verificação externa não conseguiu acessar as páginas públicas. O status de build/deploy não substitui a conferência visual de cada URL.
 - **Estado atualizado:** implementação integrada à branch principal e verificações automatizadas/ Vercel aprovadas. A confirmação final de cada URL pública permanece pendente. Scheduler diário, arquivo histórico de matérias, área urgente e ampliação das fontes nacionais continuam pendentes, conforme descrito acima.
 
+
+
+## Ajuste editorial do Jornal — leitura interna e maior profundidade (06/12/2026)
+
+Decisão aprovada pelo responsável: o leitor deve consumir as matérias dentro do Jornal Chequetto, sem ser enviado para páginas externas. Cada matéria exibe somente a identificação textual **“Fonte: [nome do veículo]”**, sem link para a reportagem original. Links externos de leitura foram removidos dos cartões do Jornal nas seis edições. O CTA institucional do próprio Chequetto permanece direcionando à página inicial oficial.
+
+- Aumentado o limite de notícias exibidas por edição de 6 para 12, condicionado à disponibilidade real dos feeds.
+- O conteúdo editorial passa a apresentar três parágrafos originais e uma seção de contexto com três pontos, sempre limitados às informações fornecidas pelas fontes.
+- Quando a fonte não oferece dados suficientes, a matéria permanece breve e sinaliza a limitação, sem inventar fatos.
+- O aumento da quantidade não significa garantia de 12 notícias em todos os idiomas: depende da disponibilidade, variedade e atualização dos feeds configurados.
+- Verificações de build/testes e implantação desta alteração: pendentes até execução no pipeline.
