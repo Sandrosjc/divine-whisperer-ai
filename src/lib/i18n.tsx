@@ -166,7 +166,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const routeLanguages: Record<string, string> = { "/pt": "pt", "/en": "en", "/es": "es", "/fr": "fr", "/de": "de", "/it": "it" };
-    const routeLanguage = routeLanguages[window.location.pathname.replace(/\\/$/, "")];
+    const routeLanguage = routeLanguages[window.location.pathname.replace(/\/$/, "")];
     const saved = localStorage.getItem("chq-lang");
     const detected = routeLanguage || ((saved || navigator.language || "en").split("-")[0] ?? "en").toLowerCase();
     setLangState(detected);
