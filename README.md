@@ -1745,3 +1745,16 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Imagem: ilustração SVG original embutida no artigo, identificada claramente como ilustração, não fotografia.
 - Commit do arquivo: `5a41474837d86086a97522cbdd9a4c173b4b446a`.
 - **Estado:** arquivo enviado à branch `main`; deploy e acesso à URL de produção não puderam ser confirmados nesta execução. Não marcar como publicação confirmada até abrir a URL pública e conferir o conteúdo.
+
+
+### Apresentação obrigatória das edições multilíngues — aprovado em 06/12/2026
+
+- Toda notícia publicada em um idioma deve ter sua edição correspondente em **todos os idiomas ativos do Jornal**: português (Brasil), inglês, espanhol, francês, alemão e italiano.
+- **Cada edição linguística deve exibir sua própria imagem** junto à matéria. A imagem pode ser a mesma ilustração editorial original em todas as línguas quando representar adequadamente o assunto; deve carregar corretamente em cada página e manter legenda/crédito. Se for usada imagem de terceiros, cumprir integralmente as regras de licença e atribuição deste README.
+- Cada página deve apresentar um seletor visível de idioma com as bandeiras correspondentes: 🇧🇷 Português, 🇺🇸 English, 🇪🇸 Español, 🇫🇷 Français, 🇩🇪 Deutsch e 🇮🇹 Italiano.
+- Cada bandeira deve ser um link funcional para a **mesma notícia na língua escolhida**, preservando data, assunto e versão editorial; não pode mandar para a página inicial nem para uma notícia diferente.
+- O seletor deve aparecer em todas as versões da matéria, permitindo ao leitor de qualquer país alternar para os demais idiomas.
+- Adaptar título, resumo, texto, subtítulos, legenda, metadados SEO e dados estruturados para o idioma da página. Não deixar blocos de texto no idioma errado, exceto nomes próprios e citações devidamente identificadas.
+- Incluir canonical próprio por idioma e hreflang recíproco somente para versões realmente existentes e publicadas. Não declarar uma tradução disponível antes de conferir sua URL.
+- **Validação obrigatória antes de confirmar a publicação:** abrir as seis URLs; verificar texto no idioma correto, imagem carregando em cada uma, bandeiras visíveis e todos os links de idioma funcionando nos dois sentidos.
+- Esta regra vale para todas as notícias, urgentes e matérias do Blog, em todos os idiomas habilitados.
