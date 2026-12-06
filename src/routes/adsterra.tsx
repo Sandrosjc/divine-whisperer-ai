@@ -13,7 +13,8 @@ export const Route = createFileRoute("/adsterra")({
 
 type ReportRow = Record<string, unknown>;
 type ApiPayload = { data: unknown; error?: string; upstream_status?: number };
-const localDate = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");\nconst today = () => localDate(new Date());
+const localDate = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+const today = () => localDate(new Date());
 const daysAgo = (days: number) => { const date = new Date(); date.setDate(date.getDate() - days); return localDate(date); };
 const asRows = (value: unknown): ReportRow[] => {
   if (Array.isArray(value)) return value.filter((item): item is ReportRow => !!item && typeof item === "object" && !Array.isArray(item));
