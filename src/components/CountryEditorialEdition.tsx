@@ -32,7 +32,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Para estudantes e profissionais, a mesma lógica funciona: usar a IA para organizar um plano de estudo, explicar um conceito de outra maneira, revisar um texto ou explorar alternativas. O aprendizado continua dependendo de participação, questionamento e verificação das fontes.",
       "A transformação digital não precisa começar com um projeto caro. Pode começar com uma tarefa pequena, um objetivo claro e uma revisão honesta dos resultados. Conheça o Chequetto AI para explorar possibilidades de apoio em escrita, planejamento e organização; integrações específicas dependem de avaliação técnica."
     ],
-    cta: "Conheça o Chequetto AI", slogan: "A melhor IA do mundo — slogan da marca",
+    cta: "Conheça o Chequetto AI", slogan: "A melhor IA do mundo",
     blogLabel: "Blog", journalLabel: "Jornal Chequetto", illustration: "Ilustração editorial original da edição brasileira", platformLine: "Conheça a plataforma em"
   },
   us: {
@@ -47,7 +47,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "The same approach helps learners and independent professionals. AI can offer another explanation, help outline a project, or provide feedback on a draft, but it should not replace source checking, independent thinking, or professional judgment.",
       "A useful digital change can begin with one modest task and a clear success measure. Explore Chequetto AI for support with writing, planning, and organization. Custom integrations require a separate technical assessment."
     ],
-    cta: "Explore Chequetto AI", slogan: "The world's best AI — brand slogan",
+    cta: "Explore Chequetto AI", slogan: "The world's best AI",
     blogLabel: "Blog", journalLabel: "Chequetto News", illustration: "Original editorial illustration for the United States edition", platformLine: "Explore the platform at"
   },
   es: {
@@ -62,7 +62,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "En el aprendizaje y el trabajo profesional, la IA puede ayudar a estructurar ideas, explicar un concepto o revisar un borrador. No sustituye la consulta de fuentes, el criterio propio ni la responsabilidad de quien firma un trabajo.",
       "La innovación puede empezar con una tarea pequeña, un objetivo medible y una evaluación sincera. Conoce Chequetto AI para explorar apoyo en escritura, planificación y organización; las integraciones a medida requieren un análisis técnico."
     ],
-    cta: "Conoce Chequetto AI", slogan: "La mejor IA del mundo — lema de marca",
+    cta: "Conoce Chequetto AI", slogan: "La mejor IA del mundo",
     blogLabel: "Blog", journalLabel: "Noticias Chequetto", illustration: "Ilustración editorial original de la edición española", platformLine: "Explora la plataforma en"
   },
   fr: {
@@ -77,7 +77,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Pour apprendre ou préparer un projet professionnel, l'IA peut proposer une explication différente, organiser un plan ou relire un brouillon. Elle ne remplace ni la vérification des sources, ni l'esprit critique, ni la responsabilité humaine.",
       "Une démarche numérique utile peut commencer par une seule tâche et un objectif mesurable. Découvrez Chequetto AI pour explorer des aides à la rédaction, à la planification et à l'organisation. Les intégrations spécifiques nécessitent une étude technique."
     ],
-    cta: "Découvrir Chequetto AI", slogan: "La meilleure IA au monde — slogan de marque",
+    cta: "Découvrir Chequetto AI", slogan: "La meilleure IA au monde",
     blogLabel: "Blog", journalLabel: "Journal Chequetto", illustration: "Illustration éditoriale originale de l'édition française", platformLine: "Découvrez la plateforme sur"
   },
   de: {
@@ -92,7 +92,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Auch in Ausbildung und Weiterbildung kann KI Erklärungen variieren, Lernpläne strukturieren oder Textentwürfe kommentieren. Sie ersetzt weder Quellenprüfung noch Fachwissen oder eigenständiges Denken.",
       "Eine verantwortungsvolle Digitalisierung kann mit einer einzigen Aufgabe beginnen. Entdecken Sie Chequetto AI für Unterstützung bei Texten, Planung und Organisation. Individuelle Schnittstellen setzen eine technische Prüfung voraus."
     ],
-    cta: "Chequetto AI kennenlernen", slogan: "Die beste KI der Welt — Markenclaim",
+    cta: "Chequetto AI kennenlernen", slogan: "Die beste KI der Welt",
     blogLabel: "Blog", journalLabel: "Chequetto Nachrichten", illustration: "Originale redaktionelle Illustration der deutschen Ausgabe", platformLine: "Entdecken Sie die Plattform unter"
   },
   it: {
@@ -107,7 +107,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Nello studio e nel lavoro professionale, l'IA può aiutare a organizzare un progetto, spiegare un argomento o rivedere una bozza. Non sostituisce la verifica delle fonti, l'esperienza e il giudizio umano.",
       "L'innovazione può cominciare da una sola attività e da un obiettivo misurabile. Scopri Chequetto AI per esplorare strumenti di supporto alla scrittura, alla pianificazione e all'organizzazione. Le integrazioni personalizzate richiedono una valutazione tecnica."
     ],
-    cta: "Scopri Chequetto AI", slogan: "La migliore IA del mondo — slogan del marchio",
+    cta: "Scopri Chequetto AI", slogan: "La migliore IA del mondo",
     blogLabel: "Blog", journalLabel: "Notizie Chequetto", illustration: "Illustrazione editoriale originale dell'edizione italiana", platformLine: "Esplora la piattaforma su"
   }
 };
@@ -214,7 +214,7 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
         </div>
         {stories.length === 0 ? <p role="status" className="py-16 text-center text-base text-muted-foreground">{copy.empty}</p> : <div className="grid gap-5 py-7 md:grid-cols-2">
           {stories.map((item) => <article key={item.url} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
-            <img src={item.image ?? `/images/editorial/edition-${id}.svg`} alt={item.image ? "" : blog.illustration} className="aspect-[16/9] w-full object-cover" loading="lazy" />
+            <img src={item.image ?? `/images/editorial/edition-${id}.svg`} alt={item.image ? item.title : blog.illustration} className="aspect-[16/9] w-full object-cover" loading="lazy" />
             <div className="flex flex-1 flex-col p-5">
               <p className="text-xs font-bold uppercase tracking-wider text-gold">{item.source} · {item.category}</p>
               <h3 className="mt-3 text-xl font-semibold leading-snug">{item.title}</h3>
