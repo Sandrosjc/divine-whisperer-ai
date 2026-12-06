@@ -1832,3 +1832,47 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Implementar monitoramento, repetição com limites, alerta de falha e uma rotina de recuperação para execuções perdidas enquanto a aplicação estava indisponível.
 - **Critério de aceite:** testar a virada em ambiente de homologação para os seis países, incluindo fusos e horário de verão; comprovar que a nova edição entra automaticamente à meia-noite local, que a edição anterior continua acessível e que falhas não apagam conteúdo válido.
 - **Estado em 06/12/2026:** requisito detalhado e aprovado. A rota atual consulta notícias sob demanda e atualiza a consulta do navegador periodicamente, mas isso não equivale a um agendador editorial persistente nem comprova publicação automática à meia-noite. A automação só poderá ser declarada ativa após implementação, testes de virada/falha e verificação em produção.
+
+## 2026-12-06 — Primeira implementação das 12 rotas nacionais do Blog e do Jornal
+
+**Branch de implementação:** `feature/12-country-editions`  
+**Escopo autorizado:** somente Blog Chequetto e Jornal Chequetto.
+
+### Rotas criadas
+
+**Blog**
+- `/blog/brasil` — português do Brasil.
+- `/blog/usa` — inglês dos Estados Unidos.
+- `/blog/espana` — espanhol da Espanha.
+- `/blog/france` — francês da França.
+- `/blog/deutschland` — alemão da Alemanha.
+- `/blog/italia` — italiano da Itália.
+
+**Jornal**
+- `/jornal/brasil` — português do Brasil.
+- `/news/usa` — inglês dos Estados Unidos.
+- `/noticias/espana` — espanhol da Espanha.
+- `/actualites/france` — francês da França.
+- `/nachrichten/deutschland` — alemão da Alemanha.
+- `/notizie/italia` — italiano da Itália.
+
+### Arquivos e comportamento implementados
+
+- `src/components/CountryEditorialEdition.tsx`: componente compartilhado para as seis edições do Blog e as seis do Jornal, com textos localizados, navegação nacional, chamada contextual para o Chequetto AI e metadados visuais.
+- Doze arquivos de rota em `src/routes/`, cada um com canonical próprio, título/descrição, Open Graph, Twitter Card e dados estruturados em seu idioma.
+- Seis ilustrações editoriais SVG originais em `public/images/editorial/edition-{br,us,es,fr,de,it}.svg`. São ilustrações de identidade da edição, não fotografias de acontecimentos.
+- As páginas do Jornal consultam `readEditorialNews` no idioma da edição e exibem fonte, data e link para a reportagem original. Quando a fonte não fornece imagem, usam a ilustração editorial identificada como ilustração.
+- As páginas do Blog apresentam artigos originais localizados, com enfoque editorial próprio para cada país; não são traduções literais entre idiomas.
+- `src/routes/blog.tsx`: adicionados links para as seis edições nacionais, preservando o artigo e o endereço antigo.
+- `src/routes/noticias.tsx`: o seletor de idiomas existente agora direciona para as seis rotas nacionais; a rota antiga `/noticias` e seus parâmetros continuam preservados.
+- `public/sitemap.xml`: adicionadas as doze URLs nacionais sem remover os endereços antigos.
+
+### Limites e validação pendente
+
+- A coleta do Jornal reutiliza os feeds e o serviço de notícias já existentes em `src/lib/news.server.ts`. Isso não comprova, por si só, cobertura completa de fontes locais de cada país nem uma apuração independente por país em todos os ciclos.
+- Os artigos do Blog desta primeira etapa são conteúdo editorial permanente e localizado; não representam seis notícias de última hora.
+- A rotina automática de publicação à meia-noite, arquivo histórico de cada edição diária, área urgente, armazenamento permanente de cada matéria e monitoramento continuam fora desta implementação e permanecem pendentes conforme as regras anteriores.
+- O TanStack Router gera `src/routeTree.gen.ts` automaticamente a partir dos novos arquivos de rota. A geração precisa ser confirmada no build/CI; o arquivo gerado não foi editado manualmente.
+- **Pendente:** executar testes, lint, verificação TypeScript e build; confirmar as doze rotas em ambiente de preview; verificar imagens, canonical, dados estruturados e sitemap; confirmar deploy e abrir as doze URLs públicas.
+- **Estado:** arquivos e rotas adicionados nesta branch. Não declarar publicação em produção nem homologação concluída até as verificações acima serem realizadas.
+
