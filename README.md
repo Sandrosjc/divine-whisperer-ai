@@ -1692,3 +1692,35 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 9. Nunca declarar Jornal ou Blog “em dia”, “atualizado” ou “funcionando” sem conferir evidências reais da publicação e do conteúdo.
 
 **Observação de capacidade:** a leitura do README e a conferência do estado do Jornal/Blog são ações executadas quando a conversa é iniciada e as ferramentas necessárias estão disponíveis. Esta regra não cria um despertador, monitoramento contínuo ou notificação automática em segundo plano.
+
+
+### Redação automática das notícias com imagens de terceiros — aprovado em 06/12/2026
+
+**Objetivo:** o Jornal e o Blog devem transformar automaticamente notícias apuradas em conteúdo editorial próprio, sem copiar reportagens e sem inventar informações.
+
+#### Fluxo automático de cada notícia
+1. Buscar notícias recentes no ciclo diário das 00:00 (America/Sao_Paulo), respeitando a regra de atualização diária e a área independente de urgências.
+2. Conferir a informação em fontes jornalísticas confiáveis; quando possível, confirmar fatos centrais em mais de uma fonte independente.
+3. Criar um título editorial novo, claro e fiel ao acontecimento. Não copiar literalmente o título da fonte nem usar título sensacionalista que altere o sentido.
+4. Redigir matéria própria, reorganizada e reescrita do zero, com contexto, explicação e impacto para o leitor. Não fazer simples troca de palavras, tradução literal ou paráfrase linha a linha.
+5. Preservar nomes, datas, números, citações atribuídas e demais fatos verificáveis. Distinguir fato confirmado, alegação, previsão e análise. Não inventar declarações, detalhes, imagens ou conclusões.
+6. Incluir crédito e link destacado para a(s) fonte(s) consultada(s), com data de publicação e atualização corretas.
+7. Adaptar o conteúdo para cada idioma disponível, com tradução editorial fiel e natural; não publicar traduções automáticas não revisadas que distorçam os fatos.
+8. Gerar resumo, subtítulos e metadados SEO próprios, sem repetição artificial de palavras-chave. O texto deve agregar contexto e valor real, não ser uma cópia disfarçada.
+
+#### Imagens de terceiros
+- É permitido usar imagens produzidas por terceiros **somente quando a licença, autorização ou política de uso permitir a reutilização no site**.
+- Priorizar domínio público, Creative Commons compatível com uso comercial e modificações, bancos de imagem com licença adequada e imagens fornecidas expressamente para republicação.
+- Verificar e registrar, por imagem, URL de origem, autor/criador, licença exata, atribuição exigida, necessidade de link/aviso e eventuais restrições de edição ou uso comercial.
+- Respeitar licenças que exigem atribuição, compartilhamento pela mesma licença ou proíbem uso comercial/obras derivadas. Se a licença não permitir o uso pretendido, não publicar a imagem.
+- Não presumir que uma imagem pode ser republicada só porque aparece no Google, em uma notícia, rede social ou site público. Crédito não substitui autorização.
+- Quando não houver imagem reutilizável adequada, usar imagem licenciada de contexto, imagem própria gerada para ilustrar sem simular registro documental, ou publicar sem imagem. Nunca apresentar imagem ilustrativa como fotografia do acontecimento.
+- Preservar a legenda e os créditos necessários, sem remover marca d'água ou atribuição.
+
+#### Piloto automático e validação
+- O fluxo deve executar sem intervenção manual no ciclo das 00:00, gerar as edições do Jornal e do Blog em todos os idiomas disponíveis, salvar versões permanentes e atualizar os sitemaps conforme as regras existentes.
+- A área urgente pode acionar o mesmo processo fora do ciclo diário somente para acontecimentos realmente urgentes.
+- Se não for possível confirmar os fatos, a licença da imagem ou a qualidade editorial, deixar o item de fora e registrar o motivo; nunca preencher a edição com conteúdo fabricado.
+- Registrar fonte, data/hora da coleta, URL canônica da matéria original, dados de licença da imagem, versão linguística e status de revisão para auditoria.
+- Testar automaticamente: fidelidade factual, ausência de cópia literal extensa, links, validade da licença, créditos, imagem carregada, idioma, metadados e persistência da edição.
+- **Estado:** regra aprovada e documentada. O código atual ainda não comprova coleta diária automática, imagens reutilizáveis com licença verificada ou publicação automática das edições. Não declarar o piloto automático ativo antes da implementação, dos testes e da conferência em produção.
