@@ -1758,3 +1758,13 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Incluir canonical próprio por idioma e hreflang recíproco somente para versões realmente existentes e publicadas. Não declarar uma tradução disponível antes de conferir sua URL.
 - **Validação obrigatória antes de confirmar a publicação:** abrir as seis URLs; verificar texto no idioma correto, imagem carregando em cada uma, bandeiras visíveis e todos os links de idioma funcionando nos dois sentidos.
 - Esta regra vale para todas as notícias, urgentes e matérias do Blog, em todos os idiomas habilitados.
+
+
+### Correção editorial — notícias multilíngues sem duplicar o seletor do Jornal (06/12/2026)
+
+- O Jornal já possui seletor de idiomas integrado na navegação. **Não criar bandeiras, botões, menus ou seletores novos dentro de cada notícia.**
+- Cada matéria deve ser redigida e publicada nas seis edições já suportadas: inglês, português, espanhol, francês, alemão e italiano.
+- As versões traduzidas devem entrar no conteúdo normal do Jornal e ser acessíveis pelo seletor de idioma existente. Preservar a navegação, o layout e os componentes já existentes.
+- A imagem editorial da matéria deve acompanhar a notícia em todas as versões, respeitando licença, contexto e texto alternativo; não duplicar ilustrações desnecessariamente nem inventar imagens documentais.
+- Não considerar uma matéria concluída enquanto as seis versões estiverem integradas ao Jornal e verificadas em cada idioma.
+- Estado em 06/12/2026: requisito esclarecido; a matéria STF criada anteriormente ainda não foi integrada às seis edições do Jornal. Não declarar publicação multilíngue concluída.
