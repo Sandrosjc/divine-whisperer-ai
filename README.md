@@ -1876,3 +1876,13 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - **Pendente:** executar testes, lint, verificação TypeScript e build; confirmar as doze rotas em ambiente de preview; verificar imagens, canonical, dados estruturados e sitemap; confirmar deploy e abrir as doze URLs públicas.
 - **Estado:** arquivos e rotas adicionados nesta branch. Não declarar publicação em produção nem homologação concluída até as verificações acima serem realizadas.
 
+### Integração e validação após merge — 06/12/2026
+
+- [x] PR #11 integrado à branch `main` por squash merge.
+- [x] Commit de integração: `e4bc6cf69d1ae6e11c16b2cb6358eb9fe11e2c7f`.
+- [x] Workflow GitHub Actions **Jornal Chequetto — validação**, execução #17: instalação, testes automatizados e build de produção concluídos com sucesso no commit de validação `75015d82f3ff77cedce8f6c86ffe37273a53e2b8`, que já incluía a estrutura das rotas de índice/layout.
+- [x] Verificação Vercel do último commit da branch de trabalho e do commit integrado em `main`: status `success`.
+- [x] Conferidos no branch `main` os arquivos de rota, o componente compartilhado, as seis ilustrações, o sitemap e esta documentação.
+- [ ] Abertura e inspeção visual das doze URLs públicas em produção: não confirmada nesta sessão; a ferramenta de verificação externa não conseguiu acessar as páginas públicas. O status de build/deploy não substitui a conferência visual de cada URL.
+- **Estado atualizado:** implementação integrada à branch principal e verificações automatizadas/ Vercel aprovadas. A confirmação final de cada URL pública permanece pendente. Scheduler diário, arquivo histórico de matérias, área urgente e ampliação das fontes nacionais continuam pendentes, conforme descrito acima.
+
