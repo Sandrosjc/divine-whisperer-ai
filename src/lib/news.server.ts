@@ -145,8 +145,26 @@ const FALLBACK = {
   it: ["Aggiornamento della fonte", "È disponibile un aggiornamento da", "Il servizio originale è collegato qui sotto. La redazione è temporaneamente non disponibile; nessun riassunto non verificato viene pubblicato.", "Consultate il servizio originale.", "Verificate i fatti prima di condividere.", "Non sono state verificate conclusioni aggiuntive."],
 } as const;
 export function fallbackNews(item: SourceItem, lang: NewsLang, index: number): EditorialItem {
-  const t = FALLBACK[lang];
-  return { id: `news-${index}`, title: `${t[0]} · ${item.source}`, paragraphs: [`${t[1]} ${item.source}.`, t[2]], analysis: [t[3], t[4], t[5]], source: item.source, url: item.url, category: item.category, publishedAt: item.publishedAt, image: null, editorial: false };
+  const noSummary = {
+    en: "The source did not provide a summary. Open the original report for its full content.",
+    pt: "A fonte não forneceu um resumo. Abra a reportagem original para ler o conteúdo completo.",
+    es: "La fuente no proporcionó un resumen. Abra el reportaje original para leer el contenido completo.",
+    fr: "La source n'a pas fourni de résumé. Ouvrez le reportage original pour lire son contenu complet.",
+    de: "Die Quelle hat keine Zusammenfassung bereitgestellt. Öffnen Sie den Originalbericht.",
+    it: "La fonte non ha fornito un riepilogo. Aprite il servizio originale per leggere il contenuto completo.",
+  }[lang];
+  return {
+    id: `news-${index}`,
+    title: item.title,
+    paragraphs: [item.summary || noSummary],
+    analysis: [],
+    source: item.source,
+    url: item.url,
+    category: item.category,
+    publishedAt: item.publishedAt,
+    image: null,
+    editorial: false,
+  };
 }
 const Draft = z.object({ index: z.number().int().min(0).max(MAX_ITEMS - 1), title: z.string().trim().min(12).max(180), paragraphs: z.array(z.string().trim().min(20).max(700)).length(2), analysis: z.array(z.string().trim().min(12).max(240)).length(3) });
 export function validEditorial(draft: z.infer<typeof Draft>, item: SourceItem): boolean {
