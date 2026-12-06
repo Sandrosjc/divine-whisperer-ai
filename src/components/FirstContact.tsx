@@ -57,7 +57,7 @@ function countryFlag(code: string) {
   return String.fromCodePoint(...code.toUpperCase().split("").map(c => 127397 + c.charCodeAt(0)));
 }
 
-export function FirstContact() {
+export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const { setLang: setAppLanguage } = useI18n();
   const [lang, setLang] = useState<Lang>("pt");
   const [newsLang, setNewsLang] = useState<NewsLang>("pt");
@@ -92,11 +92,12 @@ export function FirstContact() {
     const detected = saved === "pt" || saved === "es" || saved === "en" ? saved : pickLang(geo);
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("news_lang");
-    const edition: NewsLang = requested === "en" || requested === "pt" || requested === "es" || requested === "fr" || requested === "de" || requested === "it" ? requested : detected;
-    setNewsLang(edition);
+    const requestedEdition: NewsLang = edition ?? (requested === "en" || requested === "pt" || requested === "es" || requested === "fr" || requested === "de" || requested === "it" ? requested : detected);
+    setNewsLang(requestedEdition);
+    setAppLanguage(requestedEdition);
     const topic = params.get("news_topic");
     if (topic) setDraft(topic.replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").slice(0, 2000));
-    const chatLang = edition === "pt" || edition === "es" ? edition : "en";
+    const chatLang = requestedEdition === "pt" || requestedEdition === "es" ? requestedEdition : "en";
     setLang(chatLang);
     setAppLanguage(chatLang);
     const savedTheme = localStorage.getItem("chq-theme");
@@ -232,7 +233,7 @@ export function FirstContact() {
     try {
       const res = await fetch("/api/public/guest-chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: n, age: a, lang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }),
+        body: JSON.stringify({ name: n, age: a, lang: newsLang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.status === 402) return { text: "", locked: true };
