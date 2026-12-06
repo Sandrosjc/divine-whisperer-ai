@@ -56,6 +56,12 @@ const COUNTRY_LANGUAGE: Record<string, NewsLang> = {
   PY: "es", PE: "es", PR: "es", UY: "es", VE: "es",
   FR: "fr", DE: "de", AT: "de", CH: "de", IT: "it", SM: "it", VA: "it",
 };
+const NATIONAL_AI_PATH: Record<NewsLang, string> = {
+  pt: "/pt", en: "/en", es: "/es", fr: "/fr", de: "/de", it: "/it",
+};
+const LANGUAGE_LABELS: Record<NewsLang, string> = {
+  pt: "Português", en: "English", es: "Español", fr: "Français", de: "Deutsch", it: "Italiano",
+};
 const COUNTRY_NAMES = new Intl.DisplayNames(["pt-BR"], { type: "region" });
 function countryFlag(code: string) {
   return String.fromCodePoint(...code.toUpperCase().split("").map(c => 127397 + c.charCodeAt(0)));
@@ -132,12 +138,8 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   }[newsLang];
 
   function chooseLang(l: NewsLang) {
-    const chatLanguage: Lang = l;
-    setNewsLang(l);
     localStorage.setItem("chq-lang", l);
-    setLang(chatLanguage);
-    setAppLanguage(l);
-    document.documentElement.lang = l;
+    window.location.assign(NATIONAL_AI_PATH[l]);
   }
 
   function chooseCountry(code: string) {
@@ -350,17 +352,17 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             <div className="flex items-center gap-1.5">
               <div className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-medium text-emerald-600 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online</div>
               <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border px-1.5 py-1">
-                {([{ code: "BR", label: "Brasil", lang: "pt" }, { code: "US", label: "EUA", lang: "en" }, { code: "ES", label: "Espanha", lang: "es" }, { code: "FR", label: "França", lang: "en" }, { code: "DE", label: "Alemanha", lang: "en" }, { code: "IT", label: "Itália", lang: "en" }] as const).map(item => (
-                  <button key={item.code} type="button" onClick={() => chooseCountry(item.code)} aria-label={item.label} title={item.label} aria-pressed={lang === item.lang} className={`rounded-md px-1 py-1 text-lg leading-none transition hover:bg-secondary ${lang === item.lang ? "bg-secondary" : "opacity-75"}`}>{countryFlag(item.code)}</button>
+                {([{ code: "BR", label: "Brasil", lang: "pt" }, { code: "US", label: "EUA", lang: "en" }, { code: "ES", label: "Espanha", lang: "es" }, { code: "FR", label: "França", lang: "fr" }, { code: "DE", label: "Alemanha", lang: "de" }, { code: "IT", label: "Itália", lang: "it" }] as const).map(item => (
+                  <button key={item.code} type="button" onClick={() => chooseCountry(item.code)} aria-label={item.label} title={item.label} aria-pressed={newsLang === item.lang} className={`rounded-md px-1 py-1 text-lg leading-none transition hover:bg-secondary ${lang === item.lang ? "bg-secondary" : "opacity-75"}`}>{countryFlag(item.code)}</button>
                 ))}
                 <div className="relative" onMouseEnter={() => setLanguageMenuOpen(true)} onMouseLeave={() => setLanguageMenuOpen(false)}>
                   <button type="button" onClick={() => setLanguageMenuOpen(v => !v)} aria-label="Todos os países e idiomas" aria-expanded={languageMenuOpen} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-foreground hover:bg-secondary"><Globe size={17}/><ChevronDown size={13}/></button>
                   {languageMenuOpen && <div className="absolute right-0 top-full z-[100] mt-2 max-h-[min(70vh,520px)] w-72 overflow-y-auto rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl" onMouseEnter={() => setLanguageMenuOpen(true)}>
                     <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wider">Idiomas disponíveis</p>
-                    {([{ code: "pt" as Lang, flag: "🇧🇷", label: "Português" }, { code: "en" as Lang, flag: "🇺🇸", label: "English" }, { code: "es" as Lang, flag: "🇪🇸", label: "Español" }]).map(item => <button key={item.code} type="button" onClick={() => { chooseLang(item.code); setLanguageMenuOpen(false); }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-secondary"><span className="text-lg">{item.flag}</span><span>{item.label}</span></button>)}
+                    {([{ code: "pt" as NewsLang, flag: "🇧🇷", label: "Português" }, { code: "en" as NewsLang, flag: "🇺🇸", label: "English" }, { code: "es" as NewsLang, flag: "🇪🇸", label: "Español" }, { code: "fr" as NewsLang, flag: "🇫🇷", label: "Français" }, { code: "de" as NewsLang, flag: "🇩🇪", label: "Deutsch" }, { code: "it" as NewsLang, flag: "🇮🇹", label: "Italiano" }]).map(item => <button key={item.code} type="button" onClick={() => { chooseLang(item.code); setLanguageMenuOpen(false); }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-secondary"><span className="text-lg">{item.flag}</span><span>{item.label}</span></button>)}
                     <div className="my-2 border-t border-border"/>
                     <p className="px-2 py-2 text-xs font-bold uppercase tracking-wider">Todos os países</p>
-                    {WORLD_COUNTRY_CODES.map(code => <button key={code} type="button" onClick={() => chooseCountry(code)} className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-secondary"><span className="w-7 text-center text-lg">{countryFlag(code)}</span><span>{COUNTRY_NAMES.of(code) ?? code}</span><span className="ms-auto text-[10px] text-muted-foreground">{COUNTRY_LANGUAGE[code] === "pt" ? "Português" : COUNTRY_LANGUAGE[code] === "es" ? "Español" : "English"}</span></button>)}
+                    {WORLD_COUNTRY_CODES.map(code => <button key={code} type="button" onClick={() => chooseCountry(code)} className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-secondary"><span className="w-7 text-center text-lg">{countryFlag(code)}</span><span>{COUNTRY_NAMES.of(code) ?? code}</span><span className="ms-auto text-[10px] text-muted-foreground">{LANGUAGE_LABELS[COUNTRY_LANGUAGE[code] ?? "en"]}</span></button>)}
                   </div>}
                 </div>
               </div>
