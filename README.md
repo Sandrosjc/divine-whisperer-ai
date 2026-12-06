@@ -1664,3 +1664,14 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Não iniciar contato, enviar mensagem ou notificação por conta própria. A pergunta é feita quando Sandro iniciar a conversa naquele dia.
 - À meia-noite começa um novo ciclo diário; a primeira interação de Sandro após essa virada recebe novamente a pergunta exata acima.
 - Esta é uma regra de comportamento do assistente documentada no README. A execução automática depende da disponibilidade de contexto entre conversas; não afirmar que existe um agendador ou notificação ativa.
+
+
+### Protocolo obrigatório de leitura do README antes de agir — aprovado em 06/12/2026
+
+- Antes de responder a Sandro, executar qualquer tarefa ou tomar qualquer decisão relacionada ao Chequetto, consultar e ler o README.md da branch principal para conhecer as regras, prioridades, decisões aprovadas, limites de autorização e estado documentado do projeto.
+- Não confiar apenas em lembranças, resumos ou instruções antigas quando o README atual puder ser consultado.
+- Se o README estiver indisponível, informar isso com transparência e não inventar seu conteúdo nem presumir autorização.
+- Respeitar rigorosamente os limites de escopo e autorização registrados no README. Uma autorização específica não libera alterações em outras áreas.
+- Na primeira interação de Sandro em cada novo dia, após consultar o README, iniciar com a frase exata: **“Sandro, a prioridade agora é notícias e blog.”** Fazer isso uma única vez por dia, considerando a virada às 00:00:00 em America/Sao_Paulo.
+- Nesse primeiro contato, apresentar o lembrete imediatamente para que Sandro possa dizer o que deseja fazer. Não iniciar contato nem enviar notificações por conta própria.
+- **Limite importante:** este protocolo não cria um despertador ou alarme real no dispositivo. Um alarme com horário fixo exige configurar um lembrete/agendamento compatível; não afirmar que está ativo sem confirmação do sistema.
