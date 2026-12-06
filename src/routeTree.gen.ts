@@ -48,6 +48,7 @@ import { Route as PlanosGratisRouteImport } from './routes/planos/gratis'
 import { Route as PlanosProfissoesRouteImport } from './routes/planos/profissoes'
 import { Route as PlanosSocialRouteImport } from './routes/planos/social'
 import { Route as ApiAdminDevChatRouteImport } from './routes/api/admin/dev-chat'
+import { Route as ApiAdminAdsterraRouteImport } from './routes/api/admin/adsterra'
 import { Route as ApiAdminSessionRouteImport } from './routes/api/admin/session'
 import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing/checkout'
 import { Route as ApiPublicGuestChatRouteImport } from './routes/api/public/guest-chat'
@@ -251,6 +252,11 @@ const ApiAdminDevChatRoute = ApiAdminDevChatRouteImport.update({
   path: '/api/admin/dev-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminAdsterraRoute = ApiAdminAdsterraRouteImport.update({
+  id: '/api/admin/adsterra',
+  path: '/api/admin/adsterra',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminSessionRoute = ApiAdminSessionRouteImport.update({
   id: '/api/admin/session',
   path: '/api/admin/session',
@@ -293,6 +299,7 @@ const ApiWebhooksAsaasRoute = ApiWebhooksAsaasRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
   '/adsterra': typeof AdsterraRoute
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
@@ -341,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
 }
 export interface FileRoutesByTo {
+  '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
   '/adsterra': typeof AdsterraRoute
   '/': typeof IndexRoute
   '/admin-access': typeof AdminAccessRoute
@@ -388,6 +396,7 @@ export interface FileRoutesByTo {
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
 }
 export interface FileRoutesById {
+  '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
   '/adsterra': typeof AdsterraRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
@@ -440,6 +449,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/api/admin/adsterra'
     | '/adsterra'
     | '/'
     | '/admin'
@@ -488,6 +498,7 @@ export interface FileRouteTypes {
     | '/api/webhooks/asaas'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/api/admin/adsterra'
     | '/adsterra'
     | '/'
     | '/admin-access'
@@ -534,6 +545,7 @@ export interface FileRouteTypes {
     | '/api/public/weather'
     | '/api/webhooks/asaas'
   id:
+    | '/api/admin/adsterra'
     | '/adsterra'
     | '__root__'
     | '/'
@@ -585,6 +597,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  ApiAdminAdsterraRoute: typeof ApiAdminAdsterraRoute
   AdsterraRoute: typeof AdsterraRoute
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
@@ -619,6 +632,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/api/admin/adsterra': {
+      id: '/api/admin/adsterra'
+      path: '/api/admin/adsterra'
+      fullPath: '/api/admin/adsterra'
+      preLoaderRoute: typeof ApiAdminAdsterraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/adsterra': {
       id: '/adsterra'
       path: '/adsterra'
@@ -1003,6 +1023,7 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  ApiAdminAdsterraRoute: ApiAdminAdsterraRoute,
   AdsterraRoute: AdsterraRoute,
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
