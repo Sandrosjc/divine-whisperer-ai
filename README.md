@@ -1734,3 +1734,14 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Não dizer “ainda não foi publicado” nem presumir que não está no ar sem realizar a conferência.
 - Se a verificação estiver tecnicamente indisponível, informar apenas que a confirmação não pôde ser concluída naquele momento; isso não equivale a afirmar que a publicação não existe.
 - Não declarar “Está confirmado” sem evidência real da página pública em produção.
+
+
+### Primeira matéria permanente do Jornal — 06/12/2026
+
+- Arquivo editorial criado em `public/noticias/2026-12-06/stf-lei-da-dosimetria.html`.
+- URL pública pretendida: `https://www.chequetto.online/noticias/2026-12-06/stf-lei-da-dosimetria.html`.
+- Conteúdo: maioria de seis votos no STF pela constitucionalidade da Lei da Dosimetria; julgamento ainda aberto até 15/12; eventual revisão de pena depende de análise individual.
+- Fontes incluídas: Agência Brasil, UOL e STF.
+- Imagem: ilustração SVG original embutida no artigo, identificada claramente como ilustração, não fotografia.
+- Commit do arquivo: `5a41474837d86086a97522cbdd9a4c173b4b446a`.
+- **Estado:** arquivo enviado à branch `main`; deploy e acesso à URL de produção não puderam ser confirmados nesta execução. Não marcar como publicação confirmada até abrir a URL pública e conferir o conteúdo.
