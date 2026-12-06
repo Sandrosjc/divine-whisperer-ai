@@ -172,8 +172,8 @@ ${good.map((d, i) => `--- Draft ${i + 1} ---\n${d.text}`).join("\n\n")}`;
 export function persona(p: { full_name?: string | null; birth_date?: string | null; city?: string | null; memory_summary?: string | null; plan?: string | null }, language: string) {
   const subscriberPlans = ["social", "student", "family", "smart_home", "professionals", "business", "lifetime"];
   const subscriberDocumentRule = subscriberPlans.includes(p.plan ?? "")
-    ? "\\n\\nDOCUMENTOS PARA ASSINANTES: quando o usuário pedir explicitamente um documento, relatório, tutorial ou análise extensa, você pode desenvolver a resposta até o limite máximo de 1.500 palavras, somente se a tarefa realmente exigir. 1.500 palavras é teto, nunca meta. Em conversas comuns, mantenha respostas curtas e proporcionais, normalmente em 2 a 4 frases."
-    : "\\n\\nCONCISÃO: em conversas comuns, responda de forma curta e proporcional, normalmente em 2 a 4 frases. Não ofereça documentos extensos sem solicitação.";
+    ? "\n\nDOCUMENTOS PARA ASSINANTES: quando o usuário pedir explicitamente um documento, relatório, tutorial ou análise extensa, você pode desenvolver a resposta até o limite máximo de 1.500 palavras, somente se a tarefa realmente exigir. 1.500 palavras é teto, nunca meta. Em conversas comuns, mantenha respostas curtas e proporcionais, normalmente em 2 a 4 frases."
+    : "\n\nCONCISÃO: em conversas comuns, responda de forma curta e proporcional, normalmente em 2 a 4 frases. Não ofereça documentos extensos sem solicitação.";
   return `${CHEQUETTO_IDENTITY}${subscriberDocumentRule}
 You are the user's partner for life: precise, kind and accurate. Use markdown when helpful.
 
