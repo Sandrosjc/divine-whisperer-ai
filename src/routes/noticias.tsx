@@ -9,6 +9,7 @@ import type { EditorialItem, NewsCategory, NewsLang } from "@/lib/news.server";
 
 const LANGS = ["en", "pt", "es", "fr", "de", "it"] as const;
 const EDITIONS = ["🇺🇸 English", "🇧🇷 Português", "🇪🇸 Español", "🇫🇷 Français", "🇩🇪 Deutsch", "🇮🇹 Italiano"];
+const EDITION_PATHS: Record<NewsLang, string> = { en: "/news/usa", pt: "/jornal/brasil", es: "/noticias/espana", fr: "/actualites/france", de: "/nachrichten/deutschland", it: "/notizie/italia" };
 const BASE = "https://www.chequetto.online";
 const COPY = {
   en: { title: "Chequetto World News", description: "World, regional, economy and technology news with source links and transparent editorial context.", top: "Top Stories", regional: "Regional", mundo: "World", economia: "Economy & Future", tech: "Technology", analysis: "✦ What is at stake", credit: "Based on facts reported by", debate: "✦ Discuss with Chequetto AI", home: "Back to chat", ad: "Advertisement", empty: "No verified reports are available in this section right now.", fallback: "Source available · editorial unavailable", ai: "AI-assisted editorial curation", date: "Source publication", prompt: "Respond in English. Discuss this news report using its source:", footer: "Chequetto Journal", refresh: "Refresh news", refreshing: "Updating…" },
@@ -80,7 +81,7 @@ function NewsPage() {
       <header className="border-b-2 border-foreground py-5">
         <div className="flex flex-wrap items-center justify-between gap-4"><Link to="/" className="flex items-center gap-2 text-sm font-semibold"><Logo size={30} />Chequetto</Link><Button asChild variant="ghost"><Link to="/"><ArrowLeft size={16} />{t.home}</Link></Button></div>
         <h1 className="my-6 flex items-start gap-3 break-words font-display text-4xl font-bold leading-tight sm:text-6xl"><Newspaper className="mt-2 shrink-0 text-gold" size={28} />{t.title}</h1>
-        <nav aria-label={t.title} className="flex flex-wrap gap-2">{LANGS.map((l, index) => <Button asChild key={l} size="sm" variant={l === lang ? "default" : "outline"}><Link to="/noticias" search={{ lang: l, category }} aria-current={l === lang ? "page" : undefined} lang={l}>{EDITIONS[index]}</Link></Button>)}</nav>
+        <nav aria-label={t.title} className="flex flex-wrap gap-2">{LANGS.map((l, index) => <Button asChild key={l} size="sm" variant={l === lang ? "default" : "outline"}><a href={EDITION_PATHS[l]} aria-current={l === lang ? "page" : undefined} lang={l}>{EDITIONS[index]}</a></Button>)}</nav>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-4"><nav aria-label={t.top} className="flex flex-wrap gap-2">{(["top", "regional", "mundo", "economia", "tech"] as const).map(c => <Button asChild key={c} variant={c === category ? "secondary" : "ghost"} size="sm"><Link to="/noticias" search={{ lang, category: c }} aria-current={c === category ? "page" : undefined}>{t[c]}</Link></Button>)}</nav><Button variant="outline" size="sm" disabled={refreshing} onClick={async () => { setRefreshing(true); try { await queryClient.invalidateQueries({ queryKey: ["editorial-news", lang, category], exact: true }); await queryClient.refetchQueries({ queryKey: ["editorial-news", lang, category], exact: true }); } finally { setRefreshing(false); } }}>{refreshing ? t.refreshing : t.refresh}</Button></div>
       <AdSpace label={t.ad} />
