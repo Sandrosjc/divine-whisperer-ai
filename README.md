@@ -1947,3 +1947,18 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 **Verificação pendente:** gerar a árvore TanStack Router, executar testes/lint/TypeScript/build, testar os 12 caminhos e os seis destinos de IA, conferir a navegação e o conteúdo em dispositivos móveis, e confirmar deploy e resposta HTTP em produção. O status Vercel disponível nesta etapa informa limite de builds da conta; portanto, a publicação ainda não pode ser confirmada.
 
 **Estado:** navegação por país e idioma implementada no código da branch. Ainda não integrada à `main` nem confirmada no ar.
+### Integração das 12 edições e seis IAs nacionais — atualização final de 06/12/2026
+
+- [x] PR #13 integrado à `main` por squash merge.
+- [x] Commit integrado: `9467da5b662c6bedeff80bd48d2a3860d0022799`.
+- [x] CI GitHub Actions **Jornal Chequetto — validação**, execução #38: instalação de dependências, testes e build de produção concluídos com sucesso.
+- [x] Navegação por país e idioma adicionada às seis páginas do Blog e às seis páginas do Jornal.
+- [x] Página inicial do Blog com seletor de países e de idiomas.
+- [x] Rota antiga `/noticias` redireciona para a edição nacional conforme o idioma selecionado; sem idioma, abre Brasil/português.
+- [x] Seis rotas de IA nacionais integradas ao chat existente, endpoint público e reconhecimento de voz.
+- [x] Sitemap atualizado com 12 rotas editoriais e seis rotas de IA.
+- [x] Links de saída do Jornal nacional direcionam para a IA nacional; nome da fonte permanece como crédito textual sem link externo.
+- [ ] **Deploy em produção:** não confirmado. A verificação Vercel retornou `build-rate-limit` (limite de builds da conta). A tentativa de acesso externo às rotas não foi possível nesta sessão. Portanto, não declarar as páginas novas como publicadas/no ar até o Vercel concluir um deploy e as URLs serem verificadas por HTTP e inspeção visual.
+- [ ] Teste visual em celular e desktop de todas as 12 rotas, além de conversa real em cada uma das seis IAs.
+
+**Estado real:** código integrado à `main` e build de CI aprovado; publicação no domínio `chequetto.online` ainda depende de um deploy Vercel bem-sucedido. O sitemap e os links estão preparados, mas só devem ser considerados públicos após a confirmação do deploy.
