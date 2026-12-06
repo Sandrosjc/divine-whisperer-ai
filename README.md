@@ -1520,3 +1520,4 @@ Aplicação global em `CHEQUETTO_IDENTITY`, compartilhada pelo chat autenticado 
 - [ ] Confirmar deploy e acesso em `https://www.chequetto.online/adsterra`.
 
 A implementação está no branch de trabalho; não foi mesclada em `main` nem implantada em produção nesta etapa.
+
