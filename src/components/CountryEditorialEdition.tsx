@@ -131,6 +131,16 @@ const EDITIONS: Array<{ id: EditionId; label: string; blog: string; journal: str
   { id: "it", label: "🇮🇹 Italia", blog: "/blog/italia", journal: "/notizie/italia" }
 ];
 
+
+const NEUTRAL_COPY: Record<EditionId, { blogHeading: string; blogBody: string; journalHeading: string; journalBody: string; journalDescription: string }> = {
+  br: { blogHeading: "Conteúdo em preparação", blogBody: "Esta é a estrutura do Blog Chequetto Brasil. Os artigos desta edição serão publicados aqui em uma próxima etapa.", journalHeading: "Edição em preparação", journalBody: "Esta é a estrutura do Jornal Chequetto Brasil. As notícias e reportagens serão publicadas aqui em uma próxima etapa.", journalDescription: "Estrutura da edição brasileira do Jornal Chequetto." },
+  us: { blogHeading: "Content in preparation", blogBody: "This is the structure of the Chequetto US Blog. Articles for this edition will be published here in a later stage.", journalHeading: "Edition in preparation", journalBody: "This is the structure of Chequetto US News. News and reports will be published here in a later stage.", journalDescription: "Structure of the United States edition of Chequetto News." },
+  es: { blogHeading: "Contenido en preparación", blogBody: "Esta es la estructura del Blog Chequetto España. Los artículos de esta edición se publicarán aquí en una próxima etapa.", journalHeading: "Edición en preparación", journalBody: "Esta es la estructura de Noticias Chequetto España. Las noticias y reportajes se publicarán aquí en una próxima etapa.", journalDescription: "Estructura de la edición española del Jornal Chequetto." },
+  fr: { blogHeading: "Contenu en préparation", blogBody: "Voici la structure du Blog Chequetto France. Les articles de cette édition seront publiés ici lors d'une prochaine étape.", journalHeading: "Édition en préparation", journalBody: "Voici la structure du Journal Chequetto France. Les actualités et reportages seront publiés ici lors d'une prochaine étape.", journalDescription: "Structure de l'édition française du Journal Chequetto." },
+  de: { blogHeading: "Inhalte in Vorbereitung", blogBody: "Dies ist die Struktur des Chequetto Blogs Deutschland. Beiträge für diese Ausgabe werden in einer späteren Phase hier veröffentlicht.", journalHeading: "Ausgabe in Vorbereitung", journalBody: "Dies ist die Struktur der Chequetto Nachrichten Deutschland. Nachrichten und Berichte werden in einer späteren Phase hier veröffentlicht.", journalDescription: "Struktur der deutschen Ausgabe der Chequetto Nachrichten." },
+  it: { blogHeading: "Contenuti in preparazione", blogBody: "Questa è la struttura del Blog Chequetto Italia. Gli articoli di questa edizione saranno pubblicati qui in una fase successiva.", journalHeading: "Edizione in preparazione", journalBody: "Questa è la struttura delle Notizie Chequetto Italia. Le notizie e i reportage saranno pubblicati qui in una fase successiva.", journalDescription: "Struttura dell'edizione italiana del Giornale Chequetto." }
+};
+
 function EditionArtwork({ id, alt }: { id: EditionId; alt: string }) {
   return <figure className="my-7 overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-lg">
     <img src={`/images/editorial/edition-${id}.svg`} alt={alt} className="aspect-[16/9] w-full object-cover" loading="eager" />
@@ -171,6 +181,7 @@ function ChequettoCallout({ copy }: { copy: BlogCopy }) {
 
 export function CountryBlogEdition({ id }: { id: EditionId }) {
   const copy = BLOG[id];
+  const neutral = NEUTRAL_COPY[id];
   useEffect(() => { document.documentElement.lang = copy.language; }, [copy.language]);
   return <main lang={copy.language} className="min-h-screen bg-background px-4 py-9 text-foreground sm:px-6">
     <div className="mx-auto max-w-5xl">
@@ -178,19 +189,15 @@ export function CountryBlogEdition({ id }: { id: EditionId }) {
         <a href="/" className="text-sm font-semibold text-gold hover:underline">Chequetto AI</a>
         <p className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-gold">{copy.country} · {copy.blogLabel}</p>
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">{copy.title}</h1>
-        <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{copy.description}</p>
+        <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{neutral.blogBody}</p>
         <div className="mt-6 space-y-3"><div><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">País / Country</p><EditionNavigation id={id} channel="blog" /></div><LanguageNavigation id={id} channel="blog" /></div>
       </header>
-      <article className="mx-auto mt-8 max-w-4xl rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-9">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">{copy.country} · Editorial Chequetto</p>
-        <h2 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">{copy.articleTitle}</h2>
-        <p className="mt-5 text-lg leading-8 text-muted-foreground">{copy.lead}</p>
-        <EditionArtwork id={id} alt={copy.illustration} />
-        <div className="space-y-5 text-base leading-8 text-muted-foreground">
-          {copy.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-        </div>
-        <ChequettoCallout copy={copy} />
-      </article>
+      <section aria-labelledby="blog-placeholder-title" className="mx-auto mt-8 max-w-4xl rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">{copy.country} · Chequetto Editorial</p>
+        <h2 id="blog-placeholder-title" className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">{neutral.blogHeading}</h2>
+        <p className="mt-5 text-base leading-8 text-muted-foreground">{neutral.blogBody}</p>
+      </section>
+      <ChequettoCallout copy={copy} />
       <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-sm text-muted-foreground">
         <span>© Chequetto AI · {copy.country}</span>
         <a href={JOURNAL[id].journalPath} className="font-semibold text-gold hover:underline">{JOURNAL[id].title}</a>
@@ -207,49 +214,30 @@ function JournalText({ id }: { id: EditionId }) {
   </aside>;
 }
 
-export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsResult }) {
+export function CountryJournalEdition({ id }: { id: EditionId }) {
   const copy = JOURNAL[id];
   const blog = BLOG[id];
+  const neutral = NEUTRAL_COPY[id];
   useEffect(() => { document.documentElement.lang = blog.language; }, [blog.language]);
-  const stories = data.items ?? [];
   return <main lang={blog.language} className="min-h-screen bg-background px-4 pb-12 text-foreground sm:px-6">
     <div className="mx-auto max-w-6xl">
       <header className="border-b-2 border-foreground py-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="font-semibold text-gold">Chequetto AI</span>
-          
-        </div>
+        <a href="/" className="font-semibold text-gold hover:underline">Chequetto AI</a>
         <p className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-gold">{blog.country} · Jornal nacional</p>
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">{copy.title}</h1>
-        <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{copy.description}</p>
+        <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{neutral.journalDescription}</p>
         <div className="mt-6 space-y-3">
           <div><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">País / Country</p><EditionNavigation id={id} channel="journal" /></div>
           <LanguageNavigation id={id} channel="journal" />
         </div>
       </header>
-      <section aria-label={copy.top} className="py-7">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <h2 className="text-xl font-semibold">{copy.top}</h2>
-          <span className="text-xs text-muted-foreground">{data.degraded ? copy.partial : `${stories.length} ${copy.available}`}</span>
+      <section aria-labelledby="journal-placeholder-title" className="py-12">
+        <div className="rounded-2xl border border-border bg-card px-6 py-12 text-center sm:px-10">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Chequetto · {blog.country}</p>
+          <h2 id="journal-placeholder-title" className="mt-4 text-2xl font-semibold">{neutral.journalHeading}</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-muted-foreground">{neutral.journalBody}</p>
         </div>
-        {stories.length === 0 ? <p role="status" className="py-16 text-center text-base text-muted-foreground">{copy.empty}</p> : <div className="grid gap-5 py-7 md:grid-cols-2">
-          {stories.map((item) => <article key={item.url} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
-            <img src={item.image ?? `/images/editorial/edition-${id}.svg`} alt={item.image ? item.title : blog.illustration} className="aspect-[16/9] w-full object-cover" loading="lazy" />
-            <div className="flex flex-1 flex-col p-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-gold">{item.source} · {item.category}</p>
-              <h3 className="mt-3 text-xl font-semibold leading-snug">{item.title}</h3>
-              {item.paragraphs?.map((paragraph, index) => <p key={index} className="mt-3 text-sm leading-7 text-muted-foreground">{paragraph}</p>)}
-              {item.analysis?.length > 0 && <div className="mt-4 rounded-xl bg-background/70 p-4"><h4 className="text-xs font-bold uppercase tracking-wider text-gold">{id === "br" ? "Contexto e análise" : id === "us" ? "Context and analysis" : id === "es" ? "Contexto y análisis" : id === "fr" ? "Contexte et analyse" : id === "de" ? "Hintergrund und Analyse" : "Contesto e analisi"}</h4><ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">{item.analysis.map((point, index) => <li key={index}>{point}</li>)}</ul></div>}
-              {item.publishedAt && <time className="mt-3 text-xs text-muted-foreground" dateTime={item.publishedAt}>{new Intl.DateTimeFormat(blog.language, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(item.publishedAt))} UTC</time>}
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <span className="text-sm font-semibold text-muted-foreground">{id === "br" || id === "it" ? "Fonte:" : id === "us" ? "Source:" : id === "es" ? "Fuente:" : id === "fr" ? "Source :" : "Quelle:"} {item.source}</span>
-              </div>
-            </div>
-          </article>)}
-        </div>}
       </section>
-      <EditionArtwork id={id} alt={blog.illustration} />
-      <JournalText id={id} />
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-sm text-muted-foreground">
         <span>© Chequetto · {blog.country}</span>
         <a href={copy.aiPath} className="font-semibold text-gold hover:underline">{copy.aiLabel}</a>
