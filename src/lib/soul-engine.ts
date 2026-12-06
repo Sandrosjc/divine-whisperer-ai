@@ -1,10 +1,10 @@
 // Chequetto Soul engine: offline, warm replies without AI. Not a clinical assessment.
-export type Lang = "en" | "pt" | "es";
+export type Lang = "en" | "pt" | "es" | "fr" | "de" | "it";
 export type Mood = "sad" | "anxious" | "happy" | "grateful" | "tired" | "neutral";
 
 export function pickLang(code?: string): Lang {
   const c = (code ?? (typeof navigator !== "undefined" ? navigator.language : "en")).slice(0, 2);
-  return c === "pt" || c === "es" ? c : "en";
+  return c === "pt" || c === "es" || c === "fr" || c === "de" || c === "it" ? c : "en";
 }
 
 const cues: Record<Exclude<Mood, "neutral">, RegExp> = {
@@ -57,6 +57,42 @@ const T = {
     crisis: (n: string) => `${n}, gracias por contármelo. Tu vida importa. Habla ahora con alguien de confianza o con el número de emergencias local. Sigo aquí contigo.`,
     pills: ["Nombra algo pequeño que salió bien hoy.", "Alguien está mejor porque existes.", "Progreso, no perfección.", "Tu calma es un superpoder.", "Sé amable contigo como lo eres con otros."],
     ask: "¿Cómo te llamas?", askSub: "Tu nombre y tu edad. Nada más.", age: "Edad", start: "Conocer a Chequetto", pill: "Píldora de gratitud del día", save: "Guardar nuestras conversaciones", say: "Escríbele a Chequetto…", share: "Compartir con un amigo", shareText: "Conocí a Chequetto — un compañero cálido para días más claros.", note: "Crea tu cuenta gratis para guardar nuestras conversaciones.",
+  },
+  fr: {
+    hello: (n: string) => `${n}, quel joli prénom. Je suis Chequetto et je suis heureux de vous accueillir. Comment allez-vous aujourd’hui ?`,
+    sad: (n: string) => `${n}, je suis désolé que ce soit difficile en ce moment. Vous pouvez m’en parler à votre rythme.`,
+    anxious: (n: string) => `Prenons un instant, ${n} : inspirez pendant 4 secondes, retenez 4, puis expirez pendant 6. Qu’est-ce qui vous préoccupe le plus ?`,
+    tired: (n: string) => `Vous avez beaucoup donné, ${n}. Le repos fait aussi partie du chemin. Que pourriez-vous alléger aujourd’hui ?`,
+    happy: (n: string) => `Quelle bonne nouvelle, ${n} ! 🎉 Qu’est-ce qui a rendu cela possible ?`,
+    grateful: (n: string) => `La gratitude vous va bien, ${n}. Merci de la partager avec moi. Quoi d’autre se passe bien ?`,
+    neutral: (n: string) => `Je vous écoute, ${n}. Qu’est-ce qui rendrait votre journée un peu meilleure ?`,
+    crisis: (n: string) => `${n}, merci de me l’avoir confié. Votre vie compte. Contactez maintenant une personne de confiance ou les services d’urgence de votre pays. Je reste avec vous.`,
+    pills: ["Remarquez une petite chose qui s’est bien passée aujourd’hui.", "Votre présence compte pour quelqu’un.", "Le progrès, pas la perfection.", "Votre calme est une force.", "Soyez aussi bienveillant envers vous-même qu’envers les autres."],
+    ask: "Comment vous appelez-vous ?", askSub: "Votre prénom et votre âge. Rien de plus.", age: "Âge", start: "Découvrir Chequetto", pill: "Pensée positive du jour", save: "Enregistrer nos conversations", say: "Écrivez à Chequetto…", share: "Partager avec un ami", shareText: "J’ai découvert Chequetto, un compagnon chaleureux pour y voir plus clair.", note: "Créez un compte gratuit pour enregistrer vos conversations.",
+  },
+  de: {
+    hello: (n: string) => `${n}, was für ein schöner Name. Ich bin Chequetto und freue mich, dass Sie hier sind. Wie geht es Ihnen heute?`,
+    sad: (n: string) => `${n}, es tut mir leid, dass es gerade schwer ist. Sie können mir in Ihrem Tempo erzählen, was passiert ist.`,
+    anxious: (n: string) => `Atmen wir kurz zusammen, ${n}: 4 Sekunden einatmen, 4 halten, 6 ausatmen. Was beschäftigt Sie gerade am meisten?`,
+    tired: (n: string) => `Sie haben viel geleistet, ${n}. Ruhe gehört ebenfalls dazu. Was könnten Sie heute loslassen?`,
+    happy: (n: string) => `Wie schön, ${n}! 🎉 Was hat das möglich gemacht?`,
+    grateful: (n: string) => `Dankbarkeit steht Ihnen gut, ${n}. Danke, dass Sie das mit mir teilen. Was läuft noch gut?`,
+    neutral: (n: string) => `Ich höre Ihnen zu, ${n}. Was würde Ihren Tag heute ein wenig leichter machen?`,
+    crisis: (n: string) => `${n}, danke, dass Sie mir das anvertrauen. Ihr Leben ist wichtig. Wenden Sie sich jetzt an eine vertraute Person oder den örtlichen Notdienst. Ich bleibe hier bei Ihnen.`,
+    pills: ["Nennen Sie eine kleine Sache, die heute gut gelaufen ist.", "Ihre Anwesenheit macht einen Unterschied.", "Fortschritt statt Perfektion.", "Ihre Ruhe ist eine Stärke.", "Seien Sie so freundlich zu sich selbst wie zu anderen."],
+    ask: "Wie darf ich Sie nennen?", askSub: "Ihr Name und Ihr Alter. Sonst nichts.", age: "Alter", start: "Chequetto kennenlernen", pill: "Gedanke des Tages", save: "Gespräche speichern", say: "Schreiben Sie Chequetto…", share: "Mit Freunden teilen", shareText: "Ich habe Chequetto kennengelernt – einen warmherzigen Begleiter für mehr Klarheit.", note: "Erstellen Sie ein kostenloses Konto, um Gespräche zu speichern.",
+  },
+  it: {
+    hello: (n: string) => `${n}, che bel nome. Sono Chequetto e sono felice che tu sia qui. Come ti senti oggi?`,
+    sad: (n: string) => `${n}, mi dispiace che questo momento sia difficile. Puoi raccontarmi cosa è successo, con i tuoi tempi.`,
+    anxious: (n: string) => `Respiriamo insieme, ${n}: inspira per 4 secondi, trattieni per 4 ed espira per 6. Che cosa ti preoccupa di più?`,
+    tired: (n: string) => `Hai dato molto, ${n}. Anche il riposo fa parte del percorso. Che cosa potresti lasciare andare oggi?`,
+    happy: (n: string) => `Che bella notizia, ${n}! 🎉 Che cosa l’ha resa possibile?`,
+    grateful: (n: string) => `La gratitudine ti dona, ${n}. Grazie per averla condivisa con me. Cos’altro sta andando bene?`,
+    neutral: (n: string) => `Ti ascolto, ${n}. Che cosa renderebbe la tua giornata un po’ più leggera?`,
+    crisis: (n: string) => `${n}, grazie per avermelo raccontato. La tua vita è importante. Contatta subito una persona fidata o i servizi di emergenza locali. Resto qui con te.`,
+    pills: ["Nota una piccola cosa che oggi è andata bene.", "La tua presenza conta per qualcuno.", "Progresso, non perfezione.", "La calma è una forza.", "Sii gentile con te stesso come lo sei con gli altri."],
+    ask: "Come ti chiami?", askSub: "Il tuo nome e la tua età. Nient’altro.", age: "Età", start: "Conosci Chequetto", pill: "Pensiero positivo del giorno", save: "Salva le nostre conversazioni", say: "Scrivi a Chequetto…", share: "Condividi con un amico", shareText: "Ho conosciuto Chequetto, un compagno accogliente per fare chiarezza.", note: "Crea un account gratuito per salvare le conversazioni.",
   },
 };
 

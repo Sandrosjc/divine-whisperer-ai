@@ -169,6 +169,13 @@ function BlogPage() {
           <a href="/blog/france" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">🇫🇷 France</a>
           <a href="/blog/deutschland" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">🇩🇪 Deutschland</a>
           <a href="/blog/italia" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">🇮🇹 Italia</a>
+        </nav>        <nav aria-label="Idiomas do Blog" className="mt-3 flex flex-wrap justify-center gap-2 text-xs font-semibold">
+          <a href="/blog/brasil" lang="pt-BR" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">Português</a>
+          <a href="/blog/usa" lang="en" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">English</a>
+          <a href="/blog/espana" lang="es" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">Español</a>
+          <a href="/blog/france" lang="fr" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">Français</a>
+          <a href="/blog/deutschland" lang="de" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">Deutsch</a>
+          <a href="/blog/italia" lang="it" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">Italiano</a>
         </nav>
         <p className="mt-12 text-center text-xs text-muted-foreground">Chequetto AI · Conhecimento que vira ação.</p>
       </div>

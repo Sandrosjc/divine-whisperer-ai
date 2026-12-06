@@ -7,14 +7,14 @@ const GUEST_LIMIT = 5;
 const Body = z.object({
   name: z.string().trim().max(40).optional().default(""),
   age: z.number().int().min(0).max(120).optional(),
-  lang: z.enum(["en", "pt", "es"]),
+  lang: z.enum(["en", "pt", "es", "fr", "de", "it"]),
   messages: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(6000) }))
     .max(200)
     .transform((a) => a.slice(-12)),
 });
 
-const LANG = { en: "English", pt: "Brazilian Portuguese", es: "Spanish" } as const;
+const LANG = { en: "English", pt: "Brazilian Portuguese", es: "Spanish", fr: "French", de: "German", it: "Italian" } as const;
 
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {

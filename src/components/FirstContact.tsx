@@ -20,6 +20,9 @@ const LOCK_CARD: Record<Lang, { message: string; button: string; alternative: st
   pt: { message: "Crie sua conta gratuita para salvar seu histórico.", alternative: "Ou navegue sem salvar seu histórico.", button: "Criar conta gratuita" },
   en: { message: "Create a free account to save your conversation history.", alternative: "Or browse without saving your history.", button: "Create free account" },
   es: { message: "Crea tu cuenta gratuita para guardar tu historial.", alternative: "O navega sin guardar tu historial.", button: "Crear cuenta gratuita" },
+  fr: { message: "Créez un compte gratuit pour enregistrer votre historique.", alternative: "Ou continuez sans enregistrer votre historique.", button: "Créer un compte gratuit" },
+  de: { message: "Erstellen Sie ein kostenloses Konto, um Ihren Verlauf zu speichern.", alternative: "Oder nutzen Sie Chequetto ohne gespeicherten Verlauf.", button: "Kostenloses Konto erstellen" },
+  it: { message: "Crea un account gratuito per salvare la cronologia.", alternative: "Oppure continua senza salvare la cronologia.", button: "Crea un account gratuito" },
 };
 
 const PLAN_LINKS = [
@@ -46,18 +49,19 @@ const SPECIALTIES = [
 
 
 const WORLD_COUNTRY_CODES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
-const COUNTRY_LANGUAGE: Record<string, Lang> = {
+const COUNTRY_LANGUAGE: Record<string, NewsLang> = {
   BR: "pt", AO: "pt", MZ: "pt", PT: "pt", CV: "pt", GW: "pt", ST: "pt", TL: "pt",
   ES: "es", MX: "es", AR: "es", BO: "es", CL: "es", CO: "es", CR: "es", CU: "es",
   DO: "es", EC: "es", SV: "es", GQ: "es", GT: "es", HN: "es", NI: "es", PA: "es",
   PY: "es", PE: "es", PR: "es", UY: "es", VE: "es",
+  FR: "fr", DE: "de", AT: "de", CH: "de", IT: "it", SM: "it", VA: "it",
 };
 const COUNTRY_NAMES = new Intl.DisplayNames(["pt-BR"], { type: "region" });
 function countryFlag(code: string) {
   return String.fromCodePoint(...code.toUpperCase().split("").map(c => 127397 + c.charCodeAt(0)));
 }
 
-export function FirstContact() {
+export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const { setLang: setAppLanguage } = useI18n();
   const [lang, setLang] = useState<Lang>("pt");
   const [newsLang, setNewsLang] = useState<NewsLang>("pt");
@@ -89,23 +93,24 @@ export function FirstContact() {
     const saved = localStorage.getItem("chq-lang");
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     const geo = /Sao_Paulo|Fortaleza|Recife|Bahia|Manaus|Belem|Cuiaba|Lisbon|Luanda|Maputo/.test(tz) ? "pt" : /Madrid|Mexico|Bogota|Lima|Santiago|Buenos_Aires|Caracas|Montevideo|Asuncion|La_Paz|Guayaquil/.test(tz) ? "es" : undefined;
-    const detected = saved === "pt" || saved === "es" || saved === "en" ? saved : pickLang(geo);
+    const detected = saved === "pt" || saved === "es" || saved === "en" || saved === "fr" || saved === "de" || saved === "it" ? saved : pickLang(geo);
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("news_lang");
-    const edition: NewsLang = requested === "en" || requested === "pt" || requested === "es" || requested === "fr" || requested === "de" || requested === "it" ? requested : detected;
-    setNewsLang(edition);
+    const requestedEdition: NewsLang = edition ?? (requested === "en" || requested === "pt" || requested === "es" || requested === "fr" || requested === "de" || requested === "it" ? requested : detected);
+    setNewsLang(requestedEdition);
+    setAppLanguage(requestedEdition);
     const topic = params.get("news_topic");
     if (topic) setDraft(topic.replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").slice(0, 2000));
-    const chatLang = edition === "pt" || edition === "es" ? edition : "en";
+    const chatLang = requestedEdition;
     setLang(chatLang);
-    setAppLanguage(chatLang);
+    setAppLanguage(requestedEdition);
     const savedTheme = localStorage.getItem("chq-theme");
     const nextTheme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
     setTheme(nextTheme);
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
-    document.documentElement.lang = chatLang;
+    document.documentElement.lang = requestedEdition;
     setReady(true);
-  }, [setAppLanguage]);
+  }, [setAppLanguage, edition]);
 
   useEffect(() => {
     if (!ready) return;
@@ -126,10 +131,11 @@ export function FirstContact() {
     it: ["Giornale Chequetto", "🔴 Giornale Chequetto: Ultime Notizie", "Leggi il Giornale Completo"],
   }[newsLang];
 
-  function chooseLang(l: Lang) {
+  function chooseLang(l: NewsLang) {
+    const chatLanguage: Lang = l;
     setNewsLang(l);
     localStorage.setItem("chq-lang", l);
-    setLang(l);
+    setLang(chatLanguage);
     setAppLanguage(l);
     document.documentElement.lang = l;
   }
@@ -182,7 +188,7 @@ export function FirstContact() {
       setVoiceError("");
       recognition.continuous = true;
       recognition.interimResults = true;
-      recognition.lang = lang === "pt" ? "pt-BR" : lang === "es" ? "es-ES" : "en-US";
+      recognition.lang = newsLang === "pt" ? "pt-BR" : newsLang === "es" ? "es-ES" : newsLang === "fr" ? "fr-FR" : newsLang === "de" ? "de-DE" : newsLang === "it" ? "it-IT" : "en-US";
       recognition.onstart = () => setRecording(true);
       recognition.onresult = (event: any) => {
         let interim = "";
@@ -232,7 +238,7 @@ export function FirstContact() {
     try {
       const res = await fetch("/api/public/guest-chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: n, age: a, lang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }),
+        body: JSON.stringify({ name: n, age: a, lang: newsLang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.status === 402) return { text: "", locked: true };

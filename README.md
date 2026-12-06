@@ -1886,3 +1886,64 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - [ ] Abertura e inspeção visual das doze URLs públicas em produção: não confirmada nesta sessão; a ferramenta de verificação externa não conseguiu acessar as páginas públicas. O status de build/deploy não substitui a conferência visual de cada URL.
 - **Estado atualizado:** implementação integrada à branch principal e verificações automatizadas/ Vercel aprovadas. A confirmação final de cada URL pública permanece pendente. Scheduler diário, arquivo histórico de matérias, área urgente e ampliação das fontes nacionais continuam pendentes, conforme descrito acima.
 
+
+ 
+## Regra editorial permanente — Jornal nacional dentro do Chequetto (06/12/2026)
+
+- As seis edições nacionais (Brasil, Estados Unidos, Espanha, França, Alemanha e Itália) devem apresentar as reportagens dentro do próprio Chequetto, sem encaminhar o leitor para o site da fonte.
+- Não exibir links externos, botões “ler na fonte”, URLs de matérias ou links de navegação para outros sites. A fonte aparece somente como crédito textual: “Fonte: nome do veículo/agência”.
+- O único destino de link permitido no Jornal é a IA Chequetto da respectiva edição nacional. Rotas nacionais definidas para implementação: `https://www.chequetto.online/pt`, `/en`, `/es`, `/fr`, `/de`, `/it`. Não anunciar como ativas até que as seis rotas de IA existam e sejam testadas.
+- Meta inicial de cobertura: até 12 notícias por edição em cada atualização, com título, desenvolvimento, contexto e análise claramente identificados.
+- “Notícia completa” significa reportagem original e substancial redigida pelo Chequetto a partir de fatos confirmados. Não copiar integralmente conteúdo protegido de terceiros nem inventar detalhes ausentes das fontes. Se o feed fornecer somente título e resumo curto, ampliar apenas o que puder ser confirmado; se não houver dados suficientes, informar a limitação em vez de simular uma reportagem completa.
+- A regra vale para todas as seis línguas e deve ser aplicada também aos arquivos históricos e às futuras URLs permanentes.
+- Estado desta etapa: limite de notícias aumentado para 12; componente do Jornal alterado para exibir todos os parágrafos e análise editorial, creditar a fonte em texto e remover os links de fonte/navegação. As rotas de IA nacionais e a ampliação da cobertura de fontes ainda precisam ser implementadas e validadas.
+
+### Implementação inicial das seis IAs nacionais — 06/12/2026
+
+**Rotas adicionadas nesta branch:**
+- `/pt` — Chequetto AI Brasil (português brasileiro).
+- `/en` — Chequetto AI USA (inglês).
+- `/es` — Chequetto AI España (espanhol).
+- `/fr` — Chequetto AI France (francês).
+- `/de` — Chequetto AI Deutschland (alemão).
+- `/it` — Chequetto AI Italia (italiano).
+
+**Integração implementada no código:**
+- As seis rotas reutilizam a experiência de chat Chequetto existente, preservando autenticação/funil, identidade, histórico e componentes compartilhados, em vez de criar seis chats independentes.
+- A rota passa a edição nacional ao componente de chat; o idioma da interface é selecionado pelo provedor de internacionalização existente.
+- O pedido enviado ao endpoint público de chat leva o idioma da edição nacional; o endpoint aceita `en`, `pt`, `es`, `fr`, `de` e `it` e orienta a resposta da IA no idioma correspondente.
+- As chamadas do Jornal já apontam para as seis rotas nacionais configuradas no componente editorial.
+
+**Validação pendente antes de publicar:**
+- Executar geração automática da árvore de rotas, TypeScript, lint, testes e build.
+- Testar conversa real em cada idioma, incluindo a primeira saudação, respostas seguintes, voz, seletor de idioma, tema, limites de visitante e experiência autenticada.
+- Conferir as seis rotas em preview e produção, canonical/SEO, links do Jornal e ausência de links externos nas matérias.
+- Confirmar a disponibilidade real das traduções de interface para francês, alemão e italiano. A IA recebe o idioma nacional, mas a interface depende do mecanismo de tradução dinâmica existente.
+- Não declarar deploy ou disponibilidade pública até as verificações e o deploy serem confirmados.
+
+**Estado:** seis rotas e suporte de idioma no fluxo de chat adicionados nesta branch. Ainda não integrados à `main` nem confirmados em produção.
+
+### Navegação completa das 12 edições — países e idiomas (06/12/2026)
+
+**Blog e Jornal têm seis edições nacionais cada**, com navegação cruzada por país e por idioma. Os dois seletores levam ao mesmo destino nacional correto: Espanha abre a edição espanhola; Español abre essa mesma edição; English abre Estados Unidos; Português abre Brasil; e assim por diante.
+
+| País | Idioma | Blog | Jornal | IA nacional |
+|---|---|---|---|---|
+| Brasil | Português | `/blog/brasil` | `/jornal/brasil` | `/pt` |
+| Estados Unidos | English | `/blog/usa` | `/news/usa` | `/en` |
+| Espanha | Español | `/blog/espana` | `/noticias/espana` | `/es` |
+| França | Français | `/blog/france` | `/actualites/france` | `/fr` |
+| Alemanha | Deutsch | `/blog/deutschland` | `/nachrichten/deutschland` | `/de` |
+| Itália | Italiano | `/blog/italia` | `/notizie/italia` | `/it` |
+
+**Navegação implementada nesta branch:**
+- O componente editorial compartilhado apresenta seletor de país e seletor de idioma tanto no Blog quanto no Jornal; cada opção aponta para a rota nacional da coluna correspondente.
+- A página inicial do Blog mantém o seletor de países e recebeu também o seletor de seis idiomas.
+- O endereço antigo `/noticias` encaminha a seleção de idioma para a edição nacional correspondente; sem idioma informado, abre Brasil/português. Isso evita deixar o leitor na antiga página genérica.
+- As chamadas do Blog e do Jornal direcionam para a IA nacional correspondente.
+- O sitemap contém as 12 páginas editoriais e recebeu também as seis rotas nacionais de IA.
+- O Jornal nacional mostra o nome da fonte como crédito textual; não oferece link externo para abrir a fonte.
+
+**Verificação pendente:** gerar a árvore TanStack Router, executar testes/lint/TypeScript/build, testar os 12 caminhos e os seis destinos de IA, conferir a navegação e o conteúdo em dispositivos móveis, e confirmar deploy e resposta HTTP em produção. O status Vercel disponível nesta etapa informa limite de builds da conta; portanto, a publicação ainda não pode ser confirmada.
+
+**Estado:** navegação por país e idioma implementada no código da branch. Ainda não integrada à `main` nem confirmada no ar.

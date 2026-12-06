@@ -17,6 +17,7 @@ type BlogCopy = {
   journalLabel: string;
   illustration: string;
   platformLine: string;
+  aiPath: string;
 };
 
 const BLOG: Record<EditionId, BlogCopy> = {
@@ -32,7 +33,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Para estudantes e profissionais, a mesma lógica funciona: usar a IA para organizar um plano de estudo, explicar um conceito de outra maneira, revisar um texto ou explorar alternativas. O aprendizado continua dependendo de participação, questionamento e verificação das fontes.",
       "A transformação digital não precisa começar com um projeto caro. Pode começar com uma tarefa pequena, um objetivo claro e uma revisão honesta dos resultados. Conheça o Chequetto AI para explorar possibilidades de apoio em escrita, planejamento e organização; integrações específicas dependem de avaliação técnica."
     ],
-    cta: "Conheça o Chequetto AI", slogan: "A melhor IA do mundo",
+    cta: "Conheça o Chequetto AI", slogan: "A melhor IA do mundo", aiPath: "/pt",
     blogLabel: "Blog", journalLabel: "Jornal Chequetto", illustration: "Ilustração editorial original da edição brasileira", platformLine: "Conheça a plataforma em"
   },
   us: {
@@ -47,7 +48,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "The same approach helps learners and independent professionals. AI can offer another explanation, help outline a project, or provide feedback on a draft, but it should not replace source checking, independent thinking, or professional judgment.",
       "A useful digital change can begin with one modest task and a clear success measure. Explore Chequetto AI for support with writing, planning, and organization. Custom integrations require a separate technical assessment."
     ],
-    cta: "Explore Chequetto AI", slogan: "The world's best AI",
+    cta: "Explore Chequetto AI", slogan: "The world's best AI", aiPath: "/en",
     blogLabel: "Blog", journalLabel: "Chequetto News", illustration: "Original editorial illustration for the United States edition", platformLine: "Explore the platform at"
   },
   es: {
@@ -62,7 +63,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "En el aprendizaje y el trabajo profesional, la IA puede ayudar a estructurar ideas, explicar un concepto o revisar un borrador. No sustituye la consulta de fuentes, el criterio propio ni la responsabilidad de quien firma un trabajo.",
       "La innovación puede empezar con una tarea pequeña, un objetivo medible y una evaluación sincera. Conoce Chequetto AI para explorar apoyo en escritura, planificación y organización; las integraciones a medida requieren un análisis técnico."
     ],
-    cta: "Conoce Chequetto AI", slogan: "La mejor IA del mundo",
+    cta: "Conoce Chequetto AI", slogan: "La mejor IA del mundo", aiPath: "/es",
     blogLabel: "Blog", journalLabel: "Noticias Chequetto", illustration: "Ilustración editorial original de la edición española", platformLine: "Explora la plataforma en"
   },
   fr: {
@@ -77,7 +78,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Pour apprendre ou préparer un projet professionnel, l'IA peut proposer une explication différente, organiser un plan ou relire un brouillon. Elle ne remplace ni la vérification des sources, ni l'esprit critique, ni la responsabilité humaine.",
       "Une démarche numérique utile peut commencer par une seule tâche et un objectif mesurable. Découvrez Chequetto AI pour explorer des aides à la rédaction, à la planification et à l'organisation. Les intégrations spécifiques nécessitent une étude technique."
     ],
-    cta: "Découvrir Chequetto AI", slogan: "La meilleure IA au monde",
+    cta: "Découvrir Chequetto AI", slogan: "La meilleure IA au monde", aiPath: "/fr",
     blogLabel: "Blog", journalLabel: "Journal Chequetto", illustration: "Illustration éditoriale originale de l'édition française", platformLine: "Découvrez la plateforme sur"
   },
   de: {
@@ -92,7 +93,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Auch in Ausbildung und Weiterbildung kann KI Erklärungen variieren, Lernpläne strukturieren oder Textentwürfe kommentieren. Sie ersetzt weder Quellenprüfung noch Fachwissen oder eigenständiges Denken.",
       "Eine verantwortungsvolle Digitalisierung kann mit einer einzigen Aufgabe beginnen. Entdecken Sie Chequetto AI für Unterstützung bei Texten, Planung und Organisation. Individuelle Schnittstellen setzen eine technische Prüfung voraus."
     ],
-    cta: "Chequetto AI kennenlernen", slogan: "Die beste KI der Welt",
+    cta: "Chequetto AI kennenlernen", slogan: "Die beste KI der Welt", aiPath: "/de",
     blogLabel: "Blog", journalLabel: "Chequetto Nachrichten", illustration: "Originale redaktionelle Illustration der deutschen Ausgabe", platformLine: "Entdecken Sie die Plattform unter"
   },
   it: {
@@ -107,18 +108,18 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Nello studio e nel lavoro professionale, l'IA può aiutare a organizzare un progetto, spiegare un argomento o rivedere una bozza. Non sostituisce la verifica delle fonti, l'esperienza e il giudizio umano.",
       "L'innovazione può cominciare da una sola attività e da un obiettivo misurabile. Scopri Chequetto AI per esplorare strumenti di supporto alla scrittura, alla pianificazione e all'organizzazione. Le integrazioni personalizzate richiedono una valutazione tecnica."
     ],
-    cta: "Scopri Chequetto AI", slogan: "La migliore IA del mondo",
+    cta: "Scopri Chequetto AI", slogan: "La migliore IA del mondo", aiPath: "/it",
     blogLabel: "Blog", journalLabel: "Notizie Chequetto", illustration: "Illustrazione editoriale originale dell'edizione italiana", platformLine: "Esplora la piattaforma su"
   }
 };
 
-const JOURNAL: Record<EditionId, { lang: NewsLang; title: string; description: string; top: string; empty: string; source: string; updated: string; blogPath: string; journalPath: string; partial: string; available: string; readSource: string }> = {
-  br: { lang: "pt", title: "Jornal Chequetto Brasil", description: "Notícias em português com fontes identificadas e contexto editorial.", top: "Destaques", empty: "Nenhuma notícia verificada está disponível nesta seção neste momento.", source: "Fonte original", updated: "Publicado pela fonte", blogPath: "/blog/brasil", journalPath: "/jornal/brasil", partial: "Feed parcial ou fonte indisponível", available: "reportagens disponíveis", readSource: "Ler na fonte" },
-  us: { lang: "en", title: "Chequetto US News", description: "English-language news selection with identified sources and editorial context.", top: "Top stories", empty: "No verified reports are available in this section right now.", source: "Original source", updated: "Source publication", blogPath: "/blog/usa", journalPath: "/news/usa", partial: "Partial feed or source unavailable", available: "reports available", readSource: "Read at source" },
-  es: { lang: "es", title: "Noticias Chequetto España", description: "Noticias en español con fuentes identificadas y contexto editorial.", top: "Noticias destacadas", empty: "No hay noticias verificadas disponibles en esta sección ahora.", source: "Fuente original", updated: "Publicación de la fuente", blogPath: "/blog/espana", journalPath: "/noticias/espana", partial: "Feed parcial o fuente no disponible", available: "reportajes disponibles", readSource: "Leer en la fuente" },
-  fr: { lang: "fr", title: "Actualités Chequetto France", description: "Actualités en français avec sources identifiées et contexte éditorial.", top: "À la une", empty: "Aucun reportage vérifié n'est disponible actuellement.", source: "Source originale", updated: "Publication de la source", blogPath: "/blog/france", journalPath: "/actualites/france", partial: "Flux partiel ou source indisponible", available: "articles disponibles", readSource: "Lire la source" },
-  de: { lang: "de", title: "Chequetto Nachrichten Deutschland", description: "Nachrichten auf Deutsch mit ausgewiesenen Quellen und redaktionellem Kontext.", top: "Schlagzeilen", empty: "Derzeit sind keine verifizierten Meldungen verfügbar.", source: "Originalquelle", updated: "Veröffentlichung der Quelle", blogPath: "/blog/deutschland", journalPath: "/nachrichten/deutschland", partial: "Teilweiser Feed oder Quelle nicht verfügbar", available: "Meldungen verfügbar", readSource: "Quelle lesen" },
-  it: { lang: "it", title: "Notizie Chequetto Italia", description: "Notizie in italiano con fonti indicate e contesto editoriale.", top: "In evidenza", empty: "Al momento non sono disponibili notizie verificate.", source: "Fonte originale", updated: "Pubblicazione della fonte", blogPath: "/blog/italia", journalPath: "/notizie/italia", partial: "Feed parziale o fonte non disponibile", available: "notizie disponibili", readSource: "Leggi la fonte" }
+const JOURNAL: Record<EditionId, { lang: NewsLang; title: string; description: string; top: string; empty: string; source: string; updated: string; blogPath: string; journalPath: string; partial: string; available: string; aiPath: string; aiLabel: string }> = {
+  br: { lang: "pt", title: "Jornal Chequetto Brasil", description: "Notícias em português com fontes identificadas e contexto editorial.", top: "Destaques", empty: "Nenhuma notícia verificada está disponível nesta seção neste momento.", source: "Fonte original", updated: "Publicado pela fonte", blogPath: "/blog/brasil", journalPath: "/jornal/brasil", partial: "Feed parcial ou fonte indisponível", available: "reportagens disponíveis", aiPath: "/pt", aiLabel: "Conversar com a IA Chequetto Brasil" },
+  us: { lang: "en", title: "Chequetto US News", description: "English-language news selection with identified sources and editorial context.", top: "Top stories", empty: "No verified reports are available in this section right now.", source: "Original source", updated: "Source publication", blogPath: "/blog/usa", journalPath: "/news/usa", partial: "Partial feed or source unavailable", available: "reports available", aiPath: "/en", aiLabel: "Talk to Chequetto AI USA" },
+  es: { lang: "es", title: "Noticias Chequetto España", description: "Noticias en español con fuentes identificadas y contexto editorial.", top: "Noticias destacadas", empty: "No hay noticias verificadas disponibles en esta sección ahora.", source: "Fuente original", updated: "Publicación de la fuente", blogPath: "/blog/espana", journalPath: "/noticias/espana", partial: "Feed parcial o fuente no disponible", available: "reportajes disponibles", aiPath: "/es", aiLabel: "Hablar con Chequetto AI España" },
+  fr: { lang: "fr", title: "Actualités Chequetto France", description: "Actualités en français avec sources identifiées et contexte éditorial.", top: "À la une", empty: "Aucun reportage vérifié n'est disponible actuellement.", source: "Source originale", updated: "Publication de la source", blogPath: "/blog/france", journalPath: "/actualites/france", partial: "Flux partiel ou source indisponible", available: "articles disponibles", aiPath: "/fr", aiLabel: "Parler avec Chequetto AI France" },
+  de: { lang: "de", title: "Chequetto Nachrichten Deutschland", description: "Nachrichten auf Deutsch mit ausgewiesenen Quellen und redaktionellem Kontext.", top: "Schlagzeilen", empty: "Derzeit sind keine verifizierten Meldungen verfügbar.", source: "Originalquelle", updated: "Veröffentlichung der Quelle", blogPath: "/blog/deutschland", journalPath: "/nachrichten/deutschland", partial: "Teilweiser Feed oder Quelle nicht verfügbar", available: "Meldungen verfügbar", aiPath: "/de", aiLabel: "Mit Chequetto AI Deutschland sprechen" },
+  it: { lang: "it", title: "Notizie Chequetto Italia", description: "Notizie in italiano con fonti indicate e contesto editoriale.", top: "In evidenza", empty: "Al momento non sono disponibili notizie verificate.", source: "Fonte originale", updated: "Pubblicazione della fonte", blogPath: "/blog/italia", journalPath: "/notizie/italia", partial: "Feed parziale o fonte non disponibile", available: "notizie disponibili", aiPath: "/it", aiLabel: "Parla con Chequetto AI Italia" }
 };
 
 const EDITIONS: Array<{ id: EditionId; label: string; blog: string; journal: string }> = [
@@ -143,12 +144,28 @@ function EditionNavigation({ id, channel }: { id: EditionId; channel: "blog" | "
   </nav>;
 }
 
+const LANGUAGES: Array<{ id: EditionId; label: string }> = [
+  { id: "br", label: "Português" }, { id: "us", label: "English" },
+  { id: "es", label: "Español" }, { id: "fr", label: "Français" },
+  { id: "de", label: "Deutsch" }, { id: "it", label: "Italiano" }
+];
+
+function LanguageNavigation({ id, channel }: { id: EditionId; channel: "blog" | "journal" }) {
+  return <nav aria-label={channel === "blog" ? "Blog language editions" : "Journal language editions"} className="mt-3 flex flex-wrap gap-2">
+    <span className="w-full text-xs font-semibold uppercase tracking-wider text-muted-foreground">Idioma / Language</span>
+    {LANGUAGES.map((language) => {
+      const edition = EDITIONS.find((item) => item.id === language.id)!;
+      return <a key={language.id} href={edition[channel]} lang={BLOG[language.id].language} aria-current={language.id === id ? "page" : undefined} className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${language.id === id ? "border-gold bg-gold/15 text-foreground" : "border-border text-muted-foreground hover:border-gold/60 hover:text-foreground"}`}>{language.label}</a>;
+    })}
+  </nav>;
+}
+
 function ChequettoCallout({ copy }: { copy: BlogCopy }) {
   return <aside className="mt-9 rounded-2xl border border-gold/40 bg-card p-5 sm:p-7">
     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Chequetto AI</p>
     <h2 className="mt-2 text-xl font-semibold">{copy.cta}</h2>
-    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. {copy.platformLine} <a className="font-semibold text-gold underline underline-offset-4" href="https://www.chequetto.online/">chequetto.online</a>. Recursos específicos e integrações dependem da disponibilidade e de avaliação técnica.</p>
-    <a href="https://www.chequetto.online/" className="mt-4 inline-flex rounded-full bg-gold px-5 py-3 text-sm font-bold text-background transition hover:opacity-90">{copy.cta}</a>
+    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. {copy.platformLine} Chequetto AI {copy.country}.</p>
+    <a href={copy.aiPath} className="mt-4 inline-flex rounded-full bg-gold px-5 py-3 text-sm font-bold text-background transition hover:opacity-90">{copy.cta}</a>
   </aside>;
 }
 
@@ -162,7 +179,7 @@ export function CountryBlogEdition({ id }: { id: EditionId }) {
         <p className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-gold">{copy.country} · {copy.blogLabel}</p>
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">{copy.title}</h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{copy.description}</p>
-        <div className="mt-6"><EditionNavigation id={id} channel="blog" /></div>
+        <div className="mt-6 space-y-3"><div><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">País / Country</p><EditionNavigation id={id} channel="blog" /></div><LanguageNavigation id={id} channel="blog" /></div>
       </header>
       <article className="mx-auto mt-8 max-w-4xl rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-9">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">{copy.country} · Editorial Chequetto</p>
@@ -186,7 +203,7 @@ function JournalText({ id }: { id: EditionId }) {
   const copy = BLOG[id];
   return <aside className="my-9 rounded-xl border border-gold/30 bg-card p-5">
     <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Chequetto AI</p>
-    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. <a href="https://www.chequetto.online/" className="font-semibold text-gold underline underline-offset-4">{copy.cta}</a> — recursos e integrações dependem da disponibilidade e de avaliação técnica.</p>
+    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. Acesse a IA Chequetto da sua edição nacional e converse no seu idioma.</p>
   </aside>;
 }
 
@@ -199,13 +216,16 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
     <div className="mx-auto max-w-6xl">
       <header className="border-b-2 border-foreground py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <a href="/" className="font-semibold text-gold">Chequetto AI</a>
-          <a href={copy.blogPath} className="text-sm font-semibold text-gold hover:underline">{blog.title}</a>
+          <span className="font-semibold text-gold">Chequetto AI</span>
+          
         </div>
         <p className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-gold">{blog.country} · Jornal nacional</p>
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">{copy.title}</h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{copy.description}</p>
-        <div className="mt-6"><EditionNavigation id={id} channel="journal" /></div>
+        <div className="mt-6 space-y-3">
+          <div><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">País / Country</p><EditionNavigation id={id} channel="journal" /></div>
+          <LanguageNavigation id={id} channel="journal" />
+        </div>
       </header>
       <section aria-label={copy.top} className="py-7">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -218,11 +238,11 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
             <div className="flex flex-1 flex-col p-5">
               <p className="text-xs font-bold uppercase tracking-wider text-gold">{item.source} · {item.category}</p>
               <h3 className="mt-3 text-xl font-semibold leading-snug">{item.title}</h3>
-              {item.paragraphs?.[0] && <p className="mt-3 text-sm leading-7 text-muted-foreground">{item.paragraphs[0]}</p>}
+              {item.paragraphs?.map((paragraph, index) => <p key={index} className="mt-3 text-sm leading-7 text-muted-foreground">{paragraph}</p>)}
+              {item.analysis?.length > 0 && <div className="mt-4 rounded-xl bg-background/70 p-4"><h4 className="text-xs font-bold uppercase tracking-wider text-gold">{id === "br" ? "Contexto e análise" : id === "us" ? "Context and analysis" : id === "es" ? "Contexto y análisis" : id === "fr" ? "Contexte et analyse" : id === "de" ? "Hintergrund und Analyse" : "Contesto e analisi"}</h4><ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">{item.analysis.map((point, index) => <li key={index}>{point}</li>)}</ul></div>}
               {item.publishedAt && <time className="mt-3 text-xs text-muted-foreground" dateTime={item.publishedAt}>{new Intl.DateTimeFormat(blog.language, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(item.publishedAt))} UTC</time>}
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-gold underline underline-offset-4">{copy.source}</a>
-                <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:text-gold">{copy.readSource} ↗</a>
+                <span className="text-sm font-semibold text-muted-foreground">{id === "br" || id === "it" ? "Fonte:" : id === "us" ? "Source:" : id === "es" ? "Fuente:" : id === "fr" ? "Source :" : "Quelle:"} {item.source}</span>
               </div>
             </div>
           </article>)}
@@ -232,7 +252,7 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
       <JournalText id={id} />
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-sm text-muted-foreground">
         <span>© Chequetto · {blog.country}</span>
-        <a href={blog.blogPath} className="font-semibold text-gold hover:underline">{blog.title}</a>
+        <a href={copy.aiPath} className="font-semibold text-gold hover:underline">{copy.aiLabel}</a>
       </footer>
     </div>
   </main>;
