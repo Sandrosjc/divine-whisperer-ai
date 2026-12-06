@@ -1897,3 +1897,28 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - “Notícia completa” significa reportagem original e substancial redigida pelo Chequetto a partir de fatos confirmados. Não copiar integralmente conteúdo protegido de terceiros nem inventar detalhes ausentes das fontes. Se o feed fornecer somente título e resumo curto, ampliar apenas o que puder ser confirmado; se não houver dados suficientes, informar a limitação em vez de simular uma reportagem completa.
 - A regra vale para todas as seis línguas e deve ser aplicada também aos arquivos históricos e às futuras URLs permanentes.
 - Estado desta etapa: limite de notícias aumentado para 12; componente do Jornal alterado para exibir todos os parágrafos e análise editorial, creditar a fonte em texto e remover os links de fonte/navegação. As rotas de IA nacionais e a ampliação da cobertura de fontes ainda precisam ser implementadas e validadas.
+
+### Implementação inicial das seis IAs nacionais — 06/12/2026
+
+**Rotas adicionadas nesta branch:**
+- `/pt` — Chequetto AI Brasil (português brasileiro).
+- `/en` — Chequetto AI USA (inglês).
+- `/es` — Chequetto AI España (espanhol).
+- `/fr` — Chequetto AI France (francês).
+- `/de` — Chequetto AI Deutschland (alemão).
+- `/it` — Chequetto AI Italia (italiano).
+
+**Integração implementada no código:**
+- As seis rotas reutilizam a experiência de chat Chequetto existente, preservando autenticação/funil, identidade, histórico e componentes compartilhados, em vez de criar seis chats independentes.
+- A rota passa a edição nacional ao componente de chat; o idioma da interface é selecionado pelo provedor de internacionalização existente.
+- O pedido enviado ao endpoint público de chat leva o idioma da edição nacional; o endpoint aceita `en`, `pt`, `es`, `fr`, `de` e `it` e orienta a resposta da IA no idioma correspondente.
+- As chamadas do Jornal já apontam para as seis rotas nacionais configuradas no componente editorial.
+
+**Validação pendente antes de publicar:**
+- Executar geração automática da árvore de rotas, TypeScript, lint, testes e build.
+- Testar conversa real em cada idioma, incluindo a primeira saudação, respostas seguintes, voz, seletor de idioma, tema, limites de visitante e experiência autenticada.
+- Conferir as seis rotas em preview e produção, canonical/SEO, links do Jornal e ausência de links externos nas matérias.
+- Confirmar a disponibilidade real das traduções de interface para francês, alemão e italiano. A IA recebe o idioma nacional, mas a interface depende do mecanismo de tradução dinâmica existente.
+- Não declarar deploy ou disponibilidade pública até as verificações e o deploy serem confirmados.
+
+**Estado:** seis rotas e suporte de idioma no fluxo de chat adicionados nesta branch. Ainda não integrados à `main` nem confirmados em produção.
