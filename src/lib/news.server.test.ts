@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { normalizeCategory, parseNewsFeed, safeNewsUrl } from "./news.server";
+import { fallbackNews, normalizeCategory, parseNewsFeed, safeNewsUrl } from "./news.server";
 
 const feed = {
   name: "Fonte de teste",
@@ -60,4 +60,22 @@ test("parseNewsFeed keeps only valid links from the feed's approved host", () =>
 test("parseNewsFeed rejects oversized or entity-bearing XML", () => {
   expect(parseNewsFeed("<!DOCTYPE rss [<!ENTITY x 'boom'>]><rss/>", feed)).toEqual([]);
   expect(parseNewsFeed("x".repeat(750_001), feed)).toEqual([]);
+});
+
+
+test("fallbackNews displays the real source headline and summary", () => {
+  const item = {
+    title: "Notícia real publicada hoje",
+    summary: "A reportagem informa os principais fatos confirmados pela fonte.",
+    source: "Fonte de teste",
+    url: "https://example.com/noticia",
+    category: "mundo" as const,
+    publishedAt: null,
+    image: null,
+  };
+  const result = fallbackNews(item, "pt", 0);
+  expect(result.title).toBe(item.title);
+  expect(result.paragraphs).toEqual([item.summary]);
+  expect(result.analysis).toEqual([]);
+  expect(result.editorial).toBe(false);
 });
