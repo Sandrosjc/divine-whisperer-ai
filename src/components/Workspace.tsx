@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Logo } from "@/components/Logo";
 import { LanguageSelect } from "@/components/LanguageSelect";
+import { WeatherWidget } from "@/components/WeatherWidget";
 import { useI18n } from "@/lib/i18n";
 import sculpture from "@/assets/chequetto-sculpture.jpg";
 
@@ -52,7 +53,7 @@ export function Workspace({ profile, history = [], used = 0, trialLimit = 15, si
         </div>
       </aside>
       <main className="workspace-main">
-        <header className="flex h-20 items-center justify-between border-b px-5 md:px-10"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setMenu(true)}><Menu size={20} /></Button><span className="text-sm text-muted-foreground">{t("dashboard")}</span></div><div className="flex items-center gap-3"><LanguageSelect />{!signedIn && <Button asChild size="sm" variant="outline"><Link to="/auth">{t("signIn")}</Link></Button>}</div></header>
+        <header className="flex h-20 items-center justify-between border-b px-5 md:px-10"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setMenu(true)}><Menu size={20} /></Button><span className="text-sm text-muted-foreground">{t("dashboard")}</span></div><div className="flex items-center gap-3"><WeatherWidget /><LanguageSelect />{!signedIn && <Button asChild size="sm" variant="outline"><Link to="/auth">{t("signIn")}</Link></Button>}</div></header>
         <div className="mx-auto max-w-6xl px-5 pb-12 pt-8 md:px-10 md:pt-10">
           <section className="workspace-welcome relative isolate overflow-hidden">
             <img src={sculpture} width={1536} height={1024} alt="A sculpted golden loop" className="absolute inset-0 -z-10 h-full w-full object-cover object-right" />
