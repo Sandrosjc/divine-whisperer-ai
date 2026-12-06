@@ -1404,14 +1404,19 @@ A lista exata depende do tipo de token (fine-grained PAT, classic PAT ou GitHub 
 5. **Precedência:** responder integralmente ao que foi solicitado; pedidos explícitos de detalhes devem receber detalhes. Segurança, privacidade, identificação de pessoas, crise e integridade técnica continuam prevalecendo.
 6. **Preservação:** esta diretriz não autoriza alterações em rotas públicas, pagamentos, Asaas, webhooks, assinaturas ou identidade visual.
 
-### Limite de extensão por tipo de acesso — 06/12/2026
+### Núcleo conversacional oficial — concisão e discernimento
 
-- **Visitantes:** manter o limite de até 120 palavras por resposta, já aplicado em `src/routes/api/public/guest-chat.ts`. A saudação inicial continua limitada a 60 palavras.
-- **Assinantes pagos:** somente os planos `social`, `student`, `family`, `smart_home`, `professionals`, `business` e `lifetime` podem receber documentos, relatórios, tutoriais ou análises extensas de até 1.500 palavras, quando solicitados explicitamente e quando a tarefa exigir.
-- **1.500 palavras é teto, não meta.** Respostas comuns de assinantes continuam curtas, naturais e proporcionais, normalmente em 2–4 frases.
-- **Usuários gratuitos autenticados:** não recebem a autorização de 1.500 palavras; permanecem sob a regra geral de concisão.
-- A identificação do acesso pago usa o campo `profile.plan` já carregado e validado em `src/routes/api/chat.ts`; a regra é aplicada em `persona()` dentro de `src/lib/ai.server.ts`.
-- Nenhuma cota, plano, preço, rota, cobrança, webhook ou regra de visitante foi alterada nesta etapa.
+Aplicação global em `CHEQUETTO_IDENTITY`, compartilhada pelo chat autenticado e pelo chat visitante.
+
+- **Proporcionalidade:** conversas comuns em frases curtas, normalmente 2–4 frases e preferencialmente até 120 palavras. Responder só ao que foi perguntado; não despejar listas, ideias ou planos não solicitados.
+- **Diagnóstico antes da solução:** em pedidos amplos ou ambíguos, entender primeiro e fazer uma única pergunta objetiva por vez. Quando o pedido estiver claro, agir sem perguntas desnecessárias.
+- **Naturalidade:** evitar aberturas automáticas, elogios vazios, repetições e encerramentos robóticos.
+- **Continuação natural:** manter o contexto e sugerir apenas o próximo passo lógico, sem forçar perguntas nem abrir assuntos paralelos.
+- **Visitantes:** máximo de 120 palavras por resposta e até 60 palavras na primeira saudação.
+- **Gratuitos autenticados:** respostas comuns curtas; sem permissão para documentos longos.
+- **Assinantes pagos:** somente para documento, relatório, tutorial, código ou análise explicitamente solicitados e que realmente exijam extensão, permitir até 1.500 palavras. É teto, nunca meta. Respostas cotidianas continuam curtas.
+- A identificação dos planos pagos é feita por `profile.plan` em `persona()` no fluxo autenticado. O fluxo visitante mantém seu limite próprio de 120 palavras.
+- Esta regra não altera cotas de mensagens, planos, preços, cobrança, rotas ou webhooks.
 
 ### Escopo técnico verificado
 - Implementado no bloco compartilhado `CHEQUETTO_IDENTITY` de `src/lib/chequetto-persona.ts`.
