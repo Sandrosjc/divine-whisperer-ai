@@ -1430,3 +1430,19 @@ Aplicação global em `CHEQUETTO_IDENTITY`, compartilhada pelo chat autenticado 
 - [x] README atualizado com escopo, regras e limites da implementação.
 - [ ] Testes automatizados e teste conversacional em produção: pendentes; a alteração do limite foi registrada, mas ainda precisa de validação prática.
 - [ ] Localizar e revisar eventuais prompts das Camadas 0, 1 e 2 armazenados fora do repositório: pendente.
+
+
+## Integração meteorológica — etapa 1 (06/12/2026)
+
+**Implementação publicada no branch main:**
+- `src/lib/weather.server.ts`: consulta WeatherAPI com `WEATHER_API_KEY` no servidor e fallback automático para Open-Meteo quando a chave falta ou o provedor falha/limita a consulta.
+- `src/routes/api/public/weather.ts`: endpoint servidor `POST /api/public/weather` para cidade ou coordenadas, sem enviar segredo ao navegador.
+- `src/components/WeatherWidget.tsx`: mini-widget discreto no cabeçalho do Workspace; solicita geolocalização aproximada pelo navegador e só exibe após permissão concedida.
+- `src/components/Workspace.tsx`: inclusão do widget ao lado do seletor de idioma.
+- `src/lib/public-knowledge.server.ts`: perguntas meteorológicas com cidade usam o novo serviço antes da resposta da IA; visitantes e usuários autenticados compartilham o contexto público existente.
+
+**Configuração:** cadastrar `WEATHER_API_KEY` nas variáveis de ambiente do servidor (Vercel/Render) e fazer redeploy. A integração continua funcional sem essa chave via Open-Meteo.
+
+**Proteções:** nenhuma alteração intencional em Asaas, checkout, pagamentos, assinaturas ou cotas; logotipo preservado. A localização do widget depende de permissão do navegador.
+
+**Validação pendente:** `bun test` e build não foram executados neste ambiente; confirmar compilação e geração automática de `src/routeTree.gen.ts` no Lovable/CI após sincronizar. Não marcar como testado até executar.
