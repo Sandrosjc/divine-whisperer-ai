@@ -1724,3 +1724,13 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Registrar fonte, data/hora da coleta, URL canônica da matéria original, dados de licença da imagem, versão linguística e status de revisão para auditoria.
 - Testar automaticamente: fidelidade factual, ausência de cópia literal extensa, links, validade da licença, créditos, imagem carregada, idioma, metadados e persistência da edição.
 - **Estado:** regra aprovada e documentada. O código atual ainda não comprova coleta diária automática, imagens reutilizáveis com licença verificada ou publicação automática das edições. Não declarar o piloto automático ativo antes da implementação, dos testes e da conferência em produção.
+
+
+### Regra de confirmação antes de comunicar publicação — aprovada em 06/12/2026
+
+- Antes de informar qualquer publicação do Jornal Chequetto ou do Blog Chequetto, conferir a URL pública final em produção e confirmar que a página abre com o conteúdo esperado.
+- Quando aplicável, conferir também a imagem, os links das fontes e a versão/idioma solicitado.
+- Somente depois dessa verificação responder de forma direta: **“Está confirmado.”** e fornecer o link publicado.
+- Não dizer “ainda não foi publicado” nem presumir que não está no ar sem realizar a conferência.
+- Se a verificação estiver tecnicamente indisponível, informar apenas que a confirmação não pôde ser concluída naquele momento; isso não equivale a afirmar que a publicação não existe.
+- Não declarar “Está confirmado” sem evidência real da página pública em produção.
