@@ -1962,3 +1962,17 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - [ ] Teste visual em celular e desktop de todas as 12 rotas, além de conversa real em cada uma das seis IAs.
 
 **Estado real:** código integrado à `main` e build de CI aprovado; publicação no domínio `chequetto.online` ainda depende de um deploy Vercel bem-sucedido. O sitemap e os links estão preparados, mas só devem ser considerados públicos após a confirmação do deploy.
+
+## Etapa de arquitetura neutra das 18 URLs nacionais — 06/12/2026
+
+Escopo aprovado para esta fase: priorizar a existência e a navegação das 18 URLs, mantendo conteúdo neutro de estrutura. Não produzir matérias jornalísticas, artigos editoriais, traduções de conteúdo editorial nem alterar pagamentos nesta etapa.
+
+- Seis rotas de IA: `/pt`, `/en`, `/es`, `/fr`, `/de`, `/it`.
+- Seis rotas de Jornal: `/jornal/brasil`, `/news/usa`, `/noticias/espana`, `/actualites/france`, `/nachrichten/deutschland`, `/notizie/italia`.
+- Seis rotas de Blog: `/blog/brasil`, `/blog/usa`, `/blog/espana`, `/blog/france`, `/blog/deutschland`, `/blog/italia`.
+- As 18 URLs constam no sitemap de `main` na revisão consultada em 06/12/2026.
+- Seletor de país e idioma da IA deve encaminhar à rota nacional correta, incluindo francês, alemão e italiano.
+- Blog e Jornal exibem placeholders neutros até a etapa editorial. O Jornal não consulta feeds nem apresenta notícias nesta fase.
+- Brasil mantém a cobrança existente. Cobrança internacional via PayPal fica para etapa futura e não pode ser modificada nesta fase.
+- **Publicação:** ainda não confirmada. O último status de Vercel consultado para `main` falhou com `build-rate-limit`; as URLs só serão declaradas públicas após build/deploy bem-sucedido e teste HTTP/visual.
+- **Validação desta alteração:** pendente de CI/build e conferência das 18 rotas após integração.
