@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { NewsLang, NewsResult } from "@/lib/news.server";
+import type { NewsLang } from "@/lib/news.server";
 
 type EditionId = "br" | "us" | "es" | "fr" | "de" | "it";
 
@@ -141,13 +141,6 @@ const NEUTRAL_COPY: Record<EditionId, { blogHeading: string; blogBody: string; j
   it: { blogHeading: "Contenuti in preparazione", blogBody: "Questa è la struttura del Blog Chequetto Italia. Gli articoli di questa edizione saranno pubblicati qui in una fase successiva.", journalHeading: "Edizione in preparazione", journalBody: "Questa è la struttura delle Notizie Chequetto Italia. Le notizie e i reportage saranno pubblicati qui in una fase successiva.", journalDescription: "Struttura dell'edizione italiana del Giornale Chequetto." }
 };
 
-function EditionArtwork({ id, alt }: { id: EditionId; alt: string }) {
-  return <figure className="my-7 overflow-hidden rounded-2xl border border-gold/30 bg-card shadow-lg">
-    <img src={`/images/editorial/edition-${id}.svg`} alt={alt} className="aspect-[16/9] w-full object-cover" loading="eager" />
-    <figcaption className="border-t border-border px-4 py-2 text-center text-xs text-muted-foreground">{alt}</figcaption>
-  </figure>;
-}
-
 function EditionNavigation({ id, channel }: { id: EditionId; channel: "blog" | "journal" }) {
   return <nav aria-label={channel === "blog" ? "Blog country editions" : "Journal country editions"} className="flex flex-wrap gap-2">
     {EDITIONS.map((edition) => <a key={edition.id} href={edition[channel]} aria-current={edition.id === id ? "page" : undefined} className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${edition.id === id ? "border-gold bg-gold/15 text-foreground" : "border-border text-muted-foreground hover:border-gold/60 hover:text-foreground"}`}>{edition.label}</a>)}
@@ -204,14 +197,6 @@ export function CountryBlogEdition({ id }: { id: EditionId }) {
       </footer>
     </div>
   </main>;
-}
-
-function JournalText({ id }: { id: EditionId }) {
-  const copy = BLOG[id];
-  return <aside className="my-9 rounded-xl border border-gold/30 bg-card p-5">
-    <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Chequetto AI</p>
-    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. Acesse a IA Chequetto da sua edição nacional e converse no seu idioma.</p>
-  </aside>;
 }
 
 export function CountryJournalEdition({ id }: { id: EditionId }) {
