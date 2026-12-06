@@ -1,0 +1,39 @@
+name: Jornal Chequetto — validação
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/lib/news.server.ts"
+      - "src/lib/news.server.test.ts"
+      - "src/routes/api/public/news.ts"
+      - "src/routes/noticias.tsx"
+      - "src/lib/news.functions.ts"
+      - "src/lib/provider-pool.server.ts"
+      - "package.json"
+      - "bun.lock"
+      - "vite.config.ts"
+      - "vitest.config.ts"
+      - ".github/workflows/jornal-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Instalar Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Instalar dependências
+        run: bun install --frozen-lockfile
+      - name: Executar testes
+        run: bun run test
+      - name: Gerar build de produção
+        run: bun run build
