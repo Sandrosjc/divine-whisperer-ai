@@ -1498,3 +1498,25 @@ Aplicação global em `CHEQUETTO_IDENTITY`, compartilhada pelo chat autenticado 
 - Script restaurado: `https://bauval.org/14/28bb8d6e0b3fd5dc4b3c2010783da541`.
 - Nenhuma outra funcionalidade ou integração foi alterada.
 - **Validação pendente:** confirmar deploy e exibição no site publicado; build/testes não foram executados nesta alteração.
+
+
+## Relatórios privados Adsterra — 06/12/2026
+
+**Autorização:** Sandro confirmou expressamente `Eu, Sandro, autorizo — CHQ-SANDRO-ENGENHEIRO-2026`.
+
+**Escopo implementado no branch `feature/adsterra-reports`:**
+- `src/routes/adsterra.tsx`: painel privado independente em `/adsterra`, com filtros de período, agrupamento por data/domínio/posicionamento/país/Sub ID, totais de impressões, cliques, CTR e receita em USD, detalhamento e exportação CSV.
+- `src/routes/api/admin/adsterra.ts`: endpoint servidor protegido pela sessão administrativa já existente; consulta a Publisher API oficial usando o cabeçalho `X-API-Key`.
+- Variável necessária no ambiente de produção: `ADSTERRA_API_KEY` (token Publisher da Adsterra). O valor deve ser cadastrado somente nas variáveis privadas do serviço de hospedagem; nunca no Git, navegador, README ou logs.
+- A página não foi adicionada ao menu administrativo nem ao menu público: acesso direto por `/adsterra`, independente do painel e das áreas de anúncios.
+- Nenhuma alteração intencional no Social Bar, scripts de anúncios, Home, autenticação existente, pagamentos, Asaas, banco de dados ou demais páginas.
+
+**Limites dos dados:** a Publisher API documenta impressões, cliques, CTR, CPM e receita. Impressões não são visitas únicas ao site. A página usa o relatório oficial `/stats.json`; os filtros e agrupamentos dependem dos dados disponíveis na conta Adsterra.
+
+**Validação pendente:**
+- [ ] Configurar `ADSTERRA_API_KEY` no ambiente de produção sem compartilhar o token no chat.
+- [ ] Executar testes, TypeScript e build.
+- [ ] Validar a resposta real da conta Adsterra e conferir os totais com o painel do Publisher.
+- [ ] Confirmar deploy e acesso em `https://www.chequetto.online/adsterra`.
+
+A implementação está no branch de trabalho; não foi mesclada em `main` nem implantada em produção nesta etapa.
