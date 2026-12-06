@@ -16,6 +16,7 @@ type BlogCopy = {
   blogLabel: string;
   journalLabel: string;
   illustration: string;
+  platformLine: string;
 };
 
 const BLOG: Record<EditionId, BlogCopy> = {
@@ -32,7 +33,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "A transformação digital não precisa começar com um projeto caro. Pode começar com uma tarefa pequena, um objetivo claro e uma revisão honesta dos resultados. Conheça o Chequetto AI para explorar possibilidades de apoio em escrita, planejamento e organização; integrações específicas dependem de avaliação técnica."
     ],
     cta: "Conheça o Chequetto AI", slogan: "A melhor IA do mundo — slogan da marca",
-    blogLabel: "Blog", journalLabel: "Jornal Chequetto", illustration: "Ilustração editorial original da edição brasileira"
+    blogLabel: "Blog", journalLabel: "Jornal Chequetto", illustration: "Ilustração editorial original da edição brasileira", platformLine: "Conheça a plataforma em"
   },
   us: {
     country: "United States", language: "en-US", title: "Chequetto US Blog",
@@ -47,7 +48,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "A useful digital change can begin with one modest task and a clear success measure. Explore Chequetto AI for support with writing, planning, and organization. Custom integrations require a separate technical assessment."
     ],
     cta: "Explore Chequetto AI", slogan: "The world's best AI — brand slogan",
-    blogLabel: "Blog", journalLabel: "Chequetto News", illustration: "Original editorial illustration for the United States edition"
+    blogLabel: "Blog", journalLabel: "Chequetto News", illustration: "Original editorial illustration for the United States edition", platformLine: "Explore the platform at"
   },
   es: {
     country: "España", language: "es-ES", title: "Blog Chequetto España",
@@ -62,7 +63,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "La innovación puede empezar con una tarea pequeña, un objetivo medible y una evaluación sincera. Conoce Chequetto AI para explorar apoyo en escritura, planificación y organización; las integraciones a medida requieren un análisis técnico."
     ],
     cta: "Conoce Chequetto AI", slogan: "La mejor IA del mundo — lema de marca",
-    blogLabel: "Blog", journalLabel: "Noticias Chequetto", illustration: "Ilustración editorial original de la edición española"
+    blogLabel: "Blog", journalLabel: "Noticias Chequetto", illustration: "Ilustración editorial original de la edición española", platformLine: "Explora la plataforma en"
   },
   fr: {
     country: "France", language: "fr-FR", title: "Blog Chequetto France",
@@ -77,7 +78,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Une démarche numérique utile peut commencer par une seule tâche et un objectif mesurable. Découvrez Chequetto AI pour explorer des aides à la rédaction, à la planification et à l'organisation. Les intégrations spécifiques nécessitent une étude technique."
     ],
     cta: "Découvrir Chequetto AI", slogan: "La meilleure IA au monde — slogan de marque",
-    blogLabel: "Blog", journalLabel: "Journal Chequetto", illustration: "Illustration éditoriale originale de l'édition française"
+    blogLabel: "Blog", journalLabel: "Journal Chequetto", illustration: "Illustration éditoriale originale de l'édition française", platformLine: "Découvrez la plateforme sur"
   },
   de: {
     country: "Deutschland", language: "de-DE", title: "Chequetto Blog Deutschland",
@@ -92,7 +93,7 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "Eine verantwortungsvolle Digitalisierung kann mit einer einzigen Aufgabe beginnen. Entdecken Sie Chequetto AI für Unterstützung bei Texten, Planung und Organisation. Individuelle Schnittstellen setzen eine technische Prüfung voraus."
     ],
     cta: "Chequetto AI kennenlernen", slogan: "Die beste KI der Welt — Markenclaim",
-    blogLabel: "Blog", journalLabel: "Chequetto Nachrichten", illustration: "Originale redaktionelle Illustration der deutschen Ausgabe"
+    blogLabel: "Blog", journalLabel: "Chequetto Nachrichten", illustration: "Originale redaktionelle Illustration der deutschen Ausgabe", platformLine: "Entdecken Sie die Plattform unter"
   },
   it: {
     country: "Italia", language: "it-IT", title: "Blog Chequetto Italia",
@@ -107,17 +108,17 @@ const BLOG: Record<EditionId, BlogCopy> = {
       "L'innovazione può cominciare da una sola attività e da un obiettivo misurabile. Scopri Chequetto AI per esplorare strumenti di supporto alla scrittura, alla pianificazione e all'organizzazione. Le integrazioni personalizzate richiedono una valutazione tecnica."
     ],
     cta: "Scopri Chequetto AI", slogan: "La migliore IA del mondo — slogan del marchio",
-    blogLabel: "Blog", journalLabel: "Notizie Chequetto", illustration: "Illustrazione editoriale originale dell'edizione italiana"
+    blogLabel: "Blog", journalLabel: "Notizie Chequetto", illustration: "Illustrazione editoriale originale dell'edizione italiana", platformLine: "Esplora la piattaforma su"
   }
 };
 
-const JOURNAL: Record<EditionId, { lang: NewsLang; title: string; description: string; top: string; empty: string; source: string; updated: string; blogPath: string; journalPath: string }> = {
-  br: { lang: "pt", title: "Jornal Chequetto Brasil", description: "Notícias em português com fontes identificadas e contexto editorial.", top: "Destaques", empty: "Nenhuma notícia verificada está disponível nesta seção neste momento.", source: "Fonte original", updated: "Publicado pela fonte", blogPath: "/blog/brasil", journalPath: "/jornal/brasil" },
-  us: { lang: "en", title: "Chequetto US News", description: "English-language news selection with identified sources and editorial context.", top: "Top stories", empty: "No verified reports are available in this section right now.", source: "Original source", updated: "Source publication", blogPath: "/blog/usa", journalPath: "/news/usa" },
-  es: { lang: "es", title: "Noticias Chequetto España", description: "Noticias en español con fuentes identificadas y contexto editorial.", top: "Noticias destacadas", empty: "No hay noticias verificadas disponibles en esta sección ahora.", source: "Fuente original", updated: "Publicación de la fuente", blogPath: "/blog/espana", journalPath: "/noticias/espana" },
-  fr: { lang: "fr", title: "Actualités Chequetto France", description: "Actualités en français avec sources identifiées et contexte éditorial.", top: "À la une", empty: "Aucun reportage vérifié n'est disponible actuellement.", source: "Source originale", updated: "Publication de la source", blogPath: "/blog/france", journalPath: "/actualites/france" },
-  de: { lang: "de", title: "Chequetto Nachrichten Deutschland", description: "Nachrichten auf Deutsch mit ausgewiesenen Quellen und redaktionellem Kontext.", top: "Schlagzeilen", empty: "Derzeit sind keine verifizierten Meldungen verfügbar.", source: "Originalquelle", updated: "Veröffentlichung der Quelle", blogPath: "/blog/deutschland", journalPath: "/nachrichten/deutschland" },
-  it: { lang: "it", title: "Notizie Chequetto Italia", description: "Notizie in italiano con fonti indicate e contesto editoriale.", top: "In evidenza", empty: "Al momento non sono disponibili notizie verificate.", source: "Fonte originale", updated: "Pubblicazione della fonte", blogPath: "/blog/italia", journalPath: "/notizie/italia" }
+const JOURNAL: Record<EditionId, { lang: NewsLang; title: string; description: string; top: string; empty: string; source: string; updated: string; blogPath: string; journalPath: string; partial: string; available: string; readSource: string }> = {
+  br: { lang: "pt", title: "Jornal Chequetto Brasil", description: "Notícias em português com fontes identificadas e contexto editorial.", top: "Destaques", empty: "Nenhuma notícia verificada está disponível nesta seção neste momento.", source: "Fonte original", updated: "Publicado pela fonte", blogPath: "/blog/brasil", journalPath: "/jornal/brasil", partial: "Feed parcial ou fonte indisponível", available: "reportagens disponíveis", readSource: "Ler na fonte" },
+  us: { lang: "en", title: "Chequetto US News", description: "English-language news selection with identified sources and editorial context.", top: "Top stories", empty: "No verified reports are available in this section right now.", source: "Original source", updated: "Source publication", blogPath: "/blog/usa", journalPath: "/news/usa", partial: "Partial feed or source unavailable", available: "reports available", readSource: "Read at source" },
+  es: { lang: "es", title: "Noticias Chequetto España", description: "Noticias en español con fuentes identificadas y contexto editorial.", top: "Noticias destacadas", empty: "No hay noticias verificadas disponibles en esta sección ahora.", source: "Fuente original", updated: "Publicación de la fuente", blogPath: "/blog/espana", journalPath: "/noticias/espana", partial: "Feed parcial o fuente no disponible", available: "reportajes disponibles", readSource: "Leer en la fuente" },
+  fr: { lang: "fr", title: "Actualités Chequetto France", description: "Actualités en français avec sources identifiées et contexte éditorial.", top: "À la une", empty: "Aucun reportage vérifié n'est disponible actuellement.", source: "Source originale", updated: "Publication de la source", blogPath: "/blog/france", journalPath: "/actualites/france", partial: "Flux partiel ou source indisponible", available: "articles disponibles", readSource: "Lire la source" },
+  de: { lang: "de", title: "Chequetto Nachrichten Deutschland", description: "Nachrichten auf Deutsch mit ausgewiesenen Quellen und redaktionellem Kontext.", top: "Schlagzeilen", empty: "Derzeit sind keine verifizierten Meldungen verfügbar.", source: "Originalquelle", updated: "Veröffentlichung der Quelle", blogPath: "/blog/deutschland", journalPath: "/nachrichten/deutschland", partial: "Teilweiser Feed oder Quelle nicht verfügbar", available: "Meldungen verfügbar", readSource: "Quelle lesen" },
+  it: { lang: "it", title: "Notizie Chequetto Italia", description: "Notizie in italiano con fonti indicate e contesto editoriale.", top: "In evidenza", empty: "Al momento non sono disponibili notizie verificate.", source: "Fonte originale", updated: "Pubblicazione della fonte", blogPath: "/blog/italia", journalPath: "/notizie/italia", partial: "Feed parziale o fonte non disponibile", available: "notizie disponibili", readSource: "Leggi la fonte" }
 };
 
 const EDITIONS: Array<{ id: EditionId; label: string; blog: string; journal: string }> = [
@@ -146,7 +147,7 @@ function ChequettoCallout({ copy }: { copy: BlogCopy }) {
   return <aside className="mt-9 rounded-2xl border border-gold/40 bg-card p-5 sm:p-7">
     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Chequetto AI</p>
     <h2 className="mt-2 text-xl font-semibold">{copy.cta}</h2>
-    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. Explore a plataforma em <a className="font-semibold text-gold underline underline-offset-4" href="https://www.chequetto.online/">chequetto.online</a>. Recursos específicos e integrações dependem da disponibilidade e de avaliação técnica.</p>
+    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. {copy.platformLine} <a className="font-semibold text-gold underline underline-offset-4" href="https://www.chequetto.online/">chequetto.online</a>. Recursos específicos e integrações dependem da disponibilidade e de avaliação técnica.</p>
     <a href="https://www.chequetto.online/" className="mt-4 inline-flex rounded-full bg-gold px-5 py-3 text-sm font-bold text-background transition hover:opacity-90">{copy.cta}</a>
   </aside>;
 }
@@ -209,7 +210,7 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
       <section aria-label={copy.top} className="py-7">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <h2 className="text-xl font-semibold">{copy.top}</h2>
-          <span className="text-xs text-muted-foreground">{data.degraded ? "Feed parcial / fonte indisponível" : `${stories.length} reportagens disponíveis`}</span>
+          <span className="text-xs text-muted-foreground">{data.degraded ? copy.partial : `${stories.length} ${copy.available}`}</span>
         </div>
         {stories.length === 0 ? <p role="status" className="py-16 text-center text-base text-muted-foreground">{copy.empty}</p> : <div className="grid gap-5 py-7 md:grid-cols-2">
           {stories.map((item) => <article key={item.url} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
@@ -221,7 +222,7 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
               {item.publishedAt && <time className="mt-3 text-xs text-muted-foreground" dateTime={item.publishedAt}>{new Intl.DateTimeFormat(blog.language, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(item.publishedAt))} UTC</time>}
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                 <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-gold underline underline-offset-4">{copy.source}</a>
-                <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:text-gold">Ler na fonte ↗</a>
+                <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:text-gold">{copy.readSource} ↗</a>
               </div>
             </div>
           </article>)}
