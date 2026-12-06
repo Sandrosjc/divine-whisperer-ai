@@ -1446,3 +1446,27 @@ Aplicação global em `CHEQUETTO_IDENTITY`, compartilhada pelo chat autenticado 
 **Proteções:** nenhuma alteração intencional em Asaas, checkout, pagamentos, assinaturas ou cotas; logotipo preservado. A localização do widget depende de permissão do navegador.
 
 **Validação pendente:** `bun test` e build não foram executados neste ambiente; confirmar compilação e geração automática de `src/routeTree.gen.ts` no Lovable/CI após sincronizar. Não marcar como testado até executar.
+
+## 17. Jornal Chequetto internacional — 06/12/2026
+
+**Branch:** `main`  
+**Estado conferido no repositório remoto:** a implementação do Jornal Chequetto já está presente no código. O commit mais recente de implementação consultado foi `23c66592517e45a1509f639620be52b5c2977f88` (`Implementou news server e sitemap`).
+
+### Arquivos e recursos conferidos
+
+- [x] `src/lib/news.server.ts`: coleta Currents/RSS, redação assistida pelo pool de provedores, validação contra cópia literal, fallback multilíngue e cache.
+- [x] `src/routes/api/public/news.ts`: API pública de notícias.
+- [x] `src/routes/noticias.tsx`: portal de notícias com seis edições, categorias, metadados SEO, hreflang e JSON-LD.
+- [x] `public/sitemap.xml`: URLs das edições internacionais.
+- [x] `src/components/FirstContact.tsx`: ticker, manchetes, link no menu e navegação para o jornal.
+- [x] `src/routes/blog.tsx` e `src/routes/faq.tsx`: links para o Jornal Chequetto.
+
+### Validação e pendências
+
+- [x] Leitura dos arquivos acima no branch remoto `main`.
+- [ ] Executar `bun test` no ambiente do projeto.
+- [ ] Executar lint, verificação TypeScript e build de produção.
+- [ ] Validar em produção a API, as seis edições, links de debate, metadados e sitemap.
+- [ ] Confirmar a disponibilidade das variáveis e credenciais externas necessárias sem expor segredos.
+
+**Resultado desta atualização documental:** a implementação existente foi registrada neste README. Os testes automatizados e a validação de produção permanecem pendentes; portanto, esta etapa não deve ser considerada integralmente homologada.
