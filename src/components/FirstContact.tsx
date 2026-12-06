@@ -25,6 +25,16 @@ const LOCK_CARD: Record<Lang, { message: string; button: string; alternative: st
   it: { message: "Crea un account gratuito per salvare la cronologia.", alternative: "Oppure continua senza salvare la cronologia.", button: "Crea un account gratuito" },
 };
 
+
+const UI_COPY: Record<NewsLang, Record<string, string>> = {
+  pt: { newChat:"Novo chat", search:"Pesquisar na conversa", history:"Histórico e conversas", searchPlaceholder:"Buscar nesta conversa...", specialties:"Especialidades", settings:"Configurações", account:"Minha conta", faq:"FAQ / Dúvidas", blog:"Blog & Artigos", tagline:"Inteligência, conhecimento e praticidade em um só lugar.", identity:"Inteligência artificial brasileira", online:"Online", languages:"Idiomas disponíveis", countries:"Todos os países", assistant:"Seu assistente inteligente", login:"Já tem uma conta? Entrar", idea:"Criar uma ideia", learn:"Aprender algo novo", organize:"Organizar minha rotina", noResults:"Nenhuma mensagem desta conversa corresponde à busca.", send:"Enviar mensagem", stopVoice:"Parar gravação de voz", startVoice:"Começar gravação de voz", createAccount:"Crie sua conta gratuita para salvar e continuar nossas conversas com calma.", choose:"Escolha sua experiência", plans:"Planos / Modelos", plansSub:"Encontre o assistente que combina com seu momento. Conheça cada opção.", affiliates:"Programa de afiliados", affiliatesSub:"Quer indicar o Chequetto? Conheça o programa e fale com nossa equipe.", contact:"Falar com a equipe", footer:"Uma experiência inteligente, acolhedora e em constante evolução." },
+  en: { newChat:"New chat", search:"Search conversation", history:"History & conversations", searchPlaceholder:"Search this conversation...", specialties:"Specialties", settings:"Settings", account:"My account", faq:"FAQ / Help", blog:"Blog & Articles", tagline:"Intelligence, knowledge and practicality in one place.", identity:"Artificial intelligence for everyone", online:"Online", languages:"Available languages", countries:"All countries", assistant:"Your intelligent assistant", login:"Already have an account? Sign in", idea:"Create an idea", learn:"Learn something new", organize:"Organize my routine", noResults:"No messages in this conversation match your search.", send:"Send message", stopVoice:"Stop voice recording", startVoice:"Start voice recording", createAccount:"Create a free account to save and continue your conversations.", choose:"Choose your experience", plans:"Plans / Models", plansSub:"Find the assistant that fits your needs. Explore each option.", affiliates:"Affiliate program", affiliatesSub:"Want to recommend Chequetto? Explore the program and contact our team.", contact:"Contact our team", footer:"An intelligent, welcoming experience that keeps evolving." },
+  es: { newChat:"Nuevo chat", search:"Buscar en la conversación", history:"Historial y conversaciones", searchPlaceholder:"Buscar en esta conversación...", specialties:"Especialidades", settings:"Ajustes", account:"Mi cuenta", faq:"FAQ / Ayuda", blog:"Blog y artículos", tagline:"Inteligencia, conocimiento y practicidad en un solo lugar.", identity:"Inteligencia artificial para todos", online:"En línea", languages:"Idiomas disponibles", countries:"Todos los países", assistant:"Tu asistente inteligente", login:"¿Ya tienes cuenta? Iniciar sesión", idea:"Crear una idea", learn:"Aprender algo nuevo", organize:"Organizar mi rutina", noResults:"Ningún mensaje de esta conversación coincide con la búsqueda.", send:"Enviar mensaje", stopVoice:"Detener grabación de voz", startVoice:"Iniciar grabación de voz", createAccount:"Crea una cuenta gratuita para guardar y continuar nuestras conversaciones.", choose:"Elige tu experiencia", plans:"Planes / Modelos", plansSub:"Encuentra el asistente que mejor se adapta a ti. Conoce cada opción.", affiliates:"Programa de afiliados", affiliatesSub:"¿Quieres recomendar Chequetto? Conoce el programa y contacta con nuestro equipo.", contact:"Contactar con el equipo", footer:"Una experiencia inteligente, cercana y en constante evolución." },
+  fr: { newChat:"Nouveau chat", search:"Rechercher dans la conversation", history:"Historique et conversations", searchPlaceholder:"Rechercher dans cette conversation...", specialties:"Spécialités", settings:"Paramètres", account:"Mon compte", faq:"FAQ / Aide", blog:"Blog et articles", tagline:"Intelligence, savoir et praticité réunis.", identity:"Intelligence artificielle pour tous", online:"En ligne", languages:"Langues disponibles", countries:"Tous les pays", assistant:"Votre assistant intelligent", login:"Déjà un compte ? Se connecter", idea:"Créer une idée", learn:"Apprendre quelque chose", organize:"Organiser mon quotidien", noResults:"Aucun message de cette conversation ne correspond à la recherche.", send:"Envoyer le message", stopVoice:"Arrêter l’enregistrement vocal", startVoice:"Démarrer l’enregistrement vocal", createAccount:"Créez un compte gratuit pour sauvegarder et poursuivre vos conversations.", choose:"Choisissez votre expérience", plans:"Offres / Modèles", plansSub:"Trouvez l’assistant adapté à vos besoins. Découvrez chaque option.", affiliates:"Programme d’affiliation", affiliatesSub:"Envie de recommander Chequetto ? Découvrez le programme et contactez-nous.", contact:"Contacter l’équipe", footer:"Une expérience intelligente, accueillante et en constante évolution." },
+  de: { newChat:"Neuer Chat", search:"Unterhaltung durchsuchen", history:"Verlauf und Unterhaltungen", searchPlaceholder:"Diese Unterhaltung durchsuchen...", specialties:"Fachgebiete", settings:"Einstellungen", account:"Mein Konto", faq:"FAQ / Hilfe", blog:"Blog und Artikel", tagline:"Intelligenz, Wissen und Alltagstauglichkeit an einem Ort.", identity:"Künstliche Intelligenz für alle", online:"Online", languages:"Verfügbare Sprachen", countries:"Alle Länder", assistant:"Ihr intelligenter Assistent", login:"Bereits ein Konto? Anmelden", idea:"Eine Idee entwickeln", learn:"Etwas Neues lernen", organize:"Meinen Alltag organisieren", noResults:"Keine Nachricht in dieser Unterhaltung passt zur Suche.", send:"Nachricht senden", stopVoice:"Sprachaufnahme beenden", startVoice:"Sprachaufnahme starten", createAccount:"Erstellen Sie ein kostenloses Konto, um Gespräche zu speichern und fortzusetzen.", choose:"Wählen Sie Ihr Erlebnis", plans:"Tarife / Modelle", plansSub:"Finden Sie den passenden Assistenten. Entdecken Sie die Optionen.", affiliates:"Partnerprogramm", affiliatesSub:"Möchten Sie Chequetto empfehlen? Informieren Sie sich und kontaktieren Sie uns.", contact:"Team kontaktieren", footer:"Ein intelligentes, herzliches Erlebnis, das sich ständig weiterentwickelt." },
+  it: { newChat:"Nuova chat", search:"Cerca nella conversazione", history:"Cronologia e conversazioni", searchPlaceholder:"Cerca in questa conversazione...", specialties:"Specialità", settings:"Impostazioni", account:"Il mio account", faq:"FAQ / Aiuto", blog:"Blog e articoli", tagline:"Intelligenza, conoscenza e praticità in un unico posto.", identity:"Intelligenza artificiale per tutti", online:"Online", languages:"Lingue disponibili", countries:"Tutti i paesi", assistant:"Il tuo assistente intelligente", login:"Hai già un account? Accedi", idea:"Crea un'idea", learn:"Impara qualcosa di nuovo", organize:"Organizza la mia routine", noResults:"Nessun messaggio di questa conversazione corrisponde alla ricerca.", send:"Invia messaggio", stopVoice:"Interrompi registrazione vocale", startVoice:"Avvia registrazione vocale", createAccount:"Crea un account gratuito per salvare e continuare le conversazioni.", choose:"Scegli la tua esperienza", plans:"Piani / Modelli", plansSub:"Trova l'assistente adatto a te. Scopri ogni opzione.", affiliates:"Programma di affiliazione", affiliatesSub:"Vuoi consigliare Chequetto? Scopri il programma e contatta il team.", contact:"Contatta il team", footer:"Un'esperienza intelligente, accogliente e in continua evoluzione." },
+};
+
 const PLAN_LINKS = [
   { name: "Grátis", href: "/planos/gratis" },
   { name: "Social", href: "/planos/social" },
@@ -309,19 +319,19 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-gold">AI</span>
           </div>
           <Button onClick={newChat} className="mt-7 w-full justify-start gap-2 bg-[#0F172A] text-white hover:bg-[#1E293B]">
-            <Sparkles size={16} /> Novo chat
+            <Sparkles size={16} /> {UI_COPY[newsLang].newChat}
           </Button>
           <div className="mt-5 space-y-1">
             <button type="button" onClick={() => { setSearchOpen(v => !v); setSearchTerm(""); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground">
-              <Search size={17} /> Pesquisar na conversa
+              <Search size={17} /> {UI_COPY[newsLang].search}
             </button>
             <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground">
-              <Clock3 size={17} /> Histórico e conversas
+              <Clock3 size={17} /> {UI_COPY[newsLang].history}
             </a>
           </div>
-          {searchOpen && <div className="mt-2 px-1"><Input autoFocus value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Buscar nesta conversa..." className="h-11 text-base" /></div>}
+          {searchOpen && <div className="mt-2 px-1"><Input autoFocus value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder={UI_COPY[newsLang].searchPlaceholder} className="h-11 text-base" /></div>}
           <div className="mt-7">
-            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Especialidades</p>
+            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{UI_COPY[newsLang].specialties}</p>
             <nav className="mt-2 space-y-0.5">
               {SPECIALTIES.map(({ label, icon: Icon, prompt }) => (
                 <button key={label} type="button" onClick={() => startSpecialty(prompt)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] text-muted-foreground transition hover:bg-secondary hover:text-foreground">
@@ -331,37 +341,37 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             </nav>
           </div>
           <div className="mt-7 border-t border-border pt-4">
-            <a href="/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Settings size={17} /> Configurações</a>
-            <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Home size={17} /> Minha conta</a>
-            <a href="/faq" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> FAQ / Dúvidas</a>
-            <a href="/blog" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> Blog &amp; Artigos</a>
+            <a href="/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Settings size={17} /> {UI_COPY[newsLang].settings}</a>
+            <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Home size={17} /> {UI_COPY[newsLang].account}</a>
+            <a href="/faq" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> {UI_COPY[newsLang].faq}</a>
+            <a href="/blog" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> {UI_COPY[newsLang].blog}</a>
             <Link to="/noticias" search={{ lang: newsLang }} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Newspaper size={16} /> {newsText[0]}</Link>
           </div>
           <div className="mt-5 rounded-xl border border-gold/20 bg-gold/5 p-3">
             <p className="text-xs font-semibold text-gold">Chequetto</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Inteligência, conhecimento e praticidade em um só lugar.</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{UI_COPY[newsLang].tagline}</p>
           </div>
         </aside>
 
         <section className="flex min-h-[78vh] min-w-0 flex-col px-4 sm:px-6 lg:min-h-screen lg:px-8">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-4">
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wider text-black dark:text-gold">Inteligência artificial brasileira</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-black dark:text-gold">{UI_COPY[newsLang].identity}</p>
               <p className="mt-1 text-xs text-muted-foreground">Inteligência, conhecimento e praticidade em um só lugar.</p>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-medium text-emerald-600 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online</div>
+              <div className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-medium text-emerald-600 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> {UI_COPY[newsLang].online}</div>
               <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border px-1.5 py-1">
                 {([{ code: "BR", label: "Brasil", lang: "pt" }, { code: "US", label: "EUA", lang: "en" }, { code: "ES", label: "Espanha", lang: "es" }, { code: "FR", label: "França", lang: "fr" }, { code: "DE", label: "Alemanha", lang: "de" }, { code: "IT", label: "Itália", lang: "it" }] as const).map(item => (
                   <button key={item.code} type="button" onClick={() => chooseCountry(item.code)} aria-label={item.label} title={item.label} aria-pressed={newsLang === item.lang} className={`rounded-md px-1 py-1 text-lg leading-none transition hover:bg-secondary ${newsLang === item.lang ? "bg-secondary" : "opacity-75"}`}>{countryFlag(item.code)}</button>
                 ))}
                 <div className="relative" onMouseEnter={() => setLanguageMenuOpen(true)} onMouseLeave={() => setLanguageMenuOpen(false)}>
-                  <button type="button" onClick={() => setLanguageMenuOpen(v => !v)} aria-label="Todos os países e idiomas" aria-expanded={languageMenuOpen} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-foreground hover:bg-secondary"><Globe size={17}/><ChevronDown size={13}/></button>
+                  <button type="button" onClick={() => setLanguageMenuOpen(v => !v)} aria-label={UI_COPY[newsLang].countries} aria-expanded={languageMenuOpen} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-foreground hover:bg-secondary"><Globe size={17}/><ChevronDown size={13}/></button>
                   {languageMenuOpen && <div className="absolute right-0 top-full z-[100] mt-2 max-h-[min(70vh,520px)] w-72 overflow-y-auto rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl" onMouseEnter={() => setLanguageMenuOpen(true)}>
-                    <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wider">Idiomas disponíveis</p>
+                    <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wider">{UI_COPY[newsLang].languages}</p>
                     {([{ code: "pt" as NewsLang, flag: "🇧🇷", label: "Português" }, { code: "en" as NewsLang, flag: "🇺🇸", label: "English" }, { code: "es" as NewsLang, flag: "🇪🇸", label: "Español" }, { code: "fr" as NewsLang, flag: "🇫🇷", label: "Français" }, { code: "de" as NewsLang, flag: "🇩🇪", label: "Deutsch" }, { code: "it" as NewsLang, flag: "🇮🇹", label: "Italiano" }]).map(item => <button key={item.code} type="button" onClick={() => { chooseLang(item.code); setLanguageMenuOpen(false); }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-secondary"><span className="text-lg">{item.flag}</span><span>{item.label}</span></button>)}
                     <div className="my-2 border-t border-border"/>
-                    <p className="px-2 py-2 text-xs font-bold uppercase tracking-wider">Todos os países</p>
+                    <p className="px-2 py-2 text-xs font-bold uppercase tracking-wider">{UI_COPY[newsLang].countries}</p>
                     {WORLD_COUNTRY_CODES.map(code => <button key={code} type="button" onClick={() => chooseCountry(code)} className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-secondary"><span className="w-7 text-center text-lg">{countryFlag(code)}</span><span>{COUNTRY_NAMES.of(code) ?? code}</span><span className="ms-auto text-[10px] text-muted-foreground">{LANGUAGE_LABELS[COUNTRY_LANGUAGE[code] ?? "en"]}</span></button>)}
                   </div>}
                 </div>
@@ -387,21 +397,21 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             {msgs.length === 0 && (
               <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
                 <div className="rounded-[28px] border border-gold/25 bg-card p-5 shadow-glow"><Logo size={76} /></div>
-                <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.3em] text-black dark:text-gold">Seu assistente inteligente</p>
+                <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.3em] text-black dark:text-gold">{UI_COPY[newsLang].assistant}</p>
                 <h1 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Chequetto AI</h1>
                 <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{lang === "pt" ? "Olá! Como posso ajudar você hoje?" : lang === "es" ? "¡Hola! ¿Cómo puedo ayudarte hoy?" : "Hello! How can I help you today?"}</p>
                 <Link to="/auth" search={{ mode: "in" }} className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs text-gold transition hover:bg-gold/10"><LogIn size={14} /> Já tem uma conta? Entrar</Link>
                 <div className="mt-8 flex flex-wrap justify-center gap-2">
                   {[
-                    { label: "Criar uma ideia", prompt: "Quero desenvolver uma ideia." },
-                    { label: "Aprender algo novo", prompt: "Quero aprender algo novo." },
-                    { label: "Organizar minha rotina", prompt: "Quero organizar minha rotina." },
+                    { label: UI_COPY[newsLang].idea, prompt: "Help me develop an idea." },
+                    { label: UI_COPY[newsLang].learn, prompt: "I want to learn something new." },
+                    { label: UI_COPY[newsLang].organize, prompt: "Help me organize my routine." },
                   ].map(({ label, prompt }) => <button key={label} type="button" onClick={() => startSpecialty(prompt)} className="rounded-full border border-border bg-card px-3 py-2 text-xs text-muted-foreground transition hover:border-gold/50 hover:text-foreground">{label}</button>)}
                 </div>
               </div>
             )}
             {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto mb-4 max-w-[88%] rounded-2xl rounded-br-md border border-gold/15 bg-secondary px-4 py-3 text-base leading-relaxed" : "prose-chq mb-5 max-w-[94%] text-base leading-relaxed"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
-            {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
+            {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">{UI_COPY[newsLang].noResults}</p>}
             {busy && <div className="flex gap-1 py-3 text-gold" aria-label="Chequetto está pensando"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
             {locked && <section className="rounded-xl border border-gold/40 bg-card p-4" role="status" aria-live="polite">
               {quotaUnavailable ? <>
@@ -419,21 +429,21 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
           <form onSubmit={send} className="sticky bottom-0 mt-auto bg-background/95 pb-5 pt-2 backdrop-blur">
             <div className="flex gap-2 rounded-2xl border border-gold/25 bg-card p-2 shadow-sm focus-within:border-gold/60">
               <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="h-12 min-h-12 border-0 bg-transparent text-base shadow-none focus-visible:ring-0" />
-              <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
-              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || !draft.trim() || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl bg-[#0F172A] text-white hover:bg-[#1E293B]"><ArrowUp size={19} /></Button>
+              <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? UI_COPY[newsLang].stopVoice : UI_COPY[newsLang].startVoice} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
+              <Button size="icon" type="submit" aria-label={UI_COPY[newsLang].send} disabled={locked || !draft.trim() || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl bg-[#0F172A] text-white hover:bg-[#1E293B]"><ArrowUp size={19} /></Button>
             </div>
             {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
             {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
-            <p className="mt-2 text-center text-[10px] text-muted-foreground">Crie sua conta gratuita para salvar e continuar nossas conversas com calma.</p>
+            <p className="mt-2 text-center text-[10px] text-muted-foreground">{UI_COPY[newsLang].createAccount}</p>
           </form>
         </section>
 
         <aside className="border-t border-border bg-card/70 px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-5 lg:py-6">
           <div className="flex items-center justify-between">
-            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black dark:text-gold">Escolha sua experiência</p><h2 className="mt-1 font-display text-2xl font-semibold">Planos / Modelos</h2></div>
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black dark:text-gold">{UI_COPY[newsLang].choose}</p><h2 className="mt-1 font-display text-2xl font-semibold">{UI_COPY[newsLang].plans}</h2></div>
             <button type="button" onClick={() => setMobilePlansOpen(v => !v)} className="rounded-lg border border-border p-2 lg:hidden" aria-label="Mostrar ou ocultar planos">{mobilePlansOpen ? <X size={16} /> : <Menu size={16} />}</button>
           </div>
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">Encontre o assistente que combina com seu momento. Conheça cada opção.</p>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">{UI_COPY[newsLang].plansSub}</p>
           <div className={`mt-5 grid grid-cols-2 gap-2 lg:grid-cols-1 ${mobilePlansOpen ? "" : "max-lg:hidden"}`}>
             {PLAN_LINKS.map((plan, index) => (
               <a key={plan.name} href={plan.href} className={`group flex min-h-[54px] items-center justify-between gap-2 rounded-xl border px-3 py-3 transition hover:-translate-y-0.5 hover:border-gold/60 hover:bg-gold/5 ${plan.featured ? "border-gold/60 bg-gold/10 shadow-sm" : "border-border bg-background/70"}`}>
@@ -443,16 +453,16 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             ))}
           </div>
           <div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-black shadow-sm dark:border-gold/25 dark:bg-gold/5 dark:text-foreground">
-            <div className="flex items-center gap-2 text-black dark:text-gold"><Users size={16} /><p className="text-sm font-semibold">Programa de afiliados</p></div>
-            <p className="mt-1.5 text-[11px] leading-5 text-neutral-700 dark:text-muted-foreground">Quer indicar o Chequetto? Conheça o programa e fale com nossa equipe.</p>
-            <a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-black hover:underline dark:text-gold"><MessageCircle size={14} /> Falar com a equipe</a>
+            <div className="flex items-center gap-2 text-black dark:text-gold"><Users size={16} /><p className="text-sm font-semibold">{UI_COPY[newsLang].affiliates}</p></div>
+            <p className="mt-1.5 text-[11px] leading-5 text-neutral-700 dark:text-muted-foreground">{UI_COPY[newsLang].affiliatesSub}</p>
+            <a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-black hover:underline dark:text-gold"><MessageCircle size={14} /> {UI_COPY[newsLang].contact}</a>
           </div>
           <nav aria-label="Conteúdo e ajuda" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
-            <a href="/faq" className="transition hover:text-gold">FAQ / Dúvidas</a>
-            <a href="/blog" className="transition hover:text-gold">Blog &amp; Artigos</a>
+            <a href="/faq" className="transition hover:text-gold">{UI_COPY[newsLang].faq}</a>
+            <a href="/blog" className="transition hover:text-gold">{UI_COPY[newsLang].blog}</a>
             <Link to="/noticias" search={{ lang: newsLang }} className="transition hover:text-foreground">{newsText[0]}</Link>
           </nav>
-          <p className="mt-4 text-center text-[10px] leading-4 text-muted-foreground">Uma experiência inteligente, acolhedora e em constante evolução.</p>
+          <p className="mt-4 text-center text-[10px] leading-4 text-muted-foreground">{UI_COPY[newsLang].footer}</p>
         </aside>
       </div>
     </main>
