@@ -162,6 +162,14 @@ function BlogPage() {
           </section>
         </article>
         <div className="mt-9 flex flex-wrap gap-3"><Link to="/faq" className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold transition hover:border-gold/50 hover:text-gold">FAQ / Dúvidas</Link><Link to="/noticias" search={{ lang: "pt" }} className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold transition hover:border-gold/50 hover:text-gold">Jornal Chequetto</Link></div>
+        <nav aria-label="Edições nacionais do Blog" className="mt-8 flex flex-wrap justify-center gap-2 border-t border-border pt-6 text-xs font-semibold">
+          <a href="/blog/brasil" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">🇧🇷 Brasil</a>
+          <a href="/blog/usa" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">🇺🇸 United States</a>
+          <a href="/blog/espana" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">🇪🇸 España</a>
+          <a href="/blog/france" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">🇫🇷 France</a>
+          <a href="/blog/deutschland" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">🇩🇪 Deutschland</a>
+          <a href="/blog/italia" className="rounded-full border border-border px-3 py-2 hover:border-gold/60">🇮🇹 Italia</a>
+        </nav>
         <p className="mt-12 text-center text-xs text-muted-foreground">Chequetto AI · Conhecimento que vira ação.</p>
       </div>
     </main>
