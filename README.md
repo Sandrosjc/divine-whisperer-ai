@@ -1922,3 +1922,28 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Não declarar deploy ou disponibilidade pública até as verificações e o deploy serem confirmados.
 
 **Estado:** seis rotas e suporte de idioma no fluxo de chat adicionados nesta branch. Ainda não integrados à `main` nem confirmados em produção.
+
+### Navegação completa das 12 edições — países e idiomas (06/12/2026)
+
+**Blog e Jornal têm seis edições nacionais cada**, com navegação cruzada por país e por idioma. Os dois seletores levam ao mesmo destino nacional correto: Espanha abre a edição espanhola; Español abre essa mesma edição; English abre Estados Unidos; Português abre Brasil; e assim por diante.
+
+| País | Idioma | Blog | Jornal | IA nacional |
+|---|---|---|---|---|
+| Brasil | Português | `/blog/brasil` | `/jornal/brasil` | `/pt` |
+| Estados Unidos | English | `/blog/usa` | `/news/usa` | `/en` |
+| Espanha | Español | `/blog/espana` | `/noticias/espana` | `/es` |
+| França | Français | `/blog/france` | `/actualites/france` | `/fr` |
+| Alemanha | Deutsch | `/blog/deutschland` | `/nachrichten/deutschland` | `/de` |
+| Itália | Italiano | `/blog/italia` | `/notizie/italia` | `/it` |
+
+**Navegação implementada nesta branch:**
+- O componente editorial compartilhado apresenta seletor de país e seletor de idioma tanto no Blog quanto no Jornal; cada opção aponta para a rota nacional da coluna correspondente.
+- A página inicial do Blog mantém o seletor de países e recebeu também o seletor de seis idiomas.
+- O endereço antigo `/noticias` encaminha a seleção de idioma para a edição nacional correspondente; sem idioma informado, abre Brasil/português. Isso evita deixar o leitor na antiga página genérica.
+- As chamadas do Blog e do Jornal direcionam para a IA nacional correspondente.
+- O sitemap contém as 12 páginas editoriais e recebeu também as seis rotas nacionais de IA.
+- O Jornal nacional mostra o nome da fonte como crédito textual; não oferece link externo para abrir a fonte.
+
+**Verificação pendente:** gerar a árvore TanStack Router, executar testes/lint/TypeScript/build, testar os 12 caminhos e os seis destinos de IA, conferir a navegação e o conteúdo em dispositivos móveis, e confirmar deploy e resposta HTTP em produção. O status Vercel disponível nesta etapa informa limite de builds da conta; portanto, a publicação ainda não pode ser confirmada.
+
+**Estado:** navegação por país e idioma implementada no código da branch. Ainda não integrada à `main` nem confirmada no ar.
