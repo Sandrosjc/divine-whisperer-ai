@@ -199,13 +199,13 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
     <div className="mx-auto max-w-6xl">
       <header className="border-b-2 border-foreground py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <a href="/" className="font-semibold text-gold">Chequetto AI</a>
-          <a href={copy.aiPath} className="text-sm font-semibold text-gold hover:underline">{copy.aiLabel}</a>
+          <span className="font-semibold text-gold">Chequetto AI</span>
+          
         </div>
         <p className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-gold">{blog.country} · Jornal nacional</p>
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">{copy.title}</h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{copy.description}</p>
-        <div className="mt-6"><EditionNavigation id={id} channel="journal" /></div>
+        
       </header>
       <section aria-label={copy.top} className="py-7">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
