@@ -1768,3 +1768,33 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - A imagem editorial da matéria deve acompanhar a notícia em todas as versões, respeitando licença, contexto e texto alternativo; não duplicar ilustrações desnecessariamente nem inventar imagens documentais.
 - Não considerar uma matéria concluída enquanto as seis versões estiverem integradas ao Jornal e verificadas em cada idioma.
 - Estado em 06/12/2026: requisito esclarecido; a matéria STF criada anteriormente ainda não foi integrada às seis edições do Jornal. Não declarar publicação multilíngue concluída.
+
+
+### Regra editorial internacional — seis jornais nacionais independentes (06/12/2026)
+
+**Decisão aprovada pelo responsável:** o Jornal Chequetto opera como seis edições nacionais, cada uma com pauta, apuração, fontes, redação e imagens próprias. Não traduzir automaticamente uma edição para preencher as demais.
+
+| Edição nacional | Público principal | Idioma | Orientação editorial |
+|---|---|---|---|
+| Estados Unidos | Estados Unidos | Inglês | Pesquisar e produzir notícias relevantes para o público americano, priorizando fontes locais e nacionais confiáveis. |
+| Brasil | Brasil | Português | Pesquisar e produzir notícias relevantes para o público brasileiro, priorizando fontes locais e nacionais confiáveis. |
+| Espanha | Espanha | Espanhol | Pesquisar e produzir notícias relevantes para o público espanhol, priorizando fontes locais e nacionais confiáveis. |
+| França | França | Francês | Pesquisar e produzir notícias relevantes para o público francês, priorizando fontes locais e nacionais confiáveis. |
+| Alemanha | Alemanha | Alemão | Pesquisar e produzir notícias relevantes para o público alemão, priorizando fontes locais e nacionais confiáveis. |
+| Itália | Itália | Italiano | Pesquisar e produzir notícias relevantes para o público italiano, priorizando fontes locais e nacionais confiáveis. |
+
+**Regras diárias obrigatórias**
+1. Todos os dias, cada uma das seis edições deve receber notícias próprias, pesquisadas para o país correspondente e escritas originalmente no idioma daquele público. Não basta traduzir a matéria de outro país.
+2. Cada notícia deve ter sua própria imagem editorial, adequada à pauta e à edição nacional. Usar imagens documentais somente quando os direitos e a licença permitirem; caso contrário, criar ilustração editorial original claramente identificada como ilustração, nunca como fotografia do acontecimento.
+3. Selecionar pautas relevantes e atuais para cada país, verificar fatos em fontes confiáveis e identificar claramente as fontes. Não inventar fatos, citações, datas, imagens ou links.
+4. Uma notícia internacional pode aparecer em mais de uma edição somente quando for relevante para os respectivos públicos; cada edição deve ter apuração complementar e redação original, sem tradução automática.
+5. Preservar a navegação e o seletor de idiomas já existentes no Jornal. Não criar bandeiras, seletores ou controles repetidos dentro das matérias.
+6. Todas as edições devem apresentar uma chamada editorial clara e contextualizada para conhecer e utilizar o **Chequetto AI**, direcionando o leitor ao serviço em https://www.chequetto.online/. A chamada deve ser útil, transparente e não interromper a leitura nem prometer recursos inexistentes.
+7. A atualização diária deve respeitar o ciclo aprovado de 00:00 a 23:59 no horário de Brasília para a edição brasileira; as edições internacionais devem usar o calendário e fuso local de cada país, com agendamento que evite duplicações e preserve o arquivo histórico.
+8. Manter URLs permanentes por edição e matéria, arquivo histórico, SEO técnico, metadados e dados estruturados no idioma correto, canonical e hreflang coerentes, sitemap e área separada para notícias urgentes.
+9. Uma edição só pode ser marcada como concluída quando as seis edições nacionais tiverem conteúdo original, fontes verificáveis, imagem própria, chamada para o Chequetto AI e URLs funcionando.
+10. Não afirmar que a rotina diária é automática até existir agendamento real no servidor, execução monitorada, tratamento de falhas e comprovação de publicação. Sem essa infraestrutura, a atualização ocorre apenas quando acionada manualmente.
+
+**Critério de aceite:** em cada ciclo diário, comprovar seis edições nacionais distintas — EUA, Brasil, Espanha, França, Alemanha e Itália — com matérias pesquisadas e redigidas no idioma local, imagens específicas e chamadas para o Chequetto AI. O seletor existente apenas alterna entre essas edições; ele não representa traduções de uma única edição.
+
+**Estado de implementação em 06/12/2026:** requisito editorial registrado; a implementação completa das seis edições independentes e a automação diária ainda precisam ser desenvolvidas e verificadas. Não marcar como concluídas por causa apenas do registro desta regra.
