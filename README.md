@@ -1455,7 +1455,7 @@ Aplicação global em `CHEQUETTO_IDENTITY`, compartilhada pelo chat autenticado 
 
 ### Estado existente auditado
 
-- [x] `src/lib/news.server.ts`: coleta Currents/RSS, seis idiomas, categorias, redação assistida, fallback e cache de 60 minutos.
+- [x] `src/lib/news.server.ts`: coleta Currents/RSS, seis idiomas, categorias, redação assistida, fallback e cache de cinco minutos.
 - [x] `src/routes/api/public/news.ts`: API pública com validação de idioma/categoria e cabeçalhos de cache.
 - [x] `src/routes/noticias.tsx`, `public/sitemap.xml`, ticker e links de navegação: implementação já existente, sem alteração nesta etapa.
 - [x] A coleta RSS limita-se a feeds fixos; URLs de notícias são validadas em HTTPS e por host autorizado no parser RSS.
