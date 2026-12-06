@@ -143,6 +143,22 @@ function EditionNavigation({ id, channel }: { id: EditionId; channel: "blog" | "
   </nav>;
 }
 
+const LANGUAGES: Array<{ id: EditionId; label: string }> = [
+  { id: "br", label: "Português" }, { id: "us", label: "English" },
+  { id: "es", label: "Español" }, { id: "fr", label: "Français" },
+  { id: "de", label: "Deutsch" }, { id: "it", label: "Italiano" }
+];
+
+function LanguageNavigation({ id, channel }: { id: EditionId; channel: "blog" | "journal" }) {
+  return <nav aria-label={channel === "blog" ? "Blog language editions" : "Journal language editions"} className="mt-3 flex flex-wrap gap-2">
+    <span className="w-full text-xs font-semibold uppercase tracking-wider text-muted-foreground">Idioma / Language</span>
+    {LANGUAGES.map((language) => {
+      const edition = EDITIONS.find((item) => item.id === language.id)!;
+      return <a key={language.id} href={edition[channel]} lang={BLOG[language.id].language} aria-current={language.id === id ? "page" : undefined} className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${language.id === id ? "border-gold bg-gold/15 text-foreground" : "border-border text-muted-foreground hover:border-gold/60 hover:text-foreground"}`}>{language.label}</a>;
+    })}
+  </nav>;
+}
+
 function ChequettoCallout({ copy }: { copy: BlogCopy }) {
   return <aside className="mt-9 rounded-2xl border border-gold/40 bg-card p-5 sm:p-7">
     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Chequetto AI</p>
@@ -162,7 +178,7 @@ export function CountryBlogEdition({ id }: { id: EditionId }) {
         <p className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-gold">{copy.country} · {copy.blogLabel}</p>
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">{copy.title}</h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{copy.description}</p>
-        <div className="mt-6"><EditionNavigation id={id} channel="blog" /></div>
+        <div className="mt-6 space-y-3"><div><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">País / Country</p><EditionNavigation id={id} channel="blog" /></div><LanguageNavigation id={id} channel="blog" /></div>
       </header>
       <article className="mx-auto mt-8 max-w-4xl rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-9">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">{copy.country} · Editorial Chequetto</p>
@@ -205,7 +221,10 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
         <p className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-gold">{blog.country} · Jornal nacional</p>
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">{copy.title}</h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">{copy.description}</p>
-        
+        <div className="mt-6 space-y-3">
+          <div><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">País / Country</p><EditionNavigation id={id} channel="journal" /></div>
+          <LanguageNavigation id={id} channel="journal" />
+        </div>
       </header>
       <section aria-label={copy.top} className="py-7">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
