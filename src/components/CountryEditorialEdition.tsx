@@ -112,13 +112,13 @@ const BLOG: Record<EditionId, BlogCopy> = {
   }
 };
 
-const JOURNAL: Record<EditionId, { lang: NewsLang; title: string; description: string; top: string; empty: string; source: string; updated: string; blogPath: string; journalPath: string; partial: string; available: string; readSource: string }> = {
-  br: { lang: "pt", title: "Jornal Chequetto Brasil", description: "Notícias em português com fontes identificadas e contexto editorial.", top: "Destaques", empty: "Nenhuma notícia verificada está disponível nesta seção neste momento.", source: "Fonte original", updated: "Publicado pela fonte", blogPath: "/blog/brasil", journalPath: "/jornal/brasil", partial: "Feed parcial ou fonte indisponível", available: "reportagens disponíveis", readSource: "Ler na fonte" },
-  us: { lang: "en", title: "Chequetto US News", description: "English-language news selection with identified sources and editorial context.", top: "Top stories", empty: "No verified reports are available in this section right now.", source: "Original source", updated: "Source publication", blogPath: "/blog/usa", journalPath: "/news/usa", partial: "Partial feed or source unavailable", available: "reports available", readSource: "Read at source" },
-  es: { lang: "es", title: "Noticias Chequetto España", description: "Noticias en español con fuentes identificadas y contexto editorial.", top: "Noticias destacadas", empty: "No hay noticias verificadas disponibles en esta sección ahora.", source: "Fuente original", updated: "Publicación de la fuente", blogPath: "/blog/espana", journalPath: "/noticias/espana", partial: "Feed parcial o fuente no disponible", available: "reportajes disponibles", readSource: "Leer en la fuente" },
-  fr: { lang: "fr", title: "Actualités Chequetto France", description: "Actualités en français avec sources identifiées et contexte éditorial.", top: "À la une", empty: "Aucun reportage vérifié n'est disponible actuellement.", source: "Source originale", updated: "Publication de la source", blogPath: "/blog/france", journalPath: "/actualites/france", partial: "Flux partiel ou source indisponible", available: "articles disponibles", readSource: "Lire la source" },
-  de: { lang: "de", title: "Chequetto Nachrichten Deutschland", description: "Nachrichten auf Deutsch mit ausgewiesenen Quellen und redaktionellem Kontext.", top: "Schlagzeilen", empty: "Derzeit sind keine verifizierten Meldungen verfügbar.", source: "Originalquelle", updated: "Veröffentlichung der Quelle", blogPath: "/blog/deutschland", journalPath: "/nachrichten/deutschland", partial: "Teilweiser Feed oder Quelle nicht verfügbar", available: "Meldungen verfügbar", readSource: "Quelle lesen" },
-  it: { lang: "it", title: "Notizie Chequetto Italia", description: "Notizie in italiano con fonti indicate e contesto editoriale.", top: "In evidenza", empty: "Al momento non sono disponibili notizie verificate.", source: "Fonte originale", updated: "Pubblicazione della fonte", blogPath: "/blog/italia", journalPath: "/notizie/italia", partial: "Feed parziale o fonte non disponibile", available: "notizie disponibili", readSource: "Leggi la fonte" }
+const JOURNAL: Record<EditionId, { lang: NewsLang; title: string; description: string; top: string; empty: string; source: string; updated: string; blogPath: string; journalPath: string; partial: string; available: string; aiPath: string; aiLabel: string }> = {
+  br: { lang: "pt", title: "Jornal Chequetto Brasil", description: "Notícias em português com fontes identificadas e contexto editorial.", top: "Destaques", empty: "Nenhuma notícia verificada está disponível nesta seção neste momento.", source: "Fonte original", updated: "Publicado pela fonte", blogPath: "/blog/brasil", journalPath: "/jornal/brasil", partial: "Feed parcial ou fonte indisponível", available: "reportagens disponíveis", aiPath: "/pt", aiLabel: "Conversar com a IA Chequetto Brasil" },
+  us: { lang: "en", title: "Chequetto US News", description: "English-language news selection with identified sources and editorial context.", top: "Top stories", empty: "No verified reports are available in this section right now.", source: "Original source", updated: "Source publication", blogPath: "/blog/usa", journalPath: "/news/usa", partial: "Partial feed or source unavailable", available: "reports available", aiPath: "/en", aiLabel: "Talk to Chequetto AI USA" },
+  es: { lang: "es", title: "Noticias Chequetto España", description: "Noticias en español con fuentes identificadas y contexto editorial.", top: "Noticias destacadas", empty: "No hay noticias verificadas disponibles en esta sección ahora.", source: "Fuente original", updated: "Publicación de la fuente", blogPath: "/blog/espana", journalPath: "/noticias/espana", partial: "Feed parcial o fuente no disponible", available: "reportajes disponibles", aiPath: "/es", aiLabel: "Hablar con Chequetto AI España" },
+  fr: { lang: "fr", title: "Actualités Chequetto France", description: "Actualités en français avec sources identifiées et contexte éditorial.", top: "À la une", empty: "Aucun reportage vérifié n'est disponible actuellement.", source: "Source originale", updated: "Publication de la source", blogPath: "/blog/france", journalPath: "/actualites/france", partial: "Flux partiel ou source indisponible", available: "articles disponibles", aiPath: "/fr", aiLabel: "Parler avec Chequetto AI France" },
+  de: { lang: "de", title: "Chequetto Nachrichten Deutschland", description: "Nachrichten auf Deutsch mit ausgewiesenen Quellen und redaktionellem Kontext.", top: "Schlagzeilen", empty: "Derzeit sind keine verifizierten Meldungen verfügbar.", source: "Originalquelle", updated: "Veröffentlichung der Quelle", blogPath: "/blog/deutschland", journalPath: "/nachrichten/deutschland", partial: "Teilweiser Feed oder Quelle nicht verfügbar", available: "Meldungen verfügbar", aiPath: "/de", aiLabel: "Mit Chequetto AI Deutschland sprechen" },
+  it: { lang: "it", title: "Notizie Chequetto Italia", description: "Notizie in italiano con fonti indicate e contesto editoriale.", top: "In evidenza", empty: "Al momento non sono disponibili notizie verificate.", source: "Fonte originale", updated: "Pubblicazione della fonte", blogPath: "/blog/italia", journalPath: "/notizie/italia", partial: "Feed parziale o fonte non disponibile", available: "notizie disponibili", aiPath: "/it", aiLabel: "Parla con Chequetto AI Italia" }
 };
 
 const EDITIONS: Array<{ id: EditionId; label: string; blog: string; journal: string }> = [
@@ -186,7 +186,7 @@ function JournalText({ id }: { id: EditionId }) {
   const copy = BLOG[id];
   return <aside className="my-9 rounded-xl border border-gold/30 bg-card p-5">
     <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Chequetto AI</p>
-    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. <a href="https://www.chequetto.online/" className="font-semibold text-gold underline underline-offset-4">{copy.cta}</a> — recursos e integrações dependem da disponibilidade e de avaliação técnica.</p>
+    <p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.slogan}. Acesse a IA Chequetto da sua edição nacional e converse no seu idioma.</p>
   </aside>;
 }
 
@@ -200,7 +200,7 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
       <header className="border-b-2 border-foreground py-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <a href="/" className="font-semibold text-gold">Chequetto AI</a>
-          <a href={copy.blogPath} className="text-sm font-semibold text-gold hover:underline">{blog.title}</a>
+          <a href={copy.aiPath} className="text-sm font-semibold text-gold hover:underline">{copy.aiLabel}</a>
         </div>
         <p className="mt-7 text-xs font-bold uppercase tracking-[0.2em] text-gold">{blog.country} · Jornal nacional</p>
         <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">{copy.title}</h1>
@@ -218,11 +218,10 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
             <div className="flex flex-1 flex-col p-5">
               <p className="text-xs font-bold uppercase tracking-wider text-gold">{item.source} · {item.category}</p>
               <h3 className="mt-3 text-xl font-semibold leading-snug">{item.title}</h3>
-              {item.paragraphs?.[0] && <p className="mt-3 text-sm leading-7 text-muted-foreground">{item.paragraphs[0]}</p>}
+              {item.paragraphs?.map((paragraph, index) => <p key={index} className="mt-3 text-sm leading-7 text-muted-foreground">{paragraph}</p>)}
               {item.publishedAt && <time className="mt-3 text-xs text-muted-foreground" dateTime={item.publishedAt}>{new Intl.DateTimeFormat(blog.language, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(item.publishedAt))} UTC</time>}
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-gold underline underline-offset-4">{copy.source}</a>
-                <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:text-gold">{copy.readSource} ↗</a>
+                <span className="text-sm font-semibold text-muted-foreground">{id === "br" || id === "it" ? "Fonte:" : id === "us" ? "Source:" : id === "es" ? "Fuente:" : id === "fr" ? "Source :" : "Quelle:"} {item.source}</span>
               </div>
             </div>
           </article>)}
@@ -232,7 +231,7 @@ export function CountryJournalEdition({ id, data }: { id: EditionId; data: NewsR
       <JournalText id={id} />
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-sm text-muted-foreground">
         <span>© Chequetto · {blog.country}</span>
-        <a href={blog.blogPath} className="font-semibold text-gold hover:underline">{blog.title}</a>
+        <a href={copy.aiPath} className="font-semibold text-gold hover:underline">{copy.aiLabel}</a>
       </footer>
     </div>
   </main>;
