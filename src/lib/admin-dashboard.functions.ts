@@ -18,6 +18,7 @@ export const getAdminDashboardData = createServerFn({ method: "GET" })
       visitStats: visitStats.error ? null : {
         total: Number(visitStats.data?.[0]?.total ?? 0),
         unique: Number(visitStats.data?.[0]?.unique_visitors ?? 0),
+        returning: Number(visitStats.data?.[0]?.returning_visitors ?? 0),
       },
       profiles: profiles.error ? [] : profiles.data ?? [],
       orders: orders.error ? [] : orders.data ?? [],
