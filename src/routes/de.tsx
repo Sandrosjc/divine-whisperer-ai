@@ -41,7 +41,7 @@ export const Route = createFileRoute("/de")({
         inLanguage: "de-DE",
         availableLanguage: ["de-DE"],
         audience: { "@type": "Audience", geographicArea: { "@type": "Country", name: "Deutschland" } },
-        keywords: "#ChequettoKI, #KIDeutschland, #KünstlicheIntelligenz, #Deutschland",
+        keywords: "KI Assistent Deutschland, künstliche Intelligenz, KI online, Produktivität, Chequetto KI, Deutschland, #ChequettoKI, #KIDeutschland, #KünstlicheIntelligenz, #Deutschland",
         url: canonical,
         publisher: { "@type": "Organization", name: "Chequetto AI", url: "https://www.chequetto.online/" }
       })
