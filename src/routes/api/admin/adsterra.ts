@@ -4,8 +4,7 @@ import { isValidAdminSession } from "@/lib/admin-session.server";
 const API_BASE = "https://api3.adsterratools.com/publisher";
 
 // Resolve the publisher secret at request time without exposing it to the client.
-// The aliases support deployments that stored the same publisher key under a
-// legacy name; values are trimmed to avoid whitespace-only configuration.
+// Include the exact legacy environment-variable name configured in production.
 function getAdsterraApiKey(): string | null {
   const runtimeProcess = (globalThis as typeof globalThis & {
     process?: { env?: Record<string, string | undefined> };
@@ -14,11 +13,13 @@ function getAdsterraApiKey(): string | null {
     runtimeProcess?.env?.["ADSTERRA_API_KEY"],
     runtimeProcess?.env?.["ADSTERRA_PUBLISHER_API_KEY"],
     runtimeProcess?.env?.["ADSTERRA_TOKEN"],
+    runtimeProcess?.env?.["Adsterra_Social_Bar"],
     typeof process !== "undefined" ? process.env["ADSTERRA_API_KEY"] : undefined,
+    typeof process !== "undefined" ? process.env["Adsterra_Social_Bar"] : undefined,
   ];
   return candidates.find((value) => typeof value === "string" && value.trim().length > 0)?.trim() ?? null;
 }
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DATE_RE = /^\\d{4}-\\d{2}-\\d{2}$/;
 const GROUPS = new Set(["date", "domain", "placement", "country", "placement_sub_id"]);
 
 function json(status: number, body: unknown) {
@@ -53,8 +54,8 @@ export const Route = createFileRoute("/api/admin/adsterra")({
         const finish = new Date(finishDate + "T00:00:00Z").valueOf();
         if ((finish - start) / 86400000 > 365) return json(400, { error: "date_range_too_large" });
         if (!GROUPS.has(groupBy)) return json(400, { error: "invalid_group_by" });
-        if (domain && !/^\d{1,20}$/.test(domain)) return json(400, { error: "invalid_domain" });
-        if (placement && !/^\d{1,20}$/.test(placement)) return json(400, { error: "invalid_placement" });
+        if (domain && !/^\\d{1,20}$/.test(domain)) return json(400, { error: "invalid_domain" });
+        if (placement && !/^\\d{1,20}$/.test(placement)) return json(400, { error: "invalid_placement" });
 
         const params = new URLSearchParams({ start_date: startDate, finish_date: finishDate });
         if (groupBy === "placement_sub_id") params.append("group_by[]", groupBy);
