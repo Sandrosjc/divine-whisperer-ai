@@ -45,14 +45,14 @@ async function cnpj(q: string) {
 }
 
 async function weather(q: string, lang: Lang) {
-  const m = q.match(/(?:tempo|clima|previs[aã]o|weather|temperatura|chuva|forecast)\b.*?\b(?:em|de|in|en|para|for)\s+([A-Za-zÀ-ÿ' ]{3,40})/i);
+  if (!/(tempo|clima|previs[aã]o|weather|temperatura|chuva|forecast)/i.test(q)) return "";
+  const m = q.match(/(?:tempo|clima|previs[aã]o|weather|temperatura|chuva|forecast)\\b.*?\\b(?:em|de|in|en|para|for)\\s+([A-Za-zÀ-ÿ' ]{3,60})/i);
   if (!m?.[1]) return "";
-  const place = m[1].trim();
-  const g = await get<{ results?: { name: string; country: string; latitude: number; longitude: number }[] }>(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=${lang}&name=${encodeURIComponent(place)}`);
-  const p = g?.results?.[0]; if (!p) return "";
-  const w = await get<{ current?: Record<string, number>; daily?: Record<string, number[]> }>(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=auto`);
-  if (!w?.current) return "";
-  return `Weather now in ${p.name}, ${p.country} (Open-Meteo): ${w.current["temperature_2m"]}°C, humidity ${w.current["relative_humidity_2m"]}%, wind ${w.current["wind_speed_10m"]} km/h. Next 3 days max/min °C: ${w.daily?.["temperature_2m_max"]?.join("/")} / ${w.daily?.["temperature_2m_min"]?.join("/")}, rain chance %: ${w.daily?.["precipitation_probability_max"]?.join("/")}`;
+  try {
+    const { getWeather } = await import("@/lib/weather.server");
+    const w = await getWeather({ city: m[1].trim() });
+    return `Weather in ${w.location.name}, ${w.location.country ?? ""} (${w.source}): now ${w.current.tempC}°C, ${w.current.condition}. Forecast: ${w.forecast.map(d => `${d.date}: ${d.minC}–${d.maxC}°C, rain chance ${d.rainChance ?? "n/a"}%`).join("; ")}. Alerts: ${w.alerts.map(a => a.headline).join("; ") || "none"}.`;
+  } catch { return ""; }
 }
 
 async function books(q: string) {
