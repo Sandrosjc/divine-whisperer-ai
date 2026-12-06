@@ -1886,3 +1886,14 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - [ ] Abertura e inspeção visual das doze URLs públicas em produção: não confirmada nesta sessão; a ferramenta de verificação externa não conseguiu acessar as páginas públicas. O status de build/deploy não substitui a conferência visual de cada URL.
 - **Estado atualizado:** implementação integrada à branch principal e verificações automatizadas/ Vercel aprovadas. A confirmação final de cada URL pública permanece pendente. Scheduler diário, arquivo histórico de matérias, área urgente e ampliação das fontes nacionais continuam pendentes, conforme descrito acima.
 
+
+ 
+## Regra editorial permanente — Jornal nacional dentro do Chequetto (06/12/2026)
+
+- As seis edições nacionais (Brasil, Estados Unidos, Espanha, França, Alemanha e Itália) devem apresentar as reportagens dentro do próprio Chequetto, sem encaminhar o leitor para o site da fonte.
+- Não exibir links externos, botões “ler na fonte”, URLs de matérias ou links de navegação para outros sites. A fonte aparece somente como crédito textual: “Fonte: nome do veículo/agência”.
+- O único destino de link permitido no Jornal é a IA Chequetto da respectiva edição nacional. Rotas nacionais definidas para implementação: `https://www.chequetto.online/pt`, `/en`, `/es`, `/fr`, `/de`, `/it`. Não anunciar como ativas até que as seis rotas de IA existam e sejam testadas.
+- Meta inicial de cobertura: até 12 notícias por edição em cada atualização, com título, desenvolvimento, contexto e análise claramente identificados.
+- “Notícia completa” significa reportagem original e substancial redigida pelo Chequetto a partir de fatos confirmados. Não copiar integralmente conteúdo protegido de terceiros nem inventar detalhes ausentes das fontes. Se o feed fornecer somente título e resumo curto, ampliar apenas o que puder ser confirmado; se não houver dados suficientes, informar a limitação em vez de simular uma reportagem completa.
+- A regra vale para todas as seis línguas e deve ser aplicada também aos arquivos históricos e às futuras URLs permanentes.
+- Estado desta etapa: limite de notícias aumentado para 12; componente do Jornal alterado para exibir todos os parágrafos e análise editorial, creditar a fonte em texto e remover os links de fonte/navegação. As rotas de IA nacionais e a ampliação da cobertura de fontes ainda precisam ser implementadas e validadas.
