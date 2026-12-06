@@ -1,6 +1,20 @@
 name: Jornal Chequetto — validação
 
 on:
+  push:
+    branches: [feature/jornal-chequetto-etapa1]
+    paths:
+      - "src/lib/news.server.ts"
+      - "src/lib/news.server.test.ts"
+      - "src/routes/api/public/news.ts"
+      - "src/routes/noticias.tsx"
+      - "src/lib/news.functions.ts"
+      - "src/lib/provider-pool.server.ts"
+      - "package.json"
+      - "bun.lock"
+      - "vite.config.ts"
+      - "vitest.config.ts"
+      - ".github/workflows/jornal-validation.yml"
   pull_request:
     branches: [main]
     paths:
