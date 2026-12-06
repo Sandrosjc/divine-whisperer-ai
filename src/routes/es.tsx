@@ -41,7 +41,7 @@ export const Route = createFileRoute("/es")({
         inLanguage: "es-ES",
         availableLanguage: ["es-ES"],
         audience: { "@type": "Audience", geographicArea: { "@type": "Country", name: "España" } },
-        keywords: "asistente de IA España, inteligencia artificial en español, IA online, productividad, Chequetto IA, España",
+        keywords: "#ChequettoIA, #IAEspaña, #InteligenciaArtificial, #España",
         url: canonical,
         publisher: { "@type": "Organization", name: "Chequetto AI", url: "https://www.chequetto.online/" }
       })
