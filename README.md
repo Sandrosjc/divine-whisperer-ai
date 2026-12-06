@@ -1989,3 +1989,15 @@ Escopo aprovado para esta fase: priorizar a existência e a navegação das 18 U
 - [x] Workflow de validação passa a incluir os componentes e as rotas das 18 edições nos filtros de execução.
 - [ ] **Publicação no domínio:** continua não confirmada. O status Vercel do commit integrado retornou `build-rate-limit`. A etapa só será considerada publicada depois de um deploy Vercel bem-sucedido e testes HTTP/visuais das 18 URLs.
 - **Estado:** arquitetura de 18 rotas integrada à `main`; testes e build aprovados; publicação pública ainda bloqueada pelo limite de builds do Vercel.
+
+
+## Localização da interface das seis IAs — 06/12/2026
+
+- [x] Criada a branch `feature/national-ai-localization`, sem alterar a versão brasileira na `main`.
+- [x] O componente compartilhado da IA recebeu textos localizados em português, inglês, espanhol, francês, alemão e italiano para navegação lateral, busca, especialidades, ajuda, blog, planos, afiliados, mensagens de orientação e acessibilidade.
+- [x] O logotipo retorna à rota nacional selecionada; o link do Blog leva à edição nacional correspondente.
+- [x] Os textos e limites de planos, autenticação, cobrança, preços e integrações financeiras não foram alterados intencionalmente.
+- [ ] Ainda faltam traduções em outros componentes e páginas compartilhadas (autenticação, conta, configurações, FAQ e detalhes dos planos), além de revisar mensagens auxiliares e todos os links internos.
+- [ ] Executar CI, TypeScript, testes e build; corrigir qualquer falha antes de integrar.
+- [ ] Testar visualmente as seis edições e confirmar que a versão brasileira permaneceu idêntica.
+- **Publicação:** não realizada. Esta etapa está somente na branch de trabalho; não declarar URLs como atualizadas em produção antes de CI, integração e deploy confirmado.
