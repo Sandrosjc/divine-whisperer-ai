@@ -34,6 +34,7 @@ async function openMeteo(place?: string, lat?: number, lon?: number): Promise<We
   const c=w.current, d=w.daily, r=reverse?.results?.[0] ?? reverse;
   return { location:{name:r?.name ?? "Sua região",region:r?.admin1,country:r?.country,lat,lon}, current:{tempC:c.temperature_2m,feelsLikeC:c.apparent_temperature,condition:codeText[c.weather_code] ?? "Condição variável",code:c.weather_code,isDay:!!c.is_day,humidity:c.relative_humidity_2m,windKph:c.wind_speed_10m}, forecast:(d.time??[]).map((date:string,i:number)=>({date,maxC:d.temperature_2m_max[i],minC:d.temperature_2m_min[i],rainChance:d.precipitation_probability_max?.[i],condition:codeText[d.weather_code[i]]})), alerts:[],source:"Open-Meteo" };
 }
+function weatherApiCode(code:number):number { if(code===1000)return 0; if(code===1003)return 2; if(code===1006||code===1009)return 3; if(code===1030||code===1135||code===1147)return 45; if(code>=1063&&code<=1201)return 61; if(code>=1240&&code<=1246)return 80; if(code>=1273)return 95; return 2; }
 export async function getWeather(input:{city?:string;lat?:number;lon?:number}):Promise<WeatherResult>{
   const key=process.env.WEATHER_API_KEY;
   if(key){
@@ -41,7 +42,7 @@ export async function getWeather(input:{city?:string;lat?:number;lon?:number}):P
       const q=input.lat!=null&&input.lon!=null?`${input.lat},${input.lon}`:input.city;
       if(!q) throw new Error("Informe uma cidade ou coordenadas.");
       const w=await json<any>(`https://api.weatherapi.com/v1/forecast.json?key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&days=3&aqi=no&alerts=yes&lang=pt`);
-      return {location:{name:w.location.name,region:w.location.region,country:w.location.country,lat:w.location.lat,lon:w.location.lon,localtime:w.location.localtime},current:{tempC:w.current.temp_c,feelsLikeC:w.current.feelslike_c,condition:w.current.condition.text,code:w.current.condition.code,isDay:!!w.current.is_day,humidity:w.current.humidity,windKph:w.current.wind_kph},forecast:(w.forecast?.forecastday??[]).map((d:any)=>({date:d.date,maxC:d.day.maxtemp_c,minC:d.day.mintemp_c,rainChance:d.day.daily_chance_of_rain,condition:d.day.condition?.text})),alerts:(w.alerts?.alert??[]).map((a:any)=>({headline:a.headline,severity:a.severity,effective:a.effective,expires:a.expires})),source:"WeatherAPI"};
+      return {location:{name:w.location.name,region:w.location.region,country:w.location.country,lat:w.location.lat,lon:w.location.lon,localtime:w.location.localtime},current:{tempC:w.current.temp_c,feelsLikeC:w.current.feelslike_c,condition:w.current.condition.text,code:weatherApiCode(w.current.condition.code),isDay:!!w.current.is_day,humidity:w.current.humidity,windKph:w.current.wind_kph},forecast:(w.forecast?.forecastday??[]).map((d:any)=>({date:d.date,maxC:d.day.maxtemp_c,minC:d.day.mintemp_c,rainChance:d.day.daily_chance_of_rain,condition:d.day.condition?.text})),alerts:(w.alerts?.alert??[]).map((a:any)=>({headline:a.headline,severity:a.severity,effective:a.effective,expires:a.expires})),source:"WeatherAPI"};
     }catch(e){console.warn("[weather] WeatherAPI indisponível; usando Open-Meteo.",e instanceof Error?e.message:"");}
   }
   return openMeteo(input.city,input.lat,input.lon);
