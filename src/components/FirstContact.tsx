@@ -312,7 +312,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
       <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)_278px]">
         <aside className="border-b border-border bg-card/80 px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
           <div className="flex items-center justify-between">
-            <a href="/" className="flex items-center gap-2.5" aria-label="Chequetto início">
+            <a href={NATIONAL_AI_PATH[newsLang]} className="flex items-center gap-2.5" aria-label="Chequetto">
               <Logo size={38} />
               <span className="font-display text-2xl font-semibold tracking-wide">Chequetto</span>
             </a>
@@ -344,7 +344,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             <a href="/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Settings size={17} /> {UI_COPY[newsLang].settings}</a>
             <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Home size={17} /> {UI_COPY[newsLang].account}</a>
             <a href="/faq" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> {UI_COPY[newsLang].faq}</a>
-            <a href="/blog" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> {UI_COPY[newsLang].blog}</a>
+            <a href={newsLang === "pt" ? "/blog/brasil" : newsLang === "en" ? "/blog/usa" : newsLang === "es" ? "/blog/espana" : newsLang === "fr" ? "/blog/france" : newsLang === "de" ? "/blog/deutschland" : "/blog/italia"} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> {UI_COPY[newsLang].blog}</a>
             <Link to="/noticias" search={{ lang: newsLang }} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Newspaper size={16} /> {newsText[0]}</Link>
           </div>
           <div className="mt-5 rounded-xl border border-gold/20 bg-gold/5 p-3">
@@ -400,7 +400,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
                 <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.3em] text-black dark:text-gold">{UI_COPY[newsLang].assistant}</p>
                 <h1 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Chequetto AI</h1>
                 <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{lang === "pt" ? "Olá! Como posso ajudar você hoje?" : lang === "es" ? "¡Hola! ¿Cómo puedo ayudarte hoy?" : "Hello! How can I help you today?"}</p>
-                <Link to="/auth" search={{ mode: "in" }} className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs text-gold transition hover:bg-gold/10"><LogIn size={14} /> Já tem uma conta? Entrar</Link>
+                <Link to="/auth" search={{ mode: "in" }} className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs text-gold transition hover:bg-gold/10"><LogIn size={14} /> {UI_COPY[newsLang].login}</Link>
                 <div className="mt-8 flex flex-wrap justify-center gap-2">
                   {[
                     { label: UI_COPY[newsLang].idea, prompt: "Help me develop an idea." },
@@ -459,7 +459,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
           </div>
           <nav aria-label="Conteúdo e ajuda" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
             <a href="/faq" className="transition hover:text-gold">{UI_COPY[newsLang].faq}</a>
-            <a href="/blog" className="transition hover:text-gold">{UI_COPY[newsLang].blog}</a>
+            <a href={newsLang === "pt" ? "/blog/brasil" : newsLang === "en" ? "/blog/usa" : newsLang === "es" ? "/blog/espana" : newsLang === "fr" ? "/blog/france" : newsLang === "de" ? "/blog/deutschland" : "/blog/italia"} className="transition hover:text-gold">{UI_COPY[newsLang].blog}</a>
             <Link to="/noticias" search={{ lang: newsLang }} className="transition hover:text-foreground">{newsText[0]}</Link>
           </nav>
           <p className="mt-4 text-center text-[10px] leading-4 text-muted-foreground">{UI_COPY[newsLang].footer}</p>
