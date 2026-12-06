@@ -1449,27 +1449,40 @@ Aplicação global em `CHEQUETTO_IDENTITY`, compartilhada pelo chat autenticado 
 
 ## 17. Jornal Chequetto internacional — 06/12/2026
 
-**Branch:** `main`  
-**Estado conferido no repositório remoto:** a implementação do Jornal Chequetto já está presente no código. O commit mais recente de implementação consultado foi `23c66592517e45a1509f639620be52b5c2977f88` (`Implementou news server e sitemap`).
+**Branch de trabalho:** `feature/jornal-chequetto-etapa1`  
+**Branch principal:** `main`  
+**Escopo desta etapa:** somente o Jornal Chequetto.
 
-### Arquivos e recursos conferidos
+### Estado existente auditado
 
-- [x] `src/lib/news.server.ts`: coleta Currents/RSS, redação assistida pelo pool de provedores, validação contra cópia literal, fallback multilíngue e cache.
-- [x] `src/routes/api/public/news.ts`: API pública de notícias.
-- [x] `src/routes/noticias.tsx`: portal de notícias com seis edições, categorias, metadados SEO, hreflang e JSON-LD.
-- [x] `public/sitemap.xml`: URLs das edições internacionais.
-- [x] `src/components/FirstContact.tsx`: ticker, manchetes, link no menu e navegação para o jornal.
-- [x] `src/routes/blog.tsx` e `src/routes/faq.tsx`: links para o Jornal Chequetto.
+- [x] `src/lib/news.server.ts`: coleta Currents/RSS, seis idiomas, categorias, redação assistida, fallback e cache de cinco minutos.
+- [x] `src/routes/api/public/news.ts`: API pública com validação de idioma/categoria e cabeçalhos de cache.
+- [x] `src/routes/noticias.tsx`, `public/sitemap.xml`, ticker e links de navegação: implementação já existente, sem alteração nesta etapa.
+- [x] A coleta RSS limita-se a feeds fixos; URLs de notícias são validadas em HTTPS e por host autorizado no parser RSS.
 
-### Validação e pendências
+### Primeira alteração desta etapa
 
-- [x] Leitura dos arquivos acima no branch remoto `main`.
-- [ ] Executar `bun test` no ambiente do projeto.
-- [ ] Executar lint, verificação TypeScript e build de produção.
-- [ ] Validar em produção a API, as seis edições, links de debate, metadados e sitemap.
-- [ ] Confirmar a disponibilidade das variáveis e credenciais externas necessárias sem expor segredos.
+- [x] Criado `src/lib/news.server.test.ts` com testes unitários para validação de URLs, classificação de categorias, parsing RSS e rejeição de XML com entidades/limite de tamanho.
+- [ ] Executar os testes no ambiente do projeto; a conexão GitHub disponível nesta sessão permite gravar arquivos, mas não executar `bun test`, lint, TypeScript ou build.
+- [ ] Confirmar os resultados por CI antes de considerar os testes aprovados.
 
-**Resultado desta atualização documental:** a implementação existente foi registrada neste README. Os testes automatizados e a validação de produção permanecem pendentes; portanto, esta etapa não deve ser considerada integralmente homologada.
+### Diagnóstico técnico — bloqueios que não devem ser mascarados
+
+- O `editorialBusy` em `src/lib/news.server.ts` é uma variável em memória do processo. Ela não cria trava compartilhada entre instâncias/servidores; portanto, não atende ao requisito de bloqueio global.
+- O cache e o mapa `pending` também são locais ao processo. O cabeçalho CDN da API não substitui uma rotina de atualização programada e não garante que todas as instâncias tenham cache sincronizado.
+- Uma trava distribuída real exige um mecanismo compartilhado (por exemplo, banco/Redis) com aquisição atômica e expiração segura. Uma atualização em horário fixo exige scheduler/cron e um acionamento protegido.
+- Esses recursos dependem de infraestrutura compartilhada e configuração externa. Não foram alterados banco de dados, migrations, secrets, hospedagem, cron global ou configurações fora do Jornal. A implementação distribuída e o agendamento ficam **bloqueados até uma etapa estritamente delimitada que autorize esses pontos**.
+
+### Validação e publicação
+
+- [x] Criado branch isolado `feature/jornal-chequetto-etapa1` a partir de `main`.
+- [x] Adicionado o arquivo de testes focados ao branch.
+- [x] README atualizado somente nesta seção 17.
+- [ ] Testes automatizados, lint, TypeScript e build: pendentes.
+- [ ] Verificação da API, das seis edições, links, SEO e sitemap em produção: pendente.
+- [ ] Deploy: não realizado nem confirmado.
+
+**Estado:** etapa em andamento. Nenhuma alteração foi feita em chat, autenticação, planos, pagamentos, Asaas, cotas, banco geral ou identidade visual. Não considerar o Jornal 100% homologado até concluir os bloqueios e validações acima.
 
 
 ## Reativação do Adsterra Social Bar — 06/12/2026
@@ -1550,3 +1563,22 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - [ ] Conferir contagens reais no painel e confirmar deploy em produção.
 
 **Estado:** alterações de código e migrações preparadas no branch `main`; a migração ainda não foi executada no Supabase e o deploy não foi confirmado. Não declarar as métricas ativas em produção até concluir essas validações.
+
+
+## Jornal Chequetto — atualização visível de notícias (06/12/2026)
+
+- Edições e categorias passam a atualizar automaticamente a cada cinco minutos, ao recuperar o foco da página.
+- Botão **Atualizar notícias** adicionado nas seis línguas para solicitar atualização imediata da edição/categoria aberta.
+- Cache público da API reduzido para cinco minutos, com stale-while-revalidate de 60 segundos.
+- Alterações restritas a `src/routes/noticias.tsx`, `src/routes/api/public/news.ts` e esta seção do README.
+- A coleta de fontes ainda depende dos provedores disponíveis e do cache interno do servidor; isso não configura um cron nem uma trava distribuída entre instâncias.
+- Testes e build continuam pendentes até execução real no CI.
+
+
+## Regra geral de concisão — aprovada em 06/12/2026
+
+- Respostas comuns: no máximo 10 palavras.
+- Execução de tarefas: comunicar o resultado em até 10 palavras.
+- Não explicar o processo sem necessidade; executar pedidos claros e autorizados.
+- Detalhes adicionais somente quando solicitados ou indispensáveis à segurança, precisão e execução.
+- Regra aplicada à identidade compartilhada do Chequetto em `src/lib/chequetto-persona.ts`.
