@@ -6,11 +6,11 @@ export const Route = createFileRoute("/blog/espana")({
   head: () => ({
     meta: [
       { title: "Blog Chequetto España | Chequetto AI" },
-      { name: "description", content: "Artículos originales sobre inteligencia artificial práctica, comercio, turismo, aprendizaje y productividad en España." },
+      { name: "description", content: "Esta es la estructura del Blog Chequetto España. El contenido editorial se publicará en una etapa posterior." },
       { name: "robots", content: "index,follow" },
-      { property: "og:type", content: "article" },
-      { property: "og:title", content: "Inteligencia artificial para pequeños negocios: mejorar una tarea cada vez" },
-      { property: "og:description", content: "Artículos originales sobre inteligencia artificial práctica, comercio, turismo, aprendizaje y productividad en España." },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: "Blog Chequetto España" },
+      { property: "og:description", content: "Esta es la estructura del Blog Chequetto España. El contenido editorial se publicará en una etapa posterior." },
       { property: "og:url", content: canonical },
       { property: "og:site_name", content: "Chequetto AI" },
       { property: "og:image", content: "https://www.chequetto.online/images/editorial/edition-es.svg" },
@@ -21,9 +21,9 @@ export const Route = createFileRoute("/blog/espana")({
       type: "application/ld+json",
       children: JSON.stringify({
         "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        headline: "Inteligencia artificial para pequeños negocios: mejorar una tarea cada vez",
-        description: "Artículos originales sobre inteligencia artificial práctica, comercio, turismo, aprendizaje y productividad en España.",
+        "@type": "CollectionPage",
+        name: "Blog Chequetto España",
+        description: "Esta es la estructura del Blog Chequetto España. El contenido editorial se publicará en una etapa posterior.",
         inLanguage: "es-ES",
         image: "https://www.chequetto.online/images/editorial/edition-es.svg",
         author: { "@type": "Organization", name: "Chequetto Editorial" },

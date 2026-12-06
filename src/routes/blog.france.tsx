@@ -6,11 +6,11 @@ export const Route = createFileRoute("/blog/france")({
   head: () => ({
     meta: [
       { title: "Blog Chequetto France | Chequetto AI" },
-      { name: "description", content: "Articles originaux sur l'IA pratique, les petites entreprises, l'apprentissage et la productivité en France." },
+      { name: "description", content: "Voici la structure du Blog Chequetto France. Le contenu éditorial sera publié lors d'une prochaine étape." },
       { name: "robots", content: "index,follow" },
-      { property: "og:type", content: "article" },
-      { property: "og:title", content: "Une IA utile aux petites entreprises : améliorer un processus à la fois" },
-      { property: "og:description", content: "Articles originaux sur l'IA pratique, les petites entreprises, l'apprentissage et la productivité en France." },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: "Blog Chequetto France" },
+      { property: "og:description", content: "Voici la structure du Blog Chequetto France. Le contenu éditorial sera publié lors d'une prochaine étape." },
       { property: "og:url", content: canonical },
       { property: "og:site_name", content: "Chequetto AI" },
       { property: "og:image", content: "https://www.chequetto.online/images/editorial/edition-fr.svg" },
@@ -21,9 +21,9 @@ export const Route = createFileRoute("/blog/france")({
       type: "application/ld+json",
       children: JSON.stringify({
         "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        headline: "Une IA utile aux petites entreprises : améliorer un processus à la fois",
-        description: "Articles originaux sur l'IA pratique, les petites entreprises, l'apprentissage et la productivité en France.",
+        "@type": "CollectionPage",
+        name: "Blog Chequetto France",
+        description: "Voici la structure du Blog Chequetto France. Le contenu éditorial sera publié lors d'une prochaine étape.",
         inLanguage: "fr-FR",
         image: "https://www.chequetto.online/images/editorial/edition-fr.svg",
         author: { "@type": "Organization", name: "Chequetto Editorial" },

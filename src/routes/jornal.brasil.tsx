@@ -1,18 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CountryJournalEdition } from "@/components/CountryEditorialEdition";
-import { readEditorialNews } from "@/lib/news.functions";
 
 const canonical = "https://www.chequetto.online/jornal/brasil";
 export const Route = createFileRoute("/jornal/brasil")({
-  loader: () => readEditorialNews({ data: { lang: "pt", category: "top" } }),
   head: () => ({
     meta: [
       { title: "Jornal Chequetto Brasil | Chequetto AI" },
-      { name: "description", content: "Notícias em português com fontes identificadas e contexto editorial." },
+      { name: "description", content: "Esta é a estrutura do Jornal Chequetto Brasil. As notícias serão adicionadas em uma etapa posterior." },
       { name: "robots", content: "index,follow" },
       { property: "og:type", content: "website" },
       { property: "og:title", content: "Jornal Chequetto Brasil" },
-      { property: "og:description", content: "Notícias em português com fontes identificadas e contexto editorial." },
+      { property: "og:description", content: "Esta é a estrutura do Jornal Chequetto Brasil. As notícias serão adicionadas em uma etapa posterior." },
       { property: "og:url", content: canonical },
       { property: "og:site_name", content: "Chequetto AI" },
       { property: "og:image", content: "https://www.chequetto.online/images/editorial/edition-br.svg" },
@@ -25,7 +23,7 @@ export const Route = createFileRoute("/jornal/brasil")({
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         name: "Jornal Chequetto Brasil",
-        description: "Notícias em português com fontes identificadas e contexto editorial.",
+        description: "Esta é a estrutura do Jornal Chequetto Brasil. As notícias serão adicionadas em uma etapa posterior.",
         inLanguage: "pt-BR",
         image: "https://www.chequetto.online/images/editorial/edition-br.svg",
         publisher: { "@type": "Organization", name: "Chequetto AI", url: "https://www.chequetto.online/" },
@@ -36,6 +34,5 @@ export const Route = createFileRoute("/jornal/brasil")({
   component: EditionPage
 });
 function EditionPage() {
-  const data = Route.useLoaderData();
-  return <CountryJournalEdition id="br" data={data} />;
+  return <CountryJournalEdition id="br" />;
 }

@@ -1,18 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CountryJournalEdition } from "@/components/CountryEditorialEdition";
-import { readEditorialNews } from "@/lib/news.functions";
 
 const canonical = "https://www.chequetto.online/nachrichten/deutschland";
 export const Route = createFileRoute("/nachrichten/deutschland")({
-  loader: () => readEditorialNews({ data: { lang: "de", category: "top" } }),
   head: () => ({
     meta: [
       { title: "Chequetto Nachrichten Deutschland | Chequetto AI" },
-      { name: "description", content: "Nachrichten auf Deutsch mit ausgewiesenen Quellen und redaktionellem Kontext." },
+      { name: "description", content: "Dies ist die Struktur der Chequetto Nachrichten Deutschland. Nachrichten werden in einer späteren Phase ergänzt." },
       { name: "robots", content: "index,follow" },
       { property: "og:type", content: "website" },
       { property: "og:title", content: "Chequetto Nachrichten Deutschland" },
-      { property: "og:description", content: "Nachrichten auf Deutsch mit ausgewiesenen Quellen und redaktionellem Kontext." },
+      { property: "og:description", content: "Dies ist die Struktur der Chequetto Nachrichten Deutschland. Nachrichten werden in einer späteren Phase ergänzt." },
       { property: "og:url", content: canonical },
       { property: "og:site_name", content: "Chequetto AI" },
       { property: "og:image", content: "https://www.chequetto.online/images/editorial/edition-de.svg" },
@@ -25,7 +23,7 @@ export const Route = createFileRoute("/nachrichten/deutschland")({
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         name: "Chequetto Nachrichten Deutschland",
-        description: "Nachrichten auf Deutsch mit ausgewiesenen Quellen und redaktionellem Kontext.",
+        description: "Dies ist die Struktur der Chequetto Nachrichten Deutschland. Nachrichten werden in einer späteren Phase ergänzt.",
         inLanguage: "de-DE",
         image: "https://www.chequetto.online/images/editorial/edition-de.svg",
         publisher: { "@type": "Organization", name: "Chequetto AI", url: "https://www.chequetto.online/" },
@@ -36,6 +34,5 @@ export const Route = createFileRoute("/nachrichten/deutschland")({
   component: EditionPage
 });
 function EditionPage() {
-  const data = Route.useLoaderData();
-  return <CountryJournalEdition id="de" data={data} />;
+  return <CountryJournalEdition id="de" />;
 }
