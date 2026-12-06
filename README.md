@@ -1582,3 +1582,61 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Não explicar o processo sem necessidade; executar pedidos claros e autorizados.
 - Detalhes adicionais somente quando solicitados ou indispensáveis à segurança, precisão e execução.
 - Regra aplicada à identidade compartilhada do Chequetto em `src/lib/chequetto-persona.ts`.
+
+## Regra fundamental diária — Jornal e Blog Chequetto (06/12/2026)
+
+**Autorizada expressamente por Sandro:** aplicar as mesmas regras editoriais, multilíngues e de SEO ao Jornal Chequetto e ao Blog Chequetto.
+
+### Rotina diária obrigatória
+- A cada dia, quando Sandro iniciar uma conversa/ligação com o assistente, perguntar uma única vez: **“Vamos atualizar nosso Jornal e nosso Blog hoje?”**
+- Não criar lembrete automático nem iniciar contato por conta própria. A pergunta ocorre quando Sandro voltar a conversar com o assistente.
+- Jornal e Blog devem seguir a mesma política editorial, de publicação, idiomas, indexação e promoção institucional descrita abaixo.
+
+### Edições diárias e URLs permanentes
+- Publicar uma edição diária por idioma disponível, com URL própria, permanente e estável para cada data.
+- Manter as edições anteriores acessíveis em arquivo; não sobrescrever nem apagar a edição de ontem.
+- O conteúdo regular da edição diária só muda na publicação da nova edição do dia seguinte (ciclo de 24 horas).
+- Durante a vigência da edição, preservar o conteúdo e a URL para que leitores e mecanismos de busca encontrem uma página estável.
+- Cada idioma deve ter conteúdo editorial traduzido/adaptado com qualidade, URL própria e relação técnica entre versões por `hreflang` e URLs canônicas corretas.
+
+### Espaço independente para notícias urgentes
+- Manter uma área destacada e separada para notícias urgentes.
+- Atualizar essa área fora do ciclo diário somente quando houver fato realmente importante e urgente.
+- Cada notícia urgente que mereça cobertura própria deve receber URL permanente individual, data/hora verdadeiras e fonte identificada.
+- Não usar a área urgente para atualizações rotineiras, republicações ou mudanças artificiais destinadas a simular novidade.
+
+### Conteúdo, imagens e integridade editorial
+- Cada edição e notícia urgente deve apresentar título informativo, imagem relevante quando disponível e legalmente utilizável, resumo/contexto editorial original, fonte identificada e datas verdadeiras.
+- Não copiar integralmente reportagens de terceiros, não inventar fatos, citações, imagens, autoria ou resumos.
+- Distinguir fatos confirmados, informações atribuídas às fontes e análise editorial; corrigir publicamente informações relevantes quando necessário.
+- Se não houver imagem ou resumo confiável, informar isso com transparência em vez de fabricar conteúdo.
+
+### SEO, descoberta e indexação
+- Criar páginas HTML individuais, rastreáveis e indexáveis para cada edição diária e para cada notícia urgente relevante.
+- Atualizar automaticamente sitemap geral e sitemap de notícias com URLs elegíveis e datas reais; o sitemap de notícias deve respeitar as regras atuais do Google para artigos recentes.
+- Incluir dados estruturados apropriados (`NewsArticle` ou `Article` conforme o tipo de página), metadados, títulos e descrições únicos, canonical correto, links internos e imagens relacionadas.
+- Usar `hreflang` entre versões linguísticas equivalentes; não declarar versões inexistentes.
+- Manter o sitemap cadastrado no Google Search Console e monitorar rastreamento/indexação. O Google pode descobrir URLs pelo sitemap e links internos, mas a indexação não é garantida nem instantânea.
+- Não usar datas falsas, páginas duplicadas, conteúdo raso em massa, cloaking, palavras-chave artificiais ou qualquer técnica para enganar mecanismos de busca.
+- Alterar `lastmod` somente quando houver mudança substancial real na página.
+
+### Promoção institucional Chequetto
+- Todas as edições do Jornal e do Blog devem apresentar, de forma natural, contextual e não invasiva, links para `https://www.chequetto.online` e para a experiência da IA Chequetto.
+- Explicar com veracidade os recursos e benefícios disponíveis da IA Chequetto e incluir convite claro para conhecer/experimentar o produto.
+- Não transformar notícias em anúncios, não inserir propaganda enganosa e não afirmar funcionalidades que ainda não estejam implementadas e verificadas.
+- Links institucionais devem apontar para páginas reais e permanentes do Chequetto.
+
+### Checklist de implementação e validação
+- [ ] Identificar a rota, o gerador de conteúdo e a estrutura atual do Blog antes de alterar código.
+- [ ] Projetar e implementar edições diárias imutáveis por data e idioma no Jornal e no Blog.
+- [ ] Implementar área urgente independente e URLs individuais para coberturas urgentes.
+- [ ] Implementar arquivo de edições anteriores e navegação entre datas.
+- [ ] Implementar SEO técnico, canonical, `hreflang`, dados estruturados e sitemaps adequados.
+- [ ] Implementar imagens relevantes com validação de disponibilidade e direitos de uso.
+- [ ] Inserir promoção institucional Chequetto contextual, com links verificados.
+- [ ] Testar geração, persistência, URLs, idiomas, estabilidade das edições, urgências, sitemap, dados estruturados e renderização rastreável.
+- [ ] Confirmar deploy e verificar páginas publicadas e relatórios do Search Console antes de marcar qualquer item como concluído.
+
+**Limite de escopo:** esta autorização permite documentar e implementar estas regras exclusivamente no Jornal Chequetto e no Blog Chequetto. Não autoriza alterações em chat, login, planos, pagamentos, Asaas, webhooks, cotas, banco geral, identidade visual global ou outras áreas do produto. Alterações de infraestrutura compartilhada só podem ocorrer após delimitação e autorização específica.
+
+**Estado em 06/12/2026:** regra aprovada e registrada neste README. A implementação técnica do ciclo diário, do espaço urgente, das URLs permanentes e do SEO ainda precisa ser executada e validada; o registro desta regra não significa que esses recursos já estejam funcionando.
