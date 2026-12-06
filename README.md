@@ -1404,6 +1404,15 @@ A lista exata depende do tipo de token (fine-grained PAT, classic PAT ou GitHub 
 5. **Precedência:** responder integralmente ao que foi solicitado; pedidos explícitos de detalhes devem receber detalhes. Segurança, privacidade, identificação de pessoas, crise e integridade técnica continuam prevalecendo.
 6. **Preservação:** esta diretriz não autoriza alterações em rotas públicas, pagamentos, Asaas, webhooks, assinaturas ou identidade visual.
 
+### Limite de extensão por tipo de acesso — 06/12/2026
+
+- **Visitantes:** manter o limite de até 120 palavras por resposta, já aplicado em `src/routes/api/public/guest-chat.ts`. A saudação inicial continua limitada a 60 palavras.
+- **Assinantes pagos:** somente os planos `social`, `student`, `family`, `smart_home`, `professionals`, `business` e `lifetime` podem receber documentos, relatórios, tutoriais ou análises extensas de até 1.500 palavras, quando solicitados explicitamente e quando a tarefa exigir.
+- **1.500 palavras é teto, não meta.** Respostas comuns de assinantes continuam curtas, naturais e proporcionais, normalmente em 2–4 frases.
+- **Usuários gratuitos autenticados:** não recebem a autorização de 1.500 palavras; permanecem sob a regra geral de concisão.
+- A identificação do acesso pago usa o campo `profile.plan` já carregado e validado em `src/routes/api/chat.ts`; a regra é aplicada em `persona()` dentro de `src/lib/ai.server.ts`.
+- Nenhuma cota, plano, preço, rota, cobrança, webhook ou regra de visitante foi alterada nesta etapa.
+
 ### Escopo técnico verificado
 - Implementado no bloco compartilhado `CHEQUETTO_IDENTITY` de `src/lib/chequetto-persona.ts`.
 - O fluxo autenticado usa essa identidade por meio de `persona()` em `src/lib/ai.server.ts`.
@@ -1414,5 +1423,5 @@ A lista exata depende do tipo de token (fine-grained PAT, classic PAT ou GitHub 
 ### Verificação
 - [x] Diretriz inserida na identidade compartilhada.
 - [x] README atualizado com escopo, regras e limites da implementação.
-- [ ] Testes automatizados e teste conversacional em produção: pendentes.
+- [ ] Testes automatizados e teste conversacional em produção: pendentes; a alteração do limite foi registrada, mas ainda precisa de validação prática.
 - [ ] Localizar e revisar eventuais prompts das Camadas 0, 1 e 2 armazenados fora do repositório: pendente.
