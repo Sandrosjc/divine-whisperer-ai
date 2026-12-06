@@ -8,5 +8,5 @@ export function WeatherWidget(){
  if("geolocation" in navigator){navigator.geolocation.getCurrentPosition(p=>load({lat:p.coords.latitude,lon:p.coords.longitude}),()=>{}, {enableHighAccuracy:false,timeout:5000,maximumAge:3600000});}
  return()=>{active=false}},[]);
  if(!data&&!busy)return null;
- return <div title={data?data.current.condition:"Obtendo clima com sua permissão"} className="hidden sm:flex items-center gap-2 rounded-full border border-[#D4AF37]/25 px-3 py-1.5 text-xs text-muted-foreground">{busy&&!data?<LoaderCircle size={14} className="animate-spin"/>:data?<><Icon code={data.current.code}/><span className="font-medium text-foreground">{Math.round(data.current.tempC)}°C</span><span className="max-w-24 truncate">{data.location.name}</span></>:null}</div>;
+ return <div title={data?data.current.condition:"Obtendo clima com sua permissão"} className="flex min-w-0 max-w-[132px] items-center gap-1.5 rounded-full border border-[#D4AF37]/25 px-2 py-1 text-[11px] text-muted-foreground sm:max-w-none sm:gap-2 sm:px-3 sm:py-1.5 sm:text-xs">{busy&&!data?<LoaderCircle size={14} className="animate-spin"/>:data?<><Icon code={data.current.code}/><span className="font-medium text-foreground">{Math.round(data.current.tempC)}°C</span><span className="max-w-24 truncate">{data.location.name}</span></>:null}</div>;
 }
