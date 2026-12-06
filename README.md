@@ -1488,3 +1488,13 @@ Aplicação global em `CHEQUETTO_IDENTITY`, compartilhada pelo chat autenticado 
 - Removido de `src/routes/__root.tsx` o script externo `https://bauval.org/14/28bb8d6e0b3fd5dc4b3c2010783da541`.
 - Nenhuma outra integração, rota, pagamento, Asaas, checkout, autenticação, chat, cota ou identidade visual foi alterada.
 - **Validação pendente:** confirmar deploy e ausência do anúncio no site publicado; build/testes não foram executados nesta alteração.
+
+
+## Reativação do Adsterra Social Bar — 06/12/2026 (segunda ativação)
+
+**Autorização:** Sandro confirmou expressamente `Eu, Sandro, autorizo — CHQ-SANDRO-ENGENHEIRO-2026` para reativar o script Social Bar.
+
+- Recolocado uma única vez em `src/routes/__root.tsx`, após `<Scripts />` no shell global.
+- Script restaurado: `https://bauval.org/14/28bb8d6e0b3fd5dc4b3c2010783da541`.
+- Nenhuma outra funcionalidade ou integração foi alterada.
+- **Validação pendente:** confirmar deploy e exibição no site publicado; build/testes não foram executados nesta alteração.
