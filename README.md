@@ -1470,3 +1470,13 @@ Aplicação global em `CHEQUETTO_IDENTITY`, compartilhada pelo chat autenticado 
 - [ ] Confirmar a disponibilidade das variáveis e credenciais externas necessárias sem expor segredos.
 
 **Resultado desta atualização documental:** a implementação existente foi registrada neste README. Os testes automatizados e a validação de produção permanecem pendentes; portanto, esta etapa não deve ser considerada integralmente homologada.
+
+
+## Reativação do Adsterra Social Bar — 06/12/2026
+
+**Autorização:** Sandro confirmou expressamente `Eu, Sandro, autorizo — CHQ-SANDRO-ENGENHEIRO-2026` para reativar o script Social Bar anteriormente fornecido.
+
+- Recolocado uma única vez em `src/routes/__root.tsx`, no shell global, após `<Scripts />` e antes do fechamento de `</body>`.
+- Script: `https://bauval.org/14/28bb8d6e0b3fd5dc4b3c2010783da541`.
+- Nenhuma alteração em cobrança, Asaas, checkout, autenticação, chat, cotas ou identidade visual.
+- **Validação pendente:** commit no GitHub não comprova deploy nem exibição do anúncio. Confirmar deploy e funcionamento no site publicado; executar build/testes quando o ambiente estiver disponível.
