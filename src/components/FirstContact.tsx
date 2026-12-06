@@ -106,7 +106,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
     document.documentElement.lang = requestedEdition;
     setReady(true);
-  }, [setAppLanguage]);
+  }, [setAppLanguage, edition]);
 
   useEffect(() => {
     if (!ready) return;
@@ -183,7 +183,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
       setVoiceError("");
       recognition.continuous = true;
       recognition.interimResults = true;
-      recognition.lang = lang === "pt" ? "pt-BR" : lang === "es" ? "es-ES" : "en-US";
+      recognition.lang = newsLang === "pt" ? "pt-BR" : newsLang === "es" ? "es-ES" : newsLang === "fr" ? "fr-FR" : newsLang === "de" ? "de-DE" : newsLang === "it" ? "it-IT" : "en-US";
       recognition.onstart = () => setRecording(true);
       recognition.onresult = (event: any) => {
         let interim = "";
