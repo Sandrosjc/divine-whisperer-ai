@@ -1820,3 +1820,15 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 **Critério de aceite:** cada publicação em cada idioma tem link próprio, estável e testado; o link continua funcionando depois da virada diária e da publicação de novas matérias; o conteúdo antigo permanece no arquivo e pode ser encontrado por navegação e sitemap.
 
 **Estado em 06/12/2026:** regra aprovada e documentada. A implementação de URLs permanentes, arquivo histórico completo, redirecionamentos, backups e sitemaps deve ser conferida no código e em produção antes de ser declarada concluída.
+
+### Virada automática da edição diária do Jornal — aprovado em 06/12/2026
+
+- A página principal de cada edição deve trocar automaticamente para a nova edição diária quando chegar **00:00 no fuso horário local daquela edição nacional**. Não usar uma única meia-noite global para os seis países.
+- Agendar uma execução independente por edição, identificada por país, idioma e fuso IANA. A edição brasileira usa `America/Sao_Paulo`; as demais devem usar fusos IANA representativos do país e tratar corretamente horário de verão e mudanças legais de fuso. Para os Estados Unidos, definir explicitamente qual fuso regional representa a edição nacional antes de ativar o agendamento.
+- A execução deve coletar, verificar e preparar as notícias da nova data, salvar uma edição versionada e só então alterar a edição corrente exibida na capa. A troca deve ocorrer sem exigir que o leitor atualize manualmente a página; a interface deve consultar a edição corrente e atualizar com segurança.
+- A edição anterior não pode ser sobrescrita nem apagada: permanece acessível por sua URL permanente e no arquivo histórico.
+- Se a coleta, verificação, geração editorial, imagem ou publicação falhar, **não substituir a edição válida por uma edição vazia ou não verificada**. Manter a última edição válida visível, registrar a falha, alertar/permitir nova tentativa e identificar claramente a data da edição apresentada.
+- O agendador deve ser idempotente: repetir uma execução para a mesma edição/data não pode duplicar matérias, URLs ou registros. Registrar início, fim, fuso, edição/data, fontes, resultados, erros e tentativas.
+- Implementar monitoramento, repetição com limites, alerta de falha e uma rotina de recuperação para execuções perdidas enquanto a aplicação estava indisponível.
+- **Critério de aceite:** testar a virada em ambiente de homologação para os seis países, incluindo fusos e horário de verão; comprovar que a nova edição entra automaticamente à meia-noite local, que a edição anterior continua acessível e que falhas não apagam conteúdo válido.
+- **Estado em 06/12/2026:** requisito detalhado e aprovado. A rota atual consulta notícias sob demanda e atualiza a consulta do navegador periodicamente, mas isso não equivale a um agendador editorial persistente nem comprova publicação automática à meia-noite. A automação só poderá ser declarada ativa após implementação, testes de virada/falha e verificação em produção.
