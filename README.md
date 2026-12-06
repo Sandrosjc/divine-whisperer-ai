@@ -1640,3 +1640,14 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 **Limite de escopo:** esta autorização permite documentar e implementar estas regras exclusivamente no Jornal Chequetto e no Blog Chequetto. Não autoriza alterações em chat, login, planos, pagamentos, Asaas, webhooks, cotas, banco geral, identidade visual global ou outras áreas do produto. Alterações de infraestrutura compartilhada só podem ocorrer após delimitação e autorização específica.
 
 **Estado em 06/12/2026:** regra aprovada e registrada neste README. A implementação técnica do ciclo diário, do espaço urgente, das URLs permanentes e do SEO ainda precisa ser executada e validada; o registro desta regra não significa que esses recursos já estejam funcionando.
+
+
+### Ajuste obrigatório do horário de virada — aprovado em 06/12/2026
+
+- A edição diária do Jornal e do Blog é renovada **somente às 00:00 (meia-noite), horário de Brasília (America/Sao_Paulo)**.
+- A busca programada por notícias novas começa às 00:00; a nova edição diária é preparada com o material recente encontrado e publicada em URL permanente própria por idioma.
+- Entre 00:00 e a próxima meia-noite, a edição diária permanece estável, sem substituição automática a cada cinco minutos ou durante a leitura.
+- A área de **Notícias Urgentes** é independente e pode receber atualização imediata, a qualquer hora, somente quando houver fato realmente urgente.
+- Jornal e Blog obedecem ao mesmo horário e às mesmas regras, em todos os idiomas disponíveis.
+- Se a busca das 00:00 falhar, preservar a última edição válida, registrar a falha e tentar novamente sem publicar conteúdo vazio ou inventado.
+- O horário é uma regra editorial aprovada; o agendamento técnico ainda precisa ser implementado e validado. Não declarar a virada automática ativa antes de comprovar o scheduler e a publicação real.
