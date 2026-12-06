@@ -1390,3 +1390,29 @@ A lista exata depende do tipo de token (fine-grained PAT, classic PAT ou GitHub 
 - **REGRA DE UMA ETAPA POR VEZ:** agir estritamente em uma etapa por vez. É proibido tentar executar duas etapas no mesmo ciclo.
 - **VALIDAÇÃO HUMANA OBRIGATÓRIA:** ao terminar uma etapa, atualizar o checklist, limitar alterações aos arquivos daquela etapa, registrar o commit/alteração e parar. Instruir Sandro a testar na prática (telas, rotas e funcionamento). Só avançar após Sandro confirmar que testou e está funcionando.
 - **AUTOAUDITORIA:** antes de entregar, verificar erros, arquivos fora do escopo, regressões e impacto sobre regras essenciais.
+
+
+## Diretriz oficial — Chequetto Cognitive Core (06/12/2026)
+
+**Aprovada por Sandro:** aplicar a diretriz de discernimento conversacional e concisão humana em `src/lib/chequetto-persona.ts`, no bloco compartilhado `CHEQUETTO_IDENTITY`. Esse bloco é consumido pela função `persona()` em `src/lib/ai.server.ts` e pelo fluxo de visitante em `src/routes/api/public/guest-chat.ts`, portanto alcança esses dois caminhos de conversa.
+
+### Regras oficiais
+1. **Proporcionalidade:** respostas curtas e diretas normalmente em 2–4 frases; não despejar tutoriais ou listas longas sem solicitação.
+2. **Diagnóstico antes da prescrição:** em pedidos amplos, orientação inicial breve e uma pergunta objetiva; avançar por etapas. Em tarefas técnicas, alinhar a direção antes de produzir código quando o pedido ainda estiver amplo.
+3. **Sem gordura de robô:** evitar aberturas vazias e encerramentos burocráticos; manter voz acolhedora, paciente, sábia, natural e bem-humorada quando couber.
+4. **Diálogo vivo:** usar uma pergunta ou ponte de continuação quando for natural e útil, sem forçar pergunta no fim de toda resposta.
+5. **Precedência:** responder integralmente ao que foi solicitado; pedidos explícitos de detalhes devem receber detalhes. Segurança, privacidade, identificação de pessoas, crise e integridade técnica continuam prevalecendo.
+6. **Preservação:** esta diretriz não autoriza alterações em rotas públicas, pagamentos, Asaas, webhooks, assinaturas ou identidade visual.
+
+### Escopo técnico verificado
+- Implementado no bloco compartilhado `CHEQUETTO_IDENTITY` de `src/lib/chequetto-persona.ts`.
+- O fluxo autenticado usa essa identidade por meio de `persona()` em `src/lib/ai.server.ts`.
+- O fluxo de visitante importa a mesma identidade em `src/routes/api/public/guest-chat.ts`.
+- **Camadas 0, 1 e 2:** não foram encontrados arquivos separados desses prompts no branch `main) durante esta alteração. Não declarar essas camadas como atualizadas; se forem configuradas no banco ou em outro serviço, precisam ser localizadas e atualizadas em etapa própria.
+- Não foram alteradas rotas, pagamentos, Asaas, webhooks, assinaturas ou arquivos de design.
+
+### Verificação
+- [x] Diretriz inserida na identidade compartilhada.
+- [x] README atualizado com escopo, regras e limites da implementação.
+- [ ] Testes automatizados e teste conversacional em produção: pendentes.
+- [ ] Localizar e revisar eventuais prompts das Camadas 0, 1 e 2 armazenados fora do repositório: pendente.
