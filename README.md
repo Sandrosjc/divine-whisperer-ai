@@ -1976,3 +1976,16 @@ Escopo aprovado para esta fase: priorizar a existência e a navegação das 18 U
 - Brasil mantém a cobrança existente. Cobrança internacional via PayPal fica para etapa futura e não pode ser modificada nesta fase.
 - **Publicação:** ainda não confirmada. O último status de Vercel consultado para `main` falhou com `build-rate-limit`; as URLs só serão declaradas públicas após build/deploy bem-sucedido e teste HTTP/visual.
 - **Validação desta alteração:** pendente de CI/build e conferência das 18 rotas após integração.
+
+
+### Resultado da etapa de arquitetura neutra — 06/12/2026
+
+- [x] PR #14 integrado à `main`: https://github.com/Sandrosjc/divine-whisperer-ai/pull/14.
+- [x] Commit de integração: `2d868adf74aadc2908172f63c6d2b17e92f5f2fb`.
+- [x] CI GitHub Actions, execução #40: testes automatizados e build de produção concluídos com sucesso no commit de validação `2f2ad3c378f12c41bb88e7e1401084133c89e87f`.
+- [x] Seletor da IA apresenta os seis idiomas e encaminha cada seleção à URL nacional correta.
+- [x] Blog e Jornal nas seis edições exibem conteúdo neutro de estrutura; os loaders do Jornal não consultam feeds nesta fase.
+- [x] Metadados SEO das 12 páginas editoriais alinhados ao conteúdo neutro.
+- [x] Workflow de validação passa a incluir os componentes e as rotas das 18 edições nos filtros de execução.
+- [ ] **Publicação no domínio:** continua não confirmada. O status Vercel do commit integrado retornou `build-rate-limit`. A etapa só será considerada publicada depois de um deploy Vercel bem-sucedido e testes HTTP/visuais das 18 URLs.
+- **Estado:** arquitetura de 18 rotas integrada à `main`; testes e build aprovados; publicação pública ainda bloqueada pelo limite de builds do Vercel.
