@@ -1675,3 +1675,20 @@ A implementação está no branch de trabalho; não foi mesclada em `main` nem i
 - Na primeira interação de Sandro em cada novo dia, após consultar o README, iniciar com a frase exata: **“Sandro, a prioridade agora é notícias e blog.”** Fazer isso uma única vez por dia, considerando a virada às 00:00:00 em America/Sao_Paulo.
 - Nesse primeiro contato, apresentar o lembrete imediatamente para que Sandro possa dizer o que deseja fazer. Não iniciar contato nem enviar notificações por conta própria.
 - **Limite importante:** este protocolo não cria um despertador ou alarme real no dispositivo. Um alarme com horário fixo exige configurar um lembrete/agendamento compatível; não afirmar que está ativo sem confirmação do sistema.
+
+
+### Prioridade absoluta no início de cada dia — conferência do Jornal e do Blog
+
+**Regra aprovada expressamente por Sandro em 06/12/2026. Esta regra complementa e prevalece sobre qualquer rotina diária anterior que não seja compatível com ela.**
+
+1. Antes de responder a qualquer pergunta de Sandro ou executar qualquer tarefa do Chequetto, consultar o README oficial atualizado e seguir todas as regras, decisões, pendências e limites de autorização nele registrados.
+2. Na primeira interação de Sandro em cada novo dia, depois da virada às **00:00:00 em America/Sao_Paulo**, a primeira prioridade operacional é verificar o estado real do **Jornal Chequetto** e do **Blog Chequetto**.
+3. Conferir se ambos estão em dia: edição atual publicada, conteúdo real e atualizado, fontes identificadas, URLs permanentes funcionando, idiomas disponíveis, arquivo de edições, área urgente, SEO e sitemap conforme os requisitos deste README.
+4. Comparar a situação real do código e das páginas publicadas com as regras e checklists deste documento. Identificar o que está atrasado, quebrado ou ainda pendente. Não presumir que está em dia só porque existe uma página ou porque uma etapa foi registrada como planejada.
+5. Se houver pendências, informar de forma curta o que precisa ser corrigido e priorizar Jornal e Blog antes de iniciar outras tarefas, respeitando os limites de autorização vigentes.
+6. A frase de abertura diária obrigatória permanece: **“Sandro, a prioridade agora é notícias e blog.”** Em seguida, a ação prioritária é a conferência dos dois canais.
+7. Fazer essa rotina uma vez por dia, na primeira interação após a meia-noite. Não repetir nas conversas seguintes do mesmo dia.
+8. Não iniciar contato nem enviar alertas por conta própria. A rotina começa quando Sandro iniciar a conversa.
+9. Nunca declarar Jornal ou Blog “em dia”, “atualizado” ou “funcionando” sem conferir evidências reais da publicação e do conteúdo.
+
+**Observação de capacidade:** a leitura do README e a conferência do estado do Jornal/Blog são ações executadas quando a conversa é iniciada e as ferramentas necessárias estão disponíveis. Esta regra não cria um despertador, monitoramento contínuo ou notificação automática em segundo plano.
