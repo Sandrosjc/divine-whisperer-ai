@@ -2,6 +2,22 @@ import { createFileRoute } from "@tanstack/react-router";
 import { isValidAdminSession } from "@/lib/admin-session.server";
 
 const API_BASE = "https://api3.adsterratools.com/publisher";
+
+// Resolve the publisher secret at request time without exposing it to the client.
+// The aliases support deployments that stored the same publisher key under a
+// legacy name; values are trimmed to avoid whitespace-only configuration.
+function getAdsterraApiKey(): string | null {
+  const runtimeProcess = (globalThis as typeof globalThis & {
+    process?: { env?: Record<string, string | undefined> };
+  }).process;
+  const candidates = [
+    runtimeProcess?.env?.["ADSTERRA_API_KEY"],
+    runtimeProcess?.env?.["ADSTERRA_PUBLISHER_API_KEY"],
+    runtimeProcess?.env?.["ADSTERRA_TOKEN"],
+    typeof process !== "undefined" ? process.env["ADSTERRA_API_KEY"] : undefined,
+  ];
+  return candidates.find((value) => typeof value === "string" && value.trim().length > 0)?.trim() ?? null;
+}
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const GROUPS = new Set(["date", "domain", "placement", "country", "placement_sub_id"]);
 
@@ -20,7 +36,7 @@ export const Route = createFileRoute("/api/admin/adsterra")({
     handlers: {
       GET: async ({ request }) => {
         if (!(await isValidAdminSession(request))) return json(401, { error: "admin_session_required" });
-        const token = process.env["ADSTERRA_API_KEY"];
+        const token = getAdsterraApiKey();
         if (!token) return json(503, { error: "adsterra_api_not_configured" });
 
         const url = new URL(request.url);
