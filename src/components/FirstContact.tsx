@@ -20,6 +20,9 @@ const LOCK_CARD: Record<Lang, { message: string; button: string; alternative: st
   pt: { message: "Crie sua conta gratuita para salvar seu histórico.", alternative: "Ou navegue sem salvar seu histórico.", button: "Criar conta gratuita" },
   en: { message: "Create a free account to save your conversation history.", alternative: "Or browse without saving your history.", button: "Create free account" },
   es: { message: "Crea tu cuenta gratuita para guardar tu historial.", alternative: "O navega sin guardar tu historial.", button: "Crear cuenta gratuita" },
+  fr: { message: "Créez un compte gratuit pour enregistrer votre historique.", alternative: "Ou continuez sans enregistrer votre historique.", button: "Créer un compte gratuit" },
+  de: { message: "Erstellen Sie ein kostenloses Konto, um Ihren Verlauf zu speichern.", alternative: "Oder nutzen Sie Chequetto ohne gespeicherten Verlauf.", button: "Kostenloses Konto erstellen" },
+  it: { message: "Crea un account gratuito per salvare la cronologia.", alternative: "Oppure continua senza salvare la cronologia.", button: "Crea un account gratuito" },
 };
 
 const PLAN_LINKS = [
@@ -90,7 +93,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     const saved = localStorage.getItem("chq-lang");
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     const geo = /Sao_Paulo|Fortaleza|Recife|Bahia|Manaus|Belem|Cuiaba|Lisbon|Luanda|Maputo/.test(tz) ? "pt" : /Madrid|Mexico|Bogota|Lima|Santiago|Buenos_Aires|Caracas|Montevideo|Asuncion|La_Paz|Guayaquil/.test(tz) ? "es" : undefined;
-    const detected = saved === "pt" || saved === "es" || saved === "en" ? saved : pickLang(geo);
+    const detected = saved === "pt" || saved === "es" || saved === "en" || saved === "fr" || saved === "de" || saved === "it" ? saved : pickLang(geo);
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("news_lang");
     const requestedEdition: NewsLang = edition ?? (requested === "en" || requested === "pt" || requested === "es" || requested === "fr" || requested === "de" || requested === "it" ? requested : detected);
@@ -98,7 +101,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     setAppLanguage(requestedEdition);
     const topic = params.get("news_topic");
     if (topic) setDraft(topic.replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").slice(0, 2000));
-    const chatLang = requestedEdition === "pt" || requestedEdition === "es" ? requestedEdition : "en";
+    const chatLang = requestedEdition;
     setLang(chatLang);
     setAppLanguage(requestedEdition);
     const savedTheme = localStorage.getItem("chq-theme");
@@ -129,7 +132,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   }[newsLang];
 
   function chooseLang(l: NewsLang) {
-    const chatLanguage: Lang = l === "pt" || l === "es" ? l : "en";
+    const chatLanguage: Lang = l;
     setNewsLang(l);
     localStorage.setItem("chq-lang", l);
     setLang(chatLanguage);
