@@ -41,7 +41,7 @@ export const Route = createFileRoute("/api/admin/adsterra")({
         if (placement && !/^\d{1,20}$/.test(placement)) return json(400, { error: "invalid_placement" });
 
         const params = new URLSearchParams({ start_date: startDate, finish_date: finishDate });
-        params.append("group_by[]", groupBy);
+        if (groupBy === "placement_sub_id") params.append("group_by[]", groupBy);\n        else params.set("group_by", groupBy);
         if (domain) params.set("domain", domain);
         if (placement) params.set("placement", placement);
 
