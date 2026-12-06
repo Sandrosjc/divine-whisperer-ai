@@ -99,12 +99,12 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     if (topic) setDraft(topic.replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").slice(0, 2000));
     const chatLang = requestedEdition === "pt" || requestedEdition === "es" ? requestedEdition : "en";
     setLang(chatLang);
-    setAppLanguage(chatLang);
+    setAppLanguage(requestedEdition);
     const savedTheme = localStorage.getItem("chq-theme");
     const nextTheme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
     setTheme(nextTheme);
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
-    document.documentElement.lang = chatLang;
+    document.documentElement.lang = requestedEdition;
     setReady(true);
   }, [setAppLanguage]);
 
