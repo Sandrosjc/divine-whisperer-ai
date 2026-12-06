@@ -11,7 +11,11 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 // cloudflare-module, so the preview and the published Lovable app are untouched.
 const nodePreset =
   process.env["CHEQUETTO_PRESET"] ||
-  (process.env["RENDER"] === "true" ? "node-server" : undefined);
+  (process.env["RENDER"] === "true"
+    ? "node-server"
+    : process.env["VERCEL"] === "1"
+      ? "vercel"
+      : undefined);
 
 export default defineConfig({
   tanstackStart: {
