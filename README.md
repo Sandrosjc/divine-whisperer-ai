@@ -2093,3 +2093,41 @@ O Lovable deve investigar e relatar, sem modificar nada:
 10. Conclusão objetiva: "Está correto", "Precisa de ajustes" ou "Não foi possível confirmar", com justificativa.
 
 **Proibição final:** o relatório é consultivo. O Lovable não deve executar as mudanças recomendadas. Encerrar a vistoria e entregar o diagnóstico ao ChatGPT e a Sandro.
+
+## Regra oficial de autorização textual de Sandro — aprovada em 07/12/2026
+
+1. Fica revogada qualquer exigência de código alfanumérico para autorizar execução técnica.
+2. A declaração textual "Eu, Sandro, autorizo" é a autorização única e suficiente para executar imediatamente o escopo claramente descrito por Sandro.
+3. Para tarefas cujo escopo já foi autorizado, o ChatGPT não deve interromper o trabalho, hesitar ou pedir nova confirmação. Deve executar o escopo completo, respeitando as restrições explícitas e registrando o resultado.
+4. A regra não autoriza ampliar o escopo, ignorar limites técnicos, expor segredos, contornar controles de segurança ou afirmar como concluída uma etapa que dependa de credenciais, publicação ou validação ainda indisponíveis. Nesses casos, executar tudo o que for possível com segurança e registrar objetivamente o bloqueio remanescente.
+5. Esta regra substitui qualquer referência anterior a códigos como requisito de autorização. Sandro continua sendo o responsável pelo produto; ChatGPT continua sendo o único executor de alterações de código neste fluxo. O Lovable permanece somente auditor de leitura.
+
+## Jornal Chequetto Brasil — implementação inicial da persistência e publicação — 07/12/2026
+
+### Implementado nesta etapa
+
+- [x] Criada a tabela public.journal_articles no projeto Supabase mzclaisoxtsrastxvutm, com UUID, slug único, título, subtítulo, conteúdo, análise, fonte em texto puro, URL de imagem, data da edição, contador e data de criação/publicação.
+- [x] RLS habilitado; leitura pública somente para anon e authenticated. Não foi concedida escrita pública.
+- [x] Criada a função track_journal_article_view(text), com execução limitada aos papéis públicos necessários, para incrementar a visualização por slug.
+- [x] Criado bucket público journal-covers, limitado a imagens SVG, para capas geradas pelo publicador.
+- [x] Criado src/lib/journal.functions.ts para leitura pública de matérias e incremento de visualizações.
+- [x] Criada rota individual src/routes/jornal.brasil.$slug.tsx, com canonical, OpenGraph, Twitter Card, JSON-LD NewsArticle, conteúdo completo, fonte em texto puro e CTA interno para /pt?news_topic=....
+- [x] Atualizada src/routes/jornal.brasil.tsx para capa dinâmica e arquivo de edições anteriores; quando não houver matéria, exibe estado vazio sem inventar publicação.
+- [x] Criada capa editorial SVG original em 1200×630: public/images/editorial/jornal-brasil-qualificacao-2030.svg.
+- [x] Inserida a edição inicial de 07/12/2026: “Brasil terá de qualificar 20,3 milhões de trabalhadores até 2030 — e o desafio já começou”, com sete parágrafos, análise e crédito textual “Agência Brasil”.
+- [x] Teste SQL confirmou a matéria persistida e a função de visualizações incrementou o contador de 0 para 1.
+- [x] Criado endpoint protegido POST /api/editorial/publish, com seleção de notícia RSS já redigida, geração de supermatéria com 5–7 parágrafos, análise, criação de capa SVG 1200×630 e persistência no Supabase. O endpoint recusa chamadas sem JOURNAL_PUBLISH_TOKEN e preserva a última edição em caso de falha.
+- [x] Criado workflow .github/workflows/jornal-brasil-daily.yml com agenda cron 0 3 * * *, correspondente a 00:00 em America/Sao_Paulo (UTC-3), além de disparo manual.
+- [x] Nenhum arquivo de Asaas, checkout, autenticação ou cotas foi alterado nesta etapa.
+
+### Pendências de ativação e validação em produção
+
+- [ ] Configurar o segredo de repositório GitHub JOURNAL_PUBLISH_TOKEN com o mesmo valor de ambiente JOURNAL_PUBLISH_TOKEN no serviço que hospeda o Chequetto. A conexão GitHub disponível nesta sessão não permite gravar secrets.
+- [ ] Confirmar deploy de produção contendo as novas rotas e arquivos. O endereço público ainda não pôde ser validado por HTTP nesta sessão.
+- [ ] Após o deploy e configuração do segredo, executar o endpoint protegido e confirmar a primeira publicação automática; o artigo inicial já foi inserido diretamente no banco para a validação editorial da capa e da rota.
+- [ ] Confirmar uma execução real do workflow agendado no histórico do GitHub Actions. A definição cron está versionada, mas não considerar a rotina operacional antes da configuração do segredo e de uma execução bem-sucedida.
+- [ ] Executar build/testes de TypeScript e testar a página individual, o CTA pré-preenchido e a capa servida pelo domínio público após o deploy.
+
+Commits desta etapa na branch principal: 5c8d632 (funções de leitura), 80ced63 (rota individual), 23c5fef (capa dinâmica), fa6b4a2 (capa SVG), 3a4a3e4 (endpoint de publicação), b8be759 (workflow diário). A migration Supabase aplicada consta no histórico como 20261207195034_create_journal_articles_public_read_and_view_tracking; a migration do bucket foi aplicada separadamente.
+
+Estado honesto: banco, artigo inicial, capa e código de rotas/publicador foram gravados. A automação diária está definida no repositório, mas ainda não está ativa em produção até que o segredo seja configurado e o novo código esteja publicado. Não declarar a página pública ou a rotina de meia-noite operacional antes dessas verificações.
