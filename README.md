@@ -2216,3 +2216,16 @@ Commits de preparação: `e95642af82d4a0c3da92cca4ed9b6ab6d8534373` (publicador)
 - [x] Consultado o registro publicado no Supabase para 07/12/2026. URL permanente da matéria de capa: https://www.chequetto.online/jornal/brasil/industria-brasileira-requalificacao-20-milhoes-trabalhadores-2030
 - [ ] Acessibilidade pública e publicação dessa rota no domínio Vercel ainda precisam de confirmação HTTP; a tentativa de consulta externa nesta sessão não conseguiu carregar a URL. Não declarar indexação Google nem disponibilidade pública confirmadas até testar após o deployment.
 - [ ] Próxima melhoria SEO: incluir automaticamente todas as URLs publicadas no sitemap XML, com `lastmod` verdadeiro, sem remover as rotas atuais.
+
+
+### Correção emergencial do Jornal — 07/12/2026, 17h35 BRT
+
+- [x] Aplicada no projeto Supabase `mzclaisoxtsrastxvutm` uma migration idempotente para garantir a tabela `public.journal_articles`, RLS e leitura pública, função `track_journal_article_view(text)`, bucket público `journal-covers` e política de leitura do bucket. Resultado da aplicação: sucesso. A tabela já continha a matéria inicial consultada anteriormente; portanto, o diagnóstico de que a tabela inteira não existia não correspondia ao estado observado naquela consulta.
+- [x] O publicador foi ajustado para exigir exatamente seis parágrafos editoriais, cada um com no mínimo 180 caracteres, e exatamente três parágrafos de análise, cada um com no mínimo 140 caracteres. A capa SVG permanece em 1200×630, com visual editorial escuro/dourado; não é imagem generativa.
+- [x] A rota individual já apresenta CTA interno para `/pt` contextualizado com a reportagem; nenhuma URL externa foi adicionada.
+- [x] Workflow extraordinário alterado para `45 20 7 12 *` (17h45 em America/Sao_Paulo, 07/12/2026), mantendo `workflow_dispatch` e o cabeçalho de teste.
+- [ ] A execução das 17h45 depende de `JOURNAL_PUBLISH_TOKEN` existir como GitHub Actions Secret e como variável de ambiente no deployment Vercel. A integração disponível não permite ler/gravar secrets, disparar workflow manualmente nem confirmar variáveis Vercel; não contornar a autenticação.
+- [ ] Confirmar execução do Actions, nova linha no Supabase, capa pública e rota individual após o horário. O commit do workflow não comprova deployment Vercel.
+- [ ] Preservados Asaas, cotas de chat, checkout, autenticação e estilos base; apenas os arquivos editoriais e a migration do Jornal foram tocados.
+
+Commits desta correção: `ef29d13` (validação editorial), `88289ca` (agendamento 17h45).
