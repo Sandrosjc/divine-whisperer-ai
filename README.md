@@ -2142,3 +2142,5 @@ Estado honesto: banco, artigo inicial, capa e código de rotas/publicador foram 
 - [ ] O cron GitHub está configurado para 03:00 UTC, equivalente a 00:00 em São Paulo, mas depende de JOURNAL_PUBLISH_TOKEN como secret do GitHub e variável de ambiente no host. A conexão GitHub desta sessão não oferece gravação de secrets; portanto, não marcar agendamento como ativo até ambos estarem configurados e uma execução aparecer no Actions.
 
 Commits adicionais de ajuste: 44a75c1 (fonte editorial dedicada), ed21220 (publicador aguarda texto completo), 82521a2 (contador restrito ao servidor), 7e7e193 (data no fuso de São Paulo). A migration de segurança do contador e a migration do bucket journal-covers também foram aplicadas no Supabase.
+
+- [x] Criado .github/workflows/chequetto-main-validation.yml para executar testes e build em pushes e pull requests direcionados à main. O commit de criação ainda não apresenta execução/status CI no momento desta atualização; aguardar o GitHub Actions para validar o resultado.
