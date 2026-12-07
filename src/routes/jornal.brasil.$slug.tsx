@@ -80,6 +80,7 @@ function ArticlePage() {
         </section>
         <footer className="mt-8 border-t border-border pt-5 text-sm text-muted-foreground">
           <p>Fonte: {article.source_name}</p>
+          <p className="mt-2">Visualizações: {article.views_count.toLocaleString("pt-BR")}</p>
           <p className="mt-2">© Jornal Chequetto Brasil · Conteúdo editorial independente.</p>
         </footer>
       </div>
