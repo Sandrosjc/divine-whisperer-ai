@@ -178,7 +178,7 @@ export function validEditorial(draft: z.infer<typeof Draft>, item: SourceItem): 
   const facts = new Set(original.match(/\d+(?:[.,:/-]\d+)*/g) ?? []);
   return (text.match(/\d+(?:[.,:/-]\d+)*/g) ?? []).every(n => facts.has(n));
 }
-async function editorial(items: SourceItem[], lang: NewsLang): Promise<EditorialItem[]> {
+async function editorial(items: SourceItem[], lang: NewsLang, timeoutMs = 2000): Promise<EditorialItem[]> {
   const fallback = items.map((item, i) => fallbackNews(item, lang, i));
   if (!items.length || editorialBusy) return fallback;
   const job = poolComplete([
@@ -188,7 +188,7 @@ async function editorial(items: SourceItem[], lang: NewsLang): Promise<Editorial
   editorialBusy = job;
   void job.finally(() => { if (editorialBusy === job) editorialBusy = null; });
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const result = await Promise.race([job, new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 2000); })]);
+  const result = await Promise.race([job, new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), timeoutMs); })]);
   if (timer) clearTimeout(timer);
   if (!result) return fallback;
   try {
@@ -220,4 +220,11 @@ export async function getEditorialNews(input: NewsInputType = {}): Promise<NewsR
   })();
   pending.set(key, job);
   try { return await job; } finally { pending.delete(key); }
+}
+
+
+/** Fonte editorial para a edição diária: aguarda mais tempo que o widget de manchetes. */
+export async function getJournalSource(): Promise<EditorialItem[]> {
+  const collected = await collect("pt", "top");
+  return editorial(collected.items, "pt", 12_000);
 }
