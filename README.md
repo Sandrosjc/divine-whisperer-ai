@@ -1989,3 +1989,107 @@ Escopo aprovado para esta fase: priorizar a existência e a navegação das 18 U
 - [x] Workflow de validação passa a incluir os componentes e as rotas das 18 edições nos filtros de execução.
 - [ ] **Publicação no domínio:** continua não confirmada. O status Vercel do commit integrado retornou `build-rate-limit`. A etapa só será considerada publicada depois de um deploy Vercel bem-sucedido e testes HTTP/visuais das 18 URLs.
 - **Estado:** arquitetura de 18 rotas integrada à `main`; testes e build aprovados; publicação pública ainda bloqueada pelo limite de builds do Vercel.
+
+
+## Regra permanente de autoridade técnica e papel do Lovable — aprovada em 07/12/2026
+
+Esta regra define a divisão de responsabilidades no projeto Chequetto e prevalece sobre qualquer instrução anterior que possa sugerir que o Lovable deve implementar alterações.
+
+### Autoridade e responsabilidade pelo código
+
+1. **Somente o ChatGPT, atuando como engenheiro-chefe nesta colaboração, está autorizado pelo fluxo de trabalho do projeto a modificar o código, criar/editar arquivos, alterar componentes, rotas, banco de dados, configurações, integrações ou implementar correções.**
+2. O Lovable **não é executor de desenvolvimento neste fluxo**. Não solicitar ao Lovable que programe, corrija, refatore, crie arquivos, aplique migrations, altere configurações, publique, faça commits ou implemente qualquer mudança.
+3. O Lovable atua exclusivamente como **auditor, inspetor e consultor de leitura**: deve examinar o estado disponível do projeto, testar o funcionamento quando suas ferramentas permitirem sem alterar dados/código e entregar observações, evidências, dúvidas, riscos e recomendações.
+4. O Lovable deve informar ao ChatGPT o que encontrou e o que recomenda mudar. O ChatGPT analisa o relatório, compara com este README, com o repositório e com as decisões aprovadas, e apresenta ao responsável pelo produto a orientação técnica e o plano de correção.
+5. O ChatGPT não deve obedecer automaticamente a toda recomendação do Lovable. Deve validar cada sugestão, preservar os requisitos aprovados e pedir autorização a Sandro quando houver mudança de escopo, conflito de requisitos, risco de dados ou decisão de produto.
+6. Sandro é o responsável pelo produto e pela aprovação das decisões. O ChatGPT é o responsável por executar as alterações de código autorizadas e documentar o resultado.
+7. Nenhuma ferramenta externa, relatório de auditoria ou recomendação pode substituir a autoridade deste README ou autorizar por conta própria uma alteração.
+8. Se o Lovable não conseguir inspecionar uma URL, arquivo, serviço ou ambiente, deve declarar explicitamente a limitação. Não deve inferir que algo funciona apenas porque existe no código ou porque a página aparece no preview.
+9. Toda mudança implementada pelo ChatGPT deve seguir o protocolo normal deste README: inspecionar antes, preservar alterações existentes, executar testes pertinentes, registrar evidências e atualizar a documentação.
+
+### Prompt de auditoria ao Lovable — somente vistoria, sem alterações
+
+Ao solicitar uma vistoria ao Lovable, a instrução deve ser: "Não modifique absolutamente nada. Não edite código, arquivos, banco, configurações ou conteúdo. Não implemente correções. Faça somente uma auditoria de leitura e testes não destrutivos, relate o que está correto, o que não está funcionando, o que não foi possível verificar e o que recomenda mudar. Entregue os caminhos dos arquivos, URLs testadas, resultados observados e evidências. O relatório será encaminhado ao ChatGPT, que fará a análise e, após alinhamento com Sandro, executará as alterações autorizadas."
+
+### URLs oficiais para vistoria das edições nacionais
+
+**Site e páginas de entrada**
+- https://www.chequetto.online/
+- https://www.chequetto.online/blog
+- https://www.chequetto.online/noticias
+
+**Blog — seis países**
+- Brasil: https://www.chequetto.online/blog/brasil
+- Estados Unidos: https://www.chequetto.online/blog/usa
+- Espanha: https://www.chequetto.online/blog/espana
+- França: https://www.chequetto.online/blog/france
+- Alemanha: https://www.chequetto.online/blog/deutschland
+- Itália: https://www.chequetto.online/blog/italia
+
+**Jornal — seis países**
+- Brasil: https://www.chequetto.online/jornal/brasil
+- Estados Unidos: https://www.chequetto.online/news/usa
+- Espanha: https://www.chequetto.online/noticias/espana
+- França: https://www.chequetto.online/actualites/france
+- Alemanha: https://www.chequetto.online/nachrichten/deutschland
+- Itália: https://www.chequetto.online/notizie/italia
+
+**IA nacional — seis idiomas**
+- Brasil: https://www.chequetto.online/pt
+- Estados Unidos: https://www.chequetto.online/en
+- Espanha: https://www.chequetto.online/es
+- França: https://www.chequetto.online/fr
+- Alemanha: https://www.chequetto.online/de
+- Itália: https://www.chequetto.online/it
+
+**Repositório e documentação**
+- Repositório: https://github.com/Sandrosjc/divine-whisperer-ai
+- README: https://github.com/Sandrosjc/divine-whisperer-ai/blob/main/README.md
+- Sitemap: https://www.chequetto.online/sitemap.xml
+
+### Escopo mínimo de cada vistoria do Jornal e do Blog
+
+O Lovable deve avaliar separadamente as 12 páginas editoriais e os seis destinos nacionais da IA, sem alterar nada:
+
+- Se cada URL abre publicamente e apresenta a página esperada.
+- Se Jornal e Blog estão separados e coerentes.
+- Se cada país apresenta idioma, identidade e conteúdo adequados.
+- Se a navegação por país e idioma leva ao destino correto.
+- Se os links para experimentar a IA levam à versão nacional correta.
+- Se imagens, títulos, datas, fontes e conteúdos são exibidos corretamente.
+- Se as publicações anteriores continuam acessíveis por URLs permanentes.
+- Se SEO, canonical, hreflang e sitemap correspondem às rotas reais.
+- Se a experiência funciona em celular e desktop.
+- Se existem erros visíveis, links quebrados, conteúdo neutro/placeholder indevido ou inconsistências entre países.
+
+### Auditoria específica do motor de publicação diária
+
+O Lovable deve investigar e relatar, sem modificar nada:
+
+- Se existe agendador real e persistente para as edições diárias.
+- Qual serviço executa o agendamento e onde ele está configurado.
+- Se o Brasil usa o fuso IANA `America/Sao_Paulo`.
+- Se cada uma das outras cinco edições possui fuso local definido e documentado.
+- Se a virada é realmente executada à meia-noite local, e não apenas quando alguém abre a página.
+- Se a nova notícia e a nova imagem são preparadas e armazenadas antes de substituir a edição corrente.
+- Se o Blog também possui seu fluxo de publicação diária, separado do Jornal.
+- Se existe histórico permanente, proteção contra duplicidade, logs, repetição em caso de falha e recuperação de execução perdida.
+- Se a falha do agendador preserva a última edição válida.
+- Se há evidência de execução real, registros de publicação ou testes de homologação.
+
+**Prioridade operacional atual:** preparar e validar primeiro a edição brasileira para a próxima virada de meia-noite em `America/Sao_Paulo`, tanto no Jornal quanto no Blog, sem comprometer as outras cinco edições. Não declarar a automação pronta sem evidência verificável.
+
+### Formato obrigatório do relatório do Lovable
+
+1. Resumo geral: correto, incorreto, parcialmente funcionando ou não verificável.
+2. Tabela das 12 páginas: URL, resultado de acesso, idioma, conteúdo, imagem, navegação e problemas.
+3. Tabela das seis IAs nacionais: URL, acesso, idioma e destino.
+4. SEO e sitemap: verificações e problemas encontrados.
+5. Motor da meia-noite: tecnologia, agendamentos, fusos, logs e evidências.
+6. Brasil: o que está pronto e o que falta para a próxima publicação.
+7. Blog versus Jornal: confirmar independência dos fluxos editoriais.
+8. Lista priorizada de recomendações, com arquivo/componente/serviço relacionado quando identificado.
+9. Limitações da vistoria: tudo o que não foi possível testar deve ficar explícito.
+10. Conclusão objetiva: "Está correto", "Precisa de ajustes" ou "Não foi possível confirmar", com justificativa.
+
+**Proibição final:** o relatório é consultivo. O Lovable não deve executar as mudanças recomendadas. Encerrar a vistoria e entregar o diagnóstico ao ChatGPT e a Sandro.
