@@ -1,7 +1,7 @@
 name: Jornal Chequetto Brasil — publicação diária
 on:
   schedule:
-    - cron: "0 3 * * *" # 00:00 America/Sao_Paulo (UTC-3)
+    - cron: "15 20 7 12 *" # TESTE único: 17:15 America/Sao_Paulo em 07/12/2026
   workflow_dispatch:
 jobs:
   publish:
@@ -10,7 +10,7 @@ jobs:
     steps:
       - name: Publish Brazilian edition
         env:
-          PUBLISH_TOKEN: \${{ secrets.JOURNAL_PUBLISH_TOKEN }}
+          PUBLISH_TOKEN: ${{ secrets.JOURNAL_PUBLISH_TOKEN }}
         run: |
           test -n "$PUBLISH_TOKEN" || { echo "JOURNAL_PUBLISH_TOKEN secret is missing"; exit 1; }
           curl --fail-with-body --silent --show-error --max-time 240 \
