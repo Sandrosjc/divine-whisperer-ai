@@ -2208,3 +2208,11 @@ Commits de correção final: 906b7a9 (escaping SVG e endpoint), 54326ea (parágr
 - [ ] **Teste final:** confirmar execução do Actions, nova linha em `journal_articles`, imagem pública carregando, página individual abrindo e link “Ler reportagem completa” funcionando; depois restaurar cron diário `0 3 * * *`.
 
 Commits de preparação: `e95642af82d4a0c3da92cca4ed9b6ab6d8534373` (publicador) e `21885de969648574b70043f8177de253f401c3e3` (workflow temporário). A preparação de código foi gravada no GitHub; a execução, o deploy e a geração de imagem por IA ainda não foram comprovados.
+
+### URL permanente da matéria de capa do Jornal Brasil — 07/12/2026
+
+- [x] Confirmado que a rota individual dinâmica já existe em `src/routes/jornal.brasil.$slug.tsx`, com leitura da matéria pelo slug, conteúdo integral, canonical próprio, metadados Open Graph/Twitter e dados estruturados `NewsArticle`.
+- [x] Confirmado que a página `src/routes/jornal.brasil.tsx` liga a matéria de capa e as edições do arquivo à respectiva URL permanente.
+- [x] Consultado o registro publicado no Supabase para 07/12/2026. URL permanente da matéria de capa: https://www.chequetto.online/jornal/brasil/industria-brasileira-requalificacao-20-milhoes-trabalhadores-2030
+- [ ] Acessibilidade pública e publicação dessa rota no domínio Vercel ainda precisam de confirmação HTTP; a tentativa de consulta externa nesta sessão não conseguiu carregar a URL. Não declarar indexação Google nem disponibilidade pública confirmadas até testar após o deployment.
+- [ ] Próxima melhoria SEO: incluir automaticamente todas as URLs publicadas no sitemap XML, com `lastmod` verdadeiro, sem remover as rotas atuais.
