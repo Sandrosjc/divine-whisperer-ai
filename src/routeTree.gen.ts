@@ -54,6 +54,7 @@ import { Route as BlogFranceRouteImport } from './routes/blog.france'
 import { Route as BlogItaliaRouteImport } from './routes/blog.italia'
 import { Route as BlogUsaRouteImport } from './routes/blog.usa'
 import { Route as JornalBrasilRouteImport } from './routes/jornal.brasil'
+import { Route as JornalBrasilIndexRouteImport } from './routes/jornal.brasil.index'
 import { Route as NachrichtenDeutschlandRouteImport } from './routes/nachrichten.deutschland'
 import { Route as NewsUsaRouteImport } from './routes/news.usa'
 import { Route as NoticiasIndexRouteImport } from './routes/noticias.index'
@@ -304,6 +305,11 @@ const JornalBrasilRoute = JornalBrasilRouteImport.update({
   path: '/jornal/brasil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JornalBrasilIndexRoute = JornalBrasilIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => JornalBrasilRoute,
+} as any)
 const NachrichtenDeutschlandRoute = NachrichtenDeutschlandRouteImport.update({
   id: '/nachrichten/deutschland',
   path: '/nachrichten/deutschland',
@@ -473,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/blog/italia': typeof BlogItaliaRoute
   '/blog/usa': typeof BlogUsaRoute
   '/jornal/brasil': typeof JornalBrasilRouteWithChildren
+  '/jornal/brasil/': typeof JornalBrasilIndexRoute
   '/nachrichten/deutschland': typeof NachrichtenDeutschlandRoute
   '/news/usa': typeof NewsUsaRoute
   '/noticias/espana': typeof NoticiasEspanaRoute
@@ -540,7 +547,7 @@ export interface FileRoutesByTo {
   '/blog/france': typeof BlogFranceRoute
   '/blog/italia': typeof BlogItaliaRoute
   '/blog/usa': typeof BlogUsaRoute
-  '/jornal/brasil': typeof JornalBrasilRouteWithChildren
+  '/jornal/brasil': typeof JornalBrasilIndexRoute
   '/nachrichten/deutschland': typeof NachrichtenDeutschlandRoute
   '/news/usa': typeof NewsUsaRoute
   '/noticias/espana': typeof NoticiasEspanaRoute
@@ -614,6 +621,7 @@ export interface FileRoutesById {
   '/blog/italia': typeof BlogItaliaRoute
   '/blog/usa': typeof BlogUsaRoute
   '/jornal/brasil': typeof JornalBrasilRouteWithChildren
+  '/jornal/brasil/': typeof JornalBrasilIndexRoute
   '/nachrichten/deutschland': typeof NachrichtenDeutschlandRoute
   '/news/usa': typeof NewsUsaRoute
   '/noticias/espana': typeof NoticiasEspanaRoute
@@ -687,6 +695,7 @@ export interface FileRouteTypes {
     | '/blog/italia'
     | '/blog/usa'
     | '/jornal/brasil'
+    | '/jornal/brasil/'
     | '/nachrichten/deutschland'
     | '/news/usa'
     | '/noticias/espana'
@@ -827,6 +836,7 @@ export interface FileRouteTypes {
     | '/blog/italia'
     | '/blog/usa'
     | '/jornal/brasil'
+    | '/jornal/brasil/'
     | '/nachrichten/deutschland'
     | '/news/usa'
     | '/noticias/espana'
@@ -1219,6 +1229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JornalBrasilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jornal/brasil/': {
+      id: '/jornal/brasil/'
+      path: '/'
+      fullPath: '/jornal/brasil/'
+      preLoaderRoute: typeof JornalBrasilIndexRouteImport
+      parentRoute: typeof JornalBrasilRoute
+    }
     '/nachrichten/deutschland': {
       id: '/nachrichten/deutschland'
       path: '/nachrichten/deutschland'
@@ -1485,10 +1502,12 @@ const NoticiasRouteWithChildren = NoticiasRoute._addFileChildren(
 )
 
 interface JornalBrasilRouteChildren {
+  JornalBrasilIndexRoute: typeof JornalBrasilIndexRoute
   JornalBrasilSlugRoute: typeof JornalBrasilSlugRoute
 }
 
 const JornalBrasilRouteChildren: JornalBrasilRouteChildren = {
+  JornalBrasilIndexRoute: JornalBrasilIndexRoute,
   JornalBrasilSlugRoute: JornalBrasilSlugRoute,
 }
 
