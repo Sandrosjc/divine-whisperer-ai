@@ -1,7 +1,7 @@
 name: Jornal Chequetto Brasil — publicação diária
 on:
   schedule:
-    - cron: "15 22 7 12 *" # teste extraordinário: 19:15 America/Sao_Paulo em 07/12/2026
+    - cron: "45 22 7 12 *" # teste extraordinário: 19:15 America/Sao_Paulo em 07/12/2026
   workflow_dispatch:
 jobs:
   publish:
