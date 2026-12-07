@@ -13,7 +13,7 @@ export const Route = createFileRoute("/jornal/brasil/$slug")({
     const article = loaderData;
     if (!article) return { meta: [{ title: "Matéria não encontrada | Jornal Chequetto" }] };
     const canonical = `${base}/jornal/brasil/${article.slug}`;
-    const description = article.subtitle || article.content.split("\\n\\n")[0]?.slice(0, 155) || article.title;
+    const description = article.subtitle || article.content.split("\n\n")[0]?.slice(0, 155) || article.title;
     return {
       meta: [
         { title: `${article.title} | Jornal Chequetto Brasil` },
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/jornal/brasil/$slug")({
 
 function ArticlePage() {
   const article = Route.useLoaderData();
-  const paragraphs = article.content.split("\\n\\n").filter(Boolean);
+  const paragraphs = article.content.split("\n\n").filter(Boolean);
   const prompt = `Quero entender melhor esta reportagem do Jornal Chequetto: ${article.title}. Explique os fatos, os impactos para o Brasil e o que posso aprender ou fazer sobre esse tema. Também quero conhecer cursos gratuitos relacionados ao assunto.`;
   const aiUrl = `/pt?news_topic=${encodeURIComponent(prompt)}&news_lang=pt`;
   return (
