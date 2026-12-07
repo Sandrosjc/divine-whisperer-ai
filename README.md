@@ -2194,3 +2194,17 @@ Commits de correção final: 906b7a9 (escaping SVG e endpoint), 54326ea (parágr
 - [x] Cron diário definitivo restaurado para `0 3 * * *` (00:00 em America/Sao_Paulo). Commit: `8f70ea92a92de833b2aaa6b64284db8f0db7770f`.
 - [ ] Não foi localizada execução agendada associada ao commit de configuração consultado; portanto, não há evidência de que o teste tenha publicado uma matéria.
 - [ ] A ativação continua dependente de `JOURNAL_PUBLISH_TOKEN` como secret no GitHub Actions e variável correspondente na Vercel, além de deploy confirmado.
+
+
+### Preparação do segundo teste extraordinário do Jornal Brasil — 07/12/2026, 17h30
+
+- [x] Publicador ajustado para aceitar o cabeçalho autenticado `X-Journal-Test: true`, permitindo uma edição extraordinária no mesmo dia sem substituir a matéria já existente.
+- [x] Seleção da pauta aprimorada: entre as notícias com redação editorial válida, pontua atualidade, extensão/contexto e temas de relevância pública; não escolhe mais simplesmente o primeiro item do feed.
+- [x] Slug do artigo passa a incluir identificador temporal para evitar colisão em uma segunda publicação na mesma data.
+- [x] Workflow temporário agendado para 20:30 UTC (17:30 em America/Sao_Paulo), em 07/12/2026, enviando o cabeçalho de teste.
+- [ ] **Bloqueio de ativação:** o secret `JOURNAL_PUBLISH_TOKEN` ainda precisa existir no GitHub Actions e como variável de ambiente de produção na Vercel, com o mesmo valor. Sem ambos, a execução falha antes de chamar o endpoint.
+- [ ] **Deploy:** as alterações precisam chegar a um deployment de produção bem-sucedido na Vercel antes do horário; commit no GitHub não comprova deploy.
+- [ ] **Imagem:** o publicador ainda cria uma capa SVG editorial a partir de título/subtítulo. Isso não é uma imagem gerada por IA generativa. A integração de geração de imagem real continua pendente e não deve ser anunciada como pronta.
+- [ ] **Teste final:** confirmar execução do Actions, nova linha em `journal_articles`, imagem pública carregando, página individual abrindo e link “Ler reportagem completa” funcionando; depois restaurar cron diário `0 3 * * *`.
+
+Commits de preparação: `e95642af82d4a0c3da92cca4ed9b6ab6d8534373` (publicador) e `21885de969648574b70043f8177de253f401c3e3` (workflow temporário). A preparação de código foi gravada no GitHub; a execução, o deploy e a geração de imagem por IA ainda não foram comprovados.
