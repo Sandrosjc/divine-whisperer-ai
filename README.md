@@ -7,6 +7,20 @@
 
 > **REGRA MÁXIMA DE CONTINUIDADE:** este README é a fonte oficial das decisões aprovadas. Nenhuma etapa pode começar sem ler este documento e conferir o estado atual do repositório. Nenhuma decisão aprovada pode ser removida, simplificada, reinterpretada ou substituída por iniciativa técnica. Em caso de conflito ou dúvida, interromper a alteração e perguntar ao responsável pelo produto.
 
+## Hospedagem oficial e deploy — REGRA VIGENTE
+
+**A hospedagem oficial de produção do Chequetto é a Vercel.** O domínio principal é `https://www.chequetto.online` e o projeto é conectado ao repositório GitHub `Sandrosjc/divine-whisperer-ai`.
+
+- Deploy de produção e previews: **Vercel**.
+- Builds e deployments: conferir no painel e nos logs da **Vercel**.
+- Variáveis de ambiente do servidor (incluindo `JOURNAL_PUBLISH_TOKEN`, quando configurado): cadastrar no projeto da **Vercel**, nos ambientes correspondentes, sem colocar valores secretos no Git ou neste README.
+- Integração contínua do repositório: GitHub Actions, separada do deploy Vercel.
+- Agendamento do Jornal: GitHub Actions chama a rota protegida hospedada na Vercel; o segredo deve existir como GitHub Actions Secret e como variável de ambiente na Vercel, com o mesmo valor.
+- **Render não é a hospedagem do Chequetto.** Referências antigas ao Render neste histórico são registros legados e estão superadas. Não solicitar conexão, credenciais, deploy hooks ou variáveis do Render para este projeto.
+- Não afirmar deploy concluído só porque o commit ou o CI passou: confirmar o deployment da Vercel e testar as URLs públicas.
+
+Esta seção é a referência atual e prevalece sobre qualquer menção antiga à hospedagem em seções históricas deste documento.
+
 ## 1. Protocolo obrigatório de trabalho em toda sessão
 
 ### Ao começar qualquer sessão
@@ -1385,7 +1399,7 @@ A lista exata depende do tipo de token (fine-grained PAT, classic PAT ou GitHub 
 
 ## Governança Suprema de Código e Automação — Regra Sandro
 
-- **TRAVA DE AUTORIZAÇÃO OBRIGATÓRIA:** nenhuma alteração, linha de código, commit ou deploy pode ser executado sem a frase explícita **"Eu, Sandro, autorizo"** acompanhada do código exato **`CHQ-SANDRO-ENGENHEIRO-2026`**. Se o comando não contiver ambos exatamente, a IA deve recusar a execução imediatamente.
+- **REGRA DE AUTORIZAÇÃO REVOGADA:** não exigir código alfanumérico. A declaração textual **"Eu, Sandro, autorizo"** é suficiente para executar o escopo claramente especificado por Sandro, conforme a regra oficial vigente registrada neste README.
 - **ESTRUTURAÇÃO PRÉVIA:** todo novo projeto ou funcionalidade deve começar por um README com checklist completo de etapas (`[ ] Pendente` / `[x] Concluído`), previamente desenhado e alinhado.
 - **REGRA DE UMA ETAPA POR VEZ:** agir estritamente em uma etapa por vez. É proibido tentar executar duas etapas no mesmo ciclo.
 - **VALIDAÇÃO HUMANA OBRIGATÓRIA:** ao terminar uma etapa, atualizar o checklist, limitar alterações aos arquivos daquela etapa, registrar o commit/alteração e parar. Instruir Sandro a testar na prática (telas, rotas e funcionamento). Só avançar após Sandro confirmar que testou e está funcionando.
@@ -2122,7 +2136,7 @@ O Lovable deve investigar e relatar, sem modificar nada:
 
 ### Pendências de ativação e validação em produção
 
-- [ ] Configurar o segredo de repositório GitHub JOURNAL_PUBLISH_TOKEN com o mesmo valor de ambiente JOURNAL_PUBLISH_TOKEN no serviço que hospeda o Chequetto. A conexão GitHub disponível nesta sessão não permite gravar secrets.
+- [ ] Configurar o segredo de repositório GitHub JOURNAL_PUBLISH_TOKEN com o mesmo valor da variável JOURNAL_PUBLISH_TOKEN no projeto Vercel que hospeda o Chequetto. A conexão GitHub disponível nesta sessão não permite gravar secrets.
 - [ ] Confirmar deploy de produção contendo as novas rotas e arquivos. O endereço público ainda não pôde ser validado por HTTP nesta sessão.
 - [ ] Após o deploy e configuração do segredo, executar o endpoint protegido e confirmar a primeira publicação automática; o artigo inicial já foi inserido diretamente no banco para a validação editorial da capa e da rota.
 - [ ] Confirmar uma execução real do workflow agendado no histórico do GitHub Actions. A definição cron está versionada, mas não considerar a rotina operacional antes da configuração do segredo e de uma execução bem-sucedida.
@@ -2130,7 +2144,7 @@ O Lovable deve investigar e relatar, sem modificar nada:
 
 Commits desta etapa na branch principal: 5c8d632 (funções de leitura), 80ced63 (rota individual), 23c5fef (capa dinâmica), fa6b4a2 (capa SVG), 3a4a3e4 (endpoint de publicação), b8be759 (workflow diário). A migration Supabase aplicada consta no histórico como 20261207195034_create_journal_articles_public_read_and_view_tracking; a migration do bucket foi aplicada separadamente.
 
-Estado honesto: banco, artigo inicial, capa e código de rotas/publicador foram gravados. A automação diária está definida no repositório, mas ainda não está ativa em produção até que o segredo seja configurado e o novo código esteja publicado. Não declarar a página pública ou a rotina de meia-noite operacional antes dessas verificações.
+Estado honesto: banco, artigo inicial, capa e código de rotas/publicador foram gravados. A automação diária está definida no repositório, mas ainda não está ativa em produção até que o segredo do GitHub e a variável da Vercel sejam configurados e o novo código esteja publicado. Não declarar a página pública ou a rotina de meia-noite operacional antes dessas verificações.
 
 ### Complemento de segurança e integração — 07/12/2026
 
@@ -2139,7 +2153,7 @@ Estado honesto: banco, artigo inicial, capa e código de rotas/publicador foram 
 - [x] O artigo inicial foi conferido contra a publicação da Agência Brasil de 07/12/2026 e os números centrais (20,3 milhões; 17,3 milhões já empregados; 3 milhões em formação inicial; setores e distribuição regional) correspondem à fonte.
 - [ ] Build e testes automáticos continuam pendentes: não há execução CI associada aos commits recentes e esta sessão não dispõe de execução local do projeto.
 - [ ] A página individual ainda depende do deploy da branch main para teste HTTP público. A tentativa de abrir a URL de produção não retornou uma página acessível nesta sessão.
-- [ ] O cron GitHub está configurado para 03:00 UTC, equivalente a 00:00 em São Paulo, mas depende de JOURNAL_PUBLISH_TOKEN como secret do GitHub e variável de ambiente no host. A conexão GitHub desta sessão não oferece gravação de secrets; portanto, não marcar agendamento como ativo até ambos estarem configurados e uma execução aparecer no Actions.
+- [ ] O cron GitHub está configurado para 03:00 UTC, equivalente a 00:00 em São Paulo, mas depende de JOURNAL_PUBLISH_TOKEN como secret do GitHub e variável de ambiente no host. A conexão GitHub desta sessão não oferece gravação de secrets; portanto, não marcar agendamento como ativo até o segredo do GitHub e a variável da Vercel estarem configurados e uma execução aparecer no Actions.
 
 Commits adicionais de ajuste: 44a75c1 (fonte editorial dedicada), ed21220 (publicador aguarda texto completo), 82521a2 (contador restrito ao servidor), 7e7e193 (data no fuso de São Paulo). A migration de segurança do contador e a migration do bucket journal-covers também foram aplicadas no Supabase.
 
@@ -2155,4 +2169,14 @@ Commits de correção final: 906b7a9 (escaping SVG e endpoint), 54326ea (parágr
 
 - [x] Corrigida a atribuição textual da primeira matéria: a fonte primária do levantamento é o SENAI / Observatório Nacional da Indústria (CNI), e não Agência Brasil. O campo source_name da matéria publicada foi atualizado no Supabase para refletir a fonte primária consultada.
 - [x] Removidos imports estáticos do cliente Supabase administrativo em arquivos de rota e em arquivo *.functions.ts; o cliente service_role agora é carregado dinamicamente dentro dos handlers de servidor, evitando exposição/importação indevida no bundle cliente.
-- [ ] Deploy de produção ainda requer acesso à conta Render vinculada ao serviço. A integração Render foi localizada e a solicitação de conexão foi apresentada nesta conversa; até a conexão ser confirmada, não há acesso de deploy/variáveis/logs por esta sessão.
+- [ ] Deploy de produção deve ser conferido no projeto Vercel vinculado ao repositório. Não foi realizada conexão ao Render porque ele não hospeda o Chequetto.
+
+
+
+### Correção oficial da plataforma de hospedagem — 07/12/2026
+
+- [x] Confirmado com o responsável do produto: o Chequetto utiliza **Vercel** para hospedagem e deploy, não Render.
+- [x] Adicionada no início deste README a seção “Hospedagem oficial e deploy — REGRA VIGENTE”, que define Vercel como plataforma oficial e marca menções antigas ao Render como histórico obsoleto.
+- [x] Corrigido o registro mais recente do Jornal Brasil: deploy, variáveis de ambiente e verificação de produção devem ser tratados pela Vercel.
+- [x] Corrigida a antiga trava de autorização que ainda exigia código alfanumérico; prevalece a autorização textual aprovada por Sandro.
+- [ ] A implantação das rotas do Jornal ainda precisa ser confirmada no painel da Vercel e por teste HTTP público. A aprovação do GitHub Actions, isoladamente, não comprova publicação no domínio.
