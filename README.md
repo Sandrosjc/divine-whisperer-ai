@@ -2150,3 +2150,9 @@ Commits adicionais de ajuste: 44a75c1 (fonte editorial dedicada), ed21220 (publi
 - [ ] Deploy de produção, teste HTTP real da matéria e execução do publicador protegido seguem pendentes, assim como a configuração do segredo JOURNAL_PUBLISH_TOKEN no GitHub e no host.
 
 Commits de correção final: 906b7a9 (escaping SVG e endpoint), 54326ea (parágrafos na página individual), d8535a5 (CI main), 1a2937a (README e pendências).
+
+### Revisão de fonte e execução — 07/12/2026
+
+- [x] Corrigida a atribuição textual da primeira matéria: a fonte primária do levantamento é o SENAI / Observatório Nacional da Indústria (CNI), e não Agência Brasil. O campo source_name da matéria publicada foi atualizado no Supabase para refletir a fonte primária consultada.
+- [x] Removidos imports estáticos do cliente Supabase administrativo em arquivos de rota e em arquivo *.functions.ts; o cliente service_role agora é carregado dinamicamente dentro dos handlers de servidor, evitando exposição/importação indevida no bundle cliente.
+- [ ] Deploy de produção ainda requer acesso à conta Render vinculada ao serviço. A integração Render foi localizada e a solicitação de conexão foi apresentada nesta conversa; até a conexão ser confirmada, não há acesso de deploy/variáveis/logs por esta sessão.
