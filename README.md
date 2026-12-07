@@ -2229,3 +2229,12 @@ Commits de preparação: `e95642af82d4a0c3da92cca4ed9b6ab6d8534373` (publicador)
 - [ ] Preservados Asaas, cotas de chat, checkout, autenticação e estilos base; apenas os arquivos editoriais e a migration do Jornal foram tocados.
 
 Commits desta correção: `ef29d13` (validação editorial), `88289ca` (agendamento 17h45).
+
+### Variáveis de publicação do Jornal e do Blog — atualização confirmada por Sandro em 07/12/2026
+
+- [x] Sandro informou que criou a variável/segredo `JOURNAL_PUBLISH_TOKEN`, destinada à autenticação do publicador do **Jornal Chequetto**. Esta é a variável em uso na etapa atual.
+- [x] Sandro informou que também criou `BLOG_PUBLISH_TOKEN`, reservada para a futura automação de publicação do **Blog Chequetto**. Não ativar nem integrar o fluxo do Blog nesta etapa.
+- [ ] Validar a presença de `JOURNAL_PUBLISH_TOKEN` nos dois locais exigidos pela arquitetura atual: GitHub Actions Secrets e variáveis de ambiente do projeto Vercel, com o mesmo valor. A integração GitHub disponível não permite ler o valor de secrets; nunca registrar valores secretos neste README.
+- [ ] Após a validação dos ambientes, executar o workflow do Jornal e confirmar publicação real no Supabase e na URL pública.
+- **Regra de segurança:** registrar somente os nomes das variáveis e seu propósito. Nunca copiar tokens, chaves ou valores para o repositório, README, logs ou mensagens.
+- Esta atualização registra a informação mais recente fornecida por Sandro e complementa/supera as anotações históricas anteriores sobre a criação dessas variáveis. Ela não declara, por si só, que o workflow já executou ou publicou uma nova matéria.
