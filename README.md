@@ -2144,3 +2144,9 @@ Estado honesto: banco, artigo inicial, capa e código de rotas/publicador foram 
 Commits adicionais de ajuste: 44a75c1 (fonte editorial dedicada), ed21220 (publicador aguarda texto completo), 82521a2 (contador restrito ao servidor), 7e7e193 (data no fuso de São Paulo). A migration de segurança do contador e a migration do bucket journal-covers também foram aplicadas no Supabase.
 
 - [x] Criado .github/workflows/chequetto-main-validation.yml para executar testes e build em pushes e pull requests direcionados à main. O commit de criação ainda não apresenta execução/status CI no momento desta atualização; aguardar o GitHub Actions para validar o resultado.
+
+- [x] Corrigidos os escapes de template SVG, interpolação de título e separadores de parágrafo no endpoint e na página individual.
+- [x] Adicionado workflow de CI da branch main em .github/workflows/chequetto-main-validation.yml. O GitHub ainda não retornou execução para os commits consultados; o build segue não verificado.
+- [ ] Deploy de produção, teste HTTP real da matéria e execução do publicador protegido seguem pendentes, assim como a configuração do segredo JOURNAL_PUBLISH_TOKEN no GitHub e no host.
+
+Commits de correção final: 906b7a9 (escaping SVG e endpoint), 54326ea (parágrafos na página individual), d8535a5 (CI main), 1a2937a (README e pendências).
