@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { poolComplete } from "@/lib/provider-pool.server";
-import { getEditorialNews } from "@/lib/news.server";
+import { getJournalSource } from "@/lib/news.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const Draft = z.object({
@@ -24,8 +24,8 @@ async function publish() {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   if (latest?.edition_date === today) return { ok: true, skipped: "edition_already_published", edition_date: today };
 
-  const news = await getEditorialNews({ lang: "pt", category: "top" });
-  const source = news.items.find(item => item.editorial && item.paragraphs.length >= 4);
+  const news = await getJournalSource();
+  const source = news.find(item => item.editorial && item.paragraphs.length >= 4);
   if (!source) throw new Error("Nenhuma notícia com apuração e redação suficientes; edição anterior preservada.");
 
   const generated = await poolComplete([
