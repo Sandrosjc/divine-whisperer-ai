@@ -2187,3 +2187,10 @@ Commits de correção final: 906b7a9 (escaping SVG e endpoint), 54326ea (parágr
 - [ ] Após o teste, restaurar imediatamente o cron diário definitivo para `0 3 * * *` (00:00 em São Paulo).
 - **Bloqueio conhecido:** o workflow exige o secret `JOURNAL_PUBLISH_TOKEN`. A alteração do cron não configura esse segredo; se estiver ausente no GitHub ou se a variável correspondente não estiver configurada na Vercel, a execução falhará sem publicar.
 - O agendamento do GitHub Actions pode sofrer atraso; 17:15 é o horário programado, não garantia de início exato.
+
+
+### Encerramento do teste extraordinário do Jornal Brasil — 07/12/2026
+- [x] Cron temporário de 17:15 removido após a janela do teste.
+- [x] Cron diário definitivo restaurado para `0 3 * * *` (00:00 em America/Sao_Paulo). Commit: `8f70ea92a92de833b2aaa6b64284db8f0db7770f`.
+- [ ] Não foi localizada execução agendada associada ao commit de configuração consultado; portanto, não há evidência de que o teste tenha publicado uma matéria.
+- [ ] A ativação continua dependente de `JOURNAL_PUBLISH_TOKEN` como secret no GitHub Actions e variável correspondente na Vercel, além de deploy confirmado.
