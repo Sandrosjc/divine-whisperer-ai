@@ -2131,3 +2131,14 @@ O Lovable deve investigar e relatar, sem modificar nada:
 Commits desta etapa na branch principal: 5c8d632 (funções de leitura), 80ced63 (rota individual), 23c5fef (capa dinâmica), fa6b4a2 (capa SVG), 3a4a3e4 (endpoint de publicação), b8be759 (workflow diário). A migration Supabase aplicada consta no histórico como 20261207195034_create_journal_articles_public_read_and_view_tracking; a migration do bucket foi aplicada separadamente.
 
 Estado honesto: banco, artigo inicial, capa e código de rotas/publicador foram gravados. A automação diária está definida no repositório, mas ainda não está ativa em produção até que o segredo seja configurado e o novo código esteja publicado. Não declarar a página pública ou a rotina de meia-noite operacional antes dessas verificações.
+
+### Complemento de segurança e integração — 07/12/2026
+
+- [x] A geração editorial do publicador agora aguarda até 12 segundos pela primeira redação de fonte, sem alterar o limite curto usado pelo widget de notícias da página inicial.
+- [x] A função de contador foi restringida ao papel service_role; a rota server-side usa o cliente administrativo, sem permitir que visitantes invoquem diretamente uma função SECURITY DEFINER.
+- [x] O artigo inicial foi conferido contra a publicação da Agência Brasil de 07/12/2026 e os números centrais (20,3 milhões; 17,3 milhões já empregados; 3 milhões em formação inicial; setores e distribuição regional) correspondem à fonte.
+- [ ] Build e testes automáticos continuam pendentes: não há execução CI associada aos commits recentes e esta sessão não dispõe de execução local do projeto.
+- [ ] A página individual ainda depende do deploy da branch main para teste HTTP público. A tentativa de abrir a URL de produção não retornou uma página acessível nesta sessão.
+- [ ] O cron GitHub está configurado para 03:00 UTC, equivalente a 00:00 em São Paulo, mas depende de JOURNAL_PUBLISH_TOKEN como secret do GitHub e variável de ambiente no host. A conexão GitHub desta sessão não oferece gravação de secrets; portanto, não marcar agendamento como ativo até ambos estarem configurados e uma execução aparecer no Actions.
+
+Commits adicionais de ajuste: 44a75c1 (fonte editorial dedicada), ed21220 (publicador aguarda texto completo), 82521a2 (contador restrito ao servidor), 7e7e193 (data no fuso de São Paulo). A migration de segurança do contador e a migration do bucket journal-covers também foram aplicadas no Supabase.
