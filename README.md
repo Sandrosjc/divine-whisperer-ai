@@ -2238,3 +2238,12 @@ Commits desta correção: `ef29d13` (validação editorial), `88289ca` (agendame
 - [ ] Após a validação dos ambientes, executar o workflow do Jornal e confirmar publicação real no Supabase e na URL pública.
 - **Regra de segurança:** registrar somente os nomes das variáveis e seu propósito. Nunca copiar tokens, chaves ou valores para o repositório, README, logs ou mensagens.
 - Esta atualização registra a informação mais recente fornecida por Sandro e complementa/supera as anotações históricas anteriores sobre a criação dessas variáveis. Ela não declara, por si só, que o workflow já executou ou publicou uma nova matéria.
+
+
+### Correção da rota de capa do Jornal Brasil — 07/12/2026
+
+- [x] Identificada a causa da capa não renderizar: `src/routes/jornal.brasil.index.tsx` existia, mas não estava registrada em `src/routeTree.gen.ts`. A rota pai `/jornal/brasil` renderiza somente `<Outlet />`; sem a rota index registrada, a capa não era montada.
+- [x] Atualizado `src/routeTree.gen.ts` para importar e registrar `JornalBrasilIndexRoute` como rota filha index de `JornalBrasilRoute`, preservando a rota dinâmica `/$slug`.
+- Commit: `d24ce8dc1fac46bb897aa81016f3cf48abe9e707` — “Fix Jornal Brasil index route registration”.
+- [ ] Build/CI e deployment Vercel ainda pendentes. O status Vercel consultado para o commit está `pending`; não declarar correção em produção até o deployment concluir e as URLs públicas serem testadas.
+- [ ] Após o deployment, testar `/jornal/brasil` (capa/arquivo) e a URL individual `/jornal/brasil/industria-brasileira-requalificacao-20-milhoes-trabalhadores-2030` (matéria completa).
