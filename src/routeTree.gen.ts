@@ -13,17 +13,25 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminAccessRouteImport } from './routes/admin-access'
+import { Route as AdsterraRouteImport } from './routes/adsterra'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BlogRouteImport } from './routes/blog'
+import { Route as DeRouteImport } from './routes/de'
+import { Route as EnRouteImport } from './routes/en'
+import { Route as EsRouteImport } from './routes/es'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as FrRouteImport } from './routes/fr'
+import { Route as ItRouteImport } from './routes/it'
 import { Route as NoticiasRouteImport } from './routes/noticias'
 import { Route as PlansRouteImport } from './routes/plans'
+import { Route as PtRouteImport } from './routes/pt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedSanctumRouteImport } from './routes/_authenticated/sanctum'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as ActualitesFranceRouteImport } from './routes/actualites.france'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAffiliatesRouteImport } from './routes/admin.affiliates'
 import { Route as AdminCommissionsRouteImport } from './routes/admin.commissions'
@@ -36,9 +44,21 @@ import { Route as AdminSecurityRouteImport } from './routes/admin.security'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
 import { Route as AdminVisitsRouteImport } from './routes/admin.visits'
-import { Route as AdsterraRouteImport } from './routes/adsterra'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTranscribeRouteImport } from './routes/api.transcribe'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogBrasilRouteImport } from './routes/blog.brasil'
+import { Route as BlogDeutschlandRouteImport } from './routes/blog.deutschland'
+import { Route as BlogEspanaRouteImport } from './routes/blog.espana'
+import { Route as BlogFranceRouteImport } from './routes/blog.france'
+import { Route as BlogItaliaRouteImport } from './routes/blog.italia'
+import { Route as BlogUsaRouteImport } from './routes/blog.usa'
+import { Route as JornalBrasilRouteImport } from './routes/jornal.brasil'
+import { Route as NachrichtenDeutschlandRouteImport } from './routes/nachrichten.deutschland'
+import { Route as NewsUsaRouteImport } from './routes/news.usa'
+import { Route as NoticiasIndexRouteImport } from './routes/noticias.index'
+import { Route as NoticiasEspanaRouteImport } from './routes/noticias.espana'
+import { Route as NotizieItaliaRouteImport } from './routes/notizie.italia'
 import { Route as PlanosCasaInteligenteRouteImport } from './routes/planos/casa-inteligente'
 import { Route as PlanosCulinarioRouteImport } from './routes/planos/culinario'
 import { Route as PlanosEmpresaRouteImport } from './routes/planos/empresa'
@@ -47,16 +67,18 @@ import { Route as PlanosFamiliaRouteImport } from './routes/planos/familia'
 import { Route as PlanosGratisRouteImport } from './routes/planos/gratis'
 import { Route as PlanosProfissoesRouteImport } from './routes/planos/profissoes'
 import { Route as PlanosSocialRouteImport } from './routes/planos/social'
-import { Route as ApiAdminDevChatRouteImport } from './routes/api/admin/dev-chat'
 import { Route as ApiAdminAdsterraRouteImport } from './routes/api/admin/adsterra'
+import { Route as ApiAdminDevChatRouteImport } from './routes/api/admin/dev-chat'
 import { Route as ApiAdminSessionRouteImport } from './routes/api/admin/session'
 import { Route as ApiBillingCheckoutRouteImport } from './routes/api/billing/checkout'
+import { Route as ApiEditorialPublishRouteImport } from './routes/api/editorial/publish'
 import { Route as ApiPublicGuestChatRouteImport } from './routes/api/public/guest-chat'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicNewsRouteImport } from './routes/api/public/news'
 import { Route as ApiPublicVisitsRouteImport } from './routes/api/public/visits'
 import { Route as ApiPublicWeatherRouteImport } from './routes/api/public/weather'
 import { Route as ApiWebhooksAsaasRouteImport } from './routes/api/webhooks/asaas'
+import { Route as JornalBrasilSlugRouteImport } from './routes/jornal.brasil.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -77,6 +99,11 @@ const AdminAccessRoute = AdminAccessRouteImport.update({
   path: '/admin-access',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdsterraRoute = AdsterraRouteImport.update({
+  id: '/adsterra',
+  path: '/adsterra',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -87,9 +114,34 @@ const BlogRoute = BlogRouteImport.update({
   path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DeRoute = DeRouteImport.update({
+  id: '/de',
+  path: '/de',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnRoute = EnRouteImport.update({
+  id: '/en',
+  path: '/en',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsRoute = EsRouteImport.update({
+  id: '/es',
+  path: '/es',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FrRoute = FrRouteImport.update({
+  id: '/fr',
+  path: '/fr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItRoute = ItRouteImport.update({
+  id: '/it',
+  path: '/it',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NoticiasRoute = NoticiasRouteImport.update({
@@ -100,6 +152,11 @@ const NoticiasRoute = NoticiasRouteImport.update({
 const PlansRoute = PlansRouteImport.update({
   id: '/plans',
   path: '/plans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PtRoute = PtRouteImport.update({
+  id: '/pt',
+  path: '/pt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -131,6 +188,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ActualitesFranceRoute = ActualitesFranceRouteImport.update({
+  id: '/actualites/france',
+  path: '/actualites/france',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
@@ -192,11 +254,6 @@ const AdminVisitsRoute = AdminVisitsRouteImport.update({
   path: '/visits',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdsterraRoute = AdsterraRouteImport.update({
-  id: '/adsterra',
-  path: '/adsterra',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -205,6 +262,71 @@ const ApiChatRoute = ApiChatRouteImport.update({
 const ApiTranscribeRoute = ApiTranscribeRouteImport.update({
   id: '/api/transcribe',
   path: '/api/transcribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BlogRoute,
+} as any)
+const BlogBrasilRoute = BlogBrasilRouteImport.update({
+  id: '/brasil',
+  path: '/brasil',
+  getParentRoute: () => BlogRoute,
+} as any)
+const BlogDeutschlandRoute = BlogDeutschlandRouteImport.update({
+  id: '/deutschland',
+  path: '/deutschland',
+  getParentRoute: () => BlogRoute,
+} as any)
+const BlogEspanaRoute = BlogEspanaRouteImport.update({
+  id: '/espana',
+  path: '/espana',
+  getParentRoute: () => BlogRoute,
+} as any)
+const BlogFranceRoute = BlogFranceRouteImport.update({
+  id: '/france',
+  path: '/france',
+  getParentRoute: () => BlogRoute,
+} as any)
+const BlogItaliaRoute = BlogItaliaRouteImport.update({
+  id: '/italia',
+  path: '/italia',
+  getParentRoute: () => BlogRoute,
+} as any)
+const BlogUsaRoute = BlogUsaRouteImport.update({
+  id: '/usa',
+  path: '/usa',
+  getParentRoute: () => BlogRoute,
+} as any)
+const JornalBrasilRoute = JornalBrasilRouteImport.update({
+  id: '/jornal/brasil',
+  path: '/jornal/brasil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NachrichtenDeutschlandRoute = NachrichtenDeutschlandRouteImport.update({
+  id: '/nachrichten/deutschland',
+  path: '/nachrichten/deutschland',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsUsaRoute = NewsUsaRouteImport.update({
+  id: '/news/usa',
+  path: '/news/usa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NoticiasIndexRoute = NoticiasIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => NoticiasRoute,
+} as any)
+const NoticiasEspanaRoute = NoticiasEspanaRouteImport.update({
+  id: '/espana',
+  path: '/espana',
+  getParentRoute: () => NoticiasRoute,
+} as any)
+const NotizieItaliaRoute = NotizieItaliaRouteImport.update({
+  id: '/notizie/italia',
+  path: '/notizie/italia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanosCasaInteligenteRoute = PlanosCasaInteligenteRouteImport.update({
@@ -247,14 +369,14 @@ const PlanosSocialRoute = PlanosSocialRouteImport.update({
   path: '/planos/social',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAdminDevChatRoute = ApiAdminDevChatRouteImport.update({
-  id: '/api/admin/dev-chat',
-  path: '/api/admin/dev-chat',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAdminAdsterraRoute = ApiAdminAdsterraRouteImport.update({
   id: '/api/admin/adsterra',
   path: '/api/admin/adsterra',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminDevChatRoute = ApiAdminDevChatRouteImport.update({
+  id: '/api/admin/dev-chat',
+  path: '/api/admin/dev-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAdminSessionRoute = ApiAdminSessionRouteImport.update({
@@ -265,6 +387,11 @@ const ApiAdminSessionRoute = ApiAdminSessionRouteImport.update({
 const ApiBillingCheckoutRoute = ApiBillingCheckoutRouteImport.update({
   id: '/api/billing/checkout',
   path: '/api/billing/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEditorialPublishRoute = ApiEditorialPublishRouteImport.update({
+  id: '/api/editorial/publish',
+  path: '/api/editorial/publish',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicGuestChatRoute = ApiPublicGuestChatRouteImport.update({
@@ -297,24 +424,35 @@ const ApiWebhooksAsaasRoute = ApiWebhooksAsaasRouteImport.update({
   path: '/api/webhooks/asaas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JornalBrasilSlugRoute = JornalBrasilSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => JornalBrasilRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
-  '/adsterra': typeof AdsterraRoute
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-access': typeof AdminAccessRoute
+  '/adsterra': typeof AdsterraRoute
   '/auth': typeof AuthRoute
-  '/blog': typeof BlogRoute
+  '/blog': typeof BlogRouteWithChildren
+  '/de': typeof DeRoute
+  '/en': typeof EnRoute
+  '/es': typeof EsRoute
   '/faq': typeof FaqRoute
-  '/noticias': typeof NoticiasRoute
+  '/fr': typeof FrRoute
+  '/it': typeof ItRoute
+  '/noticias': typeof NoticiasRouteWithChildren
   '/plans': typeof PlansRoute
+  '/pt': typeof PtRoute
   '/reset-password': typeof ResetPasswordRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/actualites/france': typeof ActualitesFranceRoute
   '/admin/affiliates': typeof AdminAffiliatesRoute
   '/admin/commissions': typeof AdminCommissionsRoute
   '/admin/customers': typeof AdminCustomersRoute
@@ -328,6 +466,17 @@ export interface FileRoutesByFullPath {
   '/admin/visits': typeof AdminVisitsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/blog/brasil': typeof BlogBrasilRoute
+  '/blog/deutschland': typeof BlogDeutschlandRoute
+  '/blog/espana': typeof BlogEspanaRoute
+  '/blog/france': typeof BlogFranceRoute
+  '/blog/italia': typeof BlogItaliaRoute
+  '/blog/usa': typeof BlogUsaRoute
+  '/jornal/brasil': typeof JornalBrasilRouteWithChildren
+  '/nachrichten/deutschland': typeof NachrichtenDeutschlandRoute
+  '/news/usa': typeof NewsUsaRoute
+  '/noticias/espana': typeof NoticiasEspanaRoute
+  '/notizie/italia': typeof NotizieItaliaRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
   '/planos/culinario': typeof PlanosCulinarioRoute
   '/planos/empresa': typeof PlanosEmpresaRoute
@@ -337,32 +486,41 @@ export interface FileRoutesByFullPath {
   '/planos/profissoes': typeof PlanosProfissoesRoute
   '/planos/social': typeof PlanosSocialRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
+  '/noticias/': typeof NoticiasIndexRoute
+  '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
   '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/editorial/publish': typeof ApiEditorialPublishRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/visits': typeof ApiPublicVisitsRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
+  '/jornal/brasil/$slug': typeof JornalBrasilSlugRoute
 }
 export interface FileRoutesByTo {
-  '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
-  '/adsterra': typeof AdsterraRoute
   '/': typeof IndexRoute
   '/admin-access': typeof AdminAccessRoute
+  '/adsterra': typeof AdsterraRoute
   '/auth': typeof AuthRoute
-  '/blog': typeof BlogRoute
+  '/de': typeof DeRoute
+  '/en': typeof EnRoute
+  '/es': typeof EsRoute
   '/faq': typeof FaqRoute
-  '/noticias': typeof NoticiasRoute
+  '/fr': typeof FrRoute
+  '/it': typeof ItRoute
   '/plans': typeof PlansRoute
+  '/pt': typeof PtRoute
   '/reset-password': typeof ResetPasswordRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/actualites/france': typeof ActualitesFranceRoute
   '/admin/affiliates': typeof AdminAffiliatesRoute
   '/admin/commissions': typeof AdminCommissionsRoute
   '/admin/customers': typeof AdminCustomersRoute
@@ -376,6 +534,17 @@ export interface FileRoutesByTo {
   '/admin/visits': typeof AdminVisitsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/blog/brasil': typeof BlogBrasilRoute
+  '/blog/deutschland': typeof BlogDeutschlandRoute
+  '/blog/espana': typeof BlogEspanaRoute
+  '/blog/france': typeof BlogFranceRoute
+  '/blog/italia': typeof BlogItaliaRoute
+  '/blog/usa': typeof BlogUsaRoute
+  '/jornal/brasil': typeof JornalBrasilRouteWithChildren
+  '/nachrichten/deutschland': typeof NachrichtenDeutschlandRoute
+  '/news/usa': typeof NewsUsaRoute
+  '/noticias/espana': typeof NoticiasEspanaRoute
+  '/notizie/italia': typeof NotizieItaliaRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
   '/planos/culinario': typeof PlanosCulinarioRoute
   '/planos/empresa': typeof PlanosEmpresaRoute
@@ -385,35 +554,46 @@ export interface FileRoutesByTo {
   '/planos/profissoes': typeof PlanosProfissoesRoute
   '/planos/social': typeof PlanosSocialRoute
   '/admin': typeof AdminIndexRoute
+  '/blog': typeof BlogIndexRoute
+  '/noticias': typeof NoticiasIndexRoute
+  '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
   '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/editorial/publish': typeof ApiEditorialPublishRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/visits': typeof ApiPublicVisitsRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
+  '/jornal/brasil/$slug': typeof JornalBrasilSlugRoute
 }
 export interface FileRoutesById {
-  '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
-  '/adsterra': typeof AdsterraRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/admin-access': typeof AdminAccessRoute
+  '/adsterra': typeof AdsterraRoute
   '/auth': typeof AuthRoute
-  '/blog': typeof BlogRoute
+  '/blog': typeof BlogRouteWithChildren
+  '/de': typeof DeRoute
+  '/en': typeof EnRoute
+  '/es': typeof EsRoute
   '/faq': typeof FaqRoute
-  '/noticias': typeof NoticiasRoute
+  '/fr': typeof FrRoute
+  '/it': typeof ItRoute
+  '/noticias': typeof NoticiasRouteWithChildren
   '/plans': typeof PlansRoute
+  '/pt': typeof PtRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/sanctum': typeof AuthenticatedSanctumRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/actualites/france': typeof ActualitesFranceRoute
   '/admin/affiliates': typeof AdminAffiliatesRoute
   '/admin/commissions': typeof AdminCommissionsRoute
   '/admin/customers': typeof AdminCustomersRoute
@@ -427,6 +607,17 @@ export interface FileRoutesById {
   '/admin/visits': typeof AdminVisitsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/transcribe': typeof ApiTranscribeRoute
+  '/blog/brasil': typeof BlogBrasilRoute
+  '/blog/deutschland': typeof BlogDeutschlandRoute
+  '/blog/espana': typeof BlogEspanaRoute
+  '/blog/france': typeof BlogFranceRoute
+  '/blog/italia': typeof BlogItaliaRoute
+  '/blog/usa': typeof BlogUsaRoute
+  '/jornal/brasil': typeof JornalBrasilRouteWithChildren
+  '/nachrichten/deutschland': typeof NachrichtenDeutschlandRoute
+  '/news/usa': typeof NewsUsaRoute
+  '/noticias/espana': typeof NoticiasEspanaRoute
+  '/notizie/italia': typeof NotizieItaliaRoute
   '/planos/casa-inteligente': typeof PlanosCasaInteligenteRoute
   '/planos/culinario': typeof PlanosCulinarioRoute
   '/planos/empresa': typeof PlanosEmpresaRoute
@@ -436,35 +627,46 @@ export interface FileRoutesById {
   '/planos/profissoes': typeof PlanosProfissoesRoute
   '/planos/social': typeof PlanosSocialRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
+  '/noticias/': typeof NoticiasIndexRoute
+  '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
   '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/billing/checkout': typeof ApiBillingCheckoutRoute
+  '/api/editorial/publish': typeof ApiEditorialPublishRoute
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/news': typeof ApiPublicNewsRoute
   '/api/public/visits': typeof ApiPublicVisitsRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
+  '/jornal/brasil/$slug': typeof JornalBrasilSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/api/admin/adsterra'
-    | '/adsterra'
     | '/'
     | '/admin'
     | '/admin-access'
+    | '/adsterra'
     | '/auth'
     | '/blog'
+    | '/de'
+    | '/en'
+    | '/es'
     | '/faq'
+    | '/fr'
+    | '/it'
     | '/noticias'
     | '/plans'
+    | '/pt'
     | '/reset-password'
     | '/chat'
     | '/dashboard'
     | '/onboarding'
     | '/sanctum'
     | '/settings'
+    | '/actualites/france'
     | '/admin/affiliates'
     | '/admin/commissions'
     | '/admin/customers'
@@ -478,6 +680,17 @@ export interface FileRouteTypes {
     | '/admin/visits'
     | '/api/chat'
     | '/api/transcribe'
+    | '/blog/brasil'
+    | '/blog/deutschland'
+    | '/blog/espana'
+    | '/blog/france'
+    | '/blog/italia'
+    | '/blog/usa'
+    | '/jornal/brasil'
+    | '/nachrichten/deutschland'
+    | '/news/usa'
+    | '/noticias/espana'
+    | '/notizie/italia'
     | '/planos/casa-inteligente'
     | '/planos/culinario'
     | '/planos/empresa'
@@ -487,32 +700,41 @@ export interface FileRouteTypes {
     | '/planos/profissoes'
     | '/planos/social'
     | '/admin/'
+    | '/blog/'
+    | '/noticias/'
+    | '/api/admin/adsterra'
     | '/api/admin/dev-chat'
     | '/api/admin/session'
     | '/api/billing/checkout'
+    | '/api/editorial/publish'
     | '/api/public/guest-chat'
     | '/api/public/health'
     | '/api/public/news'
     | '/api/public/visits'
     | '/api/public/weather'
     | '/api/webhooks/asaas'
+    | '/jornal/brasil/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/api/admin/adsterra'
-    | '/adsterra'
     | '/'
     | '/admin-access'
+    | '/adsterra'
     | '/auth'
-    | '/blog'
+    | '/de'
+    | '/en'
+    | '/es'
     | '/faq'
-    | '/noticias'
+    | '/fr'
+    | '/it'
     | '/plans'
+    | '/pt'
     | '/reset-password'
     | '/chat'
     | '/dashboard'
     | '/onboarding'
     | '/sanctum'
     | '/settings'
+    | '/actualites/france'
     | '/admin/affiliates'
     | '/admin/commissions'
     | '/admin/customers'
@@ -526,6 +748,17 @@ export interface FileRouteTypes {
     | '/admin/visits'
     | '/api/chat'
     | '/api/transcribe'
+    | '/blog/brasil'
+    | '/blog/deutschland'
+    | '/blog/espana'
+    | '/blog/france'
+    | '/blog/italia'
+    | '/blog/usa'
+    | '/jornal/brasil'
+    | '/nachrichten/deutschland'
+    | '/news/usa'
+    | '/noticias/espana'
+    | '/notizie/italia'
     | '/planos/casa-inteligente'
     | '/planos/culinario'
     | '/planos/empresa'
@@ -535,34 +768,45 @@ export interface FileRouteTypes {
     | '/planos/profissoes'
     | '/planos/social'
     | '/admin'
+    | '/blog'
+    | '/noticias'
+    | '/api/admin/adsterra'
     | '/api/admin/dev-chat'
     | '/api/admin/session'
     | '/api/billing/checkout'
+    | '/api/editorial/publish'
     | '/api/public/guest-chat'
     | '/api/public/health'
     | '/api/public/news'
     | '/api/public/visits'
     | '/api/public/weather'
     | '/api/webhooks/asaas'
+    | '/jornal/brasil/$slug'
   id:
-    | '/api/admin/adsterra'
-    | '/adsterra'
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/admin'
     | '/admin-access'
+    | '/adsterra'
     | '/auth'
     | '/blog'
+    | '/de'
+    | '/en'
+    | '/es'
     | '/faq'
+    | '/fr'
+    | '/it'
     | '/noticias'
     | '/plans'
+    | '/pt'
     | '/reset-password'
     | '/_authenticated/chat'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
     | '/_authenticated/sanctum'
     | '/_authenticated/settings'
+    | '/actualites/france'
     | '/admin/affiliates'
     | '/admin/commissions'
     | '/admin/customers'
@@ -576,6 +820,17 @@ export interface FileRouteTypes {
     | '/admin/visits'
     | '/api/chat'
     | '/api/transcribe'
+    | '/blog/brasil'
+    | '/blog/deutschland'
+    | '/blog/espana'
+    | '/blog/france'
+    | '/blog/italia'
+    | '/blog/usa'
+    | '/jornal/brasil'
+    | '/nachrichten/deutschland'
+    | '/news/usa'
+    | '/noticias/espana'
+    | '/notizie/italia'
     | '/planos/casa-inteligente'
     | '/planos/culinario'
     | '/planos/empresa'
@@ -585,32 +840,47 @@ export interface FileRouteTypes {
     | '/planos/profissoes'
     | '/planos/social'
     | '/admin/'
+    | '/blog/'
+    | '/noticias/'
+    | '/api/admin/adsterra'
     | '/api/admin/dev-chat'
     | '/api/admin/session'
     | '/api/billing/checkout'
+    | '/api/editorial/publish'
     | '/api/public/guest-chat'
     | '/api/public/health'
     | '/api/public/news'
     | '/api/public/visits'
     | '/api/public/weather'
     | '/api/webhooks/asaas'
+    | '/jornal/brasil/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  ApiAdminAdsterraRoute: typeof ApiAdminAdsterraRoute
-  AdsterraRoute: typeof AdsterraRoute
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
   AdminAccessRoute: typeof AdminAccessRoute
+  AdsterraRoute: typeof AdsterraRoute
   AuthRoute: typeof AuthRoute
-  BlogRoute: typeof BlogRoute
+  BlogRoute: typeof BlogRouteWithChildren
+  DeRoute: typeof DeRoute
+  EnRoute: typeof EnRoute
+  EsRoute: typeof EsRoute
   FaqRoute: typeof FaqRoute
-  NoticiasRoute: typeof NoticiasRoute
+  FrRoute: typeof FrRoute
+  ItRoute: typeof ItRoute
+  NoticiasRoute: typeof NoticiasRouteWithChildren
   PlansRoute: typeof PlansRoute
+  PtRoute: typeof PtRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ActualitesFranceRoute: typeof ActualitesFranceRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiTranscribeRoute: typeof ApiTranscribeRoute
+  JornalBrasilRoute: typeof JornalBrasilRouteWithChildren
+  NachrichtenDeutschlandRoute: typeof NachrichtenDeutschlandRoute
+  NewsUsaRoute: typeof NewsUsaRoute
+  NotizieItaliaRoute: typeof NotizieItaliaRoute
   PlanosCasaInteligenteRoute: typeof PlanosCasaInteligenteRoute
   PlanosCulinarioRoute: typeof PlanosCulinarioRoute
   PlanosEmpresaRoute: typeof PlanosEmpresaRoute
@@ -619,9 +889,11 @@ export interface RootRouteChildren {
   PlanosGratisRoute: typeof PlanosGratisRoute
   PlanosProfissoesRoute: typeof PlanosProfissoesRoute
   PlanosSocialRoute: typeof PlanosSocialRoute
+  ApiAdminAdsterraRoute: typeof ApiAdminAdsterraRoute
   ApiAdminDevChatRoute: typeof ApiAdminDevChatRoute
   ApiAdminSessionRoute: typeof ApiAdminSessionRoute
   ApiBillingCheckoutRoute: typeof ApiBillingCheckoutRoute
+  ApiEditorialPublishRoute: typeof ApiEditorialPublishRoute
   ApiPublicGuestChatRoute: typeof ApiPublicGuestChatRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicNewsRoute: typeof ApiPublicNewsRoute
@@ -632,20 +904,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/api/admin/adsterra': {
-      id: '/api/admin/adsterra'
-      path: '/api/admin/adsterra'
-      fullPath: '/api/admin/adsterra'
-      preLoaderRoute: typeof ApiAdminAdsterraRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/adsterra': {
-      id: '/adsterra'
-      path: '/adsterra'
-      fullPath: '/adsterra'
-      preLoaderRoute: typeof AdsterraRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -674,6 +932,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/adsterra': {
+      id: '/adsterra'
+      path: '/adsterra'
+      fullPath: '/adsterra'
+      preLoaderRoute: typeof AdsterraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -688,11 +953,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/de': {
+      id: '/de'
+      path: '/de'
+      fullPath: '/de'
+      preLoaderRoute: typeof DeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en': {
+      id: '/en'
+      path: '/en'
+      fullPath: '/en'
+      preLoaderRoute: typeof EnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es': {
+      id: '/es'
+      path: '/es'
+      fullPath: '/es'
+      preLoaderRoute: typeof EsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/faq': {
       id: '/faq'
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fr': {
+      id: '/fr'
+      path: '/fr'
+      fullPath: '/fr'
+      preLoaderRoute: typeof FrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/it': {
+      id: '/it'
+      path: '/it'
+      fullPath: '/it'
+      preLoaderRoute: typeof ItRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/noticias': {
@@ -707,6 +1007,13 @@ declare module '@tanstack/react-router' {
       path: '/plans'
       fullPath: '/plans'
       preLoaderRoute: typeof PlansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pt': {
+      id: '/pt'
+      path: '/pt'
+      fullPath: '/pt'
+      preLoaderRoute: typeof PtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -750,6 +1057,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/actualites/france': {
+      id: '/actualites/france'
+      path: '/actualites/france'
+      fullPath: '/actualites/france'
+      preLoaderRoute: typeof ActualitesFranceRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/': {
       id: '/admin/'
@@ -849,6 +1163,97 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTranscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/blog/brasil': {
+      id: '/blog/brasil'
+      path: '/brasil'
+      fullPath: '/blog/brasil'
+      preLoaderRoute: typeof BlogBrasilRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/blog/deutschland': {
+      id: '/blog/deutschland'
+      path: '/deutschland'
+      fullPath: '/blog/deutschland'
+      preLoaderRoute: typeof BlogDeutschlandRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/blog/espana': {
+      id: '/blog/espana'
+      path: '/espana'
+      fullPath: '/blog/espana'
+      preLoaderRoute: typeof BlogEspanaRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/blog/france': {
+      id: '/blog/france'
+      path: '/france'
+      fullPath: '/blog/france'
+      preLoaderRoute: typeof BlogFranceRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/blog/italia': {
+      id: '/blog/italia'
+      path: '/italia'
+      fullPath: '/blog/italia'
+      preLoaderRoute: typeof BlogItaliaRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/blog/usa': {
+      id: '/blog/usa'
+      path: '/usa'
+      fullPath: '/blog/usa'
+      preLoaderRoute: typeof BlogUsaRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/jornal/brasil': {
+      id: '/jornal/brasil'
+      path: '/jornal/brasil'
+      fullPath: '/jornal/brasil'
+      preLoaderRoute: typeof JornalBrasilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nachrichten/deutschland': {
+      id: '/nachrichten/deutschland'
+      path: '/nachrichten/deutschland'
+      fullPath: '/nachrichten/deutschland'
+      preLoaderRoute: typeof NachrichtenDeutschlandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news/usa': {
+      id: '/news/usa'
+      path: '/news/usa'
+      fullPath: '/news/usa'
+      preLoaderRoute: typeof NewsUsaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/noticias/': {
+      id: '/noticias/'
+      path: '/'
+      fullPath: '/noticias/'
+      preLoaderRoute: typeof NoticiasIndexRouteImport
+      parentRoute: typeof NoticiasRoute
+    }
+    '/noticias/espana': {
+      id: '/noticias/espana'
+      path: '/espana'
+      fullPath: '/noticias/espana'
+      preLoaderRoute: typeof NoticiasEspanaRouteImport
+      parentRoute: typeof NoticiasRoute
+    }
+    '/notizie/italia': {
+      id: '/notizie/italia'
+      path: '/notizie/italia'
+      fullPath: '/notizie/italia'
+      preLoaderRoute: typeof NotizieItaliaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/planos/casa-inteligente': {
       id: '/planos/casa-inteligente'
       path: '/planos/casa-inteligente'
@@ -905,6 +1310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlanosSocialRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/adsterra': {
+      id: '/api/admin/adsterra'
+      path: '/api/admin/adsterra'
+      fullPath: '/api/admin/adsterra'
+      preLoaderRoute: typeof ApiAdminAdsterraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/dev-chat': {
       id: '/api/admin/dev-chat'
       path: '/api/admin/dev-chat'
@@ -924,6 +1336,13 @@ declare module '@tanstack/react-router' {
       path: '/api/billing/checkout'
       fullPath: '/api/billing/checkout'
       preLoaderRoute: typeof ApiBillingCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/editorial/publish': {
+      id: '/api/editorial/publish'
+      path: '/api/editorial/publish'
+      fullPath: '/api/editorial/publish'
+      preLoaderRoute: typeof ApiEditorialPublishRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/guest-chat': {
@@ -967,6 +1386,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/webhooks/asaas'
       preLoaderRoute: typeof ApiWebhooksAsaasRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/jornal/brasil/$slug': {
+      id: '/jornal/brasil/$slug'
+      path: '/$slug'
+      fullPath: '/jornal/brasil/$slug'
+      preLoaderRoute: typeof JornalBrasilSlugRouteImport
+      parentRoute: typeof JornalBrasilRoute
     }
   }
 }
@@ -1022,21 +1448,79 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface BlogRouteChildren {
+  BlogBrasilRoute: typeof BlogBrasilRoute
+  BlogDeutschlandRoute: typeof BlogDeutschlandRoute
+  BlogEspanaRoute: typeof BlogEspanaRoute
+  BlogFranceRoute: typeof BlogFranceRoute
+  BlogItaliaRoute: typeof BlogItaliaRoute
+  BlogUsaRoute: typeof BlogUsaRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+}
+
+const BlogRouteChildren: BlogRouteChildren = {
+  BlogBrasilRoute: BlogBrasilRoute,
+  BlogDeutschlandRoute: BlogDeutschlandRoute,
+  BlogEspanaRoute: BlogEspanaRoute,
+  BlogFranceRoute: BlogFranceRoute,
+  BlogItaliaRoute: BlogItaliaRoute,
+  BlogUsaRoute: BlogUsaRoute,
+  BlogIndexRoute: BlogIndexRoute,
+}
+
+const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
+
+interface NoticiasRouteChildren {
+  NoticiasEspanaRoute: typeof NoticiasEspanaRoute
+  NoticiasIndexRoute: typeof NoticiasIndexRoute
+}
+
+const NoticiasRouteChildren: NoticiasRouteChildren = {
+  NoticiasEspanaRoute: NoticiasEspanaRoute,
+  NoticiasIndexRoute: NoticiasIndexRoute,
+}
+
+const NoticiasRouteWithChildren = NoticiasRoute._addFileChildren(
+  NoticiasRouteChildren,
+)
+
+interface JornalBrasilRouteChildren {
+  JornalBrasilSlugRoute: typeof JornalBrasilSlugRoute
+}
+
+const JornalBrasilRouteChildren: JornalBrasilRouteChildren = {
+  JornalBrasilSlugRoute: JornalBrasilSlugRoute,
+}
+
+const JornalBrasilRouteWithChildren = JornalBrasilRoute._addFileChildren(
+  JornalBrasilRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  ApiAdminAdsterraRoute: ApiAdminAdsterraRoute,
-  AdsterraRoute: AdsterraRoute,
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
   AdminAccessRoute: AdminAccessRoute,
+  AdsterraRoute: AdsterraRoute,
   AuthRoute: AuthRoute,
-  BlogRoute: BlogRoute,
+  BlogRoute: BlogRouteWithChildren,
+  DeRoute: DeRoute,
+  EnRoute: EnRoute,
+  EsRoute: EsRoute,
   FaqRoute: FaqRoute,
-  NoticiasRoute: NoticiasRoute,
+  FrRoute: FrRoute,
+  ItRoute: ItRoute,
+  NoticiasRoute: NoticiasRouteWithChildren,
   PlansRoute: PlansRoute,
+  PtRoute: PtRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ActualitesFranceRoute: ActualitesFranceRoute,
   ApiChatRoute: ApiChatRoute,
   ApiTranscribeRoute: ApiTranscribeRoute,
+  JornalBrasilRoute: JornalBrasilRouteWithChildren,
+  NachrichtenDeutschlandRoute: NachrichtenDeutschlandRoute,
+  NewsUsaRoute: NewsUsaRoute,
+  NotizieItaliaRoute: NotizieItaliaRoute,
   PlanosCasaInteligenteRoute: PlanosCasaInteligenteRoute,
   PlanosCulinarioRoute: PlanosCulinarioRoute,
   PlanosEmpresaRoute: PlanosEmpresaRoute,
@@ -1045,9 +1529,11 @@ const rootRouteChildren: RootRouteChildren = {
   PlanosGratisRoute: PlanosGratisRoute,
   PlanosProfissoesRoute: PlanosProfissoesRoute,
   PlanosSocialRoute: PlanosSocialRoute,
+  ApiAdminAdsterraRoute: ApiAdminAdsterraRoute,
   ApiAdminDevChatRoute: ApiAdminDevChatRoute,
   ApiAdminSessionRoute: ApiAdminSessionRoute,
   ApiBillingCheckoutRoute: ApiBillingCheckoutRoute,
+  ApiEditorialPublishRoute: ApiEditorialPublishRoute,
   ApiPublicGuestChatRoute: ApiPublicGuestChatRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicNewsRoute: ApiPublicNewsRoute,
