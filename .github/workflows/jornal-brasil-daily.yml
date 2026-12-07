@@ -1,0 +1,19 @@
+name: Jornal Chequetto Brasil — publicação diária
+on:
+  schedule:
+    - cron: "0 3 * * *" # 00:00 America/Sao_Paulo (UTC-3)
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Publish Brazilian edition
+        env:
+          PUBLISH_TOKEN: \${{ secrets.JOURNAL_PUBLISH_TOKEN }}
+        run: |
+          test -n "$PUBLISH_TOKEN" || { echo "JOURNAL_PUBLISH_TOKEN secret is missing"; exit 1; }
+          curl --fail-with-body --silent --show-error --max-time 240 \
+            -X POST "https://www.chequetto.online/api/editorial/publish" \
+            -H "Authorization: Bearer $PUBLISH_TOKEN" \
+            -H "Content-Type: application/json"
