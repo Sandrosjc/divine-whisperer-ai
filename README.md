@@ -2180,3 +2180,10 @@ Commits de correção final: 906b7a9 (escaping SVG e endpoint), 54326ea (parágr
 - [x] Corrigido o registro mais recente do Jornal Brasil: deploy, variáveis de ambiente e verificação de produção devem ser tratados pela Vercel.
 - [x] Corrigida a antiga trava de autorização que ainda exigia código alfanumérico; prevalece a autorização textual aprovada por Sandro.
 - [ ] A implantação das rotas do Jornal ainda precisa ser confirmada no painel da Vercel e por teste HTTP público. A aprovação do GitHub Actions, isoladamente, não comprova publicação no domínio.
+
+
+### Teste extraordinário do Jornal Brasil — 07/12/2026
+- [x] Agendamento temporário do workflow alterado para **20:15 UTC (17:15 em America/Sao_Paulo)** em 07/12/2026, para simular a edição de meia-noite.
+- [ ] Após o teste, restaurar imediatamente o cron diário definitivo para `0 3 * * *` (00:00 em São Paulo).
+- **Bloqueio conhecido:** o workflow exige o secret `JOURNAL_PUBLISH_TOKEN`. A alteração do cron não configura esse segredo; se estiver ausente no GitHub ou se a variável correspondente não estiver configurada na Vercel, a execução falhará sem publicar.
+- O agendamento do GitHub Actions pode sofrer atraso; 17:15 é o horário programado, não garantia de início exato.
