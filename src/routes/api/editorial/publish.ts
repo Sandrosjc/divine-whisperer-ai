@@ -11,11 +11,11 @@ const Draft = z.object({
   analysis: z.array(z.string().trim().min(100).max(650)).min(2).max(3),
 });
 const slugify = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150);
-const safeXml = (s: string) => s.replace(/[<>&"']/g, c => ({ "<":"&lt;", ">":"&gt;", "&":"&amp;", '"':"&quot;", "'":"&#39;" }[c]!));
+const safeXml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\x27/g, "&apos;");
 
 function coverSvg(title: string) {
   const line = safeXml(title.slice(0, 76));
-  return \`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#090909"/><stop offset="1" stop-color="#282114"/></linearGradient><linearGradient id="g"><stop stop-color="#f4e5ae"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#87631a"/></linearGradient><pattern id="p" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#D4AF37" stroke-opacity=".12"/></pattern></defs><rect width="1200" height="630" fill="url(#b)"/><rect width="1200" height="630" fill="url(#p)"/><circle cx="1020" cy="300" r="230" fill="none" stroke="#D4AF37" stroke-opacity=".22" stroke-width="2"/><circle cx="1020" cy="300" r="170" fill="none" stroke="#D4AF37" stroke-opacity=".3" stroke-width="2"/><path d="M820 420V220h70v200m0 0V130h90v290m0 0V250h80v170m-270 0h380" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"/><text x="72" y="145" fill="#D4AF37" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="5">JORNAL CHEQUETTO · BRASIL</text><foreignObject x="72" y="205" width="680" height="270"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#f4e5ae;font-family:Arial,sans-serif;font-size:52px;font-weight:800;line-height:1.12">\${line}</div></foreignObject><path d="M72 520h540" stroke="#D4AF37" stroke-width="2"/></svg>\`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#090909"/><stop offset="1" stop-color="#282114"/></linearGradient><linearGradient id="g"><stop stop-color="#f4e5ae"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#87631a"/></linearGradient><pattern id="p" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#D4AF37" stroke-opacity=".12"/></pattern></defs><rect width="1200" height="630" fill="url(#b)"/><rect width="1200" height="630" fill="url(#p)"/><circle cx="1020" cy="300" r="230" fill="none" stroke="#D4AF37" stroke-opacity=".22" stroke-width="2"/><circle cx="1020" cy="300" r="170" fill="none" stroke="#D4AF37" stroke-opacity=".3" stroke-width="2"/><path d="M820 420V220h70v200m0 0V130h90v290m0 0V250h80v170m-270 0h380" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"/><text x="72" y="145" fill="#D4AF37" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="5">JORNAL CHEQUETTO · BRASIL</text><foreignObject x="72" y="205" width="680" height="270"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#f4e5ae;font-family:Arial,sans-serif;font-size:52px;font-weight:800;line-height:1.12">${line}</div></foreignObject><path d="M72 520h540" stroke="#D4AF37" stroke-width="2"/></svg>`;
 }
 
 async function publish() {
@@ -35,11 +35,11 @@ async function publish() {
     { role: "user", content: JSON.stringify({ headline: source.title, source: source.source, published_at: source.publishedAt, facts_and_editorial_context: source.paragraphs }) },
   ], 2200, 12000);
   if (!generated) throw new Error("Motor editorial indisponível; edição anterior preservada.");
-  const parsed = Draft.parse(JSON.parse(generated.text.replace(/^\`\`\`(?:json)?\s*|\s*\`\`\`$/g, "")));
+  const parsed = Draft.parse(JSON.parse(generated.text.replace(/^```(?:json)?\s*|\s*```$/g, "")));
   const content = parsed.paragraphs.join("\n\n");
   const analysis = parsed.analysis.join("\n\n");
-  const slug = \`\${slugify(parsed.title)}-\${today}\`;
-  const imagePath = \`\${today}/\${slug}.svg\`;
+  const slug = `${slugify(parsed.title)}-${today}`;
+  const imagePath = `${today}/${slug}.svg`;
   const { error: uploadError } = await supabaseAdmin.storage.from("journal-covers").upload(imagePath, new Blob([coverSvg(parsed.title)], { type: "image/svg+xml" }), { contentType: "image/svg+xml", upsert: true });
   if (uploadError) throw uploadError;
   const { data: imageData } = supabaseAdmin.storage.from("journal-covers").getPublicUrl(imagePath);
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/api/editorial/publish")({
   server: { handlers: {
     POST: async ({ request }) => {
       const token = process.env["JOURNAL_PUBLISH_TOKEN"];
-      if (!token || request.headers.get("authorization") !== \`Bearer \${token}\`) {
+      if (!token || request.headers.get("authorization") !== `Bearer ${token}`) {
         return Response.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
       }
       try { return Response.json(await publish(), { headers: { "Cache-Control": "no-store" } }); }
