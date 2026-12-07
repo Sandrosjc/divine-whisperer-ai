@@ -21,7 +21,9 @@ function coverSvg(title: string) {
 async function publish() {
   const { data: latest, error: latestError } = await supabaseAdmin.from("journal_articles").select("edition_date").order("edition_date", { ascending: false }).limit(1).maybeSingle();
   if (latestError) throw latestError;
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const datePart = (type: string) => parts.find(part => part.type === type)?.value ?? "";
+  const today = `${datePart("year")}-${datePart("month")}-${datePart("day")}`;
   if (latest?.edition_date === today) return { ok: true, skipped: "edition_already_published", edition_date: today };
 
   const news = await getJournalSource();
