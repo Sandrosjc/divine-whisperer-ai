@@ -17,17 +17,26 @@ function coverSvg(title: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#090909"/><stop offset="1" stop-color="#282114"/></linearGradient><linearGradient id="g"><stop stop-color="#f4e5ae"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#87631a"/></linearGradient><pattern id="p" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#D4AF37" stroke-opacity=".12"/></pattern></defs><rect width="1200" height="630" fill="url(#b)"/><rect width="1200" height="630" fill="url(#p)"/><circle cx="1020" cy="300" r="230" fill="none" stroke="#D4AF37" stroke-opacity=".22" stroke-width="2"/><circle cx="1020" cy="300" r="170" fill="none" stroke="#D4AF37" stroke-opacity=".3" stroke-width="2"/><path d="M820 420V220h70v200m0 0V130h90v290m0 0V250h80v170m-270 0h380" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"/><text x="72" y="145" fill="#D4AF37" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="5">JORNAL CHEQUETTO · BRASIL</text><foreignObject x="72" y="205" width="680" height="270"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#f4e5ae;font-family:Arial,sans-serif;font-size:52px;font-weight:800;line-height:1.12">${line}</div></foreignObject><path d="M72 520h540" stroke="#D4AF37" stroke-width="2"/></svg>`;
 }
 
-async function publish() {
+async function publish(force: boolean) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: latest, error: latestError } = await supabaseAdmin.from("journal_articles").select("edition_date").order("edition_date", { ascending: false }).limit(1).maybeSingle();
   if (latestError) throw latestError;
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const datePart = (type: string) => parts.find(part => part.type === type)?.value ?? "";
   const today = `${datePart("year")}-${datePart("month")}-${datePart("day")}`;
-  if (latest?.edition_date === today) return { ok: true, skipped: "edition_already_published", edition_date: today };
+  if (!force && latest?.edition_date === today) return { ok: true, skipped: "edition_already_published", edition_date: today };
 
   const news = await getJournalSource();
-  const source = news.find(item => item.editorial && item.paragraphs.length >= 4);
+  const source = news.filter(item => item.editorial && item.paragraphs.length >= 4).sort((a, b) => {
+    const score = (item: typeof a) => {
+      const text = `${item.title} ${item.paragraphs.join(" ")}`.toLocaleLowerCase("pt-BR");
+      const themes = [/governo|congresso|pol[ií]tic|justiça|lei|ministério/, /econom|emprego|trabalho|salário|indústria|imposto|juros|pib/, /saúde|hospital|vacina|sus|epidemia/, /educaç|escola|universidade|pesquisa|ciência/, /segurança|desastre|enchente|incêndio/, /tecnologia|inteligência artificial|energia|clima|transporte/];
+      const impact = themes.reduce((sum, pattern) => sum + (pattern.test(text) ? 3 : 0), 0);
+      const age = item.publishedAt ? Math.max(0, (Date.now() - Date.parse(item.publishedAt)) / 3600000) : 72;
+      return impact + Math.min(item.paragraphs.join(" ").length / 600, 5) + Math.max(0, 6 - age / 8);
+    };
+    return score(b) - score(a);
+  })[0];
   if (!source) throw new Error("Nenhuma notícia com apuração e redação suficientes; edição anterior preservada.");
 
   const generated = await poolComplete([
@@ -38,7 +47,7 @@ async function publish() {
   const parsed = Draft.parse(JSON.parse(generated.text.replace(/^```(?:json)?\s*|\s*```$/g, "")));
   const content = parsed.paragraphs.join("\n\n");
   const analysis = parsed.analysis.join("\n\n");
-  const slug = `${slugify(parsed.title)}-${today}`;
+  const slug = `${slugify(parsed.title)}-${today}-${Date.now().toString(36)}`;
   const imagePath = `${today}/${slug}.svg`;
   const { error: uploadError } = await supabaseAdmin.storage.from("journal-covers").upload(imagePath, new Blob([coverSvg(parsed.title)], { type: "image/svg+xml" }), { contentType: "image/svg+xml", upsert: true });
   if (uploadError) throw uploadError;
@@ -59,7 +68,10 @@ export const Route = createFileRoute("/api/editorial/publish")({
       if (!token || request.headers.get("authorization") !== `Bearer ${token}`) {
         return Response.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
       }
-      try { return Response.json(await publish(), { headers: { "Cache-Control": "no-store" } }); }
+      try {
+        const force = request.headers.get("x-journal-test") === "true";
+        return Response.json(await publish(force), { headers: { "Cache-Control": "no-store" } });
+      }
       catch (error) {
         console.error("[journal-publish] failed; previous edition retained", error instanceof Error ? error.message : "unknown");
         return Response.json({ error: "publication_failed_previous_edition_retained" }, { status: 503, headers: { "Cache-Control": "no-store" } });
