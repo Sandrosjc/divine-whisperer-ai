@@ -257,7 +257,7 @@ function SubscribeButton({ plan, billingPeriod, label = "Escolher pagamento" }: 
         </div>
         <div className="mt-5 flex gap-2">
           <Button type="button" variant="outline" className="flex-1" disabled={busy} onClick={() => setOpen(false)}>Voltar</Button>
-          <Button type="button" className="flex-1" disabled={busy} onClick={subscribe}>{busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : "Continuar para pagar"}</Button>
+          <Button type="button" className="flex-1" disabled={busy} onClick={() => void subscribe()}>{busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : "Continuar para pagar"}</Button>
         </div>
         <p className="mt-3 text-center text-[11px] leading-4 text-muted-foreground">O plano só é ativado após a confirmação do pagamento pelo Asaas.</p>
       </section>

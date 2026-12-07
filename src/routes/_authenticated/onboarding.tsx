@@ -16,6 +16,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import sculpture from "@/assets/chequetto-sculpture.jpg";
 import { supabase } from "@/integrations/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AppDatabase } from "@/lib/app-database";
+
+const appSupabase = supabase as SupabaseClient<AppDatabase>;
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [
@@ -53,7 +57,7 @@ function Onboarding() {
       const user = userResult.user ?? sessionResult.session?.user;
       if (!user) return;
 
-      const { data: profile } = await supabase
+      const { data: profile } = await appSupabase
         .from("profiles")
         .select("full_name, age, onboarded")
         .eq("id", user.id)
@@ -65,8 +69,8 @@ function Onboarding() {
       }
 
       const metadataName =
-        typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name :
-        typeof user.user_metadata?.name === "string" ? user.user_metadata.name : "";
+        typeof user.user_metadata?.["full_name"] === "string" ? user.user_metadata["full_name"] :
+        typeof user.user_metadata?.["name"] === "string" ? user.user_metadata["name"] : "";
       const existingName = profile?.full_name?.trim() || metadataName.trim();
       const existingAge = profile?.age != null ? String(profile.age) : "";
       if (existingName || existingAge) {
@@ -104,7 +108,7 @@ function Onboarding() {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!authData.user?.id) throw new Error("Sua sessão expirou. Entre novamente para concluir o cadastro.");
-      const { error: profileError } = await supabase.from("profiles").update({
+      const { error: profileError } = await appSupabase.from("profiles").update({
         full_name: form.fullName.trim(),
         age: Number(form.age),
         onboarded: true,
@@ -151,7 +155,7 @@ function Onboarding() {
           if (!session) throw new Error("Sua sessão expirou. Entre novamente para continuar o pagamento.");
           const document = (pending.cpfCnpj ?? "").replace(/\D/g, "");
           if (pending.paymentMethod !== "CREDIT_CARD" && document.length !== 11 && document.length !== 14) {
-            const params = new URLSearchParams({ detail: pending.planId, billingPeriod: pending.billingPeriod });
+            const params = new URLSearchParams({ detail: pending.planId, billingPeriod: pending.billingPeriod ?? "" });
             window.location.assign(`/plans?${params.toString()}`);
             return;
           }

@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { selectRows } from "@/server/supabase-rest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AppDatabase } from "@/lib/app-database";
 
 export type JournalArticle = {
   id: string;
@@ -32,7 +34,8 @@ export const readJournalArticle = createServerFn({ method: "GET" })
     if (article) {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await supabaseAdmin.rpc("track_journal_article_view", { article_slug: article.slug });
+        const admin = supabaseAdmin as SupabaseClient<AppDatabase>;
+        await admin.rpc("track_journal_article_view", { article_slug: article.slug });
       }
       catch (error) { console.warn("[journal] view counter unavailable", error instanceof Error ? error.message : error); }
     }

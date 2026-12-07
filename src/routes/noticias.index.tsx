@@ -11,7 +11,7 @@ const EDITION_PATHS = {
 
 export const Route = createFileRoute("/noticias/")({
   validateSearch: (search: Record<string, unknown>): { lang: string } => ({
-    lang: typeof search.lang === "string" ? search.lang : "pt",
+    lang: typeof search["lang"] === "string" ? search["lang"] : "pt",
   }),
   beforeLoad: ({ search }) => {
     const target = search.lang in EDITION_PATHS

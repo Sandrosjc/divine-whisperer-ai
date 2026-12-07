@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Cloud, CloudDrizzle, CloudRain, Sun, CloudSun, CloudLightning, CloudFog, LoaderCircle } from "lucide-react";
 type Weather={location:{name:string;region?:string};current:{tempC:number;condition:string;code?:number};source:string};
-function Icon({code=2}:{code?:number}){const C=code===0||code===1?Sun:code===2?CloudSun:code===3?Cloud:code===45||code===48?CloudFog:code>=95?CloudLightning:code>=51?CloudRain:CloudDrizzle;return <C size={16} className="text-[#D4AF37]"/>}
+function Icon({code=2}:{code?:number|undefined}){const C=code===0||code===1?Sun:code===2?CloudSun:code===3?Cloud:code===45||code===48?CloudFog:code>=95?CloudLightning:code>=51?CloudRain:CloudDrizzle;return <C size={16} className="text-[#D4AF37]"/>}
 export function WeatherWidget(){
  const [data,setData]=useState<Weather|null>(null);const [busy,setBusy]=useState(false);
  useEffect(()=>{let active=true;const load=(body:Record<string,number>)=>{setBusy(true);fetch("/api/public/weather",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.ok?r.json():null).then(v=>{if(active&&v?.current)setData(v)}).catch(()=>{}).finally(()=>{if(active)setBusy(false)})};

@@ -1,17 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireAdminSession } from "@/lib/admin-session.server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AppDatabase } from "@/lib/app-database";
 
 export const getAdminDashboardData = createServerFn({ method: "GET" })
   .middleware([requireAdminSession])
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as SupabaseClient<AppDatabase>;
     const [visits, visitStats, profiles, orders, subscriptions, referrals] = await Promise.all([
-      supabaseAdmin.from("page_visits").select("id, visitor_hash, path, day, created_at").gte("created_at", "2026-12-06T03:00:00.000Z").order("created_at", { ascending: false }).limit(5000),
-      supabaseAdmin.rpc("admin_page_visits_stats"),
-      supabaseAdmin.from("profiles").select("id, email, full_name, plan, created_at").order("created_at", { ascending: false }).limit(2000),
-      supabaseAdmin.from("billing_orders").select("id, user_id, plan, amount, status, created_at, paid_at, asaas_subscription_id").order("created_at", { ascending: false }).limit(2000),
-      supabaseAdmin.from("billing_subscriptions").select("asaas_subscription_id, user_id, plan, status, created_at, updated_at").order("created_at", { ascending: false }).limit(2000),
-      supabaseAdmin.from("referral_events").select("id, referrer_id, referred_id, status, created_at, updated_at").order("created_at", { ascending: false }).limit(2000),
+      admin.from("page_visits").select("id, visitor_hash, path, day, created_at").gte("created_at", "2026-12-06T03:00:00.000Z").order("created_at", { ascending: false }).limit(5000),
+      admin.rpc("admin_page_visits_stats"),
+      admin.from("profiles").select("id, email, full_name, plan, created_at").order("created_at", { ascending: false }).limit(2000),
+      admin.from("billing_orders").select("id, user_id, plan, amount, status, created_at, paid_at, asaas_subscription_id").order("created_at", { ascending: false }).limit(2000),
+      admin.from("billing_subscriptions").select("asaas_subscription_id, user_id, plan, status, created_at, updated_at").order("created_at", { ascending: false }).limit(2000),
+      admin.from("referral_events").select("id, referrer_id, referred_id, status, created_at, updated_at").order("created_at", { ascending: false }).limit(2000),
     ]);
     return {
       visits: visits.error ? [] : visits.data ?? [],

@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { poolComplete } from "@/lib/provider-pool.server";
 import { getJournalSource } from "@/lib/news.server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AppDatabase } from "@/lib/app-database";
 
 const Draft = z.object({
   title: z.string().trim().min(35).max(130),
@@ -19,7 +21,8 @@ function coverSvg(title: string) {
 
 async function publish(force: boolean) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: latest, error: latestError } = await supabaseAdmin.from("journal_articles").select("edition_date").order("edition_date", { ascending: false }).limit(1).maybeSingle();
+  const admin = supabaseAdmin as SupabaseClient<AppDatabase>;
+  const { data: latest, error: latestError } = await admin.from("journal_articles").select("edition_date").order("edition_date", { ascending: false }).limit(1).maybeSingle();
   if (latestError) throw latestError;
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const datePart = (type: string) => parts.find(part => part.type === type)?.value ?? "";
@@ -52,7 +55,7 @@ async function publish(force: boolean) {
   const { error: uploadError } = await supabaseAdmin.storage.from("journal-covers").upload(imagePath, new Blob([coverSvg(parsed.title)], { type: "image/svg+xml" }), { contentType: "image/svg+xml", upsert: true });
   if (uploadError) throw uploadError;
   const { data: imageData } = supabaseAdmin.storage.from("journal-covers").getPublicUrl(imagePath);
-  const { data, error } = await supabaseAdmin.from("journal_articles").insert({
+  const { data, error } = await admin.from("journal_articles").insert({
     slug, title: parsed.title, subtitle: parsed.subtitle, content, analysis,
     source_name: source.source, image_url: imageData.publicUrl, edition_date: today,
     published_at: new Date().toISOString(),

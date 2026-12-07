@@ -24,7 +24,7 @@ async function openMeteo(place?: string, lat?: number, lon?: number): Promise<We
     const p = geo.results?.[0]; if (!p) throw new Error("Cidade não encontrada.");
     lat=p.latitude; lon=p.longitude;
     const data = await openMeteo(undefined, lat, lon);
-    data.location = { ...data.location, name:p.name, region:p.admin1, country:p.country };
+    data.location = { ...data.location, name:p.name, ...(p.admin1 !== undefined ? { region:p.admin1 } : {}), country:p.country };
     return data;
   }
   const [w, reverse] = await Promise.all([
@@ -32,11 +32,11 @@ async function openMeteo(place?: string, lat?: number, lon?: number): Promise<We
     json<any>(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}&language=pt&format=json`).catch(()=>null)
   ]);
   const c=w.current, d=w.daily, r=reverse?.results?.[0] ?? reverse;
-  return { location:{name:r?.name ?? "Sua região",region:r?.admin1,country:r?.country,lat,lon}, current:{tempC:c.temperature_2m,feelsLikeC:c.apparent_temperature,condition:codeText[c.weather_code] ?? "Condição variável",code:c.weather_code,isDay:!!c.is_day,humidity:c.relative_humidity_2m,windKph:c.wind_speed_10m}, forecast:(d.time??[]).map((date:string,i:number)=>({date,maxC:d.temperature_2m_max[i],minC:d.temperature_2m_min[i],rainChance:d.precipitation_probability_max?.[i],condition:codeText[d.weather_code[i]]})), alerts:[],source:"Open-Meteo" };
+  return { location:{name:r?.name ?? "Sua região",...(r?.admin1 !== undefined ? { region:r.admin1 } : {}),...(r?.country !== undefined ? { country:r.country } : {}),lat,lon}, current:{tempC:c.temperature_2m,feelsLikeC:c.apparent_temperature,condition:codeText[c.weather_code] ?? "Condição variável",code:c.weather_code,isDay:!!c.is_day,humidity:c.relative_humidity_2m,windKph:c.wind_speed_10m}, forecast:(d.time??[]).map((date:string,i:number)=>({date,maxC:d.temperature_2m_max[i],minC:d.temperature_2m_min[i],rainChance:d.precipitation_probability_max?.[i],condition:codeText[d.weather_code[i]]})), alerts:[],source:"Open-Meteo" };
 }
 function weatherApiCode(code:number):number { if(code===1000)return 0; if(code===1003)return 2; if(code===1006||code===1009)return 3; if(code===1030||code===1135||code===1147)return 45; if(code>=1063&&code<=1201)return 61; if(code>=1240&&code<=1246)return 80; if(code>=1273)return 95; return 2; }
 export async function getWeather(input:{city?:string;lat?:number;lon?:number}):Promise<WeatherResult>{
-  const key=process.env.WEATHER_API_KEY;
+  const key=process.env["WEATHER_API_KEY"];
   if(key){
     try{
       const q=input.lat!=null&&input.lon!=null?`${input.lat},${input.lon}`:input.city;

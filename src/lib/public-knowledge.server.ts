@@ -1,5 +1,5 @@
 /** Free public sources first (no key, zero tokens): facts injected before the AI writes the answer. */
-type Lang = "en" | "pt" | "es";
+type Lang = "en" | "pt" | "es" | "fr" | "de" | "it";
 
 async function get<T>(url: string, ms = 2500): Promise<T | null> {
   const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);

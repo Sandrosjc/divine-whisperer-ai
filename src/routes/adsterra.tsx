@@ -23,7 +23,7 @@ const asRows = (value: unknown): ReportRow[] => {
     for (const key of ["items", "data", "stats", "results", "rows"]) {
       if (Array.isArray(object[key])) return asRows(object[key]);
     }
-    if (Array.isArray(object.result)) return asRows(object.result);
+    if (Array.isArray(object["result"])) return asRows(object["result"]);
   }
   return [];
 };
@@ -88,7 +88,7 @@ function AdsterraReports() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const totals = useMemo(() => rows.reduce((acc, row) => ({
+  const totals = useMemo(() => rows.reduce<{ impressions: number; clicks: number; revenue: number }>((acc, row) => ({
     impressions: acc.impressions + numberFrom(row, ["impressions", "impression", "views"]),
     clicks: acc.clicks + numberFrom(row, ["clicks", "click"]),
     revenue: acc.revenue + numberFrom(row, ["revenue", "earnings", "income"]),
