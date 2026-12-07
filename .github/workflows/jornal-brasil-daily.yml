@@ -1,14 +1,14 @@
 name: Jornal Chequetto Brasil — publicação diária
 on:
   schedule:
-    - cron: "45 20 7 12 *" # teste extraordinário: 17:45 America/Sao_Paulo em 07/12/2026
+    - cron: "0 21 7 12 *" # teste extraordinário: 18:00 America/Sao_Paulo em 07/12/2026
   workflow_dispatch:
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - name: Publish Brazilian extraordinary edition at 17:45
+      - name: Publish Brazilian extraordinary edition at 18:00
         env:
           PUBLISH_TOKEN: ${{ secrets.JOURNAL_PUBLISH_TOKEN }}
         run: |
