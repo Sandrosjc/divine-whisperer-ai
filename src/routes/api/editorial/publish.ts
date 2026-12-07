@@ -6,8 +6,8 @@ import { getJournalSource } from "@/lib/news.server";
 const Draft = z.object({
   title: z.string().trim().min(35).max(130),
   subtitle: z.string().trim().min(50).max(240),
-  paragraphs: z.array(z.string().trim().min(100).max(1000)).min(5).max(7),
-  analysis: z.array(z.string().trim().min(100).max(650)).min(2).max(3),
+  paragraphs: z.array(z.string().trim().min(180).max(1000)).length(6),
+  analysis: z.array(z.string().trim().min(140).max(650)).length(3),
 });
 const slugify = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150);
 const safeXml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\x27/g, "&apos;");
