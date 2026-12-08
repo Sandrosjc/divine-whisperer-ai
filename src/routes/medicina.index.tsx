@@ -38,7 +38,6 @@ const profileLabels: Record<MedicineProfile, string> = {
 function MedicineDashboard() {
   const { profile, setProfile } = useMedicineProfileControls();
   const navigate = useNavigate();
-  const [activeGroup, setActiveGroup] = useState("principal");
   const [activeItem, setActiveItem] = useState("Medicina IA");
   const [expanded, setExpanded] = useState<string[]>(["principal", "producao", "ferramentas", "aprendizado"]);
   const [historyExpanded, setHistoryExpanded] = useState(false);
@@ -53,7 +52,6 @@ function MedicineDashboard() {
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, busy]);
 
   function chooseItem(group: string, item: string) {
-    setActiveGroup(group);
     setActiveItem(item);
     setMobileNav(false);
     if (item === "Novo atendimento" || item === "Início" || item === "Medicina IA") setMessages([]);
@@ -138,7 +136,6 @@ function MedicineDashboard() {
           </div>
           <nav aria-label="Navegação Medicina Pro">
             {navGroups.map((group) => {
-              const GroupIcon = group.icon;
               const isOpen = expanded.includes(group.id);
               return <section className="med-nav-group" key={group.id}>
                 <button className="med-nav-title" onClick={() => toggleGroup(group.id)} aria-expanded={isOpen}>
