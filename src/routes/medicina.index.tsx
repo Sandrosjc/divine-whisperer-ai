@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import {
   Activity, ArrowLeftRight, BookOpen, Calculator, CheckCircle, ChevronDown, ChevronRight,
   ClipboardList, FileText, GraduationCap, History, Home, Library, Menu,
-  MessageSquare, Mic, Microscope, Paperclip, Pill, Plus, Search, SendHorizontal, Settings,
+  MessageSquare, Mic, Microscope, Paperclip, Pill, Plus, Search,
   ShieldCheck, Stethoscope, UserRound, X
 } from "lucide-react";
 import { toast } from "sonner";
