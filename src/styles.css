@@ -509,7 +509,7 @@
 .medicina-app .med-auth-login,
 .medicina-app .med-auth-create { font-size: 13px; font-weight: 800; text-decoration: none; }
 .medicina-app .med-auth-login { color: #08264f !important; border-color: #91b3d1; }
-.medicina-app .med-auth-create { color: #fff !important; background: #c98208; border-color: #a96600; }
+.medicina-app .med-auth-create { color: #08264f !important; background: #fff; border: 1px solid #91b3d1; }
 .medicina-app button:focus-visible,
 .medicina-app a:focus-visible,
 .medicina-app textarea:focus-visible {
