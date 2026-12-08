@@ -2332,3 +2332,19 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] `src/routes/medicina.tsx` passou a importar o Provider do módulo neutro e envolver o `Outlet`.
 - [x] `src/routes/medicina.index.tsx` passou a importar o hook e o tipo diretamente de `@/lib/medicina-context`, sem dependência de `./medicina`.
 - **Validação pendente:** `bun test` e `bun run build` ainda precisam ser executados em ambiente com o repositório e Bun disponíveis. Não registrar como aprovados até a execução real.
+
+
+## Atualização visual Medicina Pro — referência Omni Coder (08/12/2026)
+
+- [x] Atualizado `src/routes/medicina.index.tsx` para reproduzir a estrutura de referência: banner superior com marca, Hipócrates, slogan, selo jurídico, acesso Entrar/Criar Conta e caduceu; menu lateral; chat central; painel direito de visão geral.
+- [x] Adicionados os recortes da imagem-sprite com as posições fornecidas e o arquivo de logo principal informado pelo responsável.
+- [x] Menu reorganizado em Menu Principal, Produção Médica, Ferramentas e Pesquisa e Aprendizado, com Histórico de conversas recolhível e Minha biblioteca.
+- [x] Modos exibidos na ordem aprovada: Plantão Profissional, Plantão Estudante e Plantão Residente.
+- [x] Mantido o envio autenticado ao endpoint existente `POST /api/chat`, incluindo leitura da resposta em streaming e o contexto do modo selecionado.
+- [x] Estilos adicionados de forma escopada em `src/styles.css` sob `.medicina-app`; nenhuma mudança de estilo global fora do escopo da página foi intencionalmente introduzida.
+- [x] Preservado o layout pai `src/routes/medicina.tsx` e o `MedicineProfileProvider`; não foi adicionado React Router DOM.
+- [ ] Executar `bun test` e `bun run build` em ambiente com o repositório clonado e Bun instalado. Não executados nesta sessão; não considerar compilação/testes aprovados.
+- [ ] Conferir os recortes remotos no navegador e validar o layout em desktop, tablet e celular.
+- [ ] Confirmar o deployment da Vercel e testar `https://www.chequetto.online/medicina`. O push no GitHub, isoladamente, não comprova o deploy nem a validação visual.
+
+**Commits desta etapa:** implementação da rota e ajustes em `src/routes/medicina.index.tsx`; estilos e recortes em `src/styles.css`. O trabalho foi enviado ao branch `main`. A etapa permanece parcialmente validada até a execução dos testes, build e conferência visual em produção.
