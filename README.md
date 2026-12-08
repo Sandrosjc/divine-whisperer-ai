@@ -2365,3 +2365,17 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] O arquivo global `public/favicon.svg` foi atualizado e continua referenciado no cabeçalho raiz `src/routes/__root.tsx`; assim, o favicon é herdado por todas as rotas do site, incluindo páginas de planos e áreas autenticadas.
 - [ ] Confirmar o deployment Vercel e conferir o ícone no navegador após atualização/cache do favicon.
 - **Observação:** esta alteração aplica o símbolo como favicon do navegador; não substitui automaticamente logotipos e imagens exibidos dentro do conteúdo das páginas.
+
+
+## Redesign da interface principal e identidade global — 08/12/2026
+
+- [x] Redesenhada a composição visual de `src/components/FirstContact.tsx` com hierarquia executiva, azul-marinho/slate, superfícies claras, bordas suaves e dourado refinado.
+- [x] Substituídas as antigas categorias dispersas por cinco pilares de entrada: Programação, Estudante, Profissões, Empresas e Cursos; o cartão Cursos recebe destaque visual.
+- [x] Incluídos links diretos no menu para `/jornal/brasil` e `/blog`.
+- [x] Mantidos os oito planos e seus destinos, em seletor lateral compacto; nenhum plano foi removido.
+- [x] Preservados no componente os fluxos existentes de idiomas/países, tema, API de chat e cotas, transcrição de voz, compartilhamento e notícias editoriais. Nenhum arquivo de rota SEO foi editado.
+- [x] Atualizado o componente compartilhado `Logo` para usar o símbolo oficial C+cérebro, alinhando a marca exibida nas telas ao favicon.
+- [x] Atualizado o SVG global para preservar a proporção original da imagem; adicionado fallback global para `/favicon.ico`.
+- [x] Substituído também o arquivo binário `public/favicon.ico` pelo símbolo oficial.
+- [ ] Executar `bun test` e `bun run build`; a edição remota do GitHub não executa esses comandos localmente.
+- [ ] Conferir os checks de GitHub Actions e o deployment Vercel após o push; não declarar publicação validada sem os resultados.

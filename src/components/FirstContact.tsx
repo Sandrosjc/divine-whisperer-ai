@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowUp, BookOpen, BriefcaseBusiness, ChevronDown, ChevronRight, Clock3, GraduationCap,
+  ArrowUp, BookOpen, BriefcaseBusiness, Building2, ChevronDown, ChevronRight, Clock3, GraduationCap,
   Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles,
   Sun, Users, Utensils, X, MessageCircle, Globe, Cpu, Music2, HeartPulse, Mic, MicOff, Newspaper,
 } from "lucide-react";
@@ -36,16 +36,50 @@ const PLAN_LINKS = [
   { name: "Empresa", href: "/planos/empresa" },
 ];
 
-const SPECIALTIES = [
-  { label: "Culinária", icon: Utensils, prompt: "Quero ajuda com culinária e receitas." },
-  { label: "Cursos", icon: GraduationCap, prompt: "Quero encontrar um caminho de aprendizado ou curso." },
-  { label: "Social", icon: Users, prompt: "Quero ajuda com comunicação e organização pessoal." },
-  { label: "Saúde", icon: HeartPulse, prompt: "Quero informações gerais para cuidar melhor do meu bem-estar." },
-  { label: "Conhecimento", icon: BookOpen, prompt: "Quero aprender sobre um assunto." },
-  { label: "Entretenimento", icon: Music2, prompt: "Quero ideias de entretenimento e lazer." },
-  { label: "Negócios", icon: BriefcaseBusiness, prompt: "Quero ajuda para organizar um negócio." },
-  { label: "Tecnologia", icon: Cpu, prompt: "Quero ajuda com tecnologia." },
-];
+const PILLAR_COPY: Record<NewsLang, Array<{ label: string; description: string; prompt: string; icon: typeof Cpu; featured?: boolean }>> = {
+  pt: [
+    { label: "Programação", description: "Código, desenvolvimento e automações.", prompt: "Quero apoio técnico em programação, desenvolvimento de software, código ou automações.", icon: Cpu },
+    { label: "Estudante", description: "Estudos acadêmicos, concursos e aprendizagem.", prompt: "Quero apoio para estudar, preparar-me para concursos e aprender com eficiência.", icon: GraduationCap },
+    { label: "Profissões", description: "Produtividade para profissionais e autônomos.", prompt: "Quero melhorar minha produtividade e organizar meu trabalho profissional.", icon: BriefcaseBusiness },
+    { label: "Empresas", description: "Processos, propostas e redução de custos.", prompt: "Quero identificar oportunidades de automação, melhorar processos e reduzir custos na minha empresa.", icon: Building2 },
+    { label: "Cursos", description: "Formação prática para avançar.", prompt: "Quero conhecer cursos e trilhas práticas de formação.", icon: BookOpen, featured: true },
+  ],
+  en: [
+    { label: "Programming", description: "Code, development and automation.", prompt: "I want technical support with programming, software development, code or automation.", icon: Cpu },
+    { label: "Students", description: "Academic study, exams and learning.", prompt: "I want help with academic study, exam preparation and effective learning.", icon: GraduationCap },
+    { label: "Professional", description: "Productivity for independent professionals.", prompt: "I want to improve productivity and organize my professional work.", icon: BriefcaseBusiness },
+    { label: "Business", description: "Processes, proposals and cost reduction.", prompt: "I want to automate business routines, improve processes and reduce costs.", icon: Building2 },
+    { label: "Courses", description: "Practical training to move forward.", prompt: "I want to explore practical courses and training paths.", icon: BookOpen, featured: true },
+  ],
+  es: [
+    { label: "Programación", description: "Código, desarrollo y automatización.", prompt: "Quiero apoyo técnico en programación, desarrollo de software, código o automatización.", icon: Cpu },
+    { label: "Estudiantes", description: "Estudios académicos, oposiciones y aprendizaje.", prompt: "Quiero apoyo para estudiar, preparar exámenes y aprender con eficacia.", icon: GraduationCap },
+    { label: "Profesiones", description: "Productividad para profesionales independientes.", prompt: "Quiero mejorar mi productividad y organizar mi trabajo profesional.", icon: BriefcaseBusiness },
+    { label: "Empresas", description: "Procesos, propuestas y reducción de costes.", prompt: "Quiero automatizar rutinas empresariales, mejorar procesos y reducir costes.", icon: Building2 },
+    { label: "Cursos", description: "Formación práctica para avanzar.", prompt: "Quiero conocer cursos y rutas prácticas de formación.", icon: BookOpen, featured: true },
+  ],
+  fr: [
+    { label: "Programmation", description: "Code, développement et automatisation.", prompt: "Je souhaite une assistance technique en programmation, développement logiciel, code ou automatisation.", icon: Cpu },
+    { label: "Étudiants", description: "Études, concours et apprentissage.", prompt: "Je souhaite de l'aide pour mes études, mes examens et mon apprentissage.", icon: GraduationCap },
+    { label: "Professions", description: "Productivité des professionnels indépendants.", prompt: "Je souhaite améliorer ma productivité et organiser mon activité professionnelle.", icon: BriefcaseBusiness },
+    { label: "Entreprises", description: "Processus, propositions et réduction des coûts.", prompt: "Je souhaite automatiser les routines de mon entreprise et réduire les coûts.", icon: Building2 },
+    { label: "Cours", description: "Formation pratique pour progresser.", prompt: "Je souhaite découvrir des cours et des parcours de formation pratiques.", icon: BookOpen, featured: true },
+  ],
+  de: [
+    { label: "Programmierung", description: "Code, Entwicklung und Automatisierung.", prompt: "Ich möchte technische Unterstützung bei Programmierung, Softwareentwicklung, Code oder Automatisierung.", icon: Cpu },
+    { label: "Studierende", description: "Studium, Prüfungen und effizientes Lernen.", prompt: "Ich möchte Unterstützung beim Lernen, Studium und bei Prüfungsvorbereitungen.", icon: GraduationCap },
+    { label: "Berufe", description: "Produktivität für Selbstständige und Fachkräfte.", prompt: "Ich möchte meine Produktivität verbessern und meine berufliche Arbeit organisieren.", icon: BriefcaseBusiness },
+    { label: "Unternehmen", description: "Prozesse, Angebote und Kostensenkung.", prompt: "Ich möchte Geschäftsabläufe automatisieren, Prozesse verbessern und Kosten senken.", icon: Building2 },
+    { label: "Kurse", description: "Praxisnahe Weiterbildung.", prompt: "Ich möchte praktische Kurse und Weiterbildungswege entdecken.", icon: BookOpen, featured: true },
+  ],
+  it: [
+    { label: "Programmazione", description: "Codice, sviluppo e automazioni.", prompt: "Desidero supporto tecnico per programmazione, sviluppo software, codice o automazioni.", icon: Cpu },
+    { label: "Studenti", description: "Studio, concorsi e apprendimento.", prompt: "Desidero aiuto per studiare, preparare esami e imparare in modo efficace.", icon: GraduationCap },
+    { label: "Professioni", description: "Produttività per professionisti e autonomi.", prompt: "Desidero migliorare la produttività e organizzare il mio lavoro professionale.", icon: BriefcaseBusiness },
+    { label: "Imprese", description: "Processi, proposte e riduzione dei costi.", prompt: "Desidero automatizzare le attività aziendali, migliorare i processi e ridurre i costi.", icon: Building2 },
+    { label: "Corsi", description: "Formazione pratica per crescere.", prompt: "Desidero conoscere corsi e percorsi pratici di formazione.", icon: BookOpen, featured: true },
+  ],
+};
 
 
 const WORLD_COUNTRY_CODES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
@@ -299,8 +333,8 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   return (
     <main className="min-h-screen bg-background text-foreground">
       {burst && <CosmicBurst name="Chequetto" onDone={() => setBurst(false)} />}
-      <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)_278px]">
-        <aside className="border-b border-border bg-card/80 px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
+      <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 bg-[#f5f7fa] text-[#17243a] dark:bg-[#081321] dark:text-slate-100 lg:grid-cols-[232px_minmax(0,1fr)_238px]">
+        <aside className="border-b border-[#dce3eb] bg-white px-4 py-4 dark:border-slate-800 dark:bg-[#0d1b2d] lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
           <div className="flex items-center justify-between">
             <a href="/" className="flex items-center gap-2.5" aria-label="Chequetto início">
               <Logo size={38} />
@@ -320,22 +354,19 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             </a>
           </div>
           {searchOpen && <div className="mt-2 px-1"><Input autoFocus value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Buscar nesta conversa..." className="h-11 text-base" /></div>}
-          <div className="mt-7">
-            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Especialidades</p>
-            <nav className="mt-2 space-y-0.5">
-              {SPECIALTIES.map(({ label, icon: Icon, prompt }) => (
-                <button key={label} type="button" onClick={() => startSpecialty(prompt)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] text-muted-foreground transition hover:bg-secondary hover:text-foreground">
-                  <Icon size={16} className="text-gold" /> {label}
-                </button>
-              ))}
+          <div className="mt-7 border-t border-border pt-5">
+            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Conteúdo oficial</p>
+            <nav className="mt-2 space-y-1">
+              <a href="/jornal/brasil" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-secondary"><Newspaper size={17} className="text-gold" /> Jornal Chequetto</a>
+              <a href="/blog" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-secondary"><BookOpen size={17} className="text-gold" /> Blog Oficial</a>
             </nav>
           </div>
           <div className="mt-7 border-t border-border pt-4">
             <a href="/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Settings size={17} /> Configurações</a>
             <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Home size={17} /> Minha conta</a>
             <a href="/faq" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> FAQ / Dúvidas</a>
-            <a href="/blog" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> Blog &amp; Artigos</a>
-            <Link to="/noticias" search={{ lang: newsLang }} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Newspaper size={16} /> {newsText[0]}</Link>
+            
+            
           </div>
           <div className="mt-5 rounded-xl border border-gold/20 bg-gold/5 p-3">
             <p className="text-xs font-semibold text-gold">Chequetto</p>
@@ -343,7 +374,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
           </div>
         </aside>
 
-        <section className="flex min-h-[78vh] min-w-0 flex-col px-4 sm:px-6 lg:min-h-screen lg:px-8">
+        <section className="flex min-h-[78vh] min-w-0 flex-col bg-[#f5f7fa] px-4 sm:px-6 dark:bg-[#081321] lg:min-h-screen lg:px-8">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-4">
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-black dark:text-gold">Inteligência artificial brasileira</p>
@@ -373,6 +404,22 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             </div>
           </header>
 
+          <section aria-label="Pilares Chequetto" className="mt-6">
+            <div className="mb-3 flex items-end justify-between gap-3">
+              <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Chequetto AI</p><h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">Conhecimento aplicado a resultados</h2></div>
+              <span className="hidden text-xs text-muted-foreground sm:inline">Escolha uma área para começar</span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {PILLAR_COPY[newsLang].map(({ label, description, prompt, icon: Icon, featured }) => (
+                <button key={label} type="button" onClick={() => startSpecialty(prompt)} className={`group flex min-h-[94px] items-center gap-3 rounded-xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${featured ? "border-gold/60 bg-gradient-to-br from-[#102747] to-[#0b1729] text-white shadow-md sm:col-span-2 xl:col-span-1" : "border-border bg-card hover:bg-secondary/70"}`}>
+                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${featured ? "bg-gold text-[#0b1729]" : "bg-[#102747] text-[#e8c96b]"}`}><Icon size={21} /></span>
+                  <span className="min-w-0"><span className={`block text-sm font-semibold ${featured ? "text-white" : "text-foreground"}`}>{label}</span><span className={`mt-1 block text-xs leading-5 ${featured ? "text-slate-200" : "text-muted-foreground"}`}>{description}</span></span>
+                  <ChevronRight size={16} className={`ms-auto shrink-0 transition group-hover:translate-x-0.5 ${featured ? "text-gold" : "text-muted-foreground"}`} />
+                </button>
+              ))}
+            </div>
+          </section>
+
           <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-black shadow-sm dark:border-gold/30 dark:bg-gold/5 dark:text-foreground">
             <p className="text-sm font-semibold leading-relaxed text-foreground sm:text-base">{dailyPill(lang)}</p>
           </div>
@@ -391,13 +438,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
                 <h1 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Chequetto AI</h1>
                 <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{lang === "pt" ? "Olá! Como posso ajudar você hoje?" : lang === "es" ? "¡Hola! ¿Cómo puedo ayudarte hoy?" : "Hello! How can I help you today?"}</p>
                 <Link to="/auth" search={{ mode: "in" }} className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs text-gold transition hover:bg-gold/10"><LogIn size={14} /> Já tem uma conta? Entrar</Link>
-                <div className="mt-8 flex flex-wrap justify-center gap-2">
-                  {[
-                    { label: "Criar uma ideia", prompt: "Quero desenvolver uma ideia." },
-                    { label: "Aprender algo novo", prompt: "Quero aprender algo novo." },
-                    { label: "Organizar minha rotina", prompt: "Quero organizar minha rotina." },
-                  ].map(({ label, prompt }) => <button key={label} type="button" onClick={() => startSpecialty(prompt)} className="rounded-full border border-border bg-card px-3 py-2 text-xs text-muted-foreground transition hover:border-gold/50 hover:text-foreground">{label}</button>)}
-                </div>
+
               </div>
             )}
             {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto mb-4 max-w-[88%] rounded-2xl rounded-br-md border border-gold/15 bg-secondary px-4 py-3 text-base leading-relaxed" : "prose-chq mb-5 max-w-[94%] text-base leading-relaxed"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
@@ -428,12 +469,12 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
           </form>
         </section>
 
-        <aside className="border-t border-border bg-card/70 px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-5 lg:py-6">
+        <aside className="border-t border-[#dce3eb] bg-white px-4 py-5 dark:border-slate-800 dark:bg-[#0d1b2d] lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-4 lg:py-6">
           <div className="flex items-center justify-between">
             <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black dark:text-gold">Escolha sua experiência</p><h2 className="mt-1 font-display text-2xl font-semibold">Planos / Modelos</h2></div>
             <button type="button" onClick={() => setMobilePlansOpen(v => !v)} className="rounded-lg border border-border p-2 lg:hidden" aria-label="Mostrar ou ocultar planos">{mobilePlansOpen ? <X size={16} /> : <Menu size={16} />}</button>
           </div>
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">Encontre o assistente que combina com seu momento. Conheça cada opção.</p>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">Planos e recursos para cada etapa.</p>
           <div className={`mt-5 grid grid-cols-2 gap-2 lg:grid-cols-1 ${mobilePlansOpen ? "" : "max-lg:hidden"}`}>
             {PLAN_LINKS.map((plan, index) => (
               <a key={plan.name} href={plan.href} className={`group flex min-h-[54px] items-center justify-between gap-2 rounded-xl border px-3 py-3 transition hover:-translate-y-0.5 hover:border-gold/60 hover:bg-gold/5 ${plan.featured ? "border-gold/60 bg-gold/10 shadow-sm" : "border-border bg-background/70"}`}>
