@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useMedicineProfileControls, type MedicineProfile } from "./medicina";
+import { useMedicineProfileControls, type MedicineProfile } from "@/lib/medicina-context";
 
 export const Route = createFileRoute("/medicina/")({ component: MedicineDashboard });
 
