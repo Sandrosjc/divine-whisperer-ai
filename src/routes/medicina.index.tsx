@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BookOpen, MessageSquare, GraduationCap, Stethoscope, Send, Paperclip, Mic } from "lucide-react";
-import { useMedicineProfile, type MedicineProfile } from "./medicina";
+import { useMedicineProfile, useSetMedicineProfile, type MedicineProfile } from "./medicina";
+import type { ReactNode } from "react";
 
 export const Route = createFileRoute("/medicina/")({
   component: MedicineDashboard,
@@ -16,6 +17,7 @@ const modeCopy: Record<MedicineProfile, { title: string; subtitle: string }> = {
 function MedicineDashboard() {
   const profile = useMedicineProfile();
   const copy = modeCopy[profile];
+  const setProfile = useSetMedicineProfile();
   return (
     <>
       <div className="medicine-main-head">
@@ -23,9 +25,9 @@ function MedicineDashboard() {
         <span className="medicine-online">● Ambiente demonstrativo</span>
       </div>
       <div className="medicine-profiles" role="group" aria-label="Escolha o contexto">
-        <ModeButton id="plantao" current={profile} label="Plantão" icon={<Stethoscope size={22}/>} />
-        <ModeButton id="estudante" current={profile} label="Estudante" icon={<GraduationCap size={22}/>} />
-        <ModeButton id="residente" current={profile} label="Residência" icon={<BookOpen size={22}/>} />
+        <ModeButton id="plantao" current={profile} label="Plantão" icon={<Stethoscope size={22}/>} onSelect={setProfile} />
+        <ModeButton id="estudante" current={profile} label="Estudante" icon={<GraduationCap size={22}/>} onSelect={setProfile} />
+        <ModeButton id="residente" current={profile} label="Residência" icon={<BookOpen size={22}/>} onSelect={setProfile} />
       </div>
       <section className="medicine-chat" aria-live="polite">
         <div><MessageSquare size={62} color="#b7d4ed"/><h2>{copy.title}</h2><p>{copy.subtitle}</p></div>
@@ -36,6 +38,6 @@ function MedicineDashboard() {
   );
 }
 
-function ModeButton({ id, current, label, icon }: { id: MedicineProfile; current: MedicineProfile; label: string; icon: React.ReactNode }) {
-  return <button type="button" className="medicine-profile" aria-pressed={current === id} onClick={() => window.dispatchEvent(new CustomEvent("medicine-profile-select", { detail: id }))}>{icon}{label}</button>;
+function ModeButton({ id, current, label, icon, onSelect }: { id: MedicineProfile; current: MedicineProfile; label: string; icon: ReactNode; onSelect: (profile: MedicineProfile) => void }) {
+  return <button type="button" className="medicine-profile" aria-pressed={current === id} onClick={() => onSelect(id)}>{icon}{label}</button>;
 }
