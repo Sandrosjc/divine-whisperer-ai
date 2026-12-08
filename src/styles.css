@@ -217,3 +217,230 @@
 @media(max-width:1180px){.med-layout{grid-template-columns:230px minmax(0,1fr)}.med-right-panel{display:none}.med-main{max-width:none}.med-quick-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.med-topbar{height:62px;padding:0 13px}.med-mobile-menu{display:grid;place-items:center;width:32px;height:34px}.med-brand{gap:8px}.med-brand-mark{width:35px;height:35px}.med-brand strong{font-size:13px}.med-brand small,.med-secure{display:none}.med-top-actions{gap:7px}.med-icon-button,.med-user-avatar{width:32px;height:32px}.med-layout{display:block;min-height:calc(100dvh - 62px)}.med-sidebar{display:none;position:fixed;z-index:40;inset:62px auto 0 0;width:min(290px,86vw);overflow:auto;box-shadow:15px 0 35px #132e3822}.med-sidebar.med-sidebar-open{display:flex}.med-main{min-height:calc(100dvh - 62px);padding:20px 14px 16px}.med-page-heading{display:block;margin-bottom:18px}.med-page-heading h1{font-size:22px}.med-mode-switch{margin-top:14px;width:100%}.med-mode-switch button{flex:1;padding:9px 5px}.med-welcome{padding:18px;gap:13px;border-radius:13px}.med-welcome-symbol{width:48px;height:48px}.med-welcome-symbol svg{width:25px}.med-welcome h2{font-size:18px}.med-welcome p{font-size:10px}.med-quick-tools{gap:8px;margin-top:13px}.med-quick-card{min-height:116px;padding:11px}.med-suggestions{grid-template-columns:1fr}.med-suggestion-label{margin-top:20px}.med-composer{margin-top:24px}.med-privacy-note{font-size:8px}.med-conversation{max-height:calc(100dvh - 330px)}}
 @media(max-width:390px){.med-quick-tools{grid-template-columns:1fr 1fr}.med-quick-card{min-height:120px}.med-brand strong span{display:block;font-size:10px}.med-topbar{gap:5px}}
+
+
+/* Medicina Pro — reprodução da referência Omni Coder, escopada à rota */
+.medicina-app {
+  --med-bg: #eaf4fa;
+  --med-card: #ffffff;
+  --med-text: #0b2d5e;
+  --med-muted: #536f96;
+  --med-border: #d5e4f1;
+  --med-teal: #0e8585;
+  --med-teal-dark: #0b6f79;
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(120deg, #eef7fc, #e4f0f8);
+  color: #0b2d5e;
+}
+.med-topbar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 220px 213px minmax(260px, 1fr) 210px 160px;
+  align-items: center;
+  gap: 0;
+  height: 144px;
+  min-height: 144px;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(100deg, #fff 0%, #eef8fc 58%, #fff 100%);
+  border-bottom: 1px solid #d5e4f1;
+}
+.med-brand { height: 100%; min-width: 0; padding: 12px 18px; justify-content: center; }
+.med-brand-logo { display: block; width: 190px; max-width: 100%; height: 112px; object-fit: contain; }
+.med-mobile-menu { display: none; }
+.med-hero-hipocrates {
+  width: 213px;
+  height: 144px;
+  background-image: url("https://f001.backblazeb2.com/file/omnicoder-public/production/projects/33429_994fe42f6c1df9507f092afec0fd41d641c1bee7b6cdbbf32f809540b9a6acad/259449/upload_TJjbxhO7SZmNz3skth-xlA.jpeg");
+  background-repeat: no-repeat;
+  background-position: -275px 0;
+  background-size: auto;
+}
+.med-hero-slogan {
+  padding: 12px 18px;
+  color: #0b2d5e;
+  font-size: clamp(15px, 1.45vw, 21px);
+  line-height: 1.3;
+  font-weight: 750;
+}
+.med-hero-slogan strong { color: #0e8585 !important; display: block; }
+.med-hero-security { display: flex; align-items: center; gap: 10px; padding: 8px 12px; color: #0e8585; }
+.med-hero-security svg { flex: 0 0 auto; }
+.med-hero-security strong { display: block; color: #0b2d5e !important; font-size: 11px; line-height: 1.2; }
+.med-hero-security span { display: block; margin-top: 4px; color: #536f96; font-size: 10px; line-height: 1.35; }
+.med-hero-caduceus {
+  position: absolute;
+  right: 66px;
+  bottom: 8px;
+  width: 94px;
+  height: 88px;
+  background-image: url("https://f001.backblazeb2.com/file/omnicoder-public/production/projects/33429_994fe42f6c1df9507f092afec0fd41d641c1bee7b6cdbbf32f809540b9a6acad/259449/upload_TJjbxhO7SZmNz3skth-xlA.jpeg");
+  background-repeat: no-repeat;
+  background-position: -1465px -72px;
+  background-size: auto;
+  opacity: .95;
+}
+.med-auth-actions { position: absolute; z-index: 2; right: 16px; top: 8px; display: flex; gap: 8px; }
+.med-auth-login, .med-auth-create {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 34px; padding: 0 13px; border-radius: 20px; text-decoration: none;
+  font-size: 11px; font-weight: 650; box-shadow: 0 2px 7px #0b2d5e12;
+}
+.med-auth-login { color: #0b2d5e; background: #fff; border: 1px solid #c7d9ec; }
+.med-auth-create { color: #fff; background: linear-gradient(135deg, #f3bb46, #d88d12); border: 1px solid #d99a24; }
+.med-layout {
+  display: grid;
+  grid-template-columns: 207px minmax(420px, 1fr) 236px;
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh - 144px);
+  min-height: 0;
+  margin: 0;
+  gap: 0;
+}
+.med-sidebar {
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 10px 9px 9px;
+  background: #fbfdff;
+  border-right: 1px solid #d5e4f1;
+}
+.med-profile-card {
+  display: flex; align-items: center; gap: 9px; min-height: 61px; margin-bottom: 11px;
+  padding: 8px; border-radius: 9px; background: #f1f8fd;
+}
+.med-profile-avatar { width: 36px; height: 36px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: #0b2d5e; background: #dceefa; }
+.med-profile-card strong { display: block; color: #0b2d5e !important; font-size: 11px; line-height: 1.35; }
+.med-profile-card a { display: inline-block; margin-top: 3px; color: #0e8585; font-size: 9px; text-decoration: none; }
+.med-nav-group { margin: 6px 0 9px; }
+.med-nav-title {
+  width: 100%; min-height: 19px; padding: 0 5px; display: flex; align-items: center; justify-content: space-between;
+  border: 0; background: transparent; color: #0b2d5e; font-size: 10px; font-weight: 750; text-align: left; cursor: pointer;
+}
+.med-nav-title svg { opacity: 0; }
+.med-nav-title:hover svg { opacity: 1; }
+.med-subnav { display: grid; gap: 2px; padding: 2px 0 0; }
+.med-subnav button {
+  width: 100%; min-height: 27px; display: flex; align-items: center; gap: 9px; padding: 4px 8px;
+  border: 0; border-radius: 6px; background: transparent; color: #244b79; font-size: 10px; line-height: 1.25; text-align: left; cursor: pointer;
+}
+.med-subnav button svg { flex: 0 0 auto; color: #0e8585; }
+.med-subnav button:hover, .med-subnav button.is-active { color: #0b2d5e; background: #c9efec; font-weight: 650; }
+.med-history-toggle {
+  width: 100%; min-height: 30px; display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 2px;
+  border: 0; border-top: 1px solid #d5e4f1; background: transparent; color: #0b2d5e; font-size: 10px; font-weight: 700; text-align: left; cursor: pointer;
+}
+.med-history-empty { padding: 7px 10px; color: #7188a6; font-size: 9px; }
+.med-library-button {
+  width: 100%; min-height: 34px; display: flex; align-items: center; gap: 8px; margin-top: 2px; padding: 7px 10px;
+  border: 0; border-radius: 7px; background: #e4f1fb; color: #0b2d5e; font-size: 10px; cursor: pointer;
+}
+.med-main { min-width: 0; width: 100%; max-width: none; height: 100%; margin: 0; padding: 10px 11px 8px; display: flex; flex-direction: column; gap: 8px; }
+.med-page-heading { min-height: 48px; margin: 0; padding: 0 2px; align-items: center; }
+.med-heading-brand { display: flex; align-items: center; gap: 10px; }
+.med-brain-sprite {
+  display: block; width: 46px; height: 47px; flex: 0 0 auto;
+  background-image: url("https://f001.backblazeb2.com/file/omnicoder-public/production/projects/33429_994fe42f6c1df9507f092afec0fd41d641c1bee7b6cdbbf32f809540b9a6acad/259449/upload_TJjbxhO7SZmNz3skth-xlA.jpeg");
+  background-repeat: no-repeat; background-position: -295px -207px; background-size: auto;
+}
+.med-page-heading h1 { margin: 0 0 2px; color: #0b2d5e; font-size: 16px; line-height: 1.2; letter-spacing: 0; }
+.med-page-heading p { margin: 0; color: #607da2; font-size: 10px; }
+.med-status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 20px; color: #617a9b; background: #edf5fb; font-size: 10px; white-space: nowrap; }
+.med-status i { width: 8px; height: 8px; border-radius: 50%; background: #a8b7c6; }
+.med-mode-switch {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 7px;
+  border: 1px solid #d5e4f1; border-radius: 12px; background: #f8fcff;
+}
+.med-mode-switch button {
+  min-width: 0; min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 8px;
+  border: 1px solid #b7d0ec; border-radius: 24px; background: linear-gradient(#fff, #edf5fc); color: #0b2d5e; font-size: 10px; font-weight: 550; cursor: pointer;
+}
+.med-mode-switch button.is-active { color: #fff; border-color: #0e8585; background: linear-gradient(110deg, #0e8585, #1aa5a3); box-shadow: 0 3px 8px #0e858533; }
+.med-chat-shell {
+  position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid #d5e4f1; border-radius: 12px; background: #fff;
+}
+.med-empty-state { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; text-align: center; }
+.med-chat-bubbles {
+  display: block; width: 92px; height: 78px; margin-bottom: 12px;
+  background-image: url("https://f001.backblazeb2.com/file/omnicoder-public/production/projects/33429_994fe42f6c1df9507f092afec0fd41d641c1bee7b6cdbbf32f809540b9a6acad/259449/upload_TJjbxhO7SZmNz3skth-xlA.jpeg");
+  background-repeat: no-repeat; background-position: -758px -423px; background-size: auto;
+}
+.med-empty-state h2 { margin: 0 0 8px; color: #0b2d5e; font-size: 23px; font-weight: 750; }
+.med-empty-state p { margin: 0; color: #345a8d; font-size: 13px; line-height: 1.6; }
+.med-conversation { flex: 1; min-height: 0; max-height: none; overflow: auto; padding: 14px 15px; }
+.med-message { display: flex; gap: 10px; margin: 12px 0; align-items: flex-start; }
+.med-message-user { justify-content: flex-end; }
+.med-message-mark { height: 30px; width: 30px; border-radius: 50%; background: #e6f1f8; color: #0e8585; display: grid; place-items: center; flex-shrink: 0; }
+.med-message-content { max-width: min(760px, 88%); background: #f5faff; border: 1px solid #d5e4f1; border-radius: 12px; padding: 12px 15px; color: #17365e; font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.med-message-user .med-message-content { background: #e6f6f4; border-color: #c9e9e5; }
+.med-composer { flex-shrink: 0; margin: 0 11px 0; padding: 8px 10px 7px; border: 1px solid #cbdff0; border-radius: 11px; background: #fff; box-shadow: none; }
+.med-composer textarea { min-height: 39px; max-height: 100px; padding: 3px 0; color: #17365e; font-size: 11px; }
+.med-composer textarea::placeholder { color: #6d86a7; }
+.med-composer-footer { border-top: 0; padding-top: 0; }
+.med-composer-tools { gap: 4px; }
+.med-composer-tools button { width: 27px; height: 26px; background: transparent; color: #0e8585; }
+.med-send { width: 53px; height: 46px; justify-content: center; padding: 0; border-radius: 10px; background: #0e9695; box-shadow: 0 3px 9px #0e858533; }
+.med-privacy-note { flex-shrink: 0; justify-content: flex-start; margin: 4px 13px 1px; color: #7188a6; font-size: 8px; line-height: 1.35; }
+.med-right-panel {
+  min-width: 0; height: 100%; min-height: 0; overflow-y: auto; gap: 8px; padding: 12px 10px;
+  background: #fbfdff; border-left: 1px solid #d5e4f1;
+}
+.med-right-panel h2 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 4px; color: #0b2d5e; font-size: 11px; font-weight: 750; }
+.med-right-panel h2 svg { color: #0e8585; }
+.med-overview-card {
+  position: relative; width: 100%; min-height: 55px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px;
+  padding: 9px 27px 9px 11px; border: 1px solid #d5e4f1; border-radius: 9px; background: #fff; color: #0b2d5e; text-align: left; cursor: pointer;
+}
+.med-overview-card strong { color: #0b2d5e !important; font-size: 10px; }
+.med-overview-card span { color: #536f96; font-size: 10px; line-height: 1.35; }
+.med-overview-card svg { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); }
+.med-new-consultation {
+  min-height: 43px; display: flex; align-items: center; gap: 9px; margin-top: 1px; padding: 7px 10px;
+  border: 1px solid #d5e4f1; border-radius: 9px; background: linear-gradient(110deg, #fff, #f3f9fd); color: #0b2d5e; font-size: 10px; cursor: pointer;
+}
+.med-new-consultation svg { width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: #d9f0f7; color: #0e8585; }
+.medicina-dark .med-topbar, .medicina-dark .med-chat-shell, .medicina-dark .med-composer, .medicina-dark .med-overview-card { background: #20383f; }
+.medicina-dark .med-hero-slogan, .medicina-dark .med-page-heading h1, .medicina-dark .med-empty-state h2, .medicina-dark .med-right-panel h2 { color: #e5eff0; }
+.medicina-dark .med-mode-switch, .medicina-dark .med-sidebar, .medicina-dark .med-right-panel { background: #172a31; }
+@media (max-width: 1100px) {
+  .med-topbar { grid-template-columns: 190px 170px minmax(190px, 1fr) 170px; }
+  .med-hero-caduceus { display: none; }
+  .med-layout { grid-template-columns: 190px minmax(0, 1fr); }
+  .med-right-panel { display: none; }
+}
+@media (max-width: 760px) {
+  .medicina-app { height: auto; min-height: 100dvh; overflow: visible; }
+  .med-topbar { height: 88px; min-height: 88px; display: grid; grid-template-columns: 145px 1fr; }
+  .med-brand { padding: 5px 8px; justify-content: flex-start; }
+  .med-brand-logo { width: 132px; height: 76px; }
+  .med-mobile-menu { display: grid; place-items: center; width: 28px; height: 34px; }
+  .med-hero-hipocrates { display: none; }
+  .med-hero-slogan { padding: 8px 10px; font-size: 12px; }
+  .med-hero-security, .med-hero-caduceus { display: none; }
+  .med-auth-actions { top: 3px; right: 5px; gap: 4px; }
+  .med-auth-login, .med-auth-create { min-height: 25px; padding: 0 7px; font-size: 8px; }
+  .med-layout { display: block; height: auto; min-height: calc(100dvh - 88px); }
+  .med-sidebar { display: none; position: fixed; z-index: 50; inset: 88px auto 0 0; width: min(280px, 86vw); height: calc(100dvh - 88px); overflow: auto; box-shadow: 12px 0 30px #0b2d5e22; }
+  .med-sidebar.med-sidebar-open { display: flex; }
+  .med-main { min-height: calc(100dvh - 88px); height: auto; padding: 9px; gap: 8px; }
+  .med-page-heading { min-height: 45px; }
+  .med-mode-switch { gap: 4px; padding: 5px; }
+  .med-mode-switch button { min-height: 42px; gap: 4px; padding: 5px 3px; font-size: 9px; }
+  .med-chat-shell { min-height: 490px; }
+  .med-empty-state { min-height: 260px; }
+  .med-empty-state h2 { font-size: 19px; }
+  .med-empty-state p { font-size: 11px; }
+  .med-composer { margin: 0 7px; }
+  .med-privacy-note { margin-bottom: 8px; }
+}
+@media (max-width: 390px) {
+  .med-topbar { grid-template-columns: 125px 1fr; }
+  .med-brand-logo { width: 112px; }
+  .med-hero-slogan { font-size: 10px; }
+  .med-status { font-size: 8px; padding: 5px 7px; }
+  .med-mode-switch button { font-size: 8px; }
+}
