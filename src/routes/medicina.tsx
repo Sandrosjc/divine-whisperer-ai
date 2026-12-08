@@ -1,15 +1,5 @@
-import { createContext, useContext, useState } from "react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-
-export type MedicineProfile = "plantao" | "estudante" | "residencia";
-type MedicineProfileContextValue = { profile: MedicineProfile; setProfile: (profile: MedicineProfile) => void };
-const MedicineProfileContext = createContext<MedicineProfileContextValue | undefined>(undefined);
-
-export function useMedicineProfileControls() {
-  const value = useContext(MedicineProfileContext);
-  if (!value) throw new Error("Os controles de Medicina exigem o layout /medicina.");
-  return value;
-}
+import { MedicineProfileProvider } from "@/lib/medicina-context";
 
 export const Route = createFileRoute("/medicina")({
   component: MedicineLayout,
@@ -24,6 +14,5 @@ export const Route = createFileRoute("/medicina")({
 });
 
 function MedicineLayout() {
-  const [profile, setProfile] = useState<MedicineProfile>("plantao");
-  return <MedicineProfileContext.Provider value={{ profile, setProfile }}><Outlet /></MedicineProfileContext.Provider>;
+  return <MedicineProfileProvider><Outlet /></MedicineProfileProvider>;
 }
