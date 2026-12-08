@@ -2247,3 +2247,40 @@ Commits desta correção: `ef29d13` (validação editorial), `88289ca` (agendame
 - Commit: `d24ce8dc1fac46bb897aa81016f3cf48abe9e707` — “Fix Jornal Brasil index route registration”.
 - [ ] Build/CI e deployment Vercel ainda pendentes. O status Vercel consultado para o commit está `pending`; não declarar correção em produção até o deployment concluir e as URLs públicas serem testadas.
 - [ ] Após o deployment, testar `/jornal/brasil` (capa/arquivo) e a URL individual `/jornal/brasil/industria-brasileira-requalificacao-20-milhoes-trabalhadores-2030` (matéria completa).
+
+## Chequetto Medicina Pro — construção da dashboard responsiva (08/12/2026)
+
+**Status: em andamento — referência visual e componente-base recebidos.**
+
+O responsável enviou a imagem aprovada da dashboard Medicina Pro e o componente React gerado a partir dela. A referência visual define a composição geral: cabeçalho institucional, menu lateral, área central de Medicina IA, três modos (Plantão, Estudante e Residência) e painel de visão geral da sessão à direita.
+
+### Diretrizes para integração
+
+- Preservar a identidade visual e a organização da imagem de referência.
+- Adaptar a interface para desktop e celular com comportamento responsivo real.
+- Integrar à rota médica já existente `src/routes/medicina.index.tsx` / `src/routes/medicina.tsx`, após inspeção do fluxo atual; não criar rota duplicada nem substituir funcionalidades existentes.
+- Manter a arquitetura vigente do projeto (TanStack Start, React e Tailwind CSS); não adicionar React Router.
+- Tratar o código recebido como componente-base visual, não como aplicação médica completa.
+- Revisar recursos importados, acessibilidade, responsividade, navegação, autenticação e integrações antes de incorporar.
+- Não usar imagem externa de perfil do Unsplash como identidade real do usuário; conectar ao perfil autenticado ou usar avatar neutro.
+- Os botões, anexos, microfone, modos e cartões só podem ser apresentados como funcionais quando conectados às ações/serviços reais.
+- Não publicar/deployar nem substituir a página em produção antes de validar build, testes e compatibilidade.
+
+### Materiais recebidos
+
+- Imagem de referência da dashboard Medicina Pro, enviada em 08/12/2026.
+- Componente React `ScreenshotUI`, com ícones Lucide e classes Tailwind, enviado no chat em 08/12/2026.
+- O material recebido até este registro é um componente único colado na conversa; não foi recebido um ZIP de projeto completo.
+
+### Checklist da etapa
+
+- [x] Receber imagem de referência.
+- [x] Receber componente React inicial.
+- [ ] Inspecionar integralmente as rotas médicas existentes e seus fluxos.
+- [ ] Adaptar o componente ao projeto sem duplicar ou quebrar rotas.
+- [ ] Implementar responsividade desktop/mobile.
+- [ ] Conectar controles às funcionalidades existentes, sem simulações.
+- [ ] Executar build, lint e testes pertinentes.
+- [ ] Revisar a prévia e validar o comportamento antes de publicar.
+
+**Registro de integridade:** até este momento, somente os materiais foram recebidos e este plano foi documentado. A dashboard ainda não foi integrada ao código do site nem publicada.
