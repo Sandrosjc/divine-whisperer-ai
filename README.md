@@ -2348,3 +2348,12 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [ ] Confirmar o deployment da Vercel e testar `https://www.chequetto.online/medicina`. O push no GitHub, isoladamente, não comprova o deploy nem a validação visual.
 
 **Commits desta etapa:** implementação da rota e ajustes em `src/routes/medicina.index.tsx`; estilos e recortes em `src/styles.css`. O trabalho foi enviado ao branch `main`. A etapa permanece parcialmente validada até a execução dos testes, build e conferência visual em produção.
+
+
+## Acessibilidade visual Medicina Pro — tipografia e contraste (08/12/2026)
+
+- [x] Ampliados os textos de navegação, perfil, cabeçalho, modos, mensagens, campo de digitação e painel lateral.
+- [x] Reforçado o contraste dos links e textos interativos com azul-marinho/azul profundo e teal mais escuro.
+- [x] Adicionados estados visíveis de foco por teclado para links, botões e campo de texto.
+- [x] Mantida a aplicação dos estilos dentro do escopo visual da Medicina Pro, sem alterar intencionalmente o restante do site.
+- [x] Ajustado também o contraste dos links no tema escuro.
