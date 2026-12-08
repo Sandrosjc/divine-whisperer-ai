@@ -4,11 +4,16 @@ import { GraduationCap, ShieldCheck, Stethoscope, Activity } from "lucide-react"
 import { Button } from "@/components/ui/button";
 
 export type MedicineProfile = "plantao" | "estudante" | "residente";
-const MedicineProfileContext = createContext<MedicineProfile | undefined>(undefined);
+const MedicineProfileContext = createContext<{ profile: MedicineProfile; setProfile: (profile: MedicineProfile) => void } | undefined>(undefined);
 export function useMedicineProfile() {
-  const profile = useContext(MedicineProfileContext);
-  if (profile === undefined) throw new Error("O perfil de Medicina exige o layout /medicina.");
-  return profile;
+  const context = useContext(MedicineProfileContext);
+  if (context === undefined) throw new Error("O perfil de Medicina exige o layout /medicina.");
+  return context.profile;
+}
+export function useSetMedicineProfile() {
+  const context = useContext(MedicineProfileContext);
+  if (context === undefined) throw new Error("O perfil de Medicina exige o layout /medicina.");
+  return context.setProfile;
 }
 const profiles = [
   { id: "plantao", label: "Plantão", icon: Stethoscope },
@@ -87,7 +92,7 @@ const medicineStyles = `
 function MedicineLayout() {
   const [profile, setProfile] = useState<MedicineProfile>("plantao");
   return (
-    <MedicineProfileContext.Provider value={profile}>
+    <MedicineProfileContext.Provider value={{ profile, setProfile }}>
       <div className="medicine-workspace">
         <style>{medicineStyles}</style>
         <div className="medicine-shell">
