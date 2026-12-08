@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowUp, BookOpen, BriefcaseBusiness, Building2, ChevronDown, ChevronRight, Clock3, GraduationCap,
   Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles,
-  Sun, Users, Utensils, X, MessageCircle, Globe, Cpu, Music2, HeartPulse, Mic, MicOff, Newspaper,
+  Sun, Users, X, MessageCircle, Globe, Cpu, HeartPulse, Mic, MicOff, Newspaper,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,6 @@ const PLAN_LINKS = [
   { name: "Grátis", href: "/planos/gratis" },
   { name: "Social", href: "/planos/social" },
   { name: "Estudante", href: "/planos/estudante" },
-  { name: "Culinário", href: "/planos/culinario" },
   { name: "Família", href: "/planos/familia", featured: true },
   { name: "Casa Inteligente", href: "/planos/casa-inteligente" },
   { name: "Profissões", href: "/planos/profissoes" },
@@ -125,7 +124,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [mobilePlansOpen, setMobilePlansOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const end = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -145,7 +144,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     setLang(chatLang);
     setAppLanguage(requestedEdition);
     const savedTheme = localStorage.getItem("chq-theme");
-    const nextTheme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
+    const nextTheme = savedTheme === "light" ? "light" : "dark";
     setTheme(nextTheme);
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
     document.documentElement.lang = requestedEdition;
@@ -333,8 +332,8 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   return (
     <main className="min-h-screen bg-background text-foreground">
       {burst && <CosmicBurst name="Chequetto" onDone={() => setBurst(false)} />}
-      <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 bg-[#f5f7fa] text-[#17243a] dark:bg-[#081321] dark:text-slate-100 lg:grid-cols-[232px_minmax(0,1fr)_238px]">
-        <aside className="border-b border-[#dce3eb] bg-white px-4 py-4 dark:border-slate-800 dark:bg-[#0d1b2d] lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
+      <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 bg-[#081321] text-slate-100 lg:grid-cols-[232px_minmax(0,1fr)_238px]">
+        <aside className="border-b border-slate-800 bg-[#0d1b2d] px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
           <div className="flex items-center justify-between">
             <a href="/" className="flex items-center gap-2.5" aria-label="Chequetto início">
               <Logo size={38} />
@@ -374,7 +373,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
           </div>
         </aside>
 
-        <section className="flex min-h-[78vh] min-w-0 flex-col bg-[#f5f7fa] px-4 sm:px-6 dark:bg-[#081321] lg:min-h-screen lg:px-8">
+        <section className="flex min-h-[78vh] min-w-0 flex-col bg-[#081321] px-4 sm:px-6 lg:min-h-screen lg:px-8">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-4">
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-black dark:text-gold">Inteligência artificial brasileira</p>
@@ -400,7 +399,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
               <Button variant="ghost" size="icon" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={toggleTheme}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</Button>
               <Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={17} /></Button>
               <Button asChild size="sm" variant="outline" className="border-black/30 text-black font-semibold hover:bg-neutral-100 dark:border-gold/50 dark:bg-gold/10 dark:text-gold dark:hover:bg-gold/20"><Link to="/auth" search={{ mode: "in" }}><LogIn size={14} className="mr-1.5" />Entrar</Link></Button>
-              <Button asChild size="sm" className="hidden bg-[#0F172A] text-white hover:bg-[#1E293B] sm:inline-flex"><Link to="/auth">Criar conta</Link></Button>
+              <Button asChild size="sm" className="hidden bg-[#D4AF37] text-[#0B1729] font-semibold hover:bg-[#e5c45b] sm:inline-flex"><Link to="/auth">Criar conta</Link></Button>
             </div>
           </header>
 
@@ -469,7 +468,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
           </form>
         </section>
 
-        <aside className="border-t border-[#dce3eb] bg-white px-4 py-5 dark:border-slate-800 dark:bg-[#0d1b2d] lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-4 lg:py-6">
+        <aside className="border-t border-slate-800 bg-[#0d1b2d] px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-4 lg:py-6">
           <div className="flex items-center justify-between">
             <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black dark:text-gold">Escolha sua experiência</p><h2 className="mt-1 font-display text-2xl font-semibold">Planos / Modelos</h2></div>
             <button type="button" onClick={() => setMobilePlansOpen(v => !v)} className="rounded-lg border border-border p-2 lg:hidden" aria-label="Mostrar ou ocultar planos">{mobilePlansOpen ? <X size={16} /> : <Menu size={16} />}</button>
@@ -478,7 +477,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
           <div className={`mt-5 grid grid-cols-2 gap-2 lg:grid-cols-1 ${mobilePlansOpen ? "" : "max-lg:hidden"}`}>
             {PLAN_LINKS.map((plan, index) => (
               <a key={plan.name} href={plan.href} className={`group flex min-h-[54px] items-center justify-between gap-2 rounded-xl border px-3 py-3 transition hover:-translate-y-0.5 hover:border-gold/60 hover:bg-gold/5 ${plan.featured ? "border-gold/60 bg-gold/10 shadow-sm" : "border-border bg-background/70"}`}>
-                <span className="flex min-w-0 items-center gap-2.5"><span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${plan.featured ? "bg-gold text-background" : "bg-secondary text-gold"}`}>{index === 0 ? <Sparkles size={14} /> : index === 1 ? <Users size={14} /> : index === 2 ? <GraduationCap size={14} /> : index === 3 ? <Utensils size={14} /> : index === 4 ? <HeartPulse size={14} /> : index === 5 ? <Lightbulb size={14} /> : index === 6 ? <BriefcaseBusiness size={14} /> : <Cpu size={14} />}</span><span className="truncate text-xs font-semibold">{plan.name}</span></span>
+                <span className="flex min-w-0 items-center gap-2.5"><span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${plan.featured ? "bg-gold text-background" : "bg-secondary text-gold"}`}>{index === 0 ? <Sparkles size={14} /> : index === 1 ? <Users size={14} /> : index === 2 ? <GraduationCap size={14} /> : index === 3 ? <Users size={14} /> : index === 4 ? <Lightbulb size={14} /> : index === 5 ? <BriefcaseBusiness size={14} /> : <Building2 size={14} />}</span><span className="truncate text-xs font-semibold">{plan.name}</span></span>
                 <ChevronRight size={15} className="shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-gold" />
               </a>
             ))}

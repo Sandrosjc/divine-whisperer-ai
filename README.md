@@ -2381,3 +2381,13 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] GitHub Actions executou `bun run build` e a compilação terminou com sucesso no mesmo commit.
 - [x] Vercel reportou deployment concluído com sucesso para o commit `3e8cceed20a8ea1ef65b031ab3f6ab076055b3d8`.
 - [ ] Conferência visual/HTTP independente das páginas no navegador ainda não foi realizada nesta sessão.
+
+
+## Alinhamento visual da Home aos 5 pilares — 08/12/2026
+
+- [x] Aplicado fundo navy/slate profundo como padrão inicial, com painéis escuros, bordas sutis e destaque dourado `#D4AF37`, aproximando a Home do padrão visual da Medicina Pro.
+- [x] Mantidos exclusivamente os cinco pilares de entrada: Programação, Estudante, Profissões, Empresas e Cursos; removida a antiga oferta/categoria Culinário da seleção de planos.
+- [x] Mantidos os links de navegação para `/jornal/brasil` e `/blog`.
+- [x] Preservados o componente de chat, endpoint público, transcrição de voz, seletor de idiomas/países, rotas localizadas e estrutura de SEO (nenhuma rota de SEO editada).
+- [x] Mantidos os planos restantes e os respetivos destinos, sem apagar produtos ativos.
+- [ ] Validar no commit com os comandos de teste e build do projeto.
