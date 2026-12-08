@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import {
   Activity, ArrowLeftRight, BookOpen, Calculator, CheckCircle, ChevronDown, ChevronRight,
-  ClipboardList, FileText, GraduationCap, History, Home, LayoutDashboard, Library, Menu,
+  ClipboardList, FileText, GraduationCap, History, Home, Library, Menu,
   MessageSquare, Mic, Microscope, Paperclip, Pill, Plus, Search, SendHorizontal, Settings,
   ShieldCheck, Stethoscope, UserRound, X
 } from "lucide-react";
