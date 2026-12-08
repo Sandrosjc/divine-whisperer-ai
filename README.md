@@ -2284,3 +2284,23 @@ O responsável enviou a imagem aprovada da dashboard Medicina Pro e o componente
 - [ ] Revisar a prévia e validar o comportamento antes de publicar.
 
 **Registro de integridade:** até este momento, somente os materiais foram recebidos e este plano foi documentado. A dashboard ainda não foi integrada ao código do site nem publicada.
+
+
+## 2026-12-08 — Integração da dashboard Medicina Pro
+
+**Status: código integrado no branch main; validação automatizada e deploy aguardando resultado.**
+
+- Substituída a tela provisória de cartões “Em breve” por uma dashboard responsiva na rota /medicina.
+- Layout organizado em menu lateral, área central de Medicina IA e painel de visão geral à direita; navegação recolhível no celular.
+- Modos alinhados à decisão aprovada: Plantão, Estudante e Residência.
+- Menu com Início, Medicina IA, Produção Médica, Ferramentas Médicas, Pesquisa e Aprendizado, Minha Biblioteca e Configurações.
+- Chat central conectado ao endpoint existente POST /api/chat, com autenticação Supabase e resposta em streaming. O endpoint exige sessão autenticada.
+- Controles de tema, navegação, atalhos e envio de mensagem implementados. Anexos e microfone permanecem identificados como não habilitados, sem simular integração.
+- Mantida a arquitetura TanStack Start; nenhum React Router adicionado.
+- [x] Atualizar estrutura visual e modos da rota.
+- [x] Integrar o chat ao endpoint existente.
+- [x] Adaptar o layout para telas menores.
+- [ ] Build, lint e testes automatizados do commit.
+- [ ] Conferir o deployment Vercel e testar a URL pública em desktop e celular.
+
+**Integridade:** implementação baseada nas diretrizes visuais e funcionais registradas. O código literal original ScreenshotUI não estava armazenado no repositório; a integração foi refeita no formato TanStack Start. Não declarar validação ou deploy concluídos antes das verificações pendentes.
