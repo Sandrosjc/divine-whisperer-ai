@@ -2324,3 +2324,11 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - O arquivo de rotas gerado pelo TanStack deve ser regenerado durante o build; não editar `src/routeTree.gen.ts` manualmente.
 - Commits: `6bd4ec3` (consolidação da rota) e `f20171e` (remoção do índice antigo).
 - **Status:** correção enviada ao branch `main`; aguardando build, deployment e teste HTTP/visual da URL pública. Não declarar produção funcional antes dessas verificações.
+
+
+## Correção Medicina — contexto isolado (08/12/2026)
+
+- [x] Criado `src/lib/medicina-context.tsx` como módulo neutro compartilhado, com perfil padrão `plantao`, setter no-op seguro fora do Provider, hook e `MedicineProfileProvider`.
+- [x] `src/routes/medicina.tsx` passou a importar o Provider do módulo neutro e envolver o `Outlet`.
+- [x] `src/routes/medicina.index.tsx` passou a importar o hook e o tipo diretamente de `@/lib/medicina-context`, sem dependência de `./medicina`.
+- **Validação pendente:** `bun test` e `bun run build` ainda precisam ser executados em ambiente com o repositório e Bun disponíveis. Não registrar como aprovados até a execução real.
