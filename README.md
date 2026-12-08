@@ -2284,3 +2284,15 @@ O responsável enviou a imagem aprovada da dashboard Medicina Pro e o componente
 - [ ] Revisar a prévia e validar o comportamento antes de publicar.
 
 **Registro de integridade:** até este momento, somente os materiais foram recebidos e este plano foi documentado. A dashboard ainda não foi integrada ao código do site nem publicada.
+
+### Atualização — dashboard responsiva implementada em branch (08/12/2026)
+
+- Implementado novo layout responsivo para a rota `/medicina/`, com cabeçalho, navegação lateral, painel central e visão geral da sessão.
+- Os três contextos aprovados aparecem na ordem: Plantão, Estudante e Residência; os botões alteram o contexto e o texto central.
+- A interface foi adaptada para desktop, tablet e celular com breakpoints CSS.
+- Mantido o roteamento TanStack Start existente; não foi adicionado React Router.
+- Os controles de chat, anexos, microfone e ferramentas são apresentados como demonstrativos e ainda não executam integrações médicas.
+- Arquivos alterados: `src/routes/medicina.tsx` e `src/routes/medicina.index.tsx`.
+- Branch: `feature/medicina-pro-dashboard`.
+- Pull request: #16 — https://github.com/Sandrosjc/divine-whisperer-ai/pull/16
+- **Estado:** aguardando validação de build/CI e preview Vercel. Não mesclado na branch principal e não publicado em produção.
