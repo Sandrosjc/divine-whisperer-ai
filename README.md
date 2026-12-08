@@ -2377,5 +2377,7 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] Atualizado o componente compartilhado `Logo` para usar o símbolo oficial C+cérebro, alinhando a marca exibida nas telas ao favicon.
 - [x] Atualizado o SVG global para preservar a proporção original da imagem; adicionado fallback global para `/favicon.ico`.
 - [x] Substituído também o arquivo binário `public/favicon.ico` pelo símbolo oficial.
-- [ ] Executar `bun test` e `bun run build`; a edição remota do GitHub não executa esses comandos localmente.
-- [ ] Conferir os checks de GitHub Actions e o deployment Vercel após o push; não declarar publicação validada sem os resultados.
+- [x] GitHub Actions executou `bun run test` (script do projeto: `vitest run`) e a suíte terminou com sucesso no commit `3e8cceed20a8ea1ef65b031ab3f6ab076055b3d8`.
+- [x] GitHub Actions executou `bun run build` e a compilação terminou com sucesso no mesmo commit.
+- [x] Vercel reportou deployment concluído com sucesso para o commit `3e8cceed20a8ea1ef65b031ab3f6ab076055b3d8`.
+- [ ] Conferência visual/HTTP independente das páginas no navegador ainda não foi realizada nesta sessão.
