@@ -1,166 +1,143 @@
 import { createContext, useContext, useState } from "react";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { GraduationCap, Microscope, ShieldCheck, Stethoscope, Activity } from "lucide-react";
+import { GraduationCap, ShieldCheck, Stethoscope, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export type MedicineProfile = "estudante" | "residente" | "medico" | "pesquisador";
-
-const MedicineProfileContext = createContext<MedicineProfile | undefined>(undefined);
-
+export type MedicineProfile = "plantao" | "estudante" | "residente";
+const MedicineProfileContext = createContext<{ profile: MedicineProfile; setProfile: (profile: MedicineProfile) => void } | undefined>(undefined);
 export function useMedicineProfile() {
-  const profile = useContext(MedicineProfileContext);
-  if (profile === undefined) throw new Error("O perfil de Medicina exige o layout /medicina.");
-  return profile;
+  const context = useContext(MedicineProfileContext);
+  if (context === undefined) throw new Error("O perfil de Medicina exige o layout /medicina.");
+  return context.profile;
 }
-
+export function useSetMedicineProfile() {
+  const context = useContext(MedicineProfileContext);
+  if (context === undefined) throw new Error("O perfil de Medicina exige o layout /medicina.");
+  return context.setProfile;
+}
 const profiles = [
+  { id: "plantao", label: "Plantão", icon: Stethoscope },
   { id: "estudante", label: "Estudante", icon: GraduationCap },
-  { id: "residente", label: "Residente", icon: Activity },
-  { id: "medico", label: "Médico Pro", icon: Stethoscope },
-  { id: "pesquisador", label: "Pesquisador", icon: Microscope },
+  { id: "residente", label: "Residência", icon: Activity },
 ] as const;
 
 export const Route = createFileRoute("/medicina")({
   component: MedicineLayout,
   head: () => ({
     meta: [
-      { title: "Chequetto Medicina Pro — ambiente educacional médico" },
-      { name: "description", content: "Conheça o ambiente educacional Chequetto Medicina Pro, com perfis de estudante, residente, médico e pesquisador. Ferramentas em desenvolvimento." },
-      { property: "og:title", content: "Chequetto Medicina Pro — ambiente educacional médico" },
-      { property: "og:description", content: "Um ambiente dedicado ao estudo e à pesquisa médica, em preparação para o lançamento." },
+      { title: "Chequetto Medicina Pro — inteligência médica" },
+      { name: "description", content: "Ambiente Chequetto Medicina Pro para apoio educacional, estudo e organização da prática médica." },
+      { property: "og:title", content: "Chequetto Medicina Pro" },
+      { property: "og:description", content: "Inteligência médica com revisão documental e segurança em cada etapa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
 });
 
-// All theme variables and selectors stay inside this route's wrapper.
 const medicineStyles = `
-  .medicine-workspace {
-    --background: #10191e;
-    --foreground: #edf3f2;
-    --card: #17262c;
-    --card-foreground: var(--foreground);
-    --primary: #d4af37;
-    --primary-foreground: #10191e;
-    --muted: #203239;
-    --muted-foreground: #aabec1;
-    --accent: #244047;
-    --accent-foreground: var(--foreground);
-    --border: #32494f;
-    --input: var(--border);
-    --ring: var(--primary);
-    --gold: var(--primary);
-    --medicine-clinical: #87d3c1;
-    min-height: 100dvh;
-    background: var(--background);
-    color: var(--foreground);
-    color-scheme: dark;
-    padding-bottom: 112px;
-    letter-spacing: 0;
-  }
-  .medicine-workspace h1, .medicine-workspace h2, .medicine-workspace h3 {
-    color: var(--foreground);
-    font-family: var(--font-sans);
-    letter-spacing: 0;
-  }
-  .medicine-workspace .medicine-inner { width: min(1120px, 100%); margin-inline: auto; }
-  .medicine-workspace .medicine-header { border-bottom: 1px solid var(--border); padding: 26px 28px 24px; }
-  .medicine-workspace .medicine-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .medicine-workspace .medicine-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .medicine-workspace .medicine-mark { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 8px; color: var(--primary); flex-shrink: 0; }
-  .medicine-workspace .medicine-brand-name { font-size: 20px; font-weight: 600; line-height: 1.4; }
-  .medicine-workspace .medicine-eyebrow { color: var(--muted-foreground); font-size: 12px; font-weight: 500; }
-  .medicine-workspace .medicine-status { color: var(--primary); border: 1px solid var(--primary); border-radius: 4px; padding: 4px 9px; font-size: 12px; white-space: nowrap; }
-  .medicine-workspace .medicine-profile-label { margin: 26px 0 10px; color: var(--muted-foreground); font-size: 12px; }
-  .medicine-workspace .medicine-profiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 700px; }
-  .medicine-workspace .medicine-profile { height: 46px; min-width: 0; padding-inline: 10px; color: var(--muted-foreground); background: transparent; border: 1px solid transparent; box-shadow: none; font-size: 13px; }
-  .medicine-workspace .medicine-profile:hover { background: var(--accent); color: var(--foreground); }
-  .medicine-workspace .medicine-profile[aria-pressed="true"] { color: var(--primary); border-color: var(--border); background: var(--card); }
-  .medicine-workspace .medicine-main { padding: 44px 28px 24px; }
-  .medicine-workspace .medicine-welcome { padding-bottom: 34px; border-bottom: 1px solid var(--border); }
-  .medicine-workspace .medicine-kicker { color: var(--medicine-clinical); font-size: 12px; font-weight: 600; margin-bottom: 12px; }
-  .medicine-workspace .medicine-welcome h1 { font-size: 32px; line-height: 1.25; font-weight: 600; margin-bottom: 14px; }
-  .medicine-workspace .medicine-description { color: var(--muted-foreground); font-size: 15px; line-height: 1.75; max-width: 650px; }
-  .medicine-workspace .medicine-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 30px 0 18px; }
-  .medicine-workspace .medicine-section-heading h2 { font-size: 17px; font-weight: 600; }
-  .medicine-workspace .medicine-section-heading p { font-size: 12px; color: var(--muted-foreground); }
-  .medicine-workspace .medicine-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .medicine-workspace .medicine-tool { position: relative; min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); min-height: 214px; }
-  .medicine-workspace .medicine-tool[data-priority="true"] { border-color: var(--medicine-clinical); }
-  .medicine-workspace .medicine-tool-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 24px; color: var(--medicine-clinical); }
-  .medicine-workspace .medicine-soon { color: var(--muted-foreground); font-size: 11px; }
-  .medicine-workspace .medicine-tool h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
-  .medicine-workspace .medicine-tool p { font-size: 13px; line-height: 1.7; color: var(--muted-foreground); }
-  .medicine-workspace .medicine-priority { display: block; margin-top: 14px; color: var(--medicine-clinical); font-size: 11px; }
-  .medicine-workspace .medicine-offer { margin-top: 38px; padding: 28px 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; }
-  .medicine-workspace .medicine-offer h2 { font-size: 20px; margin: 8px 0; font-weight: 600; }
-  .medicine-workspace .medicine-offer p { color: var(--muted-foreground); font-size: 13px; line-height: 1.7; }
-  .medicine-workspace .medicine-offer-label { color: var(--primary); font-size: 12px; }
-  .medicine-workspace .medicine-price { color: var(--primary); font-size: 28px; font-weight: 600; margin: 10px 0; }
-  .medicine-workspace .medicine-price span { color: var(--muted-foreground); font-size: 14px; font-weight: 400; }
-  .medicine-workspace .medicine-demo { padding-left: 28px; border-left: 1px solid var(--border); }
-  .medicine-workspace .medicine-demo h3 { font-size: 15px; margin: 8px 0 10px; font-weight: 600; }
-  .medicine-workspace .medicine-disclaimer { position: fixed; inset: auto 0 0; z-index: 50; border-top: 1px solid var(--border); background: var(--background); padding: 16px 88px 16px 28px; }
-  .medicine-workspace .medicine-disclaimer .medicine-inner { display: flex; align-items: flex-start; gap: 10px; }
-  .medicine-workspace .medicine-disclaimer svg { color: var(--primary); flex-shrink: 0; margin-top: 2px; }
-  .medicine-workspace .medicine-disclaimer p { color: var(--muted-foreground); font-size: 12px; line-height: 1.6; }
-  @media (max-width: 767px) {
-    .medicine-workspace { padding-bottom: 148px; }
-    .medicine-workspace .medicine-header { padding: 22px 20px; }
-    .medicine-workspace .medicine-main { padding: 30px 20px 20px; }
-    .medicine-workspace .medicine-brand-name { font-size: 17px; }
-    .medicine-workspace .medicine-profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .medicine-workspace .medicine-profile { height: 48px; font-size: 13px; }
-    .medicine-workspace .medicine-welcome h1 { font-size: 26px; }
-    .medicine-workspace .medicine-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .medicine-workspace .medicine-tool { padding: 18px; }
-    .medicine-workspace .medicine-offer { grid-template-columns: 1fr; gap: 22px; }
-    .medicine-workspace .medicine-demo { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--border); }
-    .medicine-workspace .medicine-disclaimer { padding: 14px 20px; }
-  }
-  @media (max-width: 479px) {
-    .medicine-workspace .medicine-tools { grid-template-columns: 1fr; }
-    .medicine-workspace .medicine-tool { min-height: 190px; }
-  }
+.medicine-workspace{--navy:#102b59;--blue:#17639b;--teal:#079b9a;--pale:#eaf6fc;--line:#c9e0f2;min-height:100dvh;background:linear-gradient(135deg,#eaf7ff,#f8fcff 55%,#e8f5fc);color:var(--navy);padding-bottom:90px;font-family:var(--font-sans),sans-serif}
+.medicine-workspace *{box-sizing:border-box}
+.medicine-workspace h1,.medicine-workspace h2,.medicine-workspace h3{color:var(--navy);letter-spacing:0}
+.medicine-workspace .medicine-shell{width:min(1600px,100%);margin:auto;padding:14px}
+.medicine-workspace .medicine-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 24px;border:1px solid #d5eafa;border-radius:22px;background:rgba(255,255,255,.9);box-shadow:0 8px 28px #1b5d8b12}
+.medicine-workspace .medicine-brand{display:flex;align-items:center;gap:12px;min-width:210px}
+.medicine-workspace .medicine-logo{display:grid;place-items:center;width:54px;height:54px;border-radius:18px;background:#e0f7f7;color:var(--teal)}
+.medicine-workspace .medicine-brand strong{display:block;font-family:Georgia,serif;font-size:24px;line-height:1.05}
+.medicine-workspace .medicine-brand small{color:var(--blue);font-weight:800;letter-spacing:1.4px}
+.medicine-workspace .medicine-banner-copy{font-size:clamp(16px,2vw,25px);font-weight:800;line-height:1.25;max-width:470px}
+.medicine-workspace .medicine-banner-copy span{color:var(--teal)}
+.medicine-workspace .medicine-security{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.medicine-workspace .medicine-security svg{color:var(--teal);flex-shrink:0}
+.medicine-workspace .medicine-auth{display:flex;gap:8px}
+.medicine-workspace .medicine-auth a{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:white;color:var(--navy);font-weight:700;text-decoration:none}
+.medicine-workspace .medicine-auth a:last-child{background:#e5a900;color:#fff;border-color:#e5a900}
+.medicine-workspace .medicine-grid{display:grid;grid-template-columns:240px minmax(0,1fr) 270px;gap:14px;margin-top:14px;align-items:start}
+.medicine-workspace .medicine-panel{background:rgba(255,255,255,.94);border:1px solid #d5eafa;border-radius:22px;box-shadow:0 7px 24px #1b5d8b10}
+.medicine-workspace .medicine-sidebar{padding:14px}
+.medicine-workspace .medicine-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:#f2f9fe;margin-bottom:14px}
+.medicine-workspace .medicine-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#dceeff;color:#397eb4}
+.medicine-workspace .medicine-nav-title{margin:14px 6px 6px;font-size:12px;font-weight:800;color:#52708e;text-transform:uppercase}
+.medicine-workspace .medicine-nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:11px;color:#25456e;font-size:13px;font-weight:600;text-decoration:none}
+.medicine-workspace .medicine-nav-item svg{color:#176c9e;flex-shrink:0}
+.medicine-workspace .medicine-nav-item.active{background:#d8f6f4;color:#075b73}
+.medicine-workspace .medicine-main{padding:18px;min-height:650px;display:flex;flex-direction:column;gap:14px}
+.medicine-workspace .medicine-main-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px 12px;border-bottom:1px solid #e3eff8}
+.medicine-workspace .medicine-main-title{display:flex;align-items:center;gap:12px}
+.medicine-workspace .medicine-title-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#e1f5fb;color:#087b98}
+.medicine-workspace .medicine-main-title h1{font-size:22px;font-weight:800}
+.medicine-workspace .medicine-main-title p{font-size:12px;color:#54708b}
+.medicine-workspace .medicine-online{padding:7px 12px;border-radius:999px;background:#e8fbef;color:#168344;font-size:12px;font-weight:800}
+.medicine-workspace .medicine-profiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.medicine-workspace .medicine-profile{height:58px;border:1px solid #bcd8f2;border-radius:999px;background:#f3f8ff;color:#164b83;font-size:15px;font-weight:800;box-shadow:0 3px 9px #164b8310}
+.medicine-workspace .medicine-profile[aria-pressed=true]{background:linear-gradient(110deg,#08a99d,#087f88);border-color:#078f91;color:#fff}
+.medicine-workspace .medicine-chat{flex:1;min-height:330px;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px 12px}
+.medicine-workspace .medicine-chat h2{font-size:clamp(23px,3vw,34px);font-weight:800;margin:12px 0 8px}
+.medicine-workspace .medicine-chat p{color:#385a83;font-size:17px;line-height:1.55}
+.medicine-workspace .medicine-composer{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid #bcd8f2;border-radius:18px;background:#f7fbff;color:#24648e}
+.medicine-workspace .medicine-composer span{flex:1;font-size:14px;color:#58718d}
+.medicine-workspace .medicine-composer-note{font-size:11px;color:#7b8fa5;padding:0 4px}
+.medicine-workspace .medicine-right{padding:16px;display:flex;flex-direction:column;gap:12px}
+.medicine-workspace .medicine-right h2{font-size:17px;font-weight:800;margin-bottom:2px}
+.medicine-workspace .medicine-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;border:1px solid #d6e7f5;border-radius:16px;background:#fafdff}
+.medicine-workspace .medicine-stat strong{display:block;font-size:13px}
+.medicine-workspace .medicine-stat small{display:block;margin-top:5px;color:#58718d;font-size:12px}
+.medicine-workspace .medicine-new{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border-radius:16px;background:#e7f6ff;color:#14618f;font-size:13px;font-weight:800}
+.medicine-workspace .medicine-disclaimer{position:fixed;z-index:20;inset:auto 0 0;padding:12px 18px;border-top:1px solid #d4e6f4;background:rgba(255,255,255,.96);color:#536d87;font-size:12px;text-align:center}
+@media(max-width:1100px){.medicine-workspace .medicine-grid{grid-template-columns:210px minmax(0,1fr)}.medicine-workspace .medicine-right{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}.medicine-workspace .medicine-right h2{grid-column:1/-1}}
+@media(max-width:760px){.medicine-workspace .medicine-shell{padding:8px}.medicine-workspace .medicine-banner{padding:14px;flex-wrap:wrap}.medicine-workspace .medicine-banner-copy{order:3;max-width:none;width:100%}.medicine-workspace .medicine-security{display:none}.medicine-workspace .medicine-grid{grid-template-columns:1fr}.medicine-workspace .medicine-sidebar{order:2}.medicine-workspace .medicine-main{order:1;min-height:560px;padding:14px}.medicine-workspace .medicine-right{order:3;grid-template-columns:1fr}.medicine-workspace .medicine-right h2{grid-column:auto}.medicine-workspace .medicine-profiles{gap:6px}.medicine-workspace .medicine-profile{height:52px;font-size:12px;padding:4px}.medicine-workspace .medicine-main-title h1{font-size:19px}.medicine-workspace .medicine-chat{min-height:260px}.medicine-workspace .medicine-auth a{padding:8px 11px;font-size:12px}}
+@media(max-width:390px){.medicine-workspace .medicine-brand strong{font-size:20px}.medicine-workspace .medicine-logo{width:44px;height:44px}.medicine-workspace .medicine-profile{font-size:11px}}
 `;
 
 function MedicineLayout() {
-  const [profile, setProfile] = useState<MedicineProfile>("estudante");
-
+  const [profile, setProfile] = useState<MedicineProfile>("plantao");
   return (
-    <MedicineProfileContext.Provider value={profile}>
+    <MedicineProfileContext.Provider value={{ profile, setProfile }}>
       <div className="medicine-workspace">
         <style>{medicineStyles}</style>
-        <header className="medicine-header">
-          <div className="medicine-inner">
-            <div className="medicine-brand-row">
-              <div className="medicine-brand">
-                <div className="medicine-mark"><Stethoscope size={25} aria-hidden="true" /></div>
-                <div>
-                  <p className="medicine-brand-name">Chequetto Medicina Pro</p>
-                  <p className="medicine-eyebrow">Estudo · Prática educacional · Pesquisa</p>
-                </div>
-              </div>
-              <span className="medicine-status">Pré-lançamento</span>
+        <div className="medicine-shell">
+          <header className="medicine-banner">
+            <div className="medicine-brand">
+              <div className="medicine-logo"><Stethoscope size={30} /></div>
+              <div><strong>Chequetto</strong><small>MEDICINA PRO</small></div>
             </div>
-            <p id="medicine-profile-label" className="medicine-profile-label">Seu perfil</p>
-            <div className="medicine-profiles" role="group" aria-labelledby="medicine-profile-label">
-              {profiles.map(({ id, label, icon: Icon }) => (
-                <Button key={id} type="button" variant="ghost" className="medicine-profile" aria-pressed={profile === id} onClick={() => setProfile(id)}>
-                  <Icon aria-hidden="true" />{label}
-                </Button>
-              ))}
-            </div>
+            <div className="medicine-banner-copy">Inteligência médica com revisão documental e <span>segurança em cada etapa.</span></div>
+            <div className="medicine-security"><ShieldCheck size={36}/><span>Segurança e responsabilidade<br/>com apoio de IA</span></div>
+            <div className="medicine-auth"><a href="/auth">Entrar</a><a href="/auth">Criar conta</a></div>
+          </header>
+          <div className="medicine-grid">
+            <nav className="medicine-panel medicine-sidebar" aria-label="Menu Medicina Pro">
+              <div className="medicine-user"><div className="medicine-avatar">👤</div><div><strong>Meu Perfil</strong><div><small>Área médica</small></div></div></div>
+              <p className="medicine-nav-title">Menu principal</p>
+              <a className="medicine-nav-item active" href="/medicina/"><span>⌂</span> Início</a>
+              <a className="medicine-nav-item" href="/medicina/"><Stethoscope size={17}/> Medicina IA</a>
+              <p className="medicine-nav-title">Produção médica</p>
+              <div className="medicine-nav-item"><Activity size={17}/> SOAP Pro</div>
+              <div className="medicine-nav-item"><Activity size={17}/> Passagem de Plantão</div>
+              <div className="medicine-nav-item"><Activity size={17}/> Criar artigos</div>
+              <div className="medicine-nav-item"><Activity size={17}/> Redes sociais</div>
+              <p className="medicine-nav-title">Ferramentas</p>
+              <div className="medicine-nav-item"><Activity size={17}/> Calculadoras</div>
+              <div className="medicine-nav-item"><Activity size={17}/> Farmacologia</div>
+              <div className="medicine-nav-item"><Activity size={17}/> Exames</div>
+              <div className="medicine-nav-item"><Activity size={17}/> Dicionário</div>
+              <p className="medicine-nav-title">Pesquisa e aprendizado</p>
+              <div className="medicine-nav-item"><Activity size={17}/> Pesquisa científica</div>
+              <div className="medicine-nav-item"><GraduationCap size={17}/> Professor IA</div>
+              <div className="medicine-nav-item"><Activity size={17}/> Simulados</div>
+              <div className="medicine-nav-item active"><Activity size={17}/> Minha biblioteca</div>
+            </nav>
+            <main className="medicine-panel medicine-main"><Outlet/></main>
+            <aside className="medicine-panel medicine-right">
+              <h2>Visão geral da sessão</h2>
+              <div className="medicine-stat"><div><strong>Status do Plantão</strong><small>Área demonstrativa</small></div><Activity size={18}/></div>
+              <div className="medicine-stat"><div><strong>Caso clínico recente</strong><small>Nenhum caso nesta sessão</small></div></div>
+              <div className="medicine-stat"><div><strong>Documentos analisados</strong><small>0 arquivos nesta sessão</small></div></div>
+              <div className="medicine-new"><Activity size={18}/> Nova consulta com IA</div>
+            </aside>
           </div>
-        </header>
-        <main className="medicine-main"><div className="medicine-inner"><Outlet /></div></main>
-        <footer className="medicine-disclaimer" aria-label="Aviso de responsabilidade">
-          <div className="medicine-inner">
-            <ShieldCheck size={17} aria-hidden="true" />
-            <p>Ferramenta educacional e de apoio. Não substitui avaliação, diagnóstico ou decisão de profissional habilitado.</p>
-          </div>
-        </footer>
+        </div>
+        <footer className="medicine-disclaimer">Ambiente de apoio educacional e organização. Não substitui avaliação, diagnóstico ou decisão de profissional habilitado. Os recursos demonstrativos ainda dependem de integração.</footer>
       </div>
     </MedicineProfileContext.Provider>
   );
