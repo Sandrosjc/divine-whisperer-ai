@@ -2357,3 +2357,11 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] Adicionados estados visíveis de foco por teclado para links, botões e campo de texto.
 - [x] Mantida a aplicação dos estilos dentro do escopo visual da Medicina Pro, sem alterar intencionalmente o restante do site.
 - [x] Ajustado também o contraste dos links no tema escuro.
+
+
+## Identidade visual global — favicon oficial (08/12/2026)
+
+- [x] Substituído o favicon antigo pelo símbolo oficial enviado pelo responsável: letra C metálica azul com cérebro luminoso, sem texto.
+- [x] O arquivo global `public/favicon.svg` foi atualizado e continua referenciado no cabeçalho raiz `src/routes/__root.tsx`; assim, o favicon é herdado por todas as rotas do site, incluindo páginas de planos e áreas autenticadas.
+- [ ] Confirmar o deployment Vercel e conferir o ícone no navegador após atualização/cache do favicon.
+- **Observação:** esta alteração aplica o símbolo como favicon do navegador; não substitui automaticamente logotipos e imagens exibidos dentro do conteúdo das páginas.
