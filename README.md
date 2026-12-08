@@ -2390,4 +2390,5 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] Mantidos os links de navegação para `/jornal/brasil` e `/blog`.
 - [x] Preservados o componente de chat, endpoint público, transcrição de voz, seletor de idiomas/países, rotas localizadas e estrutura de SEO (nenhuma rota de SEO editada).
 - [x] Mantidos os planos restantes e os respetivos destinos, sem apagar produtos ativos.
-- [ ] Validar no commit com os comandos de teste e build do projeto.
+- [x] GitHub Actions confirmou sucesso em `bun run test` (script configurado: `vitest run`) e `bun run build` no commit `919e187ade38ceb1ec63024ae8e7c3f877503afc`.
+- [x] Vercel confirmou deployment concluído com sucesso para o mesmo commit.
