@@ -2314,3 +2314,13 @@ O responsável enviou a imagem aprovada da dashboard Medicina Pro e o componente
 - [ ] Teste HTTP independente da URL pública: não concluído neste ambiente, pois a resolução DNS externa não ficou disponível. O responsável deve validar a página no navegador do próprio dispositivo.
 
 O código está no branch main. A publicação foi acionada automaticamente pelo push; a confirmação acima registra o estado informado pelo provedor de deploy, não uma inspeção visual da página em navegador.
+
+
+## Correção da rota Medicina — 08/12/2026
+
+- A rota do painel foi consolidada diretamente em `src/routes/medicina.tsx`, com caminho explícito `/medicina`.
+- Removido `src/routes/medicina.index.tsx` para evitar depender de uma rota filha de índice com barra final.
+- O painel mantém os modos Plantão, Estudante e Residência, o layout responsivo e os módulos já implementados.
+- O arquivo de rotas gerado pelo TanStack deve ser regenerado durante o build; não editar `src/routeTree.gen.ts` manualmente.
+- Commits: `6bd4ec3` (consolidação da rota) e `f20171e` (remoção do índice antigo).
+- **Status:** correção enviada ao branch `main`; aguardando build, deployment e teste HTTP/visual da URL pública. Não declarar produção funcional antes dessas verificações.
