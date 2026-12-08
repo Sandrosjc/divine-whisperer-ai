@@ -516,8 +516,8 @@
   outline: 3px solid #007f83;
   outline-offset: 2px;
 }
-.medicina-app .medicina-dark a,
-.medicina-app .medicina-dark a:visited { color: #9fe5e0 !important; }
+.medicina-dark a,
+.medicina-dark a:visited { color: #9fe5e0 !important; }
 .medicina-dark .med-nav-title,
 .medicina-dark .med-subnav button,
 .medicina-dark .med-history-toggle,
