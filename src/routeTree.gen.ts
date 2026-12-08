@@ -22,6 +22,7 @@ import { Route as EsRouteImport } from './routes/es'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FrRouteImport } from './routes/fr'
 import { Route as ItRouteImport } from './routes/it'
+import { Route as MedicinaRouteImport } from './routes/medicina'
 import { Route as NoticiasRouteImport } from './routes/noticias'
 import { Route as PlansRouteImport } from './routes/plans'
 import { Route as PtRouteImport } from './routes/pt'
@@ -54,7 +55,7 @@ import { Route as BlogFranceRouteImport } from './routes/blog.france'
 import { Route as BlogItaliaRouteImport } from './routes/blog.italia'
 import { Route as BlogUsaRouteImport } from './routes/blog.usa'
 import { Route as JornalBrasilRouteImport } from './routes/jornal.brasil'
-import { Route as JornalBrasilIndexRouteImport } from './routes/jornal.brasil.index'
+import { Route as MedicinaIndexRouteImport } from './routes/medicina.index'
 import { Route as NachrichtenDeutschlandRouteImport } from './routes/nachrichten.deutschland'
 import { Route as NewsUsaRouteImport } from './routes/news.usa'
 import { Route as NoticiasIndexRouteImport } from './routes/noticias.index'
@@ -79,6 +80,7 @@ import { Route as ApiPublicNewsRouteImport } from './routes/api/public/news'
 import { Route as ApiPublicVisitsRouteImport } from './routes/api/public/visits'
 import { Route as ApiPublicWeatherRouteImport } from './routes/api/public/weather'
 import { Route as ApiWebhooksAsaasRouteImport } from './routes/api/webhooks/asaas'
+import { Route as JornalBrasilIndexRouteImport } from './routes/jornal.brasil.index'
 import { Route as JornalBrasilSlugRouteImport } from './routes/jornal.brasil.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -143,6 +145,11 @@ const FrRoute = FrRouteImport.update({
 const ItRoute = ItRouteImport.update({
   id: '/it',
   path: '/it',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedicinaRoute = MedicinaRouteImport.update({
+  id: '/medicina',
+  path: '/medicina',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NoticiasRoute = NoticiasRouteImport.update({
@@ -305,10 +312,10 @@ const JornalBrasilRoute = JornalBrasilRouteImport.update({
   path: '/jornal/brasil',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JornalBrasilIndexRoute = JornalBrasilIndexRouteImport.update({
+const MedicinaIndexRoute = MedicinaIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => JornalBrasilRoute,
+  getParentRoute: () => MedicinaRoute,
 } as any)
 const NachrichtenDeutschlandRoute = NachrichtenDeutschlandRouteImport.update({
   id: '/nachrichten/deutschland',
@@ -430,6 +437,11 @@ const ApiWebhooksAsaasRoute = ApiWebhooksAsaasRouteImport.update({
   path: '/api/webhooks/asaas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JornalBrasilIndexRoute = JornalBrasilIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => JornalBrasilRoute,
+} as any)
 const JornalBrasilSlugRoute = JornalBrasilSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -449,6 +461,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/fr': typeof FrRoute
   '/it': typeof ItRoute
+  '/medicina': typeof MedicinaRouteWithChildren
   '/noticias': typeof NoticiasRouteWithChildren
   '/plans': typeof PlansRoute
   '/pt': typeof PtRoute
@@ -479,7 +492,6 @@ export interface FileRoutesByFullPath {
   '/blog/italia': typeof BlogItaliaRoute
   '/blog/usa': typeof BlogUsaRoute
   '/jornal/brasil': typeof JornalBrasilRouteWithChildren
-  '/jornal/brasil/': typeof JornalBrasilIndexRoute
   '/nachrichten/deutschland': typeof NachrichtenDeutschlandRoute
   '/news/usa': typeof NewsUsaRoute
   '/noticias/espana': typeof NoticiasEspanaRoute
@@ -494,6 +506,7 @@ export interface FileRoutesByFullPath {
   '/planos/social': typeof PlanosSocialRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/medicina/': typeof MedicinaIndexRoute
   '/noticias/': typeof NoticiasIndexRoute
   '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
   '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
@@ -507,6 +520,7 @@ export interface FileRoutesByFullPath {
   '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
   '/jornal/brasil/$slug': typeof JornalBrasilSlugRoute
+  '/jornal/brasil/': typeof JornalBrasilIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -547,7 +561,6 @@ export interface FileRoutesByTo {
   '/blog/france': typeof BlogFranceRoute
   '/blog/italia': typeof BlogItaliaRoute
   '/blog/usa': typeof BlogUsaRoute
-  '/jornal/brasil': typeof JornalBrasilIndexRoute
   '/nachrichten/deutschland': typeof NachrichtenDeutschlandRoute
   '/news/usa': typeof NewsUsaRoute
   '/noticias/espana': typeof NoticiasEspanaRoute
@@ -562,6 +575,7 @@ export interface FileRoutesByTo {
   '/planos/social': typeof PlanosSocialRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
+  '/medicina': typeof MedicinaIndexRoute
   '/noticias': typeof NoticiasIndexRoute
   '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
   '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
@@ -575,6 +589,7 @@ export interface FileRoutesByTo {
   '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
   '/jornal/brasil/$slug': typeof JornalBrasilSlugRoute
+  '/jornal/brasil': typeof JornalBrasilIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -591,6 +606,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/fr': typeof FrRoute
   '/it': typeof ItRoute
+  '/medicina': typeof MedicinaRouteWithChildren
   '/noticias': typeof NoticiasRouteWithChildren
   '/plans': typeof PlansRoute
   '/pt': typeof PtRoute
@@ -621,7 +637,6 @@ export interface FileRoutesById {
   '/blog/italia': typeof BlogItaliaRoute
   '/blog/usa': typeof BlogUsaRoute
   '/jornal/brasil': typeof JornalBrasilRouteWithChildren
-  '/jornal/brasil/': typeof JornalBrasilIndexRoute
   '/nachrichten/deutschland': typeof NachrichtenDeutschlandRoute
   '/news/usa': typeof NewsUsaRoute
   '/noticias/espana': typeof NoticiasEspanaRoute
@@ -636,6 +651,7 @@ export interface FileRoutesById {
   '/planos/social': typeof PlanosSocialRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/medicina/': typeof MedicinaIndexRoute
   '/noticias/': typeof NoticiasIndexRoute
   '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
   '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
@@ -649,6 +665,7 @@ export interface FileRoutesById {
   '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
   '/jornal/brasil/$slug': typeof JornalBrasilSlugRoute
+  '/jornal/brasil/': typeof JornalBrasilIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -665,6 +682,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/fr'
     | '/it'
+    | '/medicina'
     | '/noticias'
     | '/plans'
     | '/pt'
@@ -695,7 +713,6 @@ export interface FileRouteTypes {
     | '/blog/italia'
     | '/blog/usa'
     | '/jornal/brasil'
-    | '/jornal/brasil/'
     | '/nachrichten/deutschland'
     | '/news/usa'
     | '/noticias/espana'
@@ -710,6 +727,7 @@ export interface FileRouteTypes {
     | '/planos/social'
     | '/admin/'
     | '/blog/'
+    | '/medicina/'
     | '/noticias/'
     | '/api/admin/adsterra'
     | '/api/admin/dev-chat'
@@ -723,6 +741,7 @@ export interface FileRouteTypes {
     | '/api/public/weather'
     | '/api/webhooks/asaas'
     | '/jornal/brasil/$slug'
+    | '/jornal/brasil/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -763,7 +782,6 @@ export interface FileRouteTypes {
     | '/blog/france'
     | '/blog/italia'
     | '/blog/usa'
-    | '/jornal/brasil'
     | '/nachrichten/deutschland'
     | '/news/usa'
     | '/noticias/espana'
@@ -778,6 +796,7 @@ export interface FileRouteTypes {
     | '/planos/social'
     | '/admin'
     | '/blog'
+    | '/medicina'
     | '/noticias'
     | '/api/admin/adsterra'
     | '/api/admin/dev-chat'
@@ -791,6 +810,7 @@ export interface FileRouteTypes {
     | '/api/public/weather'
     | '/api/webhooks/asaas'
     | '/jornal/brasil/$slug'
+    | '/jornal/brasil'
   id:
     | '__root__'
     | '/'
@@ -806,6 +826,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/fr'
     | '/it'
+    | '/medicina'
     | '/noticias'
     | '/plans'
     | '/pt'
@@ -836,7 +857,6 @@ export interface FileRouteTypes {
     | '/blog/italia'
     | '/blog/usa'
     | '/jornal/brasil'
-    | '/jornal/brasil/'
     | '/nachrichten/deutschland'
     | '/news/usa'
     | '/noticias/espana'
@@ -851,6 +871,7 @@ export interface FileRouteTypes {
     | '/planos/social'
     | '/admin/'
     | '/blog/'
+    | '/medicina/'
     | '/noticias/'
     | '/api/admin/adsterra'
     | '/api/admin/dev-chat'
@@ -864,6 +885,7 @@ export interface FileRouteTypes {
     | '/api/public/weather'
     | '/api/webhooks/asaas'
     | '/jornal/brasil/$slug'
+    | '/jornal/brasil/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -880,6 +902,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   FrRoute: typeof FrRoute
   ItRoute: typeof ItRoute
+  MedicinaRoute: typeof MedicinaRouteWithChildren
   NoticiasRoute: typeof NoticiasRouteWithChildren
   PlansRoute: typeof PlansRoute
   PtRoute: typeof PtRoute
@@ -1003,6 +1026,13 @@ declare module '@tanstack/react-router' {
       path: '/it'
       fullPath: '/it'
       preLoaderRoute: typeof ItRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medicina': {
+      id: '/medicina'
+      path: '/medicina'
+      fullPath: '/medicina'
+      preLoaderRoute: typeof MedicinaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/noticias': {
@@ -1229,12 +1259,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JornalBrasilRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/jornal/brasil/': {
-      id: '/jornal/brasil/'
+    '/medicina/': {
+      id: '/medicina/'
       path: '/'
-      fullPath: '/jornal/brasil/'
-      preLoaderRoute: typeof JornalBrasilIndexRouteImport
-      parentRoute: typeof JornalBrasilRoute
+      fullPath: '/medicina/'
+      preLoaderRoute: typeof MedicinaIndexRouteImport
+      parentRoute: typeof MedicinaRoute
     }
     '/nachrichten/deutschland': {
       id: '/nachrichten/deutschland'
@@ -1404,6 +1434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWebhooksAsaasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jornal/brasil/': {
+      id: '/jornal/brasil/'
+      path: '/'
+      fullPath: '/jornal/brasil/'
+      preLoaderRoute: typeof JornalBrasilIndexRouteImport
+      parentRoute: typeof JornalBrasilRoute
+    }
     '/jornal/brasil/$slug': {
       id: '/jornal/brasil/$slug'
       path: '/$slug'
@@ -1487,6 +1524,18 @@ const BlogRouteChildren: BlogRouteChildren = {
 
 const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
 
+interface MedicinaRouteChildren {
+  MedicinaIndexRoute: typeof MedicinaIndexRoute
+}
+
+const MedicinaRouteChildren: MedicinaRouteChildren = {
+  MedicinaIndexRoute: MedicinaIndexRoute,
+}
+
+const MedicinaRouteWithChildren = MedicinaRoute._addFileChildren(
+  MedicinaRouteChildren,
+)
+
 interface NoticiasRouteChildren {
   NoticiasEspanaRoute: typeof NoticiasEspanaRoute
   NoticiasIndexRoute: typeof NoticiasIndexRoute
@@ -1502,13 +1551,13 @@ const NoticiasRouteWithChildren = NoticiasRoute._addFileChildren(
 )
 
 interface JornalBrasilRouteChildren {
-  JornalBrasilIndexRoute: typeof JornalBrasilIndexRoute
   JornalBrasilSlugRoute: typeof JornalBrasilSlugRoute
+  JornalBrasilIndexRoute: typeof JornalBrasilIndexRoute
 }
 
 const JornalBrasilRouteChildren: JornalBrasilRouteChildren = {
-  JornalBrasilIndexRoute: JornalBrasilIndexRoute,
   JornalBrasilSlugRoute: JornalBrasilSlugRoute,
+  JornalBrasilIndexRoute: JornalBrasilIndexRoute,
 }
 
 const JornalBrasilRouteWithChildren = JornalBrasilRoute._addFileChildren(
@@ -1529,6 +1578,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   FrRoute: FrRoute,
   ItRoute: ItRoute,
+  MedicinaRoute: MedicinaRouteWithChildren,
   NoticiasRoute: NoticiasRouteWithChildren,
   PlansRoute: PlansRoute,
   PtRoute: PtRoute,
