@@ -450,3 +450,86 @@
 .med-hero-caduceus { width: 125px; height: 120px; transform: scale(.75); transform-origin: bottom right; }
 .med-brain-sprite { width: 62px; height: 65px; transform: scale(.74); transform-origin: center; margin-left: -5px; margin-right: -5px; }
 .med-chat-bubbles { width: 125px; height: 103px; transform: scale(.74); transform-origin: center; margin-bottom: -2px; }
+
+
+/* Acessibilidade Medicina Pro: tipografia ampliada e contraste reforçado */
+.medicina-app {
+  --med-link: #064b78;
+  --med-link-hover: #007b78;
+  --med-ink-strong: #08264f;
+}
+.medicina-app a,
+.medicina-app a:visited {
+  color: var(--med-link) !important;
+  font-weight: 700;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.medicina-app a:hover,
+.medicina-app a:focus-visible {
+  color: var(--med-link-hover) !important;
+  text-decoration: underline;
+}
+.medicina-app button {
+  font-size: max(13px, 1em);
+}
+.medicina-app .med-profile-card strong { font-size: 14px; line-height: 1.4; }
+.medicina-app .med-profile-card a { font-size: 12px; color: #006b68 !important; }
+.medicina-app .med-nav-title { min-height: 27px; font-size: 13px; color: #08264f; }
+.medicina-app .med-subnav button { min-height: 35px; gap: 10px; font-size: 13px; font-weight: 600; color: #173b66; }
+.medicina-app .med-subnav button svg { width: 16px; height: 16px; color: #006b68; }
+.medicina-app .med-subnav button:hover,
+.medicina-app .med-subnav button.is-active {
+  color: #06284f;
+  background: #c4eeeb;
+  font-weight: 750;
+  outline: 1px solid #83cfca;
+}
+.medicina-app .med-history-toggle { min-height: 38px; font-size: 13px; color: #08264f; font-weight: 750; }
+.medicina-app .med-history-empty { font-size: 12px; color: #405d7e; }
+.medicina-app .med-library-button { min-height: 40px; font-size: 13px; font-weight: 700; color: #08264f; }
+.medicina-app .med-page-heading h1 { font-size: 20px; font-weight: 800; }
+.medicina-app .med-page-heading p { font-size: 13px; color: #3d5d82; }
+.medicina-app .med-status { font-size: 12px; color: #294d72; font-weight: 650; }
+.medicina-app .med-mode-switch button { min-height: 48px; font-size: 13px; font-weight: 700; }
+.medicina-app .med-empty-state h2 { font-size: clamp(24px, 2vw, 30px); }
+.medicina-app .med-empty-state p { font-size: 16px; line-height: 1.65; color: #244b79; }
+.medicina-app .med-message-content { font-size: 15px; line-height: 1.75; }
+.medicina-app .med-composer textarea { font-size: 15px; line-height: 1.5; }
+.medicina-app .med-composer textarea::placeholder { color: #405b7a; opacity: 1; }
+.medicina-app .med-composer-tools button { width: 34px; height: 32px; color: #006b68; }
+.medicina-app .med-composer-tools button svg { width: 21px; height: 21px; }
+.medicina-app .med-send { min-width: 56px; min-height: 50px; }
+.medicina-app .med-privacy-note { font-size: 10px; color: #405773; line-height: 1.5; }
+.medicina-app .med-right-panel h2 { font-size: 14px; color: #08264f; }
+.medicina-app .med-overview-card { min-height: 65px; border-color: #b8cfe3; }
+.medicina-app .med-overview-card strong { font-size: 13px; color: #08264f !important; }
+.medicina-app .med-overview-card span { font-size: 12px; color: #355577; }
+.medicina-app .med-new-consultation { min-height: 48px; font-size: 13px; font-weight: 750; color: #08264f; border-color: #a9c6dd; }
+.medicina-app .med-auth-login,
+.medicina-app .med-auth-create { font-size: 13px; font-weight: 800; text-decoration: none; }
+.medicina-app .med-auth-login { color: #08264f !important; border-color: #91b3d1; }
+.medicina-app .med-auth-create { color: #fff !important; background: #c98208; border-color: #a96600; }
+.medicina-app button:focus-visible,
+.medicina-app a:focus-visible,
+.medicina-app textarea:focus-visible {
+  outline: 3px solid #007f83;
+  outline-offset: 2px;
+}
+.medicina-app .medicina-dark a,
+.medicina-app .medicina-dark a:visited { color: #9fe5e0 !important; }
+.medicina-dark .med-nav-title,
+.medicina-dark .med-subnav button,
+.medicina-dark .med-history-toggle,
+.medicina-dark .med-library-button,
+.medicina-dark .med-overview-card strong,
+.medicina-dark .med-overview-card span { color: #e5eff0 !important; }
+.medicina-dark .med-page-heading p,
+.medicina-dark .med-empty-state p,
+.medicina-dark .med-privacy-note { color: #c3d4df; }
+@media (max-width: 760px) {
+  .medicina-app .med-nav-title { font-size: 14px; min-height: 32px; }
+  .medicina-app .med-subnav button { font-size: 14px; min-height: 39px; }
+  .medicina-app .med-mode-switch button { font-size: 11px; }
+  .medicina-app .med-privacy-note { font-size: 10px; }
+}
