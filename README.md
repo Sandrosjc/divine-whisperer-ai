@@ -2304,3 +2304,13 @@ O responsável enviou a imagem aprovada da dashboard Medicina Pro e o componente
 - [ ] Conferir o deployment Vercel e testar a URL pública em desktop e celular.
 
 **Integridade:** implementação baseada nas diretrizes visuais e funcionais registradas. O código literal original ScreenshotUI não estava armazenado no repositório; a integração foi refeita no formato TanStack Start. Não declarar validação ou deploy concluídos antes das verificações pendentes.
+
+
+### Verificação posterior — 08/12/2026
+
+- [x] GitHub Actions: testes automatizados concluídos com sucesso no commit 4ab8619ae0dd08f901cd98e2532ab0c8dda63450.
+- [x] GitHub Actions: build de produção concluído com sucesso no mesmo commit.
+- [x] Vercel: status do deployment desse commit reportado como concluído.
+- [ ] Teste HTTP independente da URL pública: não concluído neste ambiente, pois a resolução DNS externa não ficou disponível. O responsável deve validar a página no navegador do próprio dispositivo.
+
+O código está no branch main. A publicação foi acionada automaticamente pelo push; a confirmação acima registra o estado informado pelo provedor de deploy, não uma inspeção visual da página em navegador.
