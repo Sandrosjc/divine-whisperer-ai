@@ -119,6 +119,7 @@ function VideosPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressStep, setProgressStep] = useState(0);
   const [result, setResult] = useState<ProcessResult | null>(null);
+  const [renderedUrl, setRenderedUrl] = useState<string | null>(null);
   const [showHookAnalysis, setShowHookAnalysis] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -165,10 +166,19 @@ function VideosPage() {
       toast.info("Informe um link, selecione um vídeo ou escreva seu comando.");
       return;
     }
-    if (inputMode === "file") {
-      toast.error("O servidor ainda não possui armazenamento e transcodificação de arquivos locais configurados. Use link ou prompt.");
+    if (inputMode === "file" && goal === "original_remix") {
+      if (!file) return;
+      setIsProcessing(true); setResult(null); setRenderedUrl(null);
+      try {
+        const url = await renderOriginalVideo(file, format, duration);
+        setRenderedUrl(url);
+        toast.success("MP4 gerado com título e marca d'água gravados no vídeo.");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Falha ao renderizar o MP4.");
+      } finally { setIsProcessing(false); }
       return;
     }
+    if (inputMode === "file") { toast.info("Use Remodelagem Original para gerar o MP4 com autoria."); return; }
     setIsProcessing(true);
     setProgressStep(0);
     setResult(null);
@@ -337,7 +347,7 @@ function VideosPage() {
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.65fr)]">
             <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#080d13]">
-              {result?.videoUrl || previewUrl ? <video src={result?.videoUrl || previewUrl} poster={result?.extraction?.cover ?? undefined} controls playsInline className="max-h-[480px] w-full object-contain" /> : <div className="px-6 text-center"><Film className="mx-auto mb-3 text-slate-600" size={34} /><p className="text-sm text-slate-400">A prévia do vídeo aparecerá aqui</p><p className="mt-1 text-xs text-slate-600">Selecione um arquivo local para visualizar.</p></div>}
+              {renderedUrl || result?.videoUrl || previewUrl ? <video src={renderedUrl || result?.videoUrl || previewUrl} poster={result?.extraction?.cover ?? undefined} controls playsInline className="max-h-[480px] w-full object-contain" /> : <div className="px-6 text-center"><Film className="mx-auto mb-3 text-slate-600" size={34} /><p className="text-sm text-slate-400">A prévia do vídeo aparecerá aqui</p><p className="mt-1 text-xs text-slate-600">Selecione um arquivo local para visualizar.</p></div>}
             </div>
             <div className="flex flex-col justify-between gap-4">
               <div className="space-y-3 rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm">
@@ -348,7 +358,7 @@ function VideosPage() {
               </div>
               <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
-                <a href={result?.downloadUrl ?? undefined} download="chequetto-video.mp4" target="_blank" rel="noreferrer" aria-disabled={!result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
+                <a href={renderedUrl || result?.downloadUrl || undefined} download="chequetto-video-original.mp4" target="_blank" rel="noreferrer" aria-disabled={!result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
                 <button type="button" onClick={copyPrompt} className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]"><Copy size={14} /> Copiar prompt</button>
                 <button type="button" onClick={() => setShowHookAnalysis(true)} disabled={!result?.creative} className="col-span-2 flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d] disabled:cursor-not-allowed disabled:text-slate-500"><ScanSearch size={14} /> Ver raio-X do gancho viral</button>
               </div>
@@ -410,6 +420,71 @@ function VideosPage() {
       </div>
     </main>
   );
+}
+
+
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number): Promise<string> {
+  type FF = {
+    load(options: { coreURL: string; wasmURL: string }): Promise<void>;
+    writeFile(name: string, data: Uint8Array): Promise<void>;
+    exec(args: string[]): Promise<number>;
+    readFile(name: string): Promise<Uint8Array>;
+    terminate(): void;
+  };
+  const ffModuleUrl = "https://esm.sh/@ffmpeg/ffmpeg@0.12.10";
+  const utilModuleUrl = "https://esm.sh/@ffmpeg/util@0.12.2";
+  const ffModule = await import(/* @vite-ignore */ ffModuleUrl) as { FFmpeg: new () => FF };
+  const utilModule = await import(/* @vite-ignore */ utilModuleUrl) as { toBlobURL(url: string, mime: string): Promise<string> };
+  const ff = new ffModule.FFmpeg();
+  const core = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
+  const urls = await Promise.all([
+    utilModule.toBlobURL(core + "/ffmpeg-core.js", "text/javascript"),
+    utilModule.toBlobURL(core + "/ffmpeg-core.wasm", "application/wasm"),
+  ]);
+  const width = outputFormat === "vertical" ? 1080 : 1920;
+  const height = outputFormat === "vertical" ? 1920 : 1080;
+  const overlay = async (title: boolean) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Não foi possível preparar a marca visual.");
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = Math.max(4, width * .004);
+    ctx.shadowColor = "#000"; ctx.shadowBlur = 12; ctx.textBaseline = "middle";
+    if (title) {
+      ctx.textAlign = "center"; ctx.font = "bold " + Math.round(width * .055) + "px Arial";
+      ["Vídeo produzido por", "Sandro Chequetto"].forEach((line, i) => {
+        const y = height * (.19 + i * .065);
+        ctx.strokeText(line, width / 2, y, width * .9); ctx.fillText(line, width / 2, y, width * .9);
+      });
+    } else {
+      ctx.textAlign = "right"; ctx.font = "bold " + Math.round(width * .025) + "px Arial";
+      ctx.strokeText("Sandro Chequetto", width * .965, height * .955);
+      ctx.fillText("Sandro Chequetto", width * .965, height * .955);
+    }
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao criar a marca.")), "image/png"));
+    return new Uint8Array(await blob.arrayBuffer());
+  };
+  try {
+    await ff.load({ coreURL: urls[0], wasmURL: urls[1] });
+    const values = await Promise.all([
+      source.arrayBuffer().then((value) => new Uint8Array(value)), overlay(true), overlay(false),
+    ]);
+    await Promise.all([
+      ff.writeFile("input.mp4", values[0]), ff.writeFile("title.png", values[1]), ff.writeFile("watermark.png", values[2]),
+    ]);
+    const graph = "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height +
+      "[base];[1:v]format=rgba[title];[base][title]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[wm];[titled][wm]overlay=0:0[outv]";
+    const exit = await ff.exec([
+      "-i", "input.mp4", "-i", "title.png", "-i", "watermark.png", "-filter_complex", graph,
+      "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration), "-c:v", "libx264",
+      "-preset", "ultrafast", "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac",
+      "-b:a", "128k", "-movflags", "+faststart", "chequetto-original.mp4",
+    ]);
+    if (exit !== 0) throw new Error("FFmpeg não conseguiu concluir. Tente um MP4 menor.");
+    const output = await ff.readFile("chequetto-original.mp4");
+    return URL.createObjectURL(new Blob([output as BlobPart], { type: "video/mp4" }));
+  } finally { ff.terminate(); }
 }
 
 function ModeButton({ active, onClick, icon, title, description }: { active: boolean; onClick: () => void; icon: React.ReactNode; title: string; description: string }) {
