@@ -2484,4 +2484,6 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - A allowlist do proxy foi ampliada para hosts oficiais adicionais de CDN do TikTok e valida o destino final após redirecionamentos; respostas HTML/bloqueio não são tratadas como vídeo.
 - A lista de etapas agora é específica por modo. No modo criativo, transferência interna, renderização e liberação do MP4 têm etapas distintas e só são marcadas como concluídas depois do sucesso real.
 - Erros permanecem visíveis na tela, indicam a etapa que falhou e não deixam o cabeçalho anunciar conclusão antecipada.
-- [ ] Validar testes/build no GitHub Actions e testar com URL TikTok real em navegador Android/desktop.
+- [x] GitHub Actions no PR #20 e na `main`: testes e build aprovados; validação de processamento de vídeo aprovada.
+- [x] Deploy de produção Vercel concluído para `6b98ceb60cce93a48f51354c7e739d0cb207c9d0`.
+- [ ] Teste ponta a ponta com URL TikTok real em navegador Android/desktop. A validação automatizada não substitui esse teste de mídia real.
