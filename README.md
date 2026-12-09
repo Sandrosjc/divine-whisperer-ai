@@ -2443,3 +2443,14 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [ ] Renderização real (FFmpeg ou serviço equivalente) ainda não configurada; marca d'água e cartão inicial são especificações do plano, não elementos gravados em MP4.
 - [ ] Implementar e validar manifesto C2PA assinado com chave protegida.
 - [ ] Executar bun test, bun run lint e bun run build no CI; confirmar deployment Vercel e testar /videos.
+
+
+## Renderização real da Remodelagem Original — 09/12/2026
+
+- [x] Implementado processamento local no navegador com FFmpeg WebAssembly para arquivos de vídeo selecionados pelo usuário.
+- [x] A saída é um MP4 H.264/AAC com adaptação para 9:16 ou 16:9, título nos primeiros 3 segundos e marca d'água durante o vídeo.
+- [x] O botão de download recebe o Blob MP4 efetivamente renderizado; o arquivo-fonte não é apresentado como resultado.
+- [ ] Testar em Android e desktop com arquivos MP4/MOV reais, incluindo áudio, orientação e duração.
+- [ ] Validar compatibilidade do FFmpeg WebAssembly/CDN e limites de memória em aparelhos móveis.
+- [ ] Executar testes, lint e build pelo GitHub Actions; confirmar deployment Vercel e testar /videos.
+- [ ] C2PA assinado não está implementado. A marca d'água e o título identificam visualmente a autoria declarada, mas não constituem prova criptográfica de autoria nem garantem classificação de originalidade por plataformas.
