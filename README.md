@@ -2573,3 +2573,14 @@ Esta é a regra operacional para o teste atual do Chequetto Vídeo e complementa
 ### Estado real
 Esta seção registra o comportamento aprovado, não comprova implementação. A integração LaMa, o processamento de URL ponta a ponta, a assinatura fixa no código e os testes com MP4 real continuam pendentes até serem implementados e verificados. Não declarar build, teste ou deploy concluído sem evidência.
 
+
+
+## Identificação padrão de vídeos gerados pelo Chequetto AI — 09/12/2026
+
+- Regra atual para a saída do modo Remodelagem criativa + assinatura: o vídeo recebe a identificação da ferramenta de IA, não uma assinatura pessoal de cliente.
+- Cartão inicial nos primeiros 3 segundos: CRIADO COM CHEQUETTO AI.
+- Marca visual persistente durante toda a reprodução: CHEQUETTO AI, com a linha secundária GERADO COM IA, no canto inferior direito.
+- Metadados de exportação identificam o motor como Chequetto AI. Não inserir assinatura pessoal Sandro Chequetto nesse fluxo.
+- Esta identificação informa qual ferramenta gerou/processou a versão final; não declara que a IA é pessoa autora nem altera, por si só, titularidade ou direitos sobre o conteúdo.
+- Esta regra substitui, para o fluxo de renderização criativa atual, as especificações anteriores de assinatura visual pessoal Sandro Chequetto e EDIÇÃO · CHEQUETTO. O removedor de marca-d'água TikTok permanece intocado.
+- Estado: alterações de código registradas; build, teste com MP4 real e deploy ainda precisam de validação.
