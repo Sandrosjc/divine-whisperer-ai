@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as VideosRouteImport } from './routes/videos'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminAccessRouteImport } from './routes/admin-access'
@@ -86,6 +87,11 @@ import { Route as JornalBrasilSlugRouteImport } from './routes/jornal.brasil.$sl
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VideosRoute = VideosRouteImport.update({
+  id: '/videos',
+  path: '/videos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -466,6 +472,9 @@ export interface FileRoutesByFullPath {
   '/plans': typeof PlansRoute
   '/pt': typeof PtRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/videos': typeof VideosRoute
+  '/videos': typeof VideosRoute
+  '/videos': typeof VideosRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -907,6 +916,7 @@ export interface RootRouteChildren {
   PlansRoute: typeof PlansRoute
   PtRoute: typeof PtRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  VideosRoute: typeof VideosRoute
   ActualitesFranceRoute: typeof ActualitesFranceRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiTranscribeRoute: typeof ApiTranscribeRoute
@@ -1061,6 +1071,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/videos': {
+      id: '/videos'
+      path: '/videos'
+      fullPath: '/videos'
+      preLoaderRoute: typeof VideosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/chat': {
@@ -1583,6 +1600,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlansRoute: PlansRoute,
   PtRoute: PtRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  VideosRoute: VideosRoute,
   ActualitesFranceRoute: ActualitesFranceRoute,
   ApiChatRoute: ApiChatRoute,
   ApiTranscribeRoute: ApiTranscribeRoute,
