@@ -407,7 +407,7 @@ function VideosPage() {
             {!!result.sounds?.length && <div><h4 className="mb-2 font-semibold text-white">Efeitos sonoros</h4><div className="grid gap-2 sm:grid-cols-3">{result.sounds.map((sound) => <article key={sound.id} className="rounded-xl border border-white/10 bg-[#0b1118] p-3"><p className="text-sm font-medium text-slate-200">{sound.name}</p><p className="mt-1 text-xs text-slate-500">{sound.query} · {sound.license}</p>{sound.previewUrl && <audio className="mt-2 w-full" controls preload="none" src={sound.previewUrl} />}</article>)}</div></div>}
             {result.cinema && <p className="rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 p-3 text-xs leading-5 text-slate-300">{result.cinema.treatment}</p>}
             {!result.broll?.length && (result.mode === "remix" || result.mode === "creative_remix") && <p className="text-xs text-slate-500">Nenhuma cena B-roll foi retornada. Confira PIXABAY_API_KEY na Vercel.</p>}
-            {!result.sounds?.length && (result.mode === "remix" || result.mode === "original_remix") && <p className="text-xs text-slate-500">Nenhum efeito sonoro foi retornado. Confira FREESOUND_API_KEY na Vercel.</p>}
+            {!result.sounds?.length && (result.mode === "remix" || result.mode === "creative_remix") && <p className="text-xs text-slate-500">Nenhum efeito sonoro foi retornado. Confira FREESOUND_API_KEY na Vercel.</p>}
           </section>
         )}
         {showHookAnalysis && result?.creative && (
