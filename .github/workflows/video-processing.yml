@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/routes/videos.tsx"
+      - "src/components/FirstContact.tsx"
       - "src/routes/api.videos.process.ts"
       - "src/lib/provider-pool.server.ts"
       - "src/routeTree.gen.ts"
