@@ -191,7 +191,7 @@ function VideosPage() {
       setResult(payload);
       if (goal === "creative_remix" && payload.extraction?.videoUrl) {
         setProgressStep(3);
-        const sourceResponse = await fetch(payload.extraction.videoUrl);
+        const sourceResponse = await fetch(`/api/videos/process?source=${encodeURIComponent(payload.extraction.videoUrl)}`);
         if (!sourceResponse.ok) throw new Error("Não foi possível baixar o vídeo extraído para aplicar a transformação e a assinatura. Tente outro link.");
         const sourceBlob = await sourceResponse.blob();
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: sourceBlob.type || "video/mp4" });
