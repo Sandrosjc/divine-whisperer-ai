@@ -364,7 +364,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Ferramentas</p>
             <nav className="mt-2 space-y-1">
               <Link to="/videos" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-secondary">
-                <Film size={17} className="text-gold" /> Vídeos &amp; Modelador
+                <Film size={17} className="text-gold" /> Modelador de Vídeos
                 <span className="ms-auto rounded-full border border-gold/30 bg-gold/10 px-1.5 py-0.5 text-[9px] font-semibold text-gold">NOVO</span>
               </Link>
             </nav>
@@ -389,6 +389,9 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
               <p className="mt-1 text-xs text-muted-foreground">Inteligência, conhecimento e praticidade em um só lugar.</p>
             </div>
             <div className="flex items-center gap-1.5">
+              <Button asChild size="sm" variant="outline" className="border-gold/50 bg-gold/10 font-semibold text-gold hover:bg-gold/20">
+                <Link to="/videos"><Film size={15} className="mr-1.5" />Modelador de Vídeos</Link>
+              </Button>
               <div className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-medium text-emerald-600 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online</div>
               <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border px-1.5 py-1">
                 {([{ code: "BR", label: "Brasil", lang: "pt" }, { code: "US", label: "EUA", lang: "en" }, { code: "ES", label: "Espanha", lang: "es" }, { code: "FR", label: "França", lang: "fr" }, { code: "DE", label: "Alemanha", lang: "de" }, { code: "IT", label: "Itália", lang: "it" }] as const).map(item => (
@@ -427,7 +430,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
               ))}
               <Link to="/videos" className="group flex min-h-[94px] items-center gap-3 rounded-xl border border-gold/40 bg-gold/5 p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#102747] text-[#e8c96b]"><Film size={21} /></span>
-                <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-sm font-semibold text-foreground">Vídeos &amp; Modelador <span className="rounded-full border border-gold/30 bg-gold/10 px-1.5 py-0.5 text-[9px] font-semibold text-gold">NOVO</span></span><span className="mt-1 block text-xs leading-5 text-muted-foreground">Super Modelador de Vídeos</span></span>
+                <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-sm font-semibold text-foreground">Modelador de Vídeos <span className="rounded-full border border-gold/30 bg-gold/10 px-1.5 py-0.5 text-[9px] font-semibold text-gold">NOVO</span></span><span className="mt-1 block text-xs leading-5 text-muted-foreground">Super Modelador de Vídeos</span></span>
                 <ChevronRight size={16} className="shrink-0 text-gold transition group-hover:translate-x-0.5" />
               </Link>
             </div>
