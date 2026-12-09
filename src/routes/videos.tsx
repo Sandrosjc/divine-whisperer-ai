@@ -498,9 +498,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     terminate(): void;
   };
   const ffModuleUrl = "https://esm.sh/@ffmpeg/ffmpeg@0.12.10";
-  const utilModuleUrl = "https://esm.sh/@ffmpeg/util@0.12.2";
   const ffModule = await import(/* @vite-ignore */ ffModuleUrl) as { FFmpeg: new () => FF };
-  const utilModule = await import(/* @vite-ignore */ utilModuleUrl) as { toBlobURL(url: string, mime: string): Promise<string> };
   const ff = new ffModule.FFmpeg();
   const ffmpegLogs: string[] = [];
   ff.on("log", ({ message }) => {
@@ -509,8 +507,9 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       if (ffmpegLogs.length > 12) ffmpegLogs.shift();
     }
   });
-  // Worker em ES module exige o core ESM; UMD + import() causava falha de inicialização.
-  const core = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm";
+  // Use URLs HTTPS diretas: importar o core por blob: dentro do worker pode falhar
+  // em navegadores móveis/CSP. O core ESM é servido com CORS pelo unpkg.
+  const core = "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm";
   const width = outputFormat === "vertical" ? 1080 : 1920;
   const height = outputFormat === "vertical" ? 1920 : 1080;
   const makeOverlay = async (kind: "intro" | "signature") => {
@@ -559,12 +558,10 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     return new Uint8Array(await blob.arrayBuffer());
   };
   try {
-    const urls = await Promise.all([
-      utilModule.toBlobURL(core + "/ffmpeg-core.js", "text/javascript"),
-      utilModule.toBlobURL(core + "/ffmpeg-core.wasm", "application/wasm"),
-    ]);
+    const coreURL = core + "/ffmpeg-core.js";
+    const wasmURL = core + "/ffmpeg-core.wasm";
     const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
-    await ff.load({ coreURL: urls[0], wasmURL: urls[1], classWorkerURL });
+    await ff.load({ coreURL, wasmURL, classWorkerURL });
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
     const [inputBytes, introBytes, signatureBytes] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
