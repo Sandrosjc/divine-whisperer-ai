@@ -47,7 +47,7 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
 import { Route as AdminVisitsRouteImport } from './routes/admin.visits'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
-import { Route as ApiTranscribeRouteImport } from './routes/api.transcribe'
+import { Route as ApiTranscribeRouteImport } from './routes/api.transcribe'\nimport { Route as ApiVideosProcessRouteImport } from './routes/api.videos.process'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogBrasilRouteImport } from './routes/blog.brasil'
 import { Route as BlogDeutschlandRouteImport } from './routes/blog.deutschland'
@@ -278,6 +278,11 @@ const ApiTranscribeRoute = ApiTranscribeRouteImport.update({
   path: '/api/transcribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVideosProcessRoute = ApiVideosProcessRouteImport.update({
+  id: '/api/videos/process',
+  path: '/api/videos/process',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -493,7 +498,7 @@ export interface FileRoutesByFullPath {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/visits': typeof AdminVisitsRoute
   '/api/chat': typeof ApiChatRoute
-  '/api/transcribe': typeof ApiTranscribeRoute
+  '/api/transcribe': typeof ApiTranscribeRoute\n  '/api/videos/process': typeof ApiVideosProcessRoute
   '/blog/brasil': typeof BlogBrasilRoute
   '/blog/deutschland': typeof BlogDeutschlandRoute
   '/blog/espana': typeof BlogEspanaRoute
@@ -919,7 +924,7 @@ export interface RootRouteChildren {
   VideosRoute: typeof VideosRoute
   ActualitesFranceRoute: typeof ActualitesFranceRoute
   ApiChatRoute: typeof ApiChatRoute
-  ApiTranscribeRoute: typeof ApiTranscribeRoute
+  ApiTranscribeRoute: typeof ApiTranscribeRoute\n  ApiVideosProcessRoute: typeof ApiVideosProcessRoute
   JornalBrasilRoute: typeof JornalBrasilRouteWithChildren
   NachrichtenDeutschlandRoute: typeof NachrichtenDeutschlandRoute
   NewsUsaRoute: typeof NewsUsaRoute
@@ -1603,7 +1608,7 @@ const rootRouteChildren: RootRouteChildren = {
   VideosRoute: VideosRoute,
   ActualitesFranceRoute: ActualitesFranceRoute,
   ApiChatRoute: ApiChatRoute,
-  ApiTranscribeRoute: ApiTranscribeRoute,
+  ApiTranscribeRoute: ApiTranscribeRoute,\n  ApiVideosProcessRoute: ApiVideosProcessRoute,
   JornalBrasilRoute: JornalBrasilRouteWithChildren,
   NachrichtenDeutschlandRoute: NachrichtenDeutschlandRoute,
   NewsUsaRoute: NewsUsaRoute,
