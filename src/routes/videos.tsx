@@ -472,7 +472,8 @@ function VideosPage() {
 
 async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false): Promise<string> {
   type FF = {
-    load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<void>;
+    on(event: "log", callback: (event: { message: string; type: string }) => void): void;
+    load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<boolean>;
     writeFile(name: string, data: Uint8Array): Promise<void>;
     exec(args: string[]): Promise<number>;
     readFile(name: string): Promise<Uint8Array>;
@@ -483,61 +484,111 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
   const ffModule = await import(/* @vite-ignore */ ffModuleUrl) as { FFmpeg: new () => FF };
   const utilModule = await import(/* @vite-ignore */ utilModuleUrl) as { toBlobURL(url: string, mime: string): Promise<string> };
   const ff = new ffModule.FFmpeg();
-  const core = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
-  const urls = await Promise.all([
-    utilModule.toBlobURL(core + "/ffmpeg-core.js", "text/javascript"),
-    utilModule.toBlobURL(core + "/ffmpeg-core.wasm", "application/wasm"),
-  ]);
+  const ffmpegLogs: string[] = [];
+  ff.on("log", ({ message }) => {
+    if (message) {
+      ffmpegLogs.push(message);
+      if (ffmpegLogs.length > 12) ffmpegLogs.shift();
+    }
+  });
+  // Worker em ES module exige o core ESM; UMD + import() causava falha de inicialização.
+  const core = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm";
   const width = outputFormat === "vertical" ? 1080 : 1920;
   const height = outputFormat === "vertical" ? 1920 : 1080;
-  const overlay = async (title: boolean) => {
+  const makeOverlay = async (kind: "intro" | "signature") => {
     const canvas = document.createElement("canvas");
-    canvas.width = width; canvas.height = height;
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Não foi possível preparar a marca visual.");
-    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = Math.max(4, width * .004);
-    ctx.shadowColor = "#000"; ctx.shadowBlur = 12; ctx.textBaseline = "middle";
-    if (title) {
-      ctx.textAlign = "center"; ctx.font = "bold " + Math.round(width * .055) + "px Arial";
-      ["Remodelagem por", "Remodelado · Chequetto"].forEach((line, i) => {
-        const y = height * (.19 + i * .065);
-        ctx.strokeText(line, width / 2, y, width * .9); ctx.fillText(line, width / 2, y, width * .9);
-      });
+    if (!ctx) throw new Error("Não foi possível preparar a assinatura visual.");
+    ctx.textBaseline = "middle";
+    if (kind === "intro") {
+      ctx.fillStyle = "rgba(7, 12, 19, 0.82)";
+      ctx.fillRect(width * 0.07, height * 0.12, width * 0.86, height * 0.19);
+      ctx.fillStyle = "#D4AF37";
+      ctx.fillRect(width * 0.07, height * 0.12, width * 0.012, height * 0.19);
+      ctx.textAlign = "center";
+      ctx.shadowColor = "rgba(0,0,0,.55)";
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = "#F7D978";
+      ctx.font = "700 " + Math.round(width * 0.052) + "px Arial";
+      ctx.fillText("REMODELAGEM", width / 2, height * 0.185, width * 0.78);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 " + Math.round(width * 0.064) + "px Arial";
+      ctx.fillText("SANDRO CHEQUETTO", width / 2, height * 0.255, width * 0.8);
     } else {
-      ctx.textAlign = "right"; ctx.font = "bold " + Math.round(width * .025) + "px Arial";
-      ctx.strokeText("Sandro Chequetto", width * .965, height * .955);
-      ctx.fillText("Sandro Chequetto", width * .965, height * .955);
+      const padX = width * 0.028;
+      const boxW = width * 0.43;
+      const boxH = height * 0.064;
+      const x = width - boxW - width * 0.035;
+      const y = height - boxH - height * 0.035;
+      ctx.fillStyle = "rgba(7, 12, 19, 0.86)";
+      ctx.fillRect(x, y, boxW, boxH);
+      ctx.fillStyle = "#D4AF37";
+      ctx.fillRect(x, y, width * 0.009, boxH);
+      ctx.textAlign = "left";
+      ctx.shadowColor = "rgba(0,0,0,.65)";
+      ctx.shadowBlur = 7;
+      ctx.fillStyle = "#F7D978";
+      ctx.font = "700 " + Math.round(width * 0.027) + "px Arial";
+      ctx.fillText("SANDRO CHEQUETTO", x + padX, y + boxH * 0.39, boxW - padX * 1.5);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "600 " + Math.round(width * 0.014) + "px Arial";
+      ctx.fillText("CRIADOR · CHEQUETTO", x + padX, y + boxH * 0.73, boxW - padX * 1.5);
     }
     const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao criar a marca.")), "image/png"));
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar a arte da assinatura.")), "image/png"));
     return new Uint8Array(await blob.arrayBuffer());
   };
   try {
-    // O worker principal do @ffmpeg/ffmpeg precisa ser servido pela própria origem.
-    // A URL absoluta evita que o navegador tente criar um Worker diretamente em esm.sh.
+    const urls = await Promise.all([
+      utilModule.toBlobURL(core + "/ffmpeg-core.js", "text/javascript"),
+      utilModule.toBlobURL(core + "/ffmpeg-core.wasm", "application/wasm"),
+    ]);
     const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
     await ff.load({ coreURL: urls[0], wasmURL: urls[1], classWorkerURL });
-    const values = await Promise.all([
-      source.arrayBuffer().then((value) => new Uint8Array(value)), overlay(true), overlay(false),
+    const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
+    const [inputBytes, introBytes, signatureBytes] = await Promise.all([
+      source.arrayBuffer().then((value) => new Uint8Array(value)),
+      makeOverlay("intro"),
+      makeOverlay("signature"),
     ]);
-    await Promise.all([
-      ff.writeFile("input.mp4", values[0]), ff.writeFile("title.png", values[1]), ff.writeFile("watermark.png", values[2]),
-    ]);
-    const visualTreatment = creative ? ",eq=saturation=1.28:contrast=1.10:brightness=0.015,unsharp=5:5:0.65:3:3:0.0" : "";
-    const graph = "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment +
-      "[base];[1:v]format=rgba[title];[base][title]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[wm];[titled][wm]overlay=0:0[outv]";
+    await ff.writeFile(inputName, inputBytes);
+    await ff.writeFile("intro.png", introBytes);
+    await ff.writeFile("signature.png", signatureBytes);
+    const visualTreatment = creative ? ",eq=saturation=1.16:contrast=1.06:brightness=0.008,unsharp=5:5:0.45:3:3:0.0" : "";
+    const graph =
+      "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment +
+      "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
     const exit = await ff.exec([
-      "-i", "input.mp4", "-i", "title.png", "-i", "watermark.png", "-filter_complex", graph,
-      "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration), "-c:v", "libx264",
-      "-preset", "ultrafast", "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac",
-      "-b:a", "128k", "-metadata", "encoder=Chequetto Video Engine", "-metadata", "creation_time=" + new Date().toISOString(), "-metadata", "comment=Remodelagem/exportação realizada pela Chequetto; a autoria do conteúdo de referência permanece vinculada à fonte original.", "-movflags", "+faststart", "chequetto-original.mp4",
+      "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
+      "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration),
+      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p",
+      "-c:a", "aac", "-b:a", "128k", "-map_metadata", "0",
+      "-metadata", "title=Remodelagem Chequetto",
+      "-metadata", "album=Chequetto Video Studio",
+      "-metadata", "publisher=Chequetto",
+      "-metadata", "encoded_by=Chequetto Video Engine",
+      "-metadata", "creation_time=" + new Date().toISOString(),
+      "-metadata", "comment=Edição e renderização realizadas pela Chequetto. Assinatura visual: Sandro Chequetto. A autoria e a atribuição do conteúdo de origem permanecem preservadas.",
+      "-movflags", "+faststart", "chequetto-assinado.mp4",
     ]);
-    if (exit !== 0) throw new Error("FFmpeg não conseguiu concluir. Tente um MP4 menor.");
-    const output = await ff.readFile("chequetto-original.mp4");
+    if (exit !== 0) {
+      const diagnostic = ffmpegLogs.slice(-6).join(" | ");
+      throw new Error("O FFmpeg encerrou a renderização com erro." + (diagnostic ? " Detalhes: " + diagnostic : " Tente um MP4/MOV menor ou com codec H.264."));
+    }
+    const output = await ff.readFile("chequetto-assinado.mp4");
+    if (!output.byteLength) throw new Error("A renderização terminou sem gerar um arquivo MP4 válido.");
     return URL.createObjectURL(new Blob([output as BlobPart], { type: "video/mp4" }));
-  } finally { ff.terminate(); }
+  } catch (error) {
+    if (error instanceof Error && /worker|wasm|core|load/i.test(error.message)) {
+      throw new Error("Falha ao iniciar o motor de vídeo. Atualize a página e tente novamente. Detalhe técnico: " + error.message);
+    }
+    throw error;
+  } finally {
+    ff.terminate();
+  }
 }
-
 function ModeButton({ active, onClick, icon, title, description }: { active: boolean; onClick: () => void; icon: React.ReactNode; title: string; description: string }) {
   return <button type="button" onClick={onClick} className={`flex min-h-[82px] items-center gap-3 rounded-xl border p-3 text-left transition ${active ? "border-[#d4af37]/70 bg-[#d4af37]/10 text-[#e5c65d]" : "border-white/10 bg-[#0b1118] text-slate-300 hover:border-white/25"}`}><span className={active ? "text-[#d4af37]" : "text-slate-500"}>{icon}</span><span className="min-w-0"><span className="block text-sm font-semibold">{title}</span><span className="mt-1 block text-xs leading-4 text-slate-500">{description}</span></span></button>;
 }
