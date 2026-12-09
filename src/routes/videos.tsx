@@ -167,7 +167,7 @@ function VideosPage() {
     if (goal === "creative_remix" && inputMode === "prompt") { toast.info("Para gerar o vídeo criativo assinado, cole uma URL do TikTok ou selecione um arquivo MP4/MOV."); return; }
     if (inputMode === "file") {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
-      setIsProcessing(true); setResult(null); setRenderedUrl(null);
+      setIsProcessing(true); setProcessingError(null); setProgressStep(0); setResult(null); setRenderedUrl(null);
       try { const url = await renderOriginalVideo(file, format, duration, true); setRenderedUrl(url); toast.success("Vídeo criativo renderizado com assinatura Sandro Chequetto."); }
       catch (error) { toast.error(error instanceof Error ? error.message : "Falha ao renderizar o vídeo."); }
       finally { setIsProcessing(false); }
@@ -185,7 +185,10 @@ function VideosPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ inputMode, goal, format, duration, sourceUrl: sourceUrl.trim(), prompt: prompt.trim() }),
       });
-      const payload = await response.json() as ProcessResult & { error?: string };
+      const responseText = await response.text();
+      let payload: ProcessResult & { error?: string };
+      try { payload = JSON.parse(responseText) as ProcessResult & { error?: string }; }
+      catch { throw new Error(`O servidor respondeu HTTP ${response.status} sem um retorno JSON válido: ${responseText.slice(0, 180) || "resposta vazia"}`); }
       if (!response.ok) throw new Error(payload.error || `A preparação do projeto falhou (HTTP ${response.status}).`);
       setResult(payload);
       if (goal === "creative_remix") {
