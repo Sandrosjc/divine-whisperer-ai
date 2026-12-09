@@ -213,8 +213,8 @@ export const Route = createFileRoute("/api/videos/process")({
           "Não invente dados factuais. Se faltarem fatos, formule uma narrativa criativa sem apresentá-la como informação verificada.",
           ...(isCreativeRemix ? [
             "Use estrutura narrativa própria, novo gancho, narração original quando habilitada, proposta de cortes e ritmo, e sugestões de cenas de apoio com direitos/licenças compatíveis.",
-            "Aplique a marca visual fixa SANDRO CHEQUETTO em branco com sombra preta, pequena, no canto inferior direito durante todo o vídeo, respeitando margens seguras. Ela identifica a edição/serviço Chequetto e não deve declarar que Sandro criou o vídeo original.",
-            "Planeje cartão inicial nos primeiros 3 segundos com o texto exato: EDIÇÃO CHEQUETTO · SANDRO CHEQUETTO.",
+            "Aplique a identificação visual fixa CHEQUETTO AI em branco com sombra preta, pequena, no canto inferior direito durante todo o vídeo, respeitando margens seguras. A marca identifica a IA que gerou/processou a versão final.",
+            "Planeje cartão inicial nos primeiros 3 segundos com o texto exato: CRIADO COM CHEQUETTO AI.",
             "Não solicite nem inclua CPF, CNPJ ou data de nascimento. Não alegue C2PA válido sem manifesto criptograficamente assinado e verificado."
           ] : []),
           `Título/tema de origem: ${title}`,
@@ -255,7 +255,7 @@ export const Route = createFileRoute("/api/videos/process")({
           mode: isCreativeRemix ? "creative_remix" : "remix",
           videoUrl: isCreativeRemix ? null : videoUrl,
           downloadUrl: isCreativeRemix ? null : videoUrl,
-          ...(isCreativeRemix ? { authorship: { author: "Sandro Chequetto", watermark: "será aplicada: branca com sombra preta, pequena, canto inferior direito durante todo o vídeo", titleCard: "será aplicado nos primeiros 3 segundos: EDIÇÃO CHEQUETTO · SANDRO CHEQUETTO", renderStatus: "aguardando renderização no navegador com FFmpeg WebAssembly", c2paStatus: "não aplicado nem verificado: assinatura/manifesto C2PA não configurados", personalDataIncluded: false as const } } : {}),
+          ...(isCreativeRemix ? { authorship: { author: "Chequetto AI", watermark: "CHEQUETTO AI — branca com sombra preta, pequena, canto inferior direito durante todo o vídeo", titleCard: "CRIADO COM CHEQUETTO AI — primeiros 3 segundos", renderStatus: "aguardando renderização no navegador com FFmpeg WebAssembly", c2paStatus: "não aplicado nem verificado: assinatura/manifesto C2PA não configurados", personalDataIncluded: false as const } } : {}),
           extraction,
           creative,
           broll,
