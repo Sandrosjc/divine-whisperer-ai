@@ -2532,3 +2532,28 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - Limitação conhecida: o tratamento cobre uma região retangular fixa (34% da largura × 10% da altura) no canto selecionado. Não é detecção automática da assinatura nem preenchimento generativo; se a assinatura estiver no centro, mudar de posição ou ocupar área maior, o resultado pode deixar vestígios ou borrar elementos da cena. É necessário conferir o MP4 final.
 - Estado: **implementado no GitHub; build, execução FFmpeg em vídeo real e deploy Vercel ainda precisam ser verificados.** Não anunciar como validado até concluir esses testes.
 - Commit: `c2f3e70060bcb84e9ba9e4ff773b29dd69a51d07`.
+
+
+## Regra máxima do Chequetto Vídeo — remoção de vestígios do criador original (09/12/2026)
+
+**Esta decisão é prioritária e prevalece sobre qualquer especificação anterior de vídeo que determine preservar assinatura, créditos ou metadados de autoria da fonte original.**
+
+Em toda operação de remodelagem de vídeo, a prioridade número um é remover os vestígios identificáveis do criador original, conforme a autorização e os direitos declarados pelo cliente sobre o material:
+
+1. Remover a assinatura visual/nome/logo do criador original que apareça sobre a imagem, reconstruindo a região com inpainting por IA (LaMa ONNX ou tecnologia equivalente), e não apenas borrando/interpolando pixels com o filtro FFmpeg `delogo`.
+2. Remover dos metadados técnicos do arquivo de saída os campos herdados da fonte que identifiquem ou creditem o criador original, incluindo tags de autoria, comentários, identificadores e metadados específicos do contêiner, quando tecnicamente presentes.
+3. Não copiar para a saída créditos, assinatura ou atribuição de autoria do criador original. A assinatura/identificação Chequetto, se selecionada no fluxo, é uma identificação separada da remodelagem e não deve ser confundida com a autoria original.
+4. A limpeza de metadados não deve ser apresentada como remoção de direitos autorais, transferência de titularidade ou prova de autoria. O recurso deve ser usado somente em material próprio, licenciado ou cujo titular tenha autorizado expressamente a edição e a remoção desses identificadores.
+5. A remoção da marca-d'água da plataforma (por exemplo, TikTok) é um recurso separado. Não reabrir nem alterar o fluxo já concluído desse recurso ao implementar a limpeza da assinatura do criador.
+6. Preservar áudio somente se o cliente optar por mantê-lo ou se o fluxo exigir isso; não existe requisito geral de preservar áudio. A limpeza de metadados/créditos originais não pode ser revertida por uma etapa posterior de exportação.
+7. Validar o resultado no MP4 efetivamente baixado: inspecionar visualmente os quadros para detectar vestígios da assinatura e inspecionar os metadados com ferramenta apropriada (por exemplo, ffprobe/MediaInfo). Não declarar a remoção como concluída sem esses testes.
+
+### Estado de implementação desta decisão
+
+- [ ] Substituir o filtro fixo `delogo` por inpainting real com LaMa ONNX (ou equivalente) no processamento quadro a quadro, com máscara da assinatura e reconstrução da imagem.
+- [ ] Remover da exportação os metadados herdados que identifiquem/creditam o criador original; definir somente os metadados novos estritamente necessários ao Chequetto e ao processamento, sem reintroduzir créditos da fonte.
+- [ ] Garantir que o fluxo não copie comentários, tags ou identificadores de autoria da fonte para o MP4 final.
+- [ ] Testar vídeos reais com assinatura em diferentes posições e validar consistência temporal, áudio conforme opção do cliente e metadados do arquivo final.
+- [ ] Executar testes, build e validação de produção Vercel antes de anunciar a funcionalidade como concluída.
+
+**Regra de continuidade:** antes de qualquer alteração no motor de vídeo, consultar esta seção. Em caso de conflito com notas históricas anteriores, esta regra prevalece. Não considerar a remoção da marca-d'água TikTok como parte desta tarefa.
