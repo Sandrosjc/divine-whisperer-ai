@@ -43,6 +43,33 @@ type InputMode = "link" | "file" | "prompt";
 type Goal = "privacy" | "remix";
 type OutputFormat = "vertical" | "cinema";
 
+type ProcessResult = {
+  status: string;
+  mode: string;
+  videoUrl: string | null;
+  downloadUrl: string | null;
+  extraction?: { title?: string; cover?: string | null; videoUrl?: string | null; watermarkFreeSource?: boolean } | null;
+  creative?: {
+    originalHook?: string;
+    newHook?: string;
+    trigger?: string;
+    acts?: Array<{ title?: string; time?: string; narration?: string; visuals?: string }>;
+  };
+  broll?: Array<{ id: number; title: string; duration: number; pageUrl: string; videoUrl: string | null; source: string }>;
+  sounds?: Array<{ id: number; name: string; duration: number; license: string; creator: string; previewUrl: string | null; pageUrl: string; query: string }>;
+  privacy?: { sourceExtracted: boolean; metadataRemoval: string; message: string; hash: string | null };
+  cinema?: { aspectRatio: string; treatment: string } | null;
+  provider?: string;
+};
+
+const processingSteps = [
+  "Extração Limpa do Vídeo",
+  "Raio-X & Análise do Gancho Psicológico",
+  "Roteirização Viral em 3 Atos",
+  "Sound Design & Seleção de Cenas B-Roll",
+  "Conclusão & Liberação de Mídia",
+];
+
 export const Route = createFileRoute("/videos")({
   head: () => ({
     meta: [
@@ -87,7 +114,7 @@ function VideosPage() {
   const [duration, setDuration] = useState(60);
   const [sourceUrl, setSourceUrl] = useState("");
   const [prompt, setPrompt] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(null);\n  const [isProcessing, setIsProcessing] = useState(false);\n  const [progressStep, setProgressStep] = useState(0);\n  const [result, setResult] = useState<ProcessResult | null>(null);\n  const [showHookAnalysis, setShowHookAnalysis] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -128,12 +155,48 @@ function VideosPage() {
     }
   };
 
-  const requestProcessing = () => {
+  const requestProcessing = async () => {
     if (!canPrepare) {
       toast.info("Informe um link, selecione um vídeo ou escreva seu comando.");
       return;
     }
-    toast.info("A interface está pronta. O serviço seguro de processamento de vídeo ainda precisa ser conectado no servidor.");
+    if (inputMode === "file") {
+      toast.error("O servidor ainda não possui armazenamento e transcodificação de arquivos locais configurados. Use link ou prompt.");
+      return;
+    }
+    setIsProcessing(true);
+    setProgressStep(0);
+    setResult(null);
+    setShowHookAnalysis(false);
+    try {
+      const response = await fetch("/api/videos/process", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ inputMode, goal, format, duration, sourceUrl: sourceUrl.trim(), prompt: prompt.trim() }),
+      });
+      setProgressStep(1);
+      const payload = await response.json() as ProcessResult & { error?: string };
+      if (!response.ok) throw new Error(payload.error || "Não foi possível preparar o projeto.");
+      setResult(payload);
+      setProgressStep(5);
+      toast.success("Análise do projeto concluída.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Falha no processamento do vídeo.");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const copyScript = async () => {
+    const acts = result?.creative?.acts ?? [];
+    const text = acts.map((act) => [act.title, act.time, act.narration, act.visuals].filter(Boolean).join("\\n")).join("\\n\\n");
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Roteiro copiado.");
+    } catch {
+      toast.error("Não foi possível copiar o roteiro.");
+    }
   };
 
   return (
@@ -264,11 +327,11 @@ function VideosPage() {
               <h3 className="font-semibold text-white">5. Prévia e ações rápidas</h3>
               <p className="mt-1 text-xs text-slate-500">Confira o material de entrada antes de enviar para processamento.</p>
             </div>
-            <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-xs text-amber-200">Processamento aguardando integração</span>
+            <span className={`rounded-full border px-3 py-1 text-xs ${result ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-200" : "border-amber-400/20 bg-amber-400/10 text-amber-200"}`}>{result ? "Análise concluída" : isProcessing ? "Processando projeto" : "Aguardando processamento"}</span>
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.65fr)]">
             <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#080d13]">
-              {previewUrl ? <video src={previewUrl} controls playsInline className="max-h-[480px] w-full object-contain" /> : <div className="px-6 text-center"><Film className="mx-auto mb-3 text-slate-600" size={34} /><p className="text-sm text-slate-400">A prévia do vídeo aparecerá aqui</p><p className="mt-1 text-xs text-slate-600">Selecione um arquivo local para visualizar.</p></div>}
+              {result?.videoUrl || previewUrl ? <video src={result?.videoUrl || previewUrl} poster={result?.extraction?.cover ?? undefined} controls playsInline className="max-h-[480px] w-full object-contain" /> : <div className="px-6 text-center"><Film className="mx-auto mb-3 text-slate-600" size={34} /><p className="text-sm text-slate-400">A prévia do vídeo aparecerá aqui</p><p className="mt-1 text-xs text-slate-600">Selecione um arquivo local para visualizar.</p></div>}
             </div>
             <div className="flex flex-col justify-between gap-4">
               <div className="space-y-3 rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm">
@@ -277,16 +340,56 @@ function VideosPage() {
                 <SummaryLine label="Formato" value={format === "vertical" ? "Vertical · 9:16" : "Cinema · 16:9"} />
                 <SummaryLine label="Duração" value={durations.find((item) => item.seconds === duration)?.label ?? "60s"} />
               </div>
-              <button type="button" onClick={requestProcessing} disabled={!canPrepare} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40"><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</button>
+              <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => toast.info("O download ficará disponível após a integração do processador.")} disabled className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-500 disabled:cursor-not-allowed"><ArrowDownToLine size={14} /> Baixar MP4</button>
+                <a href={result?.downloadUrl ?? undefined} download="chequetto-video.mp4" target="_blank" rel="noreferrer" aria-disabled={!result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
                 <button type="button" onClick={copyPrompt} className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]"><Copy size={14} /> Copiar prompt</button>
-                <button type="button" onClick={() => toast.info("O raio-X do gancho será exibido após conectar a análise de vídeo.")} disabled className="col-span-2 flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-500 disabled:cursor-not-allowed"><ScanSearch size={14} /> Ver raio-X do gancho viral</button>
+                <button type="button" onClick={() => setShowHookAnalysis(true)} disabled={!result?.creative} className="col-span-2 flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d] disabled:cursor-not-allowed disabled:text-slate-500"><ScanSearch size={14} /> Ver raio-X do gancho viral</button>
               </div>
             </div>
           </div>
         </section>
 
+        {isProcessing && (
+          <section className="rounded-2xl border border-[#d4af37]/25 bg-[#111a24] p-4 sm:p-5" aria-live="polite">
+            <div className="mb-3 flex items-center justify-between gap-3"><h3 className="font-semibold text-white">Processamento do projeto</h3><span className="text-xs text-[#e5c65d]">Etapa {Math.max(1, progressStep)} de 5</span></div>
+            <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d4af37] transition-all duration-500" style={{ width: `${Math.max(8, progressStep * 20)}%` }} /></div>
+            <ol className="mt-4 grid gap-2 sm:grid-cols-2">
+              {processingSteps.map((step, index) => <li key={step} className={`flex items-center gap-2 text-xs ${index < progressStep ? "text-emerald-300" : index === progressStep ? "text-[#e5c65d]" : "text-slate-500"}`}><span className="grid h-5 w-5 place-items-center rounded-full border border-current">{index < progressStep ? "✓" : index + 1}</span>{step}</li>)}
+            </ol>
+          </section>
+        )}
+        {result && (
+          <section className="space-y-4 rounded-2xl border border-white/10 bg-[#111a24] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-white">Resultado do processamento</h3><span className="text-xs text-slate-400">{result.provider ? `IA: ${result.provider}` : result.mode === "privacy" ? "Extração TikWM" : "Projeto preparado"}</span></div>
+            {result.privacy && <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-xs leading-5 text-amber-100">{result.privacy.message}</p>}
+            {result.creative && (
+              <>
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="rounded-xl border border-white/10 bg-[#0b1118] p-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Gancho original</p><p className="text-sm text-slate-200">{result.creative.originalHook || result.extraction?.title || "Não informado"}</p></div>
+                  <div className="rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/5 p-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#e5c65d]">Novo gancho psicológico</p><p className="text-sm text-white">{result.creative.newHook || "Não disponível"}</p><p className="mt-2 text-xs text-slate-400">Gatilho: {result.creative.trigger || "Não informado"}</p></div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold text-white">Roteiro completo em 3 atos</h4><button type="button" onClick={copyScript} className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-200 hover:border-[#d4af37]/50"><Copy size={14} /> Copiar roteiro</button></div>
+                <div className="grid gap-3">
+                  {(result.creative.acts ?? []).map((act, index) => <article key={`${act.title ?? "ato"}-${index}`} className="rounded-xl border border-white/10 bg-[#0b1118] p-4"><div className="flex flex-wrap justify-between gap-2"><h5 className="text-sm font-semibold text-[#e5c65d]">{act.title || `Ato ${index + 1}`}</h5><span className="text-xs text-slate-500">{act.time}</span></div><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-200">{act.narration}</p>{act.visuals && <p className="mt-2 text-xs text-slate-500">Visual: {act.visuals}</p>}</article>)}
+                </div>
+              </>
+            )}
+            {!!result.broll?.length && <div><h4 className="mb-2 font-semibold text-white">Cenas B-roll</h4><div className="grid gap-2 sm:grid-cols-2">{result.broll.map((item) => <a key={item.id} href={item.pageUrl} target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#0b1118] p-3 hover:border-[#d4af37]/40"><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.source} · {item.duration}s · {item.videoUrl ? "HD disponível" : "Página da mídia"}</p></a>)}</div></div>}
+            {!!result.sounds?.length && <div><h4 className="mb-2 font-semibold text-white">Efeitos sonoros</h4><div className="grid gap-2 sm:grid-cols-3">{result.sounds.map((sound) => <article key={sound.id} className="rounded-xl border border-white/10 bg-[#0b1118] p-3"><p className="text-sm font-medium text-slate-200">{sound.name}</p><p className="mt-1 text-xs text-slate-500">{sound.query} · {sound.license}</p>{sound.previewUrl && <audio className="mt-2 w-full" controls preload="none" src={sound.previewUrl} />}</article>)}</div></div>}
+            {result.cinema && <p className="rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 p-3 text-xs leading-5 text-slate-300">{result.cinema.treatment}</p>}
+            {!result.broll?.length && result.mode === "remix" && <p className="text-xs text-slate-500">Nenhuma cena B-roll foi retornada. Confira PIXABAY_API_KEY na Vercel.</p>}
+            {!result.sounds?.length && result.mode === "remix" && <p className="text-xs text-slate-500">Nenhum efeito sonoro foi retornado. Confira FREESOUND_API_KEY na Vercel.</p>}
+          </section>
+        )}
+        {showHookAnalysis && result?.creative && (
+          <div role="dialog" aria-modal="true" aria-label="Raio-X do gancho viral" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setShowHookAnalysis(false)}>
+            <div className="w-full max-w-2xl rounded-2xl border border-[#d4af37]/30 bg-[#111a24] p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+              <div className="mb-4 flex items-center justify-between gap-3"><h3 className="font-semibold text-white">Raio-X do gancho viral</h3><button type="button" onClick={() => setShowHookAnalysis(false)} aria-label="Fechar" className="text-slate-400 hover:text-white"><X /></button></div>
+              <div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-white/10 bg-[#0b1118] p-4"><p className="text-xs uppercase text-slate-500">Original</p><p className="mt-2 text-sm text-slate-200">{result.creative.originalHook || result.extraction?.title}</p></div><div className="rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/5 p-4"><p className="text-xs uppercase text-[#e5c65d]">Remodelado</p><p className="mt-2 text-sm text-white">{result.creative.newHook}</p><p className="mt-2 text-xs text-slate-400">Gatilho: {result.creative.trigger}</p></div></div>
+            </div>
+          </div>
+        )}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-600">
           <span>Chequetto AI · Super Modelador de Vídeos</span>
           <span className="flex items-center gap-1"><Check size={13} className="text-[#d4af37]" /> Seus arquivos locais permanecem no navegador até o envio.</span>
