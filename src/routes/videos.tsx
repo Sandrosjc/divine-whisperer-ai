@@ -166,6 +166,15 @@ function VideosPage() {
       toast.info("Informe um link, selecione um vídeo ou escreva seu comando.");
       return;
     }
+    if (goal === "creative_remix" && inputMode === "prompt") { toast.info("Para gerar o vídeo criativo assinado, cole uma URL do TikTok ou selecione um arquivo MP4/MOV."); return; }
+    if (inputMode === "file") {
+      if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
+      setIsProcessing(true); setResult(null); setRenderedUrl(null);
+      try { const url = await renderOriginalVideo(file, format, duration, true); setRenderedUrl(url); toast.success("Vídeo criativo renderizado com assinatura Sandro Chequetto."); }
+      catch (error) { toast.error(error instanceof Error ? error.message : "Falha ao renderizar o vídeo."); }
+      finally { setIsProcessing(false); }
+      return;
+    }
     setIsProcessing(true);
     setProgressStep(0);
     setResult(null);
