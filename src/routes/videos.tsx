@@ -171,9 +171,18 @@ function VideosPage() {
     if (inputMode === "file") {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
       setIsProcessing(true); setProcessingError(null); setProgressStep(0); setResult(null); setRenderedUrl(null);
-      try { const url = await renderOriginalVideo(file, format, duration, true); setRenderedUrl(url); toast.success("Vídeo criativo renderizado com assinatura Sandro Chequetto."); }
-      catch (error) { toast.error(error instanceof Error ? error.message : "Falha ao renderizar o vídeo."); }
-      finally { setIsProcessing(false); }
+      try {
+        const url = await renderOriginalVideo(file, format, duration, true);
+        setRenderedUrl(url);
+        setProgressStep(6);
+        toast.success("Vídeo criativo renderizado com assinatura Sandro Chequetto.");
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Falha ao renderizar o vídeo.";
+        setProcessingError(message);
+        toast.error(message);
+      } finally {
+        setIsProcessing(false);
+      }
       return;
     }
     setIsProcessing(true);
