@@ -39,7 +39,7 @@ const durations = [
   { label: "5m00s", seconds: 300 },
 ];
 
-type InputMode = "link" | "file" | "prompt";
+type InputMode = "link" | "file" | "prompt" | "media_prompt";
 type Goal = "privacy" | "remix" | "creative_remix";
 type OutputFormat = "vertical" | "cinema";
 
@@ -108,6 +108,8 @@ function VideosPage() {
   const [sourceUrl, setSourceUrl] = useState("");
   const [prompt, setPrompt] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [mediaPromptFile, setMediaPromptFile] = useState<File | null>(null);
+  const mediaPromptInputRef = useRef<HTMLInputElement>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressStep, setProgressStep] = useState(0);
   const [processingError, setProcessingError] = useState<string | null>(null);
@@ -118,6 +120,7 @@ function VideosPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
+  const mediaPromptPreviewUrl = useMemo(() => (mediaPromptFile ? URL.createObjectURL(mediaPromptFile) : ""), [mediaPromptFile]);
   const processingSteps = goal === "creative_remix"
     ? ["Extração do vídeo", "Análise e roteiro criativo", "Busca de cenas e efeitos", "Transferência interna do vídeo para renderização", "Renderização com tratamento e assinatura", "Liberação do MP4 final"]
     : goal === "privacy"
@@ -143,7 +146,8 @@ function VideosPage() {
     acceptFile(event.dataTransfer.files?.[0]);
   };
 
-  const canPrepare = inputMode === "link" ? sourceUrl.trim().length > 0 : inputMode === "file" ? !!file : prompt.trim().length > 0;
+  const canPrepare = inputMode === "link" ? sourceUrl.trim().length > 0 : inputMode === "file" ? !!file : inputMode === "media_prompt" ? !!mediaPromptFile && prompt.trim().length > 0 : prompt.trim().length > 0;
+  const mediaPromptReady = inputMode === "media_prompt" && !!mediaPromptFile && prompt.trim().length > 0;
 
   const copyPrompt = async () => {
     const text = prompt.trim();
@@ -277,6 +281,7 @@ function VideosPage() {
                 <ModeButton active={inputMode === "link"} onClick={() => setInputMode("link")} icon={<Link2 size={18} />} title="Remodelar com Link" description="TikTok, Reels ou Shorts" />
                 <ModeButton active={inputMode === "file"} onClick={() => setInputMode("file")} icon={<FileVideo size={18} />} title="Remodelar com Arquivo" description="MP4 ou MOV do dispositivo" />
                 <ModeButton active={inputMode === "prompt"} onClick={() => setInputMode("prompt")} icon={<MessageSquareText size={18} />} title="Remodelar com Prompt" description="Comando criativo ou técnico" />
+                <ModeButton active={inputMode === "media_prompt"} onClick={() => setInputMode("media_prompt")} icon={<Sparkles size={18} />} title="Imagem/vídeo + Prompt" description="Mídia de referência e instruções" />
               </div>
 
               {inputMode === "link" && (
@@ -303,6 +308,24 @@ function VideosPage() {
                   <p className="mt-1 text-xs text-slate-500">ou selecione um arquivo MP4 / MOV</p>
                   <button type="button" onClick={() => fileInputRef.current?.click()} className="mt-4 rounded-lg bg-[#d4af37] px-4 py-2.5 text-sm font-semibold text-[#171717] transition hover:bg-[#e5c65d]">Selecionar vídeo</button>
                   {file && <div className="mx-auto mt-4 flex max-w-md items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 p-3 text-left"><span className="truncate text-xs text-slate-200">{file.name}</span><button type="button" aria-label="Remover vídeo" onClick={() => setFile(null)} className="text-slate-400 hover:text-white"><X size={16} /></button></div>}
+                </div>
+              )}
+
+              {inputMode === "media_prompt" && (
+                <div className="mt-4 space-y-4">
+                  <div className="rounded-xl border border-dashed border-white/20 bg-[#0b1118] p-5 text-center">
+                    <input ref={mediaPromptInputRef} type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,.png,.jpg,.jpeg,.webp,.mp4,.mov" onChange={(event) => { const selected = event.target.files?.[0] ?? null; if (selected && !/^(image\/(png|jpeg|webp)|video\/(mp4|quicktime))$/.test(selected.type)) { toast.error("Use uma imagem PNG, JPG ou WEBP, ou um vídeo MP4/MOV."); return; } setMediaPromptFile(selected); }} className="hidden" />
+                    <Upload className="mx-auto mb-3 text-[#d4af37]" size={25} />
+                    <p className="text-sm font-medium text-white">Envie uma imagem ou um vídeo</p>
+                    <p className="mt-1 text-xs text-slate-500">Imagem: PNG, JPG ou WEBP · Vídeo: MP4 ou MOV</p>
+                    <button type="button" onClick={() => mediaPromptInputRef.current?.click()} className="mt-4 rounded-lg bg-[#d4af37] px-4 py-2.5 text-sm font-semibold text-[#171717] transition hover:bg-[#e5c65d]">Selecionar imagem ou vídeo</button>
+                    {mediaPromptFile && <div className="mx-auto mt-4 flex max-w-md items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 p-3 text-left"><span className="truncate text-xs text-slate-200">{mediaPromptFile.name}</span><button type="button" aria-label="Remover mídia" onClick={() => { setMediaPromptFile(null); if (mediaPromptInputRef.current) mediaPromptInputRef.current.value = ""; }} className="text-slate-400 hover:text-white"><X size={16} /></button></div>}
+                  </div>
+                  <div>
+                    <label htmlFor="media-creative-prompt" className="mb-2 block text-sm font-medium text-slate-300">Prompt: descreva como deseja transformar a mídia</label>
+                    <textarea id="media-creative-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} placeholder="Ex.: mantenha a história e os acontecimentos, mas mude o cenário para uma praia ao pôr do sol, com estilo cinematográfico..." className="w-full resize-y rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-[#d4af37]/70" />
+                  </div>
+                  <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2.5 text-xs leading-5 text-amber-100">Entrada de imagem/vídeo e prompt adicionada. A geração multimodal ainda depende da conexão de um provedor compatível; este modo não enviará a mídia nem simulará uma geração enquanto essa integração não estiver ativa.</p>
                 </div>
               )}
 
@@ -371,16 +394,16 @@ function VideosPage() {
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.65fr)]">
             <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#080d13]">
-              {renderedUrl || result?.videoUrl || previewUrl ? <video src={renderedUrl || result?.videoUrl || previewUrl} poster={result?.extraction?.cover ?? undefined} controls playsInline className="max-h-[480px] w-full object-contain" /> : <div className="px-6 text-center"><Film className="mx-auto mb-3 text-slate-600" size={34} /><p className="text-sm text-slate-400">A prévia do vídeo aparecerá aqui</p><p className="mt-1 text-xs text-slate-600">Selecione um arquivo local para visualizar.</p></div>}
+              {inputMode === "media_prompt" && mediaPromptFile?.type.startsWith("image/") && mediaPromptPreviewUrl ? <img src={mediaPromptPreviewUrl} alt="Prévia da imagem enviada" className="max-h-[480px] w-full object-contain" /> : renderedUrl || result?.videoUrl || previewUrl || (inputMode === "media_prompt" && mediaPromptPreviewUrl) ? <video src={renderedUrl || result?.videoUrl || previewUrl || mediaPromptPreviewUrl} poster={result?.extraction?.cover ?? undefined} controls playsInline className="max-h-[480px] w-full object-contain" /> : <div className="px-6 text-center"><Film className="mx-auto mb-3 text-slate-600" size={34} /><p className="text-sm text-slate-400">A prévia do vídeo aparecerá aqui</p><p className="mt-1 text-xs text-slate-600">Selecione um arquivo local para visualizar.</p></div>}
             </div>
             <div className="flex flex-col justify-between gap-4">
               <div className="space-y-3 rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm">
-                <SummaryLine label="Entrada" value={inputMode === "link" ? (sourceUrl ? "Link informado" : "Aguardando link") : inputMode === "file" ? (file?.name ?? "Aguardando arquivo") : (prompt ? "Prompt informado" : "Aguardando prompt")} />
+                <SummaryLine label="Entrada" value={inputMode === "link" ? (sourceUrl ? "Link informado" : "Aguardando link") : inputMode === "file" ? (file?.name ?? "Aguardando arquivo") : inputMode === "media_prompt" ? (mediaPromptFile?.name ?? "Aguardando imagem/vídeo") : (prompt ? "Prompt informado" : "Aguardando prompt")} />
                 <SummaryLine label="Objetivo" value={goal === "privacy" ? "Limpeza de metadados" : goal === "creative_remix" ? "Remodelagem criativa + assinatura" : "Remodelagem normal"} />
                 <SummaryLine label="Formato" value={format === "vertical" ? "Vertical · 9:16" : "Cinema · 16:9"} />
                 <SummaryLine label="Duração" value={durations.find((item) => item.seconds === duration)?.label ?? "60s"} />
               </div>
-              <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
+              <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing || inputMode === "media_prompt"} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
                 <a href={renderedUrl || result?.downloadUrl || undefined} download="chequetto-video-chequetto.mp4" target="_blank" rel="noreferrer" aria-disabled={!renderedUrl && !result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${renderedUrl || result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
                 <button type="button" onClick={copyPrompt} className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]"><Copy size={14} /> Copiar prompt</button>
