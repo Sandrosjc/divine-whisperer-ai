@@ -166,6 +166,11 @@ function VideosPage() {
       toast.info("Informe um link, selecione um vídeo ou escreva seu comando.");
       return;
     }
+    // Remodelagem Original é renderizada localmente no navegador; nunca deve cair no pool de IA.
+    if (goal === "original_remix" && inputMode !== "file") {
+      toast.error("A Remodelagem Original funciona com um arquivo MP4 ou MOV do dispositivo. Selecione “Remodelar com Arquivo”. O processamento é local e não usa provedor de IA.");
+      return;
+    }
     if (inputMode === "file" && goal === "original_remix") {
       if (!file) return;
       setIsProcessing(true); setResult(null); setRenderedUrl(null);
@@ -300,7 +305,7 @@ function VideosPage() {
               <div className="grid gap-3 md:grid-cols-2">
                 <ChoiceCard active={goal === "privacy"} onClick={() => setGoal("privacy")} icon={<ShieldCheck size={20} />} title="Limpeza de metadados" description="Remove metadados técnicos e de localização desnecessários para proteger a privacidade. Preserva o conteúdo visual e sonoro, dentro dos limites da recodificação." />
                 <ChoiceCard active={goal === "remix"} onClick={() => setGoal("remix")} icon={<WandSparkles size={20} />} title="Remodelagem criativa" description="Planeja novo gancho, roteiro, ritmo, locução, trilha e cenas de apoio para criar uma edição transformada." />
-                <ChoiceCard active={goal === "original_remix"} onClick={() => setGoal("original_remix")} icon={<ShieldCheck size={20} />} title="Remodelagem Original" description="Planeja uma edição autoral com marca d'água Sandro Chequetto, título inicial e preparação para credenciais C2PA verificáveis." />
+                <ChoiceCard active={goal === "original_remix"} onClick={() => setGoal("original_remix")} icon={<ShieldCheck size={20} />} title="Remodelagem Original" description="Com arquivo MP4/MOV do dispositivo: renderização local com título e marca d'água. Não depende de provedor de IA; C2PA ainda não está disponível." />
               </div>
               <p className="mt-3 rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 px-3 py-2.5 text-xs leading-5 text-slate-400">
                 A limpeza de metadados é uma medida de privacidade. Ela não altera artificialmente o hash para contornar detecção de duplicidade nem garante classificação como conteúdo original pelas plataformas.
