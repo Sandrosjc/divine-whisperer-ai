@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowUp, BookOpen, BriefcaseBusiness, Building2, ChevronDown, ChevronRight, Clock3, GraduationCap,
   Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles,
-  Sun, Users, X, MessageCircle, Globe, Cpu, HeartPulse, Mic, MicOff, Newspaper,
+  Sun, Users, X, MessageCircle, Globe, Cpu, HeartPulse, Mic, MicOff, Newspaper, Film,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -360,6 +360,15 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
               <a href="/blog" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-secondary"><BookOpen size={17} className="text-gold" /> Blog Oficial</a>
             </nav>
           </div>
+          <div className="mt-5 border-t border-border pt-4">
+            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Ferramentas</p>
+            <nav className="mt-2 space-y-1">
+              <Link to="/videos" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-secondary">
+                <Film size={17} className="text-gold" /> Vídeos &amp; Modelador
+                <span className="ms-auto rounded-full border border-gold/30 bg-gold/10 px-1.5 py-0.5 text-[9px] font-semibold text-gold">NOVO</span>
+              </Link>
+            </nav>
+          </div>
           <div className="mt-7 border-t border-border pt-4">
             <a href="/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Settings size={17} /> Configurações</a>
             <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Home size={17} /> Minha conta</a>
@@ -416,6 +425,11 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
                   <ChevronRight size={16} className={`ms-auto shrink-0 transition group-hover:translate-x-0.5 ${featured ? "text-gold" : "text-muted-foreground"}`} />
                 </button>
               ))}
+              <Link to="/videos" className="group flex min-h-[94px] items-center gap-3 rounded-xl border border-gold/40 bg-gold/5 p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#102747] text-[#e8c96b]"><Film size={21} /></span>
+                <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-sm font-semibold text-foreground">Vídeos &amp; Modelador <span className="rounded-full border border-gold/30 bg-gold/10 px-1.5 py-0.5 text-[9px] font-semibold text-gold">NOVO</span></span><span className="mt-1 block text-xs leading-5 text-muted-foreground">Super Modelador de Vídeos</span></span>
+                <ChevronRight size={16} className="shrink-0 text-gold transition group-hover:translate-x-0.5" />
+              </Link>
             </div>
           </section>
 
