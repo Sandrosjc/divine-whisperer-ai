@@ -40,7 +40,7 @@ const durations = [
 ];
 
 type InputMode = "link" | "file" | "prompt";
-type Goal = "privacy" | "remix";
+type Goal = "privacy" | "remix" | "original_remix";
 type OutputFormat = "vertical" | "cinema";
 
 type ProcessResult = {
@@ -60,6 +60,7 @@ type ProcessResult = {
   privacy?: { sourceExtracted: boolean; metadataRemoval: string; message: string; hash: string | null };
   cinema?: { aspectRatio: string; treatment: string } | null;
   provider?: string;
+  authorship?: { author: string; watermark: string; titleCard: string; renderStatus: string; c2paStatus: string; personalDataIncluded: false };
 };
 
 const processingSteps = [
@@ -289,6 +290,7 @@ function VideosPage() {
               <div className="grid gap-3 md:grid-cols-2">
                 <ChoiceCard active={goal === "privacy"} onClick={() => setGoal("privacy")} icon={<ShieldCheck size={20} />} title="Limpeza de metadados" description="Remove metadados técnicos e de localização desnecessários para proteger a privacidade. Preserva o conteúdo visual e sonoro, dentro dos limites da recodificação." />
                 <ChoiceCard active={goal === "remix"} onClick={() => setGoal("remix")} icon={<WandSparkles size={20} />} title="Remodelagem criativa" description="Planeja novo gancho, roteiro, ritmo, locução, trilha e cenas de apoio para criar uma edição transformada." />
+                <ChoiceCard active={goal === "original_remix"} onClick={() => setGoal("original_remix")} icon={<ShieldCheck size={20} />} title="Remodelagem Original" description="Planeja uma edição autoral com marca d'água Sandro Chequetto, título inicial e preparação para credenciais C2PA verificáveis." />
               </div>
               <p className="mt-3 rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 px-3 py-2.5 text-xs leading-5 text-slate-400">
                 A limpeza de metadados é uma medida de privacidade. Ela não altera artificialmente o hash para contornar detecção de duplicidade nem garante classificação como conteúdo original pelas plataformas.
@@ -340,7 +342,7 @@ function VideosPage() {
             <div className="flex flex-col justify-between gap-4">
               <div className="space-y-3 rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm">
                 <SummaryLine label="Entrada" value={inputMode === "link" ? (sourceUrl ? "Link informado" : "Aguardando link") : inputMode === "file" ? (file?.name ?? "Aguardando arquivo") : (prompt ? "Prompt informado" : "Aguardando prompt")} />
-                <SummaryLine label="Objetivo" value={goal === "privacy" ? "Limpeza de metadados" : "Remodelagem criativa"} />
+                <SummaryLine label="Objetivo" value={goal === "privacy" ? "Limpeza de metadados" : goal === "original_remix" ? "Remodelagem Original" : "Remodelagem criativa"} />
                 <SummaryLine label="Formato" value={format === "vertical" ? "Vertical · 9:16" : "Cinema · 16:9"} />
                 <SummaryLine label="Duração" value={durations.find((item) => item.seconds === duration)?.label ?? "60s"} />
               </div>
@@ -367,6 +369,13 @@ function VideosPage() {
           <section className="space-y-4 rounded-2xl border border-white/10 bg-[#111a24] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-white">Resultado do processamento</h3><span className="text-xs text-slate-400">{result.provider ? `IA: ${result.provider}` : result.mode === "privacy" ? "Extração TikWM" : "Projeto preparado"}</span></div>
             {result.privacy && <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-xs leading-5 text-amber-100">{result.privacy.message}</p>}
+            {result.authorship && <div className="rounded-xl border border-amber-400/25 bg-amber-400/5 p-4 text-xs leading-5 text-amber-100">
+              <p className="font-semibold text-amber-200">Plano de autoria — {result.authorship.author}</p>
+              <p>Marca d'água: {result.authorship.watermark}. Título inicial: {result.authorship.titleCard}.</p>
+              <p>Renderização: {result.authorship.renderStatus}. Credenciais C2PA: {result.authorship.c2paStatus}.</p>
+              <p>Dados pessoais adicionais: não incluídos.</p>
+              <p className="mt-2 font-semibold">Este projeto ainda não gerou um MP4 remodelado. Não baixe o arquivo-fonte como se fosse o resultado final.</p>
+            </div>}
             {result.creative && (
               <>
                 <div className="grid gap-3 md:grid-cols-2">
@@ -382,8 +391,8 @@ function VideosPage() {
             {!!result.broll?.length && <div><h4 className="mb-2 font-semibold text-white">Cenas B-roll</h4><div className="grid gap-2 sm:grid-cols-2">{result.broll.map((item) => <a key={item.id} href={item.pageUrl} target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#0b1118] p-3 hover:border-[#d4af37]/40"><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.source} · {item.duration}s · {item.videoUrl ? "HD disponível" : "Página da mídia"}</p></a>)}</div></div>}
             {!!result.sounds?.length && <div><h4 className="mb-2 font-semibold text-white">Efeitos sonoros</h4><div className="grid gap-2 sm:grid-cols-3">{result.sounds.map((sound) => <article key={sound.id} className="rounded-xl border border-white/10 bg-[#0b1118] p-3"><p className="text-sm font-medium text-slate-200">{sound.name}</p><p className="mt-1 text-xs text-slate-500">{sound.query} · {sound.license}</p>{sound.previewUrl && <audio className="mt-2 w-full" controls preload="none" src={sound.previewUrl} />}</article>)}</div></div>}
             {result.cinema && <p className="rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 p-3 text-xs leading-5 text-slate-300">{result.cinema.treatment}</p>}
-            {!result.broll?.length && result.mode === "remix" && <p className="text-xs text-slate-500">Nenhuma cena B-roll foi retornada. Confira PIXABAY_API_KEY na Vercel.</p>}
-            {!result.sounds?.length && result.mode === "remix" && <p className="text-xs text-slate-500">Nenhum efeito sonoro foi retornado. Confira FREESOUND_API_KEY na Vercel.</p>}
+            {!result.broll?.length && (result.mode === "remix" || result.mode === "original_remix") && <p className="text-xs text-slate-500">Nenhuma cena B-roll foi retornada. Confira PIXABAY_API_KEY na Vercel.</p>}
+            {!result.sounds?.length && (result.mode === "remix" || result.mode === "original_remix") && <p className="text-xs text-slate-500">Nenhum efeito sonoro foi retornado. Confira FREESOUND_API_KEY na Vercel.</p>}
           </section>
         )}
         {showHookAnalysis && result?.creative && (
