@@ -469,7 +469,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     await Promise.all([
       ff.writeFile("input.mp4", values[0]), ff.writeFile("title.png", values[1]), ff.writeFile("watermark.png", values[2]),
     ]);
-    const graph = "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height +
+    const visualTreatment = creative ? ",eq=saturation=1.28:contrast=1.10:brightness=0.015,unsharp=5:5:0.65:3:3:0.0" : "";
+    const graph = "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment +
       "[base];[1:v]format=rgba[title];[base][title]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[wm];[titled][wm]overlay=0:0[outv]";
     const exit = await ff.exec([
       "-i", "input.mp4", "-i", "title.png", "-i", "watermark.png", "-filter_complex", graph,
