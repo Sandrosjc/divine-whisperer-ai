@@ -197,6 +197,7 @@ function VideosPage() {
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: sourceBlob.type || "video/mp4" });
         const rendered = await renderOriginalVideo(sourceFile, format, duration, true);
         setRenderedUrl(rendered);
+        setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
       }
       setProgressStep(5);
       toast.success(goal === "creative_remix" ? "Vídeo criativo transformado e assinado está pronto para baixar." : "Análise do projeto concluída.");
