@@ -499,7 +499,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     ctx.shadowColor = "#000"; ctx.shadowBlur = 12; ctx.textBaseline = "middle";
     if (title) {
       ctx.textAlign = "center"; ctx.font = "bold " + Math.round(width * .055) + "px Arial";
-      ["Vídeo produzido por", "Sandro Chequetto"].forEach((line, i) => {
+      ["Remodelagem por", "Remodelado · Chequetto"].forEach((line, i) => {
         const y = height * (.19 + i * .065);
         ctx.strokeText(line, width / 2, y, width * .9); ctx.fillText(line, width / 2, y, width * .9);
       });
@@ -530,7 +530,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       "-i", "input.mp4", "-i", "title.png", "-i", "watermark.png", "-filter_complex", graph,
       "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration), "-c:v", "libx264",
       "-preset", "ultrafast", "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac",
-      "-b:a", "128k", "-movflags", "+faststart", "chequetto-original.mp4",
+      "-b:a", "128k", "-metadata", "encoder=Chequetto Video Engine", "-metadata", "creation_time=" + new Date().toISOString(), "-metadata", "comment=Remodelagem/exportação realizada pela Chequetto; a autoria do conteúdo de referência permanece vinculada à fonte original.", "-movflags", "+faststart", "chequetto-original.mp4",
     ]);
     if (exit !== 0) throw new Error("FFmpeg não conseguiu concluir. Tente um MP4 menor.");
     const output = await ff.readFile("chequetto-original.mp4");
