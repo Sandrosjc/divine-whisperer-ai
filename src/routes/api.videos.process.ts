@@ -4,7 +4,7 @@ import { poolComplete } from "@/lib/provider-pool.server";
 
 const Body = z.object({
   inputMode: z.enum(["link", "file", "prompt"]),
-  goal: z.enum(["privacy", "remix"]),
+  goal: z.enum(["privacy", "remix", "original_remix"]),
   format: z.enum(["vertical", "cinema"]),
   duration: z.number().int().min(10).max(300),
   sourceUrl: z.string().url().max(2048).optional().or(z.literal("")),
@@ -179,12 +179,19 @@ export const Route = createFileRoute("/api/videos/process")({
           }, { headers: { "Cache-Control": "no-store" } });
         }
 
+        const isOriginalRemix = input.goal === "original_remix";
         const prompt = [
-          "Crie um raio-X de gancho e um roteiro de vídeo em português brasileiro.",
+          isOriginalRemix ? "Crie um plano de remodelagem audiovisual substancial e autoral em português brasileiro. Não disfarce cópia nem tente contornar detectores." : "Crie um raio-X de gancho e um roteiro de vídeo em português brasileiro.",
           "Retorne APENAS JSON válido com as chaves: originalHook, newHook, trigger, acts (array com title, time, narration, visuals), brollKeywords (array de 2 a 4 palavras-chave).",
           "trigger deve ser exatamente Curiosidade, Choque de Realidade ou Quebra de Padrão.",
           "Estruture 3 atos: Ato 1 (0-15s, gancho), Ato 2 (15-45s, desenvolvimento com fatos verificáveis, sem inventar fatos), Ato 3 (45s até a duração selecionada, clímax e CTA).",
           "Não invente dados factuais. Se faltarem fatos, formule uma narrativa criativa sem apresentá-la como informação verificada.",
+          ...(isOriginalRemix ? [
+            "Use estrutura narrativa própria, novo gancho, narração original quando habilitada, proposta de cortes e ritmo, e sugestões de cenas de apoio com direitos/licenças compatíveis.",
+            "A autoria pública é Sandro Chequetto. Planeje marca d’água visível Sandro Chequetto em branco com sombra preta, pequena, no canto inferior direito durante todo o vídeo, respeitando margens seguras.",
+            "Planeje cartão inicial nos primeiros 3 segundos com o texto exato: Vídeo produzido por Sandro Chequetto.",
+            "Não solicite nem inclua CPF, CNPJ ou data de nascimento. Não alegue C2PA válido sem manifesto criptograficamente assinado e verificado."
+          ] : []),
           `Título/tema de origem: ${title}`,
           `Orientações do usuário: ${input.prompt || "Remodele o conteúdo com ritmo forte e clareza."}`,
           `Duração selecionada: ${input.duration} segundos.`,
@@ -219,10 +226,11 @@ export const Route = createFileRoute("/api/videos/process")({
         ]);
 
         return Response.json({
-          status: "ready",
-          mode: "remix",
-          videoUrl,
-          downloadUrl: videoUrl,
+          status: isOriginalRemix ? "plan_ready_not_rendered" : "ready",
+          mode: isOriginalRemix ? "original_remix" : "remix",
+          videoUrl: isOriginalRemix ? null : videoUrl,
+          downloadUrl: isOriginalRemix ? null : videoUrl,
+          ...(isOriginalRemix ? { authorship: { author: "Sandro Chequetto", watermark: "planejada: branca com sombra preta, pequena, canto inferior direito durante todo o vídeo", titleCard: "planejado nos primeiros 3 segundos: Vídeo produzido por Sandro Chequetto", renderStatus: "não executada: motor de renderização/transcodificação não configurado", c2paStatus: "não aplicado nem verificado: assinatura/manifesto C2PA não configurados", personalDataIncluded: false as const } } : {}),
           extraction,
           creative,
           broll,
