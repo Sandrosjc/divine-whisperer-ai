@@ -40,7 +40,7 @@ const durations = [
 ];
 
 type InputMode = "link" | "file" | "prompt";
-type Goal = "privacy" | "remix" | "original_remix";
+type Goal = "privacy" | "remix" | "creative_remix";
 type OutputFormat = "vertical" | "cinema";
 
 type ProcessResult = {
@@ -166,24 +166,6 @@ function VideosPage() {
       toast.info("Informe um link, selecione um vídeo ou escreva seu comando.");
       return;
     }
-    // Remodelagem Original é renderizada localmente no navegador; nunca deve cair no pool de IA.
-    if (goal === "original_remix" && inputMode !== "file") {
-      toast.error("A Remodelagem Original funciona com um arquivo MP4 ou MOV do dispositivo. Selecione “Remodelar com Arquivo”. O processamento é local e não usa provedor de IA.");
-      return;
-    }
-    if (inputMode === "file" && goal === "original_remix") {
-      if (!file) return;
-      setIsProcessing(true); setResult(null); setRenderedUrl(null);
-      try {
-        const url = await renderOriginalVideo(file, format, duration);
-        setRenderedUrl(url);
-        toast.success("MP4 gerado com título e marca d'água gravados no vídeo.");
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Falha ao renderizar o MP4.");
-      } finally { setIsProcessing(false); }
-      return;
-    }
-    if (inputMode === "file") { toast.info("Use Remodelagem Original para gerar o MP4 com autoria."); return; }
     setIsProcessing(true);
     setProgressStep(0);
     setResult(null);
