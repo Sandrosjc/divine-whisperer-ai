@@ -114,7 +114,11 @@ function VideosPage() {
   const [duration, setDuration] = useState(60);
   const [sourceUrl, setSourceUrl] = useState("");
   const [prompt, setPrompt] = useState("");
-  const [file, setFile] = useState<File | null>(null);\n  const [isProcessing, setIsProcessing] = useState(false);\n  const [progressStep, setProgressStep] = useState(0);\n  const [result, setResult] = useState<ProcessResult | null>(null);\n  const [showHookAnalysis, setShowHookAnalysis] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [progressStep, setProgressStep] = useState(0);
+  const [result, setResult] = useState<ProcessResult | null>(null);
+  const [showHookAnalysis, setShowHookAnalysis] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -189,7 +193,7 @@ function VideosPage() {
 
   const copyScript = async () => {
     const acts = result?.creative?.acts ?? [];
-    const text = acts.map((act) => [act.title, act.time, act.narration, act.visuals].filter(Boolean).join("\\n")).join("\\n\\n");
+    const text = acts.map((act) => [act.title, act.time, act.narration, act.visuals].filter(Boolean).join("\n")).join("\n\n");
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
