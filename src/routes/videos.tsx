@@ -147,7 +147,6 @@ function VideosPage() {
   };
 
   const canPrepare = inputMode === "link" ? sourceUrl.trim().length > 0 : inputMode === "file" ? !!file : inputMode === "media_prompt" ? !!mediaPromptFile && prompt.trim().length > 0 : prompt.trim().length > 0;
-  const mediaPromptReady = inputMode === "media_prompt" && !!mediaPromptFile && prompt.trim().length > 0;
 
   const copyPrompt = async () => {
     const text = prompt.trim();
@@ -277,7 +276,7 @@ function VideosPage() {
                 <h3 className="font-semibold text-white">1. Escolha como deseja começar</h3>
                 <span className="text-xs text-slate-500">Entrada do projeto</span>
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
                 <ModeButton active={inputMode === "link"} onClick={() => setInputMode("link")} icon={<Link2 size={18} />} title="Remodelar com Link" description="TikTok, Reels ou Shorts" />
                 <ModeButton active={inputMode === "file"} onClick={() => setInputMode("file")} icon={<FileVideo size={18} />} title="Remodelar com Arquivo" description="MP4 ou MOV do dispositivo" />
                 <ModeButton active={inputMode === "prompt"} onClick={() => setInputMode("prompt")} icon={<MessageSquareText size={18} />} title="Remodelar com Prompt" description="Comando criativo ou técnico" />
