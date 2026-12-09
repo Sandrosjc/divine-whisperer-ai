@@ -45,10 +45,8 @@ function identifySourcePlatform(sourceUrl: string): SourcePlatform {
   return "unsupported";
 }
 
-function unsupportedPlatformMessage(platform: SourcePlatform): string {
-  if (platform === "instagram") return "Este link é do Instagram Reels. A extração automática ainda não está habilitada. Envie um link público do TikTok ou use a opção de prompt.";
-  if (platform === "youtube-shorts") return "Este link é do YouTube Shorts. A extração automática ainda não está habilitada. Envie um link público do TikTok ou use a opção de prompt.";
-  return "Formato de link não suportado. Use um link público do TikTok (tiktok.com) ou selecione a opção de prompt.";
+function unsupportedPlatformMessage(_platform: SourcePlatform): string {
+  return "No momento, a extração direta via link está otimizada para TikTok. Para outros temas, use o modo Prompt para gerar o roteiro e cenas de cinema instantaneamente.";
 }
 
 async function extractTikTok(sourceUrl: string): Promise<TikwmData> {
