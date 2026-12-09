@@ -124,6 +124,24 @@ function parseAiJson(text: string): Record<string, unknown> {
 export const Route = createFileRoute("/api/videos/process")({
   server: {
     handlers: {
+      GET: async ({ request }) => {
+        const source = safeUrl(new URL(request.url).searchParams.get("source"));
+        if (!source) return fail(400, "URL de mídia inválida.");
+        const allowedHosts = ["tikwm.com", "tiktok.com", "tiktokcdn.com", "byteoversea.com", "ibytedtos.com", "muscdn.com", "akamaized.net"];
+        const allowed = (host: string) => allowedHosts.some((domain) => host === domain || host.endsWith("." + domain));
+        if (!allowed(new URL(source).hostname.toLowerCase())) return fail(403, "Host de mídia não autorizado.");
+        try {
+          const media = await fetch(source, { headers: { Accept: "video/mp4,video/*;q=0.9,*/*;q=0.8", "User-Agent": "Mozilla/5.0 ChequettoVideo/1.0" }, signal: AbortSignal.timeout(45000) });
+          if (!media.ok) return fail(502, "O provedor não conseguiu entregar o arquivo de vídeo.");
+          const finalUrl = safeUrl(media.url);
+          if (!finalUrl || !allowed(new URL(finalUrl).hostname.toLowerCase())) return fail(403, "Redirecionamento para host de mídia não autorizado.");
+          const length = Number(media.headers.get("content-length") || 0);
+          if (length > 150 * 1024 * 1024) return fail(413, "O vídeo excede o limite de 150 MB para renderização no navegador.");
+          return new Response(media.body, { headers: { "Content-Type": media.headers.get("content-type")?.startsWith("video/") ? media.headers.get("content-type")! : "video/mp4", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+        } catch (error) {
+          return fail(502, error instanceof Error ? error.message : "Falha ao buscar o vídeo de origem.");
+        }
+      },
       POST: async ({ request }) => {
         if (request.headers.get("content-type")?.includes("multipart/form-data")) {
           return fail(415, "O envio de arquivo local ainda não possui armazenamento/processador de mídia configurado no servidor. Use um link de vídeo ou um prompt.");
