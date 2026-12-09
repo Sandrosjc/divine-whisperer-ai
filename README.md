@@ -2498,3 +2498,15 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [ ] Executar testes, lint e build no GitHub Actions.
 - [ ] Confirmar deploy Vercel e validar a renderização com MP4/MOV real em Android e desktop.
 - **Limite da validação:** a correção remove a tentativa de carregar o Worker principal diretamente de `esm.sh`; o funcionamento completo do FFmpeg ainda depende do teste real de mídia em produção.
+
+
+## Entrada combinada de imagem/vídeo + prompt no Modelador — 09/12/2026
+
+- [x] Acrescentada uma quarta opção na tela existente `/videos`: **Imagem/vídeo + Prompt**, permitindo selecionar uma imagem PNG/JPG/WEBP ou um vídeo MP4/MOV e escrever instruções no mesmo fluxo.
+- [x] Incluída prévia local da imagem ou do vídeo selecionado e opção para remover a mídia.
+- [x] Preservados os três modos anteriores (link, arquivo e prompt), os seletores de objetivo/formato/duração e o renderizador FFmpeg existente.
+- [x] Não foram alteradas as definições das rotas `/videos` nem `/api/videos/process`, nem o fluxo de extração por TikWM.
+- [ ] O modo combinado fica visivelmente bloqueado para geração: o backend atual não recebe arquivos multimodais nesse fluxo e o pool de IA existente é textual. Não enviar arquivo como se tivesse sido analisado nem apresentar roteiro como vídeo gerado.
+- [ ] Próxima etapa necessária para ativar a geração: selecionar/configurar e validar um provedor que aceite imagem/vídeo de entrada + prompt e gere vídeo de saída; então implementar o envio seguro da mídia, acompanhar o job e retornar o MP4 real. Nenhum provedor novo foi escolhido ou configurado nesta alteração.
+- [ ] Executar testes, lint e build; confirmar o deployment Vercel e testar a página em Android/desktop. Nenhuma dessas verificações foi executada nesta alteração.
+- **Commit da interface:** 1db058868bb99fbb7c002998b9867ee3b7287a6a (ajuste de layout da opção combinada). O primeiro commit da funcionalidade foi `c9ce67211355efc6ade72d63639dafaa9240c9ad`.
