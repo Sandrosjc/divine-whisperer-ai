@@ -2519,3 +2519,16 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] A identificação visual foi ajustada para “Remodelagem por Sandro Chequetto” e “Remodelado · Chequetto”, distinguindo edição/remodelagem de autoria original.
 - [x] Os demais metadados da fonte não são apagados por esta alteração; campos de autoria/atribuição existentes permanecem preservados.
 - [ ] Executar testes, lint e build; confirmar deployment na Vercel e validar metadados do MP4 real com MediaInfo/ffprobe. Ainda não verificado em produção.
+
+
+## Chequetto Vídeo — tratamento autorizado de assinatura visual do criador (09/12/2026)
+
+- Implementado em `src/routes/videos.tsx` o controle **“Remover assinatura visual do criador (com autorização)”** no modo **Remodelagem criativa + assinatura**.
+- O usuário seleciona em qual dos quatro cantos está a assinatura visual do criador.
+- Antes da nova assinatura Chequetto, o FFmpeg aplica o filtro `delogo` à região selecionada, usando interpolação dos pixels vizinhos.
+- A remoção da marca d'água da plataforma (TikTok) não foi alterada.
+- O fluxo de link e o fluxo de arquivo passam a enviar a posição selecionada ao renderizador.
+- A saída continua recebendo a assinatura visual Chequetto e metadados de exportação que registram que o tratamento foi solicitado pelo titular.
+- Limitação conhecida: o tratamento cobre uma região retangular fixa (34% da largura × 10% da altura) no canto selecionado. Não é detecção automática da assinatura nem preenchimento generativo; se a assinatura estiver no centro, mudar de posição ou ocupar área maior, o resultado pode deixar vestígios ou borrar elementos da cena. É necessário conferir o MP4 final.
+- Estado: **implementado no GitHub; build, execução FFmpeg em vídeo real e deploy Vercel ainda precisam ser verificados.** Não anunciar como validado até concluir esses testes.
+- Commit: `c2f3e70060bcb84e9ba9e4ff773b29dd69a51d07`.
