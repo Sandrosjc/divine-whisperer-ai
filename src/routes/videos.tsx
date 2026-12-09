@@ -296,7 +296,7 @@ function VideosPage() {
               <div className="grid gap-3 md:grid-cols-2">
                 <ChoiceCard active={goal === "privacy"} onClick={() => setGoal("privacy")} icon={<ShieldCheck size={20} />} title="Limpeza de metadados" description="Remove metadados técnicos e de localização desnecessários para proteger a privacidade. Preserva o conteúdo visual e sonoro, dentro dos limites da recodificação." />
                 <ChoiceCard active={goal === "remix"} onClick={() => setGoal("remix")} icon={<WandSparkles size={20} />} title="Remodelagem normal" description="Mantém o fluxo anterior: extrai o vídeo sem a marca d’agua da plataforma e prepara a remodelagem normal." />
-                <ChoiceCard active={goal === "original_remix"} onClick={() => setGoal("original_remix")} icon={<ShieldCheck size={20} />} title="Remodelagem Original" description="Com arquivo MP4/MOV do dispositivo: renderização local com título e marca d'água. Não depende de provedor de IA; C2PA ainda não está disponível." />
+                <ChoiceCard active={goal === "creative_remix"} onClick={() => setGoal("creative_remix")} icon={<Sparkles size={20} />} title="Remodelagem criativa + assinatura" description="Transforma visualmente o vídeo, aplica título de autoria e assinatura Sandro Chequetto durante todo o vídeo. Aceita URL TikTok ou arquivo MP4/MOV." />
               </div>
               <p className="mt-3 rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 px-3 py-2.5 text-xs leading-5 text-slate-400">
                 A limpeza de metadados é uma medida de privacidade. Ela não altera artificialmente o hash para contornar detecção de duplicidade nem garante classificação como conteúdo original pelas plataformas.
