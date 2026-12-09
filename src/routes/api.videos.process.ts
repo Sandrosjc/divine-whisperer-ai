@@ -34,6 +34,23 @@ function safeUrl(value: unknown): string | null {
   }
 }
 
+type SourcePlatform = "tiktok" | "instagram" | "youtube-shorts" | "unsupported";
+
+function identifySourcePlatform(sourceUrl: string): SourcePlatform {
+  const url = new URL(sourceUrl);
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  if (host === "tiktok.com" || host.endsWith(".tiktok.com")) return "tiktok";
+  if (host === "instagram.com" || host.endsWith(".instagram.com")) return "instagram";
+  if ((host === "youtube.com" || host.endsWith(".youtube.com")) && /^\/shorts\//.test(url.pathname)) return "youtube-shorts";
+  return "unsupported";
+}
+
+function unsupportedPlatformMessage(platform: SourcePlatform): string {
+  if (platform === "instagram") return "Este link é do Instagram Reels. A extração automática ainda não está habilitada. Envie um link público do TikTok ou use a opção de prompt.";
+  if (platform === "youtube-shorts") return "Este link é do YouTube Shorts. A extração automática ainda não está habilitada. Envie um link público do TikTok ou use a opção de prompt.";
+  return "Formato de link não suportado. Use um link público do TikTok (tiktok.com) ou selecione a opção de prompt.";
+}
+
 async function extractTikTok(sourceUrl: string): Promise<TikwmData> {
   const endpoint = `https://www.tikwm.com/api/?url=${encodeURIComponent(sourceUrl)}`;
   const response = await fetch(endpoint, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) });
@@ -121,6 +138,14 @@ export const Route = createFileRoute("/api/videos/process")({
 
         if (input.inputMode === "link") {
           if (!input.sourceUrl) return fail(400, "Informe a URL do vídeo.");
+          let platform: SourcePlatform;
+          try {
+            platform = identifySourcePlatform(input.sourceUrl);
+          } catch {
+            return fail(400, "A URL informada é inválida. Cole o endereço completo começando com https://.");
+          }
+          if (platform !== "tiktok") return fail(422, unsupportedPlatformMessage(platform));
+
           try {
             source = await extractTikTok(input.sourceUrl);
           } catch (error) {
