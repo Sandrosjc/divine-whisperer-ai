@@ -2487,3 +2487,14 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] GitHub Actions no PR #20 e na `main`: testes e build aprovados; validação de processamento de vídeo aprovada.
 - [x] Deploy de produção Vercel concluído para `6b98ceb60cce93a48f51354c7e739d0cb207c9d0`.
 - [ ] Teste ponta a ponta com URL TikTok real em navegador Android/desktop. A validação automatizada não substitui esse teste de mídia real.
+
+
+## Correção do Worker do FFmpeg no navegador — 09/12/2026
+
+- **Causa identificada:** o pacote carregado dinamicamente de `esm.sh` tentava criar seu Worker principal a partir de uma URL de outra origem (`.../worker.js`). O navegador bloqueava a construção do Worker antes de iniciar o FFmpeg.
+- [x] O renderizador agora informa explicitamente `classWorkerURL` apontando para `/ffmpeg/worker.js`, servido pela própria origem Chequetto.
+- [x] Adicionado `public/ffmpeg/worker.js` como worker de módulo autocontido, mantendo o protocolo de mensagens compatível com FFmpeg.wasm 0.12.x.
+- [x] A alteração fica restrita ao carregamento do FFmpeg usado na renderização criativa; a Remodelagem normal não é modificada.
+- [ ] Executar testes, lint e build no GitHub Actions.
+- [ ] Confirmar deploy Vercel e validar a renderização com MP4/MOV real em Android e desktop.
+- **Limite da validação:** a correção remove a tentativa de carregar o Worker principal diretamente de `esm.sh`; o funcionamento completo do FFmpeg ainda depende do teste real de mídia em produção.
