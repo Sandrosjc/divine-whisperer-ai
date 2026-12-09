@@ -357,7 +357,7 @@ function VideosPage() {
               <div className="grid gap-3 md:grid-cols-2">
                 <ChoiceCard active={goal === "privacy"} onClick={() => setGoal("privacy")} icon={<ShieldCheck size={20} />} title="Limpeza de metadados" description="Remove metadados técnicos e de localização desnecessários para proteger a privacidade. Preserva o conteúdo visual e sonoro, dentro dos limites da recodificação." />
                 <ChoiceCard active={goal === "remix"} onClick={() => setGoal("remix")} icon={<WandSparkles size={20} />} title="Remodelagem normal" description="Mantém o fluxo anterior: extrai o vídeo sem a marca d’água da plataforma e prepara a remodelagem normal." />
-                <ChoiceCard active={goal === "creative_remix"} onClick={() => setGoal("creative_remix")} icon={<Sparkles size={20} />} title="Remodelagem criativa + assinatura" description="Transforma visualmente o vídeo, aplica título de autoria e assinatura Sandro Chequetto durante todo o vídeo. Aceita URL TikTok ou arquivo MP4/MOV." />
+                <ChoiceCard active={goal === "creative_remix"} onClick={() => setGoal("creative_remix")} icon={<Sparkles size={20} />} title="Remodelagem criativa + assinatura Chequetto AI" description="A IA Chequetto transforma o vídeo e grava a identificação CHEQUETTO AI durante toda a reprodução. Aceita URL TikTok ou arquivo MP4/MOV." />
               </div>
               {goal === "creative_remix" && (
                 <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0b1118] p-4">
@@ -530,10 +530,10 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       ctx.shadowBlur = 10;
       ctx.fillStyle = "#F7D978";
       ctx.font = "700 " + Math.round(width * 0.052) + "px Arial";
-      ctx.fillText("REMODELAGEM", width / 2, height * 0.185, width * 0.78);
+      ctx.fillText("CRIADO COM", width / 2, height * 0.185, width * 0.78);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "700 " + Math.round(width * 0.064) + "px Arial";
-      ctx.fillText(signatureText || "SANDRO CHEQUETTO", width / 2, height * 0.255, width * 0.8);
+      ctx.fillText("CHEQUETTO AI", width / 2, height * 0.255, width * 0.8);
     } else {
       const padX = width * 0.028;
       const boxW = width * 0.43;
@@ -549,10 +549,10 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       ctx.shadowBlur = 7;
       ctx.fillStyle = "#F7D978";
       ctx.font = "700 " + Math.round(width * 0.027) + "px Arial";
-      ctx.fillText(signatureText || "SANDRO CHEQUETTO", x + padX, y + boxH * 0.39, boxW - padX * 1.5);
+      ctx.fillText("CHEQUETTO AI", x + padX, y + boxH * 0.39, boxW - padX * 1.5);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "600 " + Math.round(width * 0.014) + "px Arial";
-      ctx.fillText("EDIÇÃO · CHEQUETTO", x + padX, y + boxH * 0.73, boxW - padX * 1.5);
+      ctx.fillText("GERADO COM IA", x + padX, y + boxH * 0.73, boxW - padX * 1.5);
     }
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar a arte da assinatura.")), "image/png"));
