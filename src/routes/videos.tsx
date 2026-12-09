@@ -177,7 +177,7 @@ function VideosPage() {
         const url = await renderOriginalVideo(file, format, duration, true, signaturePosition, signatureText);
         setRenderedUrl(url);
         setProgressStep(6);
-        toast.success("Vídeo criativo renderizado com assinatura Sandro Chequetto.");
+        toast.success(`Vídeo renderizado com a assinatura ${signatureText.trim() || "SANDRO CHEQUETTO"}.`);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Falha ao renderizar o vídeo.";
         setProcessingError(message);
