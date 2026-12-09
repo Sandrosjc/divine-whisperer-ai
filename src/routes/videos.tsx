@@ -105,7 +105,7 @@ function VideosPage() {
   const [goal, setGoal] = useState<Goal>("remix");
   const [format, setFormat] = useState<OutputFormat>("vertical");
   const signaturePosition = "bottom-right" as const;
-  const signatureText = "SANDRO CHEQUETTO";
+  const signatureText = "CHEQUETTO AI";
   const [duration, setDuration] = useState(60);
   const [sourceUrl, setSourceUrl] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -177,7 +177,7 @@ function VideosPage() {
         const url = await renderOriginalVideo(file, format, duration, true, signaturePosition, signatureText);
         setRenderedUrl(url);
         setProgressStep(6);
-        toast.success(`Vídeo renderizado com a assinatura ${signatureText.trim() || "SANDRO CHEQUETTO"}.`);
+        toast.success(`Vídeo renderizado com a assinatura ${signatureText.trim() || "CHEQUETTO AI"}.`);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Falha ao renderizar o vídeo.";
         setProcessingError(message);
@@ -362,7 +362,7 @@ function VideosPage() {
               {goal === "creative_remix" && (
                 <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0b1118] p-4">
                   <p className="text-sm font-semibold text-white">Assinatura fixa do teste</p>
-                  <p className="mt-1 text-base font-bold tracking-wide text-[#f7d978]">SANDRO CHEQUETTO</p>
+                  <p className="mt-1 text-base font-bold tracking-wide text-[#f7d978]">CHEQUETTO AI</p>
                   <p className="mt-2 text-xs leading-5 text-slate-400">Aplicada automaticamente no canto inferior direito. O nome fica definido no código e não pode ser alterado nesta tela.</p>
                 </div>
               )}
@@ -488,7 +488,7 @@ function VideosPage() {
 }
 
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "SANDRO CHEQUETTO"): Promise<string> {
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI"): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
     load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<boolean>;
