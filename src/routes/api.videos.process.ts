@@ -249,7 +249,7 @@ export const Route = createFileRoute("/api/videos/process")({
           mode: isCreativeRemix ? "creative_remix" : "remix",
           videoUrl: isCreativeRemix ? null : videoUrl,
           downloadUrl: isCreativeRemix ? null : videoUrl,
-          ...(isCreativeRemix ? { authorship: { author: "Sandro Chequetto", watermark: "aplicada: branca com sombra preta, pequena, canto inferior direito durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos: Vídeo produzido por Sandro Chequetto", renderStatus: "renderização final executada no navegador com FFmpeg WebAssembly", c2paStatus: "não aplicado nem verificado: assinatura/manifesto C2PA não configurados", personalDataIncluded: false as const } } : {}),
+          ...(isCreativeRemix ? { authorship: { author: "Sandro Chequetto", watermark: "será aplicada: branca com sombra preta, pequena, canto inferior direito durante todo o vídeo", titleCard: "será aplicado nos primeiros 3 segundos: Vídeo produzido por Sandro Chequetto", renderStatus: "aguardando renderização no navegador com FFmpeg WebAssembly", c2paStatus: "não aplicado nem verificado: assinatura/manifesto C2PA não configurados", personalDataIncluded: false as const } } : {}),
           extraction,
           creative,
           broll,
