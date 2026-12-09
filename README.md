@@ -2407,5 +2407,15 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - **Interface conectada:** `src/routes/videos.tsx` chama o endpoint, mostra o resultado, prévia do MP4 de origem, link para baixar a mídia extraída, comparativo do gancho, roteiro copiável, cards B-roll e prévias de áudio.
 - **Limites técnicos registrados:** o modo de arquivo local responde HTTP 415 porque o projeto ainda não possui armazenamento/transcodificação de upload configurados. O modo privacidade entrega o MP4 extraído pelo TikWM, mas **não remove EXIF/QuickTime nem recodifica o arquivo**; a resposta informa explicitamente essa limitação. Nenhum hash artificial ou microalteração de vídeo é gerado, conforme a regra de integridade já aprovada neste README.
 - **Validação automatizada:** GitHub Actions no PR #17 confirmou `bun test`: **16 pass, 0 fail**; `bun run build`: **success**. Execução registrada no run `48336363759`.
-- **Publicação no GitHub:** alterações mescladas em `main` no commit `c6db50aee163d6024b5fa9c9244f9e1d0209c66b` (PR #17).\n- **Deploy:** Vercel reportou status **success** para o commit de merge `c6db50aee163d6024b5fa9c9244f9e1d0209c66b`. A navegação pública das rotas não pôde ser verificada por esta sessão; validar manualmente `/videos` e `POST /api/videos/process`.
+- **Publicação no GitHub:** alterações mescladas em `main` no commit `c6db50aee163d6024b5fa9c9244f9e1d0209c66b` (PR #17).
+- **Deploy:** Vercel reportou status **success** para o commit de merge `c6db50aee163d6024b5fa9c9244f9e1d0209c66b`. A navegação pública das rotas não pôde ser verificada por esta sessão; validar manualmente `/videos` e `POST /api/videos/process`.
 - **Roteamento tipado:** `src/routeTree.gen.ts` registra `/api/videos/process` para o TanStack Router.
+
+
+## Atalho de Vídeos e compatibilidade de links — 09/12/2026
+
+- [x] Incluído o atalho **Vídeos & Modelador** com ícone Film e badge discreto na grade de atalhos da Home e no menu lateral Ferramentas; destino `/videos`.
+- [x] O endpoint identifica o domínio antes de chamar o TikWM: links públicos do TikTok seguem para extração; Instagram Reels e YouTube Shorts recebem HTTP 422 com orientação clara; URLs inválidas recebem HTTP 400.
+- [x] Links de outras plataformas não são enviados ao extrator TikWM, evitando chamadas incompatíveis e mantendo o processador disponível para novos pedidos.
+- [ ] Validação automatizada `bun test` e `bun run build`: aguardando execução do GitHub Actions após o push. Não marcar como aprovada até o workflow concluir.
+- [ ] Confirmar deployment Vercel e testar a navegação pública `/videos` e as respostas HTTP do endpoint após o deploy.
