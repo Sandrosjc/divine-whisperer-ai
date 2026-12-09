@@ -2510,3 +2510,12 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [ ] Próxima etapa necessária para ativar a geração: selecionar/configurar e validar um provedor que aceite imagem/vídeo de entrada + prompt e gere vídeo de saída; então implementar o envio seguro da mídia, acompanhar o job e retornar o MP4 real. Nenhum provedor novo foi escolhido ou configurado nesta alteração.
 - [ ] Executar testes, lint e build; confirmar o deployment Vercel e testar a página em Android/desktop. Nenhuma dessas verificações foi executada nesta alteração.
 - **Commit da interface:** 1db058868bb99fbb7c002998b9867ee3b7287a6a (ajuste de layout da opção combinada). O primeiro commit da funcionalidade foi `c9ce67211355efc6ade72d63639dafaa9240c9ad`.
+
+
+## Metadados de exportação e assinatura Chequetto — 09/12/2026
+
+- [x] A exportação criativa grava o encoder como `Chequetto Video Engine` e define `creation_time` com o horário ISO real da renderização, não com uma data retroativa ou inventada.
+- [x] O comentário do MP4 identifica a remodelagem/exportação pela Chequetto e informa que a autoria do conteúdo de referência continua vinculada à fonte original.
+- [x] A identificação visual foi ajustada para “Remodelagem por Sandro Chequetto” e “Remodelado · Chequetto”, distinguindo edição/remodelagem de autoria original.
+- [x] Os demais metadados da fonte não são apagados por esta alteração; campos de autoria/atribuição existentes permanecem preservados.
+- [ ] Executar testes, lint e build; confirmar deployment na Vercel e validar metadados do MP4 real com MediaInfo/ffprobe. Ainda não verificado em produção.
