@@ -450,7 +450,7 @@ function VideosPage() {
 
 async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false): Promise<string> {
   type FF = {
-    load(options: { coreURL: string; wasmURL: string }): Promise<void>;
+    load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<void>;
     writeFile(name: string, data: Uint8Array): Promise<void>;
     exec(args: string[]): Promise<number>;
     readFile(name: string): Promise<Uint8Array>;
@@ -491,7 +491,10 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     return new Uint8Array(await blob.arrayBuffer());
   };
   try {
-    await ff.load({ coreURL: urls[0], wasmURL: urls[1] });
+    // O worker principal do @ffmpeg/ffmpeg precisa ser servido pela própria origem.
+    // A URL absoluta evita que o navegador tente criar um Worker diretamente em esm.sh.
+    const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
+    await ff.load({ coreURL: urls[0], wasmURL: urls[1], classWorkerURL });
     const values = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)), overlay(true), overlay(false),
     ]);
