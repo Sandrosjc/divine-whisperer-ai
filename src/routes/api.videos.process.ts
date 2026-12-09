@@ -140,7 +140,9 @@ export const Route = createFileRoute("/api/videos/process")({
           const length = Number(media.headers.get("content-length") || 0);
           if (length > 150 * 1024 * 1024) return fail(413, "O vídeo excede o limite de 150 MB para renderização no navegador.");
           if (!media.body) return fail(502, "O CDN retornou uma resposta sem arquivo de vídeo.");
-          return new Response(media.body, { headers: { "Content-Type": contentType.startsWith("video/") ? contentType : "application/octet-stream", "Content-Length": length ? String(length) : "", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+          const headers = new Headers({ "Content-Type": contentType.startsWith("video/") ? contentType : "application/octet-stream", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+          if (length) headers.set("Content-Length", String(length));
+          return new Response(media.body, { headers });
         } catch (error) {
           console.error("[videos] proxy de mídia:", error);
           return fail(502, error instanceof Error ? `Falha ao buscar o vídeo no CDN: ${error.message}` : "Falha inesperada ao buscar o vídeo de origem.");
