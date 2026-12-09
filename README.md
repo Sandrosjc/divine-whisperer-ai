@@ -2465,3 +2465,13 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [ ] Validar testes, lint e build no GitHub Actions.
 - [ ] Confirmar deployment de Preview da Vercel e testar /videos com um MP4/MOV real em Android e desktop.
 - [ ] Não declarar C2PA implementado: manifesto assinado e verificação criptográfica continuam pendentes.
+
+
+## Dois modos de remodelagem por URL — 09/12/2026
+
+- **Remodelagem normal (`remix`):** preserva o fluxo anterior de extração TikWM e análise/roteiro. Não foi substituído pelo novo renderizador e não recebe a assinatura Sandro Chequetto.
+- **Remodelagem criativa + assinatura (`creative_remix`):** modo separado que aceita URL TikTok ou arquivo MP4/MOV. Usa o plano criativo do pool de IA e renderiza no navegador com FFmpeg WebAssembly; aplica tratamento visual de cor/contraste/nitidez, cartão inicial “Vídeo produzido por Sandro Chequetto” nos primeiros 3 segundos e marca d’água “Sandro Chequetto” durante o vídeo.
+- Para URLs, o MP4 retornado pelo TikWM é entregue por um proxy same-origin no endpoint GET /api/videos/process, com allowlist de hosts e validação também após redirecionamentos; isso evita depender de CORS do CDN no navegador. A rota limita o tamanho do arquivo a 150 MB.
+- A assinatura visual não é assinatura criptográfica C2PA e não garante que redes sociais classifiquem o conteúdo como original.
+- [ ] Executar testes/build no GitHub Actions e testar com URL real no navegador Android/desktop.
+- [ ] Confirmar deployment Vercel após merge.

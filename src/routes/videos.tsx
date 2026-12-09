@@ -40,7 +40,7 @@ const durations = [
 ];
 
 type InputMode = "link" | "file" | "prompt";
-type Goal = "privacy" | "remix" | "original_remix";
+type Goal = "privacy" | "remix" | "creative_remix";
 type OutputFormat = "vertical" | "cinema";
 
 type ProcessResult = {
@@ -166,24 +166,15 @@ function VideosPage() {
       toast.info("Informe um link, selecione um vídeo ou escreva seu comando.");
       return;
     }
-    // Remodelagem Original é renderizada localmente no navegador; nunca deve cair no pool de IA.
-    if (goal === "original_remix" && inputMode !== "file") {
-      toast.error("A Remodelagem Original funciona com um arquivo MP4 ou MOV do dispositivo. Selecione “Remodelar com Arquivo”. O processamento é local e não usa provedor de IA.");
-      return;
-    }
-    if (inputMode === "file" && goal === "original_remix") {
-      if (!file) return;
+    if (goal === "creative_remix" && inputMode === "prompt") { toast.info("Para gerar o vídeo criativo assinado, cole uma URL do TikTok ou selecione um arquivo MP4/MOV."); return; }
+    if (inputMode === "file") {
+      if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
       setIsProcessing(true); setResult(null); setRenderedUrl(null);
-      try {
-        const url = await renderOriginalVideo(file, format, duration);
-        setRenderedUrl(url);
-        toast.success("MP4 gerado com título e marca d'água gravados no vídeo.");
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Falha ao renderizar o MP4.");
-      } finally { setIsProcessing(false); }
+      try { const url = await renderOriginalVideo(file, format, duration, true); setRenderedUrl(url); toast.success("Vídeo criativo renderizado com assinatura Sandro Chequetto."); }
+      catch (error) { toast.error(error instanceof Error ? error.message : "Falha ao renderizar o vídeo."); }
+      finally { setIsProcessing(false); }
       return;
     }
-    if (inputMode === "file") { toast.info("Use Remodelagem Original para gerar o MP4 com autoria."); return; }
     setIsProcessing(true);
     setProgressStep(0);
     setResult(null);
@@ -198,8 +189,18 @@ function VideosPage() {
       const payload = await response.json() as ProcessResult & { error?: string };
       if (!response.ok) throw new Error(payload.error || "Não foi possível preparar o projeto.");
       setResult(payload);
+      if (goal === "creative_remix" && payload.extraction?.videoUrl) {
+        setProgressStep(3);
+        const sourceResponse = await fetch(`/api/videos/process?source=${encodeURIComponent(payload.extraction.videoUrl)}`);
+        if (!sourceResponse.ok) throw new Error("Não foi possível baixar o vídeo extraído para aplicar a transformação e a assinatura. Tente outro link.");
+        const sourceBlob = await sourceResponse.blob();
+        const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: sourceBlob.type || "video/mp4" });
+        const rendered = await renderOriginalVideo(sourceFile, format, duration, true);
+        setRenderedUrl(rendered);
+        setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
+      }
       setProgressStep(5);
-      toast.success("Análise do projeto concluída.");
+      toast.success(goal === "creative_remix" ? "Vídeo criativo transformado e assinado está pronto para baixar." : "Análise do projeto concluída.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Falha no processamento do vídeo.");
     } finally {
@@ -304,8 +305,8 @@ function VideosPage() {
               <h3 className="mb-4 font-semibold text-white">2. Defina o objetivo do projeto</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <ChoiceCard active={goal === "privacy"} onClick={() => setGoal("privacy")} icon={<ShieldCheck size={20} />} title="Limpeza de metadados" description="Remove metadados técnicos e de localização desnecessários para proteger a privacidade. Preserva o conteúdo visual e sonoro, dentro dos limites da recodificação." />
-                <ChoiceCard active={goal === "remix"} onClick={() => setGoal("remix")} icon={<WandSparkles size={20} />} title="Remodelagem criativa" description="Planeja novo gancho, roteiro, ritmo, locução, trilha e cenas de apoio para criar uma edição transformada." />
-                <ChoiceCard active={goal === "original_remix"} onClick={() => setGoal("original_remix")} icon={<ShieldCheck size={20} />} title="Remodelagem Original" description="Com arquivo MP4/MOV do dispositivo: renderização local com título e marca d'água. Não depende de provedor de IA; C2PA ainda não está disponível." />
+                <ChoiceCard active={goal === "remix"} onClick={() => setGoal("remix")} icon={<WandSparkles size={20} />} title="Remodelagem normal" description="Mantém o fluxo anterior: extrai o vídeo sem a marca d’água da plataforma e prepara a remodelagem normal." />
+                <ChoiceCard active={goal === "creative_remix"} onClick={() => setGoal("creative_remix")} icon={<Sparkles size={20} />} title="Remodelagem criativa + assinatura" description="Transforma visualmente o vídeo, aplica título de autoria e assinatura Sandro Chequetto durante todo o vídeo. Aceita URL TikTok ou arquivo MP4/MOV." />
               </div>
               <p className="mt-3 rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 px-3 py-2.5 text-xs leading-5 text-slate-400">
                 A limpeza de metadados é uma medida de privacidade. Ela não altera artificialmente o hash para contornar detecção de duplicidade nem garante classificação como conteúdo original pelas plataformas.
@@ -357,13 +358,13 @@ function VideosPage() {
             <div className="flex flex-col justify-between gap-4">
               <div className="space-y-3 rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm">
                 <SummaryLine label="Entrada" value={inputMode === "link" ? (sourceUrl ? "Link informado" : "Aguardando link") : inputMode === "file" ? (file?.name ?? "Aguardando arquivo") : (prompt ? "Prompt informado" : "Aguardando prompt")} />
-                <SummaryLine label="Objetivo" value={goal === "privacy" ? "Limpeza de metadados" : goal === "original_remix" ? "Remodelagem Original" : "Remodelagem criativa"} />
+                <SummaryLine label="Objetivo" value={goal === "privacy" ? "Limpeza de metadados" : goal === "creative_remix" ? "Remodelagem criativa + assinatura" : "Remodelagem normal"} />
                 <SummaryLine label="Formato" value={format === "vertical" ? "Vertical · 9:16" : "Cinema · 16:9"} />
                 <SummaryLine label="Duração" value={durations.find((item) => item.seconds === duration)?.label ?? "60s"} />
               </div>
               <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
-                <a href={renderedUrl || result?.downloadUrl || undefined} download="chequetto-video-original.mp4" target="_blank" rel="noreferrer" aria-disabled={!result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${renderedUrl || result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
+                <a href={renderedUrl || result?.downloadUrl || undefined} download="chequetto-video-original.mp4" target="_blank" rel="noreferrer" aria-disabled={!renderedUrl && !result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${renderedUrl || result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
                 <button type="button" onClick={copyPrompt} className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]"><Copy size={14} /> Copiar prompt</button>
                 <button type="button" onClick={() => setShowHookAnalysis(true)} disabled={!result?.creative} className="col-span-2 flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d] disabled:cursor-not-allowed disabled:text-slate-500"><ScanSearch size={14} /> Ver raio-X do gancho viral</button>
               </div>
@@ -406,8 +407,8 @@ function VideosPage() {
             {!!result.broll?.length && <div><h4 className="mb-2 font-semibold text-white">Cenas B-roll</h4><div className="grid gap-2 sm:grid-cols-2">{result.broll.map((item) => <a key={item.id} href={item.pageUrl} target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#0b1118] p-3 hover:border-[#d4af37]/40"><p className="text-sm font-medium text-slate-200">{item.title}</p><p className="mt-1 text-xs text-slate-500">{item.source} · {item.duration}s · {item.videoUrl ? "HD disponível" : "Página da mídia"}</p></a>)}</div></div>}
             {!!result.sounds?.length && <div><h4 className="mb-2 font-semibold text-white">Efeitos sonoros</h4><div className="grid gap-2 sm:grid-cols-3">{result.sounds.map((sound) => <article key={sound.id} className="rounded-xl border border-white/10 bg-[#0b1118] p-3"><p className="text-sm font-medium text-slate-200">{sound.name}</p><p className="mt-1 text-xs text-slate-500">{sound.query} · {sound.license}</p>{sound.previewUrl && <audio className="mt-2 w-full" controls preload="none" src={sound.previewUrl} />}</article>)}</div></div>}
             {result.cinema && <p className="rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 p-3 text-xs leading-5 text-slate-300">{result.cinema.treatment}</p>}
-            {!result.broll?.length && (result.mode === "remix" || result.mode === "original_remix") && <p className="text-xs text-slate-500">Nenhuma cena B-roll foi retornada. Confira PIXABAY_API_KEY na Vercel.</p>}
-            {!result.sounds?.length && (result.mode === "remix" || result.mode === "original_remix") && <p className="text-xs text-slate-500">Nenhum efeito sonoro foi retornado. Confira FREESOUND_API_KEY na Vercel.</p>}
+            {!result.broll?.length && (result.mode === "remix" || result.mode === "creative_remix") && <p className="text-xs text-slate-500">Nenhuma cena B-roll foi retornada. Confira PIXABAY_API_KEY na Vercel.</p>}
+            {!result.sounds?.length && (result.mode === "remix" || result.mode === "creative_remix") && <p className="text-xs text-slate-500">Nenhum efeito sonoro foi retornado. Confira FREESOUND_API_KEY na Vercel.</p>}
           </section>
         )}
         {showHookAnalysis && result?.creative && (
@@ -428,7 +429,7 @@ function VideosPage() {
 }
 
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number): Promise<string> {
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false): Promise<string> {
   type FF = {
     load(options: { coreURL: string; wasmURL: string }): Promise<void>;
     writeFile(name: string, data: Uint8Array): Promise<void>;
@@ -478,7 +479,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     await Promise.all([
       ff.writeFile("input.mp4", values[0]), ff.writeFile("title.png", values[1]), ff.writeFile("watermark.png", values[2]),
     ]);
-    const graph = "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height +
+    const visualTreatment = creative ? ",eq=saturation=1.28:contrast=1.10:brightness=0.015,unsharp=5:5:0.65:3:3:0.0" : "";
+    const graph = "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment +
       "[base];[1:v]format=rgba[title];[base][title]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[wm];[titled][wm]overlay=0:0[outv]";
     const exit = await ff.exec([
       "-i", "input.mp4", "-i", "title.png", "-i", "watermark.png", "-filter_complex", graph,
