@@ -2405,3 +2405,5 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - **Validação:** `bun test` e `bun run build` não foram executados nesta etapa, pois a conexão GitHub usada para publicar arquivos não oferece um terminal local do repositório. A geração automática de `src/routeTree.gen.ts` e a compilação devem ser confirmadas pelo build da Vercel/CI.
 - **Publicação no GitHub:** commit da rota em `main`: `e332b8091338d25baa4f81c1eb3f41726d532c82`.
 - **Deploy:** não declarar a URL de produção disponível até confirmar o deployment concluído na Vercel e testar `/videos`.
+
+- **Roteamento tipado:** `src/routeTree.gen.ts` também foi atualizado para registrar `/videos` no mapa de rotas e manter a tipagem do TanStack Router alinhada ao novo arquivo.
