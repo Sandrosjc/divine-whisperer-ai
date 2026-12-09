@@ -2557,3 +2557,19 @@ Em toda operação de remodelagem de vídeo, a prioridade número um é remover 
 - [ ] Executar testes, build e validação de produção Vercel antes de anunciar a funcionalidade como concluída.
 
 **Regra de continuidade:** antes de qualquer alteração no motor de vídeo, consultar esta seção. Em caso de conflito com notas históricas anteriores, esta regra prevalece. Não considerar a remoção da marca-d'água TikTok como parte desta tarefa.
+
+## Fluxo comercial aprovado — vídeo vendido pelo próprio criador (09/12/2026)
+
+Esta é a regra operacional para o teste atual do Chequetto Vídeo e complementa a seção **“Regra máxima do Chequetto Vídeo”**:
+
+- O criador original publica uma prévia do vídeo no TikTok e vende o arquivo/serviço ao cliente.
+- Como parte da venda, o próprio criador autoriza expressamente a remodelagem, a retirada da assinatura visual anterior e a aplicação da identificação do comprador. A autorização/licença da venda deve cobrir esses usos.
+- O cliente informa o link TikTok na IA do Chequetto Vídeo. O sistema extrai/processa o vídeo autorizado, remodela a área da assinatura anterior com inpainting (LaMa ONNX ou equivalente), aplica a nova assinatura e disponibiliza o MP4 para download.
+- **Assinatura fixa de teste:** “SANDRO CHEQUETTO”. Deve ficar definida no código/configuração interna, sem campo para o usuário digitar ou editar a assinatura na interface durante este teste.
+- A remoção da assinatura do criador e a aplicação da assinatura do comprador são etapas distintas da remoção da marca-d'água da plataforma TikTok. Não alterar o removedor de marca-d'água já existente.
+- Não apresentar a assinatura do comprador como prova de autoria original do conteúdo. O fluxo representa a edição/licença comercial autorizada pelo criador vendedor.
+- Não reabrir esta decisão a cada sessão. Só pedir esclarecimento se a autorização do criador para a operação específica estiver ausente ou contraditória.
+
+### Estado real
+Esta seção registra o comportamento aprovado, não comprova implementação. A integração LaMa, o processamento de URL ponta a ponta, a assinatura fixa no código e os testes com MP4 real continuam pendentes até serem implementados e verificados. Não declarar build, teste ou deploy concluído sem evidência.
+
