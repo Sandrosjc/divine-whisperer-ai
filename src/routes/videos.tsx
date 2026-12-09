@@ -105,6 +105,7 @@ function VideosPage() {
   const [goal, setGoal] = useState<Goal>("remix");
   const [format, setFormat] = useState<OutputFormat>("vertical");
   const [signaturePosition, setSignaturePosition] = useState<"top-left" | "top-right" | "bottom-left" | "bottom-right">("bottom-right");
+  const [signatureText, setSignatureText] = useState("SANDRO CHEQUETTO");
   const [duration, setDuration] = useState(60);
   const [sourceUrl, setSourceUrl] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -173,7 +174,7 @@ function VideosPage() {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
       setIsProcessing(true); setProcessingError(null); setProgressStep(0); setResult(null); setRenderedUrl(null);
       try {
-        const url = await renderOriginalVideo(file, format, duration, true, signaturePosition);
+        const url = await renderOriginalVideo(file, format, duration, true, signaturePosition, signatureText);
         setRenderedUrl(url);
         setProgressStep(6);
         toast.success("Vídeo criativo renderizado com assinatura Sandro Chequetto.");
@@ -222,7 +223,7 @@ function VideosPage() {
         if (sourceBlob.size > 150 * 1024 * 1024) throw new Error("O vídeo excede 150 MB e não pode ser renderizado no navegador.");
         setProgressStep(4);
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
-        const rendered = await renderOriginalVideo(sourceFile, format, duration, true, signaturePosition);
+        const rendered = await renderOriginalVideo(sourceFile, format, duration, true, signaturePosition, signatureText);
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
         setProgressStep(6);
@@ -360,14 +361,16 @@ function VideosPage() {
               </div>
               {goal === "creative_remix" && (
                 <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0b1118] p-4">
-                  <label htmlFor="client-signature-position" className="mb-2 block text-sm font-semibold text-white">Remover assinatura visual do criador (com autorização)</label>
+                  <label htmlFor="client-signature-text" className="mb-2 block text-sm font-semibold text-white">Texto da nova assinatura</label>
+                  <input id="client-signature-text" type="text" maxLength={48} value={signatureText} onChange={(event) => setSignatureText(event.target.value.toUpperCase())} placeholder="Ex.: SANDRO CHEQUETTO" className="mb-4 min-h-11 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white outline-none focus:border-[#d4af37]/70" />
+                  <label htmlFor="client-signature-position" className="mb-2 block text-sm font-semibold text-white">Posição da nova assinatura</label>
                   <select id="client-signature-position" value={signaturePosition} onChange={(event) => setSignaturePosition(event.target.value as typeof signaturePosition)} className="min-h-11 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white outline-none focus:border-[#d4af37]/70">
                     <option value="top-left">Canto superior esquerdo</option>
                     <option value="top-right">Canto superior direito</option>
                     <option value="bottom-left">Canto inferior esquerdo</option>
                     <option value="bottom-right">Canto inferior direito</option>
                   </select>
-                  <p className="mt-2 text-xs leading-5 text-slate-400">O renderizador trata a área selecionada com interpolação de imagem antes de aplicar a nova assinatura Chequetto. A remoção da marca d’água da plataforma permanece separada e inalterada.</p>
+                  <p className="mt-2 text-xs leading-5 text-slate-400">A assinatura digitada acima será aplicada ao vídeo na posição escolhida. Use apenas material próprio ou com autorização de edição. A remoção da marca d’água da plataforma permanece separada e inalterada.</p>
                 </div>
               )}
               <p className="mt-3 rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 px-3 py-2.5 text-xs leading-5 text-slate-400">
@@ -492,7 +495,7 @@ function VideosPage() {
 }
 
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right"): Promise<string> {
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "SANDRO CHEQUETTO"): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
     load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<boolean>;
@@ -537,13 +540,13 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       ctx.fillText("REMODELAGEM", width / 2, height * 0.185, width * 0.78);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "700 " + Math.round(width * 0.064) + "px Arial";
-      ctx.fillText("SANDRO CHEQUETTO", width / 2, height * 0.255, width * 0.8);
+      ctx.fillText(signatureText || "SANDRO CHEQUETTO", width / 2, height * 0.255, width * 0.8);
     } else {
       const padX = width * 0.028;
       const boxW = width * 0.43;
       const boxH = height * 0.064;
-      const x = width - boxW - width * 0.035;
-      const y = height - boxH - height * 0.035;
+      const x = signaturePosition.endsWith("right") ? width - boxW - width * 0.035 : width * 0.035;
+      const y = signaturePosition.startsWith("bottom") ? height - boxH - height * 0.035 : height * 0.035;
       ctx.fillStyle = "rgba(7, 12, 19, 0.86)";
       ctx.fillRect(x, y, boxW, boxH);
       ctx.fillStyle = "#D4AF37";
@@ -553,7 +556,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       ctx.shadowBlur = 7;
       ctx.fillStyle = "#F7D978";
       ctx.font = "700 " + Math.round(width * 0.027) + "px Arial";
-      ctx.fillText("SANDRO CHEQUETTO", x + padX, y + boxH * 0.39, boxW - padX * 1.5);
+      ctx.fillText(signatureText || "SANDRO CHEQUETTO", x + padX, y + boxH * 0.39, boxW - padX * 1.5);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "600 " + Math.round(width * 0.014) + "px Arial";
       ctx.fillText("CRIADOR · CHEQUETTO", x + padX, y + boxH * 0.73, boxW - padX * 1.5);
@@ -595,13 +598,13 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
       "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p",
-      "-c:a", "aac", "-b:a", "128k", "-map_metadata", "0",
+      "-c:a", "aac", "-b:a", "128k", "-map_metadata", "-1",
       "-metadata", "title=Remodelagem Chequetto",
       "-metadata", "album=Chequetto Video Studio",
       "-metadata", "publisher=Chequetto",
       "-metadata", "encoded_by=Chequetto Video Engine",
       "-metadata", "creation_time=" + new Date().toISOString(),
-      "-metadata", "comment=Remodelagem Chequetto autorizada pelo titular do vídeo. Tratamento visual da área de assinatura do criador solicitado pelo titular; nova assinatura visual: Sandro Chequetto. A origem e a autoria do conteúdo permanecem registradas nos créditos aplicáveis.",
+      "-metadata", "comment=Vídeo processado pelo Chequetto Video Studio; assinatura visual aplicada conforme configuração do usuário.",
       "-movflags", "+faststart", "chequetto-assinado.mp4",
     ]);
     if (exit !== 0) {
