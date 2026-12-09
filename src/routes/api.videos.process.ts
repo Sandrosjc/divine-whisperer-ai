@@ -1,0 +1,218 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+import { poolComplete } from "@/lib/provider-pool.server";
+
+const Body = z.object({
+  inputMode: z.enum(["link", "file", "prompt"]),
+  goal: z.enum(["privacy", "remix"]),
+  format: z.enum(["vertical", "cinema"]),
+  duration: z.number().int().min(10).max(300),
+  sourceUrl: z.string().url().max(2048).optional().or(z.literal("")),
+  prompt: z.string().trim().max(8000).optional().default(""),
+});
+
+type TikwmData = {
+  title?: string;
+  cover?: string;
+  play?: string;
+  hdplay?: string;
+  duration?: number;
+};
+type TikwmResponse = { code?: number; msg?: string; data?: TikwmData };
+
+function fail(status: number, error: string) {
+  return Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+function safeUrl(value: unknown): string | null {
+  if (typeof value !== "string" || !value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function extractTikTok(sourceUrl: string): Promise<TikwmData> {
+  const endpoint = `https://www.tikwm.com/api/?url=${encodeURIComponent(sourceUrl)}`;
+  const response = await fetch(endpoint, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) });
+  if (!response.ok) throw new Error(`TikWM respondeu HTTP ${response.status}`);
+  const payload = (await response.json()) as TikwmResponse;
+  if (payload.code !== 0 || !payload.data) throw new Error(payload.msg || "Não foi possível extrair o vídeo pelo TikWM.");
+  const videoUrl = safeUrl(payload.data.hdplay) ?? safeUrl(payload.data.play);
+  if (!videoUrl) throw new Error("O TikWM não retornou uma URL MP4 HTTPS válida.");
+  return { ...payload.data, play: videoUrl, hdplay: videoUrl };
+}
+
+async function getBroll(query: string) {
+  const key = process.env.PIXABAY_API_KEY;
+  if (!key || !query) return [];
+  const url = new URL("https://pixabay.com/api/videos/");
+  url.searchParams.set("key", key);
+  url.searchParams.set("q", query.slice(0, 100));
+  url.searchParams.set("video_type", "all");
+  url.searchParams.set("safesearch", "true");
+  url.searchParams.set("per_page", "4");
+  const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error(`Pixabay respondeu HTTP ${response.status}`);
+  const data = (await response.json()) as { hits?: Array<{ id: number; tags: string; duration: number; pageURL: string; videos?: { medium?: { url: string; width: number; height: number }; large?: { url: string; width: number; height: number } } }> };
+  return (data.hits ?? []).slice(0, 4).map((hit) => ({
+    id: hit.id,
+    title: hit.tags,
+    duration: hit.duration,
+    pageUrl: hit.pageURL,
+    videoUrl: hit.videos?.large?.url ?? hit.videos?.medium?.url ?? null,
+    width: hit.videos?.large?.width ?? hit.videos?.medium?.width ?? null,
+    height: hit.videos?.large?.height ?? hit.videos?.medium?.height ?? null,
+    source: "Pixabay",
+  })).filter((item) => item.videoUrl);
+}
+
+async function getSounds() {
+  const key = process.env.FREESOUND_API_KEY;
+  if (!key) return [];
+  const queries = ["cinematic whoosh", "cinematic riser", "dramatic impact"];
+  const results = await Promise.all(queries.map(async (query) => {
+    const url = new URL("https://freesound.org/apiv2/search/text/");
+    url.searchParams.set("query", query);
+    url.searchParams.set("fields", "id,name,previews,license,username,duration");
+    url.searchParams.set("page_size", "1");
+    const response = await fetch(url, {
+      headers: { Authorization: `Token ${key}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) return [];
+    const data = (await response.json()) as { results?: Array<{ id: number; name: string; license: string; username: string; duration: number; previews?: { "preview-hq-mp3"?: string; "preview-lq-mp3"?: string } }> };
+    return (data.results ?? []).map((item) => ({
+      id: item.id,
+      name: item.name,
+      duration: item.duration,
+      license: item.license,
+      creator: item.username,
+      previewUrl: item.previews?.["preview-hq-mp3"] ?? item.previews?.["preview-lq-mp3"] ?? null,
+      pageUrl: `https://freesound.org/s/${item.id}/`,
+      query,
+    }));
+  }));
+  return results.flat();
+}
+
+function parseAiJson(text: string): Record<string, unknown> {
+  const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("A IA não retornou o roteiro em JSON válido.");
+  return JSON.parse(cleaned.slice(start, end + 1)) as Record<string, unknown>;
+}
+
+export const Route = createFileRoute("/api/videos/process")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        if (request.headers.get("content-type")?.includes("multipart/form-data")) {
+          return fail(415, "O envio de arquivo local ainda não possui armazenamento/processador de mídia configurado no servidor. Use um link de vídeo ou um prompt.");
+        }
+
+        const parsed = Body.safeParse(await request.json().catch(() => null));
+        if (!parsed.success) return fail(400, "Dados inválidos para processamento de vídeo.");
+        const input = parsed.data;
+        let source: TikwmData | null = null;
+
+        if (input.inputMode === "link") {
+          if (!input.sourceUrl) return fail(400, "Informe a URL do vídeo.");
+          try {
+            source = await extractTikTok(input.sourceUrl);
+          } catch (error) {
+            return fail(502, error instanceof Error ? error.message : "Falha na extração do vídeo.");
+          }
+        }
+
+        const videoUrl = source ? safeUrl(source.hdplay) ?? safeUrl(source.play) : null;
+        const title = source?.title?.trim() || input.prompt || "Projeto de vídeo Chequetto";
+        const cover = safeUrl(source?.cover);
+        const extraction = source ? {
+          provider: "TikWM",
+          title,
+          cover,
+          videoUrl,
+          sourceDuration: source.duration ?? null,
+          watermarkFreeSource: true,
+        } : null;
+
+        if (input.goal === "privacy") {
+          return Response.json({
+            status: "ready",
+            mode: "privacy",
+            videoUrl,
+            downloadUrl: videoUrl,
+            extraction,
+            privacy: {
+              sourceExtracted: Boolean(videoUrl),
+              metadataRemoval: "not_performed",
+              message: "O TikWM forneceu o arquivo-fonte sem marca d'água. A remoção EXIF/QuickTime e a recodificação exigem FFmpeg, que não está configurado neste projeto; nenhum processamento foi declarado como concluído.",
+              hash: null,
+            },
+          }, { headers: { "Cache-Control": "no-store" } });
+        }
+
+        const prompt = [
+          "Crie um raio-X de gancho e um roteiro de vídeo em português brasileiro.",
+          "Retorne APENAS JSON válido com as chaves: originalHook, newHook, trigger, acts (array com title, time, narration, visuals), brollKeywords (array de 2 a 4 palavras-chave).",
+          "trigger deve ser exatamente Curiosidade, Choque de Realidade ou Quebra de Padrão.",
+          "Estruture 3 atos: Ato 1 (0-15s, gancho), Ato 2 (15-45s, desenvolvimento com fatos verificáveis, sem inventar fatos), Ato 3 (45s até a duração selecionada, clímax e CTA).",
+          "Não invente dados factuais. Se faltarem fatos, formule uma narrativa criativa sem apresentá-la como informação verificada.",
+          `Título/tema de origem: ${title}`,
+          `Orientações do usuário: ${input.prompt || "Remodele o conteúdo com ritmo forte e clareza."}`,
+          `Duração selecionada: ${input.duration} segundos.`,
+          `Formato: ${input.format === "cinema" ? "Cinema 16:9. Planeje composição Ambient Blur com fundo desfocado preenchendo o quadro, sem barras pretas." : "Vertical 9:16"}.`,
+        ].join("\n");
+        const completion = await poolComplete([
+          { role: "system", content: "Você é roteirista e estrategista audiovisual. Responda somente JSON válido." },
+          { role: "user", content: prompt },
+        ], 1800, 10000);
+        if (!completion) return fail(503, "Nenhum provedor de IA do pool está disponível. Verifique as chaves de IA no ambiente da Vercel.");
+
+        let creative: Record<string, unknown>;
+        try {
+          creative = parseAiJson(completion.text);
+        } catch (error) {
+          return fail(502, error instanceof Error ? error.message : "Resposta inválida do provedor de IA.");
+        }
+
+        const keywords = Array.isArray(creative.brollKeywords)
+          ? creative.brollKeywords.filter((value): value is string => typeof value === "string").slice(0, 4)
+          : [title];
+        const searchQuery = keywords.join(" ");
+        const [broll, sounds] = await Promise.all([
+          getBroll(searchQuery).catch((error) => {
+            console.error("[videos] Pixabay:", error);
+            return [];
+          }),
+          getSounds().catch((error) => {
+            console.error("[videos] Freesound:", error);
+            return [];
+          }),
+        ]);
+
+        return Response.json({
+          status: "ready",
+          mode: "remix",
+          videoUrl,
+          downloadUrl: videoUrl,
+          extraction,
+          creative,
+          broll,
+          sounds,
+          audioStatus: process.env.FREESOUND_API_KEY ? "searched" : "missing_api_key",
+          brollStatus: process.env.PIXABAY_API_KEY ? "searched" : "missing_api_key",
+          provider: completion.provider,
+          cinema: input.format === "cinema" ? {
+            aspectRatio: "16:9",
+            treatment: "Ambient Blur: ampliar o fundo desfocado para preencher o quadro e manter o vídeo principal centralizado, sem barras pretas.",
+          } : null,
+        }, { headers: { "Cache-Control": "no-store" } });
+      },
+    },
+  },
+});
