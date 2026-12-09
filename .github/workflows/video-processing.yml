@@ -1,0 +1,31 @@
+name: Video processing validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/routes/videos.tsx"
+      - "src/routes/api.videos.process.ts"
+      - "src/lib/provider-pool.server.ts"
+      - "src/routeTree.gen.ts"
+      - "package.json"
+      - "bun.lock"
+      - "bun.lockb"
+      - ".github/workflows/video-processing.yml"
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install
+      - name: Run tests
+        run: bun test
+      - name: Build application
+        run: bun run build
