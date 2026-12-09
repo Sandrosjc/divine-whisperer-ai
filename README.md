@@ -2584,3 +2584,12 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - Esta identificação informa qual ferramenta gerou/processou a versão final; não declara que a IA é pessoa autora nem altera, por si só, titularidade ou direitos sobre o conteúdo.
 - Esta regra substitui, para o fluxo de renderização criativa atual, as especificações anteriores de assinatura visual pessoal Sandro Chequetto e EDIÇÃO · CHEQUETTO. O removedor de marca-d'água TikTok permanece intocado.
 - Estado: alterações de código registradas; build, teste com MP4 real e deploy ainda precisam de validação.
+
+
+## Correção do carregamento do FFmpeg — 09/12/2026
+
+- [x] O renderizador deixa de converter `ffmpeg-core.js` e `ffmpeg-core.wasm` em URLs `blob:` antes de carregá-los dentro do worker. O worker agora importa o core ESM e o WASM diretamente por URLs HTTPS absolutas do unpkg, evitando falhas de importação de módulos blob em navegadores móveis e políticas CSP.
+- [x] A versão do core foi alinhada à versão 0.12.10 do wrapper `@ffmpeg/ffmpeg`.
+- [x] Mantido o worker principal `/ffmpeg/worker.js` na mesma origem do Chequetto.
+- [ ] Aguardar CI/build e validar a renderização ponta a ponta com MP4 real em Android e desktop. A alteração de código foi enviada, mas não declarar a falha resolvida antes desses testes.
+- Commit: `95d7dc1ef6a4ed75a9592814c188dbdeaa1b6765`.
