@@ -350,9 +350,9 @@ function VideosPage() {
           </div>
         </section>
 
-        {isProcessing && (
+        {(isProcessing || result) && (
           <section className="rounded-2xl border border-[#d4af37]/25 bg-[#111a24] p-4 sm:p-5" aria-live="polite">
-            <div className="mb-3 flex items-center justify-between gap-3"><h3 className="font-semibold text-white">Processamento do projeto</h3><span className="text-xs text-[#e5c65d]">Etapa {Math.max(1, progressStep)} de 5</span></div>
+            <div className="mb-3 flex items-center justify-between gap-3"><h3 className="font-semibold text-white">Processamento do projeto</h3><span className="text-xs text-[#e5c65d]">{result ? "5 de 5 · Concluído" : `Etapa ${Math.max(1, progressStep)} de 5`}</span></div>
             <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d4af37] transition-all duration-500" style={{ width: `${Math.max(8, progressStep * 20)}%` }} /></div>
             <ol className="mt-4 grid gap-2 sm:grid-cols-2">
               {processingSteps.map((step, index) => <li key={step} className={`flex items-center gap-2 text-xs ${index < progressStep ? "text-emerald-300" : index === progressStep ? "text-[#e5c65d]" : "text-slate-500"}`}><span className="grid h-5 w-5 place-items-center rounded-full border border-current">{index < progressStep ? "✓" : index + 1}</span>{step}</li>)}
