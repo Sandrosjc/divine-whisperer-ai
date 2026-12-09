@@ -2471,7 +2471,7 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 
 - **Remodelagem normal (`remix`):** preserva o fluxo anterior de extração TikWM e análise/roteiro. Não foi substituído pelo novo renderizador e não recebe a assinatura Sandro Chequetto.
 - **Remodelagem criativa + assinatura (`creative_remix`):** modo separado que aceita URL TikTok ou arquivo MP4/MOV. Usa o plano criativo do pool de IA e renderiza no navegador com FFmpeg WebAssembly; aplica tratamento visual de cor/contraste/nitidez, cartão inicial “Vídeo produzido por Sandro Chequetto” nos primeiros 3 segundos e marca d’água “Sandro Chequetto” durante o vídeo.
-- Para URLs, o navegador precisa conseguir buscar o MP4 retornado pelo TikWM; se o host de mídia bloquear CORS ou a extração falhar, a renderização informa erro e não apresenta o vídeo-fonte como resultado final.
+- Para URLs, o MP4 retornado pelo TikWM é entregue por um proxy same-origin no endpoint GET /api/videos/process, com allowlist de hosts e validação também após redirecionamentos; isso evita depender de CORS do CDN no navegador. A rota limita o tamanho do arquivo a 150 MB.
 - A assinatura visual não é assinatura criptográfica C2PA e não garante que redes sociais classifiquem o conteúdo como original.
 - [ ] Executar testes/build no GitHub Actions e testar com URL real no navegador Android/desktop.
 - [ ] Confirmar deployment Vercel após merge.
