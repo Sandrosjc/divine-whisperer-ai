@@ -2429,3 +2429,17 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] Atalho da Home/soluções e do menu lateral padronizado como **Modelador de Vídeos**, com ícone Film e destaque dourado; adicionado também botão no cabeçalho superior apontando para `/videos`.
 - [ ] Validar `bun test` e `bun run build` pelo GitHub Actions após o push; não marcar como aprovada antes do resultado.
 - [ ] Confirmar deployment Vercel após a conclusão dos workflows.
+
+
+## Remodelagem Original — autoria e limites reais (09/12/2026)
+
+- [x] Adicionada opção independente **Remodelagem Original** em /videos; **Remodelagem criativa** permanece separada.
+- [x] API valida o objetivo original_remix sem alterar os valores aceitos pelos modos antigos.
+- [x] Planejamento exige transformação narrativa substancial, roteiro/gancho próprios, ritmo/cortes e mídia de apoio com direitos compatíveis; não orienta contornar detectores.
+- [x] Plano de autoria especifica marca d'água **Sandro Chequetto** branca com sombra escura, pequena, no canto inferior direito durante o vídeo, e título **Vídeo produzido por Sandro Chequetto** nos primeiros 3 segundos.
+- [x] Novo modo não oferece MP4-fonte como resultado remodelado; videoUrl e downloadUrl ficam nulos.
+- [x] Não inclui CPF, CNPJ ou data de nascimento.
+- [x] Interface declara que renderização não foi executada e C2PA não foi aplicado/verificado.
+- [ ] Renderização real (FFmpeg ou serviço equivalente) ainda não configurada; marca d'água e cartão inicial são especificações do plano, não elementos gravados em MP4.
+- [ ] Implementar e validar manifesto C2PA assinado com chave protegida.
+- [ ] Executar bun test, bun run lint e bun run build no CI; confirmar deployment Vercel e testar /videos.
