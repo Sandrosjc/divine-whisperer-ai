@@ -180,8 +180,17 @@ function VideosPage() {
       const payload = await response.json() as ProcessResult & { error?: string };
       if (!response.ok) throw new Error(payload.error || "Não foi possível preparar o projeto.");
       setResult(payload);
+      if (goal === "creative_remix" && payload.extraction?.videoUrl) {
+        setProgressStep(3);
+        const sourceResponse = await fetch(payload.extraction.videoUrl);
+        if (!sourceResponse.ok) throw new Error("Não foi possível baixar o vídeo extraído para aplicar a transformação e a assinatura. Tente outro link.");
+        const sourceBlob = await sourceResponse.blob();
+        const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: sourceBlob.type || "video/mp4" });
+        const rendered = await renderOriginalVideo(sourceFile, format, duration, true);
+        setRenderedUrl(rendered);
+      }
       setProgressStep(5);
-      toast.success("Análise do projeto concluída.");
+      toast.success(goal === "creative_remix" ? "Vídeo criativo transformado e assinado está pronto para baixar." : "Análise do projeto concluída.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Falha no processamento do vídeo.");
     } finally {
@@ -410,7 +419,7 @@ function VideosPage() {
 }
 
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number): Promise<string> {
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false): Promise<string> {
   type FF = {
     load(options: { coreURL: string; wasmURL: string }): Promise<void>;
     writeFile(name: string, data: Uint8Array): Promise<void>;
