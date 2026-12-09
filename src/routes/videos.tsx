@@ -63,14 +63,6 @@ type ProcessResult = {
   authorship?: { author: string; watermark: string; titleCard: string; renderStatus: string; c2paStatus: string; personalDataIncluded: false };
 };
 
-const processingSteps = [
-  "Extração Limpa do Vídeo",
-  "Raio-X & Análise do Gancho Psicológico",
-  "Roteirização Viral em 3 Atos",
-  "Sound Design & Seleção de Cenas B-Roll",
-  "Conclusão & Liberação de Mídia",
-];
-
 export const Route = createFileRoute("/videos")({
   head: () => ({
     meta: [
@@ -118,6 +110,7 @@ function VideosPage() {
   const [file, setFile] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressStep, setProgressStep] = useState(0);
+  const [processingError, setProcessingError] = useState<string | null>(null);
   const [result, setResult] = useState<ProcessResult | null>(null);
   const [renderedUrl, setRenderedUrl] = useState<string | null>(null);
   const [showHookAnalysis, setShowHookAnalysis] = useState(false);
@@ -125,6 +118,11 @@ function VideosPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
+  const processingSteps = goal === "creative_remix"
+    ? ["Extração do vídeo", "Análise e roteiro criativo", "Busca de cenas e efeitos", "Transferência interna do vídeo para renderização", "Renderização com tratamento e assinatura", "Liberação do MP4 final"]
+    : goal === "privacy"
+      ? ["Extração do vídeo", "Verificação do arquivo e dos metadados disponíveis", "Entrega do arquivo-fonte e relatório"]
+      : ["Extração sem marca d’água da plataforma", "Análise do gancho", "Roteiro em 3 atos", "Busca de cenas e efeitos", "Projeto preparado"];
 
   const acceptFile = (nextFile?: File) => {
     if (!nextFile) return;
@@ -169,7 +167,7 @@ function VideosPage() {
     if (goal === "creative_remix" && inputMode === "prompt") { toast.info("Para gerar o vídeo criativo assinado, cole uma URL do TikTok ou selecione um arquivo MP4/MOV."); return; }
     if (inputMode === "file") {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
-      setIsProcessing(true); setResult(null); setRenderedUrl(null);
+      setIsProcessing(true); setProcessingError(null); setProgressStep(0); setResult(null); setRenderedUrl(null);
       try { const url = await renderOriginalVideo(file, format, duration, true); setRenderedUrl(url); toast.success("Vídeo criativo renderizado com assinatura Sandro Chequetto."); }
       catch (error) { toast.error(error instanceof Error ? error.message : "Falha ao renderizar o vídeo."); }
       finally { setIsProcessing(false); }
@@ -177,6 +175,8 @@ function VideosPage() {
     }
     setIsProcessing(true);
     setProgressStep(0);
+    setProcessingError(null);
+    setRenderedUrl(null);
     setResult(null);
     setShowHookAnalysis(false);
     try {
@@ -185,24 +185,42 @@ function VideosPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ inputMode, goal, format, duration, sourceUrl: sourceUrl.trim(), prompt: prompt.trim() }),
       });
-      setProgressStep(1);
-      const payload = await response.json() as ProcessResult & { error?: string };
-      if (!response.ok) throw new Error(payload.error || "Não foi possível preparar o projeto.");
+      const responseText = await response.text();
+      let payload: ProcessResult & { error?: string };
+      try { payload = JSON.parse(responseText) as ProcessResult & { error?: string }; }
+      catch { throw new Error(`O servidor respondeu HTTP ${response.status} sem um retorno JSON válido: ${responseText.slice(0, 180) || "resposta vazia"}`); }
+      if (!response.ok) throw new Error(payload.error || `A preparação do projeto falhou (HTTP ${response.status}).`);
       setResult(payload);
-      if (goal === "creative_remix" && payload.extraction?.videoUrl) {
+      if (goal === "creative_remix") {
+        if (!payload.extraction?.videoUrl) throw new Error("A extração terminou, mas o provedor não retornou o endereço do arquivo de vídeo.");
         setProgressStep(3);
         const sourceResponse = await fetch(`/api/videos/process?source=${encodeURIComponent(payload.extraction.videoUrl)}`);
-        if (!sourceResponse.ok) throw new Error("Não foi possível baixar o vídeo extraído para aplicar a transformação e a assinatura. Tente outro link.");
+        if (!sourceResponse.ok) {
+          let detail = `O servidor respondeu HTTP ${sourceResponse.status}.`;
+          try { const failure = await sourceResponse.json() as { error?: string }; if (failure.error) detail = failure.error; } catch { /* resposta sem JSON */ }
+          throw new Error(`Falha na transferência interna do vídeo para o renderizador: ${detail}`);
+        }
+        const mediaType = sourceResponse.headers.get("content-type")?.toLowerCase() ?? "";
+        if (!(mediaType.startsWith("video/") || mediaType.includes("application/octet-stream"))) {
+          throw new Error(`O endereço extraído não entregou um arquivo de vídeo (tipo recebido: ${mediaType || "não informado"}).`);
+        }
         const sourceBlob = await sourceResponse.blob();
-        const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: sourceBlob.type || "video/mp4" });
+        if (!sourceBlob.size) throw new Error("O provedor retornou um arquivo de vídeo vazio.");
+        if (sourceBlob.size > 150 * 1024 * 1024) throw new Error("O vídeo excede 150 MB e não pode ser renderizado no navegador.");
+        setProgressStep(4);
+        const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
         const rendered = await renderOriginalVideo(sourceFile, format, duration, true);
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
+        setProgressStep(6);
+      } else {
+        setProgressStep(processingSteps.length);
       }
-      setProgressStep(5);
-      toast.success(goal === "creative_remix" ? "Vídeo criativo transformado e assinado está pronto para baixar." : "Análise do projeto concluída.");
+      toast.success(goal === "creative_remix" ? "Vídeo criativo transformado e assinado está pronto para baixar." : goal === "privacy" ? "Extração concluída. Consulte o relatório sobre os metadados." : "Remodelagem preparada.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Falha no processamento do vídeo.");
+      const message = error instanceof Error ? error.message : "Falha no processamento do vídeo.";
+      setProcessingError(message);
+      toast.error(message);
     } finally {
       setIsProcessing(false);
     }
@@ -349,7 +367,7 @@ function VideosPage() {
               <h3 className="font-semibold text-white">5. Prévia e ações rápidas</h3>
               <p className="mt-1 text-xs text-slate-500">Confira o material de entrada antes de enviar para processamento.</p>
             </div>
-            <span className={`rounded-full border px-3 py-1 text-xs ${result ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-200" : "border-amber-400/20 bg-amber-400/10 text-amber-200"}`}>{result ? "Análise concluída" : isProcessing ? "Processando projeto" : "Aguardando processamento"}</span>
+            <span className={`rounded-full border px-3 py-1 text-xs ${processingError ? "border-red-400/20 bg-red-400/10 text-red-200" : result && !isProcessing ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-200" : "border-amber-400/20 bg-amber-400/10 text-amber-200"}`}>{processingError ? "Etapa com erro" : result && !isProcessing ? "Projeto concluído" : isProcessing ? "Processando projeto" : "Aguardando processamento"}</span>
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.65fr)]">
             <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#080d13]">
@@ -364,7 +382,7 @@ function VideosPage() {
               </div>
               <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
-                <a href={renderedUrl || result?.downloadUrl || undefined} download="chequetto-video-original.mp4" target="_blank" rel="noreferrer" aria-disabled={!renderedUrl && !result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${renderedUrl || result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
+                <a href={renderedUrl || result?.downloadUrl || undefined} download="chequetto-video-chequetto.mp4" target="_blank" rel="noreferrer" aria-disabled={!renderedUrl && !result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${renderedUrl || result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
                 <button type="button" onClick={copyPrompt} className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]"><Copy size={14} /> Copiar prompt</button>
                 <button type="button" onClick={() => setShowHookAnalysis(true)} disabled={!result?.creative} className="col-span-2 flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d] disabled:cursor-not-allowed disabled:text-slate-500"><ScanSearch size={14} /> Ver raio-X do gancho viral</button>
               </div>
@@ -372,13 +390,14 @@ function VideosPage() {
           </div>
         </section>
 
-        {(isProcessing || result) && (
+        {(isProcessing || result || processingError) && (
           <section className="rounded-2xl border border-[#d4af37]/25 bg-[#111a24] p-4 sm:p-5" aria-live="polite">
-            <div className="mb-3 flex items-center justify-between gap-3"><h3 className="font-semibold text-white">Processamento do projeto</h3><span className="text-xs text-[#e5c65d]">{result ? "5 de 5 · Concluído" : `Etapa ${Math.max(1, progressStep)} de 5`}</span></div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d4af37] transition-all duration-500" style={{ width: `${Math.max(8, progressStep * 20)}%` }} /></div>
+            <div className="mb-3 flex items-center justify-between gap-3"><h3 className="font-semibold text-white">Processamento do projeto</h3><span className={`text-xs ${processingError ? "text-red-300" : "text-[#e5c65d]"}`}>{processingError ? `Falha na etapa ${Math.min(progressStep + 1, processingSteps.length)} de ${processingSteps.length}` : !isProcessing && progressStep === processingSteps.length ? `${processingSteps.length} de ${processingSteps.length} · Concluído` : `Etapa ${Math.min(progressStep + 1, processingSteps.length)} de ${processingSteps.length}`}</span></div>
+            <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d4af37] transition-all duration-500" style={{ width: `${Math.max(8, (progressStep / processingSteps.length) * 100)}%` }} /></div>
             <ol className="mt-4 grid gap-2 sm:grid-cols-2">
-              {processingSteps.map((step, index) => <li key={step} className={`flex items-center gap-2 text-xs ${index < progressStep ? "text-emerald-300" : index === progressStep ? "text-[#e5c65d]" : "text-slate-500"}`}><span className="grid h-5 w-5 place-items-center rounded-full border border-current">{index < progressStep ? "✓" : index + 1}</span>{step}</li>)}
+              {processingSteps.map((step, index) => <li key={step} className={`flex items-center gap-2 text-xs ${index < progressStep ? "text-emerald-300" : index === progressStep && processingError ? "text-red-300" : index === progressStep ? "text-[#e5c65d]" : "text-slate-500"}`}><span className="grid h-5 w-5 place-items-center rounded-full border border-current">{index < progressStep ? "✓" : index === progressStep && processingError ? "!" : index + 1}</span>{step}</li>)}
             </ol>
+            {processingError && <p role="alert" className="mt-3 rounded-lg border border-red-400/25 bg-red-400/5 p-3 text-xs leading-5 text-red-200">{processingError}</p>}
           </section>
         )}
         {result && (
@@ -390,7 +409,7 @@ function VideosPage() {
               <p>Marca d'água: {result.authorship.watermark}. Título inicial: {result.authorship.titleCard}.</p>
               <p>Renderização: {result.authorship.renderStatus}. Credenciais C2PA: {result.authorship.c2paStatus}.</p>
               <p>Dados pessoais adicionais: não incluídos.</p>
-              <p className="mt-2 font-semibold">Este projeto ainda não gerou um MP4 remodelado. Não baixe o arquivo-fonte como se fosse o resultado final.</p>
+              {result.status !== "ready" && <p className="mt-2 font-semibold">Este projeto ainda não gerou um MP4 remodelado. Não baixe o arquivo-fonte como se fosse o resultado final.</p>}
             </div>}
             {result.creative && (
               <>

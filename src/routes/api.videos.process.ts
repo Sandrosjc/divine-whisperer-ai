@@ -127,19 +127,25 @@ export const Route = createFileRoute("/api/videos/process")({
       GET: async ({ request }) => {
         const source = safeUrl(new URL(request.url).searchParams.get("source"));
         if (!source) return fail(400, "URL de mídia inválida.");
-        const allowedHosts = ["tikwm.com", "tiktok.com", "tiktokcdn.com", "byteoversea.com", "ibytedtos.com", "muscdn.com", "akamaized.net"];
+        const allowedHosts = ["tikwm.com", "tiktok.com", "tiktokcdn.com", "tiktokcdn-us.com", "tiktokcdn-eu.com", "tiktokcdn-in.com", "tiktokv.com", "tiktokv.us", "byteoversea.com", "ibytedtos.com", "muscdn.com", "akamaized.net"];
         const allowed = (host: string) => allowedHosts.some((domain) => host === domain || host.endsWith("." + domain));
         if (!allowed(new URL(source).hostname.toLowerCase())) return fail(403, "Host de mídia não autorizado.");
         try {
           const media = await fetch(source, { headers: { Accept: "video/mp4,video/*;q=0.9,*/*;q=0.8", "User-Agent": "Mozilla/5.0 ChequettoVideo/1.0" }, signal: AbortSignal.timeout(45000) });
-          if (!media.ok) return fail(502, "O provedor não conseguiu entregar o arquivo de vídeo.");
+          if (!media.ok) return fail(502, `O CDN do vídeo respondeu HTTP ${media.status}. O link extraído pode ter expirado; tente preparar o projeto novamente.`);
           const finalUrl = safeUrl(media.url);
           if (!finalUrl || !allowed(new URL(finalUrl).hostname.toLowerCase())) return fail(403, "Redirecionamento para host de mídia não autorizado.");
+          const contentType = media.headers.get("content-type")?.toLowerCase() ?? "";
+          if (!(contentType.startsWith("video/") || contentType.includes("application/octet-stream"))) return fail(502, `O CDN respondeu com conteúdo que não é vídeo (${contentType || "tipo não informado"}). O link pode ter expirado ou retornado uma página de bloqueio.`);
           const length = Number(media.headers.get("content-length") || 0);
           if (length > 150 * 1024 * 1024) return fail(413, "O vídeo excede o limite de 150 MB para renderização no navegador.");
-          return new Response(media.body, { headers: { "Content-Type": media.headers.get("content-type")?.startsWith("video/") ? media.headers.get("content-type")! : "video/mp4", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+          if (!media.body) return fail(502, "O CDN retornou uma resposta sem arquivo de vídeo.");
+          const headers = new Headers({ "Content-Type": contentType.startsWith("video/") ? contentType : "application/octet-stream", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+          if (length) headers.set("Content-Length", String(length));
+          return new Response(media.body, { headers });
         } catch (error) {
-          return fail(502, error instanceof Error ? error.message : "Falha ao buscar o vídeo de origem.");
+          console.error("[videos] proxy de mídia:", error);
+          return fail(502, error instanceof Error ? `Falha ao buscar o vídeo no CDN: ${error.message}` : "Falha inesperada ao buscar o vídeo de origem.");
         }
       },
       POST: async ({ request }) => {

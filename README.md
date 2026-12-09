@@ -2476,3 +2476,12 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] GitHub Actions: testes (`bun run test`) e build (`bun run build`) concluídos com sucesso no PR #19 e no commit de merge.
 - [x] Vercel: deployment de produção concluído com sucesso para o commit de merge `e125751fecf05a09a1a936e2a9bb0634450e4fba`.
 - [ ] Testar o fluxo completo com uma URL TikTok real em navegador Android/desktop; a validação automatizada não substitui esse teste de mídia real.
+
+
+## Diagnóstico e correção do pipeline de vídeo — 09/12/2026
+
+- A mensagem genérica de falha foi substituída pela causa retornada pelo proxy (status HTTP, tipo de conteúdo, host/redirect bloqueado ou arquivo vazio). A transferência do MP4 para FFmpeg é interna e automática; não depende do clique do usuário em “Baixar MP4”.
+- A allowlist do proxy foi ampliada para hosts oficiais adicionais de CDN do TikTok e valida o destino final após redirecionamentos; respostas HTML/bloqueio não são tratadas como vídeo.
+- A lista de etapas agora é específica por modo. No modo criativo, transferência interna, renderização e liberação do MP4 têm etapas distintas e só são marcadas como concluídas depois do sucesso real.
+- Erros permanecem visíveis na tela, indicam a etapa que falhou e não deixam o cabeçalho anunciar conclusão antecipada.
+- [ ] Validar testes/build no GitHub Actions e testar com URL TikTok real em navegador Android/desktop.
