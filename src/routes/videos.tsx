@@ -104,8 +104,8 @@ function VideosPage() {
   const [inputMode, setInputMode] = useState<InputMode>("link");
   const [goal, setGoal] = useState<Goal>("remix");
   const [format, setFormat] = useState<OutputFormat>("vertical");
-  const [signaturePosition, setSignaturePosition] = useState<"top-left" | "top-right" | "bottom-left" | "bottom-right">("bottom-right");
-  const [signatureText, setSignatureText] = useState("SANDRO CHEQUETTO");
+  const signaturePosition = "bottom-right" as const;
+  const signatureText = "SANDRO CHEQUETTO";
   const [duration, setDuration] = useState(60);
   const [sourceUrl, setSourceUrl] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -361,16 +361,9 @@ function VideosPage() {
               </div>
               {goal === "creative_remix" && (
                 <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0b1118] p-4">
-                  <label htmlFor="client-signature-text" className="mb-2 block text-sm font-semibold text-white">Texto da nova assinatura</label>
-                  <input id="client-signature-text" type="text" maxLength={48} value={signatureText} onChange={(event) => setSignatureText(event.target.value.toUpperCase())} placeholder="Ex.: SANDRO CHEQUETTO" className="mb-4 min-h-11 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white outline-none focus:border-[#d4af37]/70" />
-                  <label htmlFor="client-signature-position" className="mb-2 block text-sm font-semibold text-white">Posição da nova assinatura</label>
-                  <select id="client-signature-position" value={signaturePosition} onChange={(event) => setSignaturePosition(event.target.value as typeof signaturePosition)} className="min-h-11 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white outline-none focus:border-[#d4af37]/70">
-                    <option value="top-left">Canto superior esquerdo</option>
-                    <option value="top-right">Canto superior direito</option>
-                    <option value="bottom-left">Canto inferior esquerdo</option>
-                    <option value="bottom-right">Canto inferior direito</option>
-                  </select>
-                  <p className="mt-2 text-xs leading-5 text-slate-400">A assinatura digitada acima será aplicada ao vídeo na posição escolhida. Use apenas material próprio ou com autorização de edição. A remoção da marca d’água da plataforma permanece separada e inalterada.</p>
+                  <p className="text-sm font-semibold text-white">Assinatura fixa do teste</p>
+                  <p className="mt-1 text-base font-bold tracking-wide text-[#f7d978]">SANDRO CHEQUETTO</p>
+                  <p className="mt-2 text-xs leading-5 text-slate-400">Aplicada automaticamente no canto inferior direito. O nome fica definido no código e não pode ser alterado nesta tela.</p>
                 </div>
               )}
               <p className="mt-3 rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 px-3 py-2.5 text-xs leading-5 text-slate-400">
@@ -559,7 +552,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       ctx.fillText(signatureText || "SANDRO CHEQUETTO", x + padX, y + boxH * 0.39, boxW - padX * 1.5);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "600 " + Math.round(width * 0.014) + "px Arial";
-      ctx.fillText("CRIADOR · CHEQUETTO", x + padX, y + boxH * 0.73, boxW - padX * 1.5);
+      ctx.fillText("EDIÇÃO · CHEQUETTO", x + padX, y + boxH * 0.73, boxW - padX * 1.5);
     }
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar a arte da assinatura.")), "image/png"));
