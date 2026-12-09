@@ -2401,9 +2401,11 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - **SEO:** título, descrição, canonical, Open Graph e Twitter Card.
 - **Identidade visual:** Dark Slate e ouro `#D4AF37`, com layout responsivo.
 - **Integridade e privacidade:** a limpeza de metadados é apresentada como recurso de privacidade. Não há alteração artificial de hash ou microalterações destinadas a contornar sistemas de detecção de duplicidade.
-- **Estado da integração:** a interface foi criada, mas o processamento real, análise do gancho, geração de roteiro/locução, renderização MP4, download e conexões Audius/Freesound/Pixabay ainda precisam de endpoints de servidor verificados. A tela sinaliza essa condição e não simula uma renderização concluída.
-- **Validação:** `bun test` e `bun run build` não foram executados nesta etapa, pois a conexão GitHub usada para publicar arquivos não oferece um terminal local do repositório. A geração automática de `src/routeTree.gen.ts` e a compilação devem ser confirmadas pelo build da Vercel/CI.
-- **Publicação no GitHub:** commit da rota em `main`: `e332b8091338d25baa4f81c1eb3f41726d532c82`.
-- **Deploy:** não declarar a URL de produção disponível até confirmar o deployment concluído na Vercel e testar `/videos`.
-
-- **Roteamento tipado:** `src/routeTree.gen.ts` também foi atualizado para registrar `/videos` no mapa de rotas e manter a tipagem do TanStack Router alinhada ao novo arquivo.
+- **Endpoint criado:** `src/routes/api.videos.process.ts`, rota `POST /api/videos/process`, com validação Zod e integração ao pool de IA existente.
+- **Extração por link:** consulta TikWM e retorna URL MP4 direta, título e capa. A extração depende da disponibilidade e resposta da API externa.
+- **Remix:** gera raio-X do gancho e roteiro em três atos com o pool de IA; consulta Pixabay (`PIXABAY_API_KEY`) para B-roll e Freesound (`FREESOUND_API_KEY`) para efeitos sonoros. Modo Cinema retorna instruções de composição Ambient Blur 16:9.
+- **Interface conectada:** `src/routes/videos.tsx` chama o endpoint, mostra o resultado, prévia do MP4 de origem, link para baixar a mídia extraída, comparativo do gancho, roteiro copiável, cards B-roll e prévias de áudio.
+- **Limites técnicos registrados:** o modo de arquivo local responde HTTP 415 porque o projeto ainda não possui armazenamento/transcodificação de upload configurados. O modo privacidade entrega o MP4 extraído pelo TikWM, mas **não remove EXIF/QuickTime nem recodifica o arquivo**; a resposta informa explicitamente essa limitação. Nenhum hash artificial ou microalteração de vídeo é gerado, conforme a regra de integridade já aprovada neste README.
+- **Validação automatizada:** workflow `.github/workflows/video-processing.yml` adicionado para executar `bun test` e `bun run build` em pushes/PRs relevantes. Resultado ainda pendente de execução do GitHub Actions.
+- **Deploy:** o push em `main` aciona o deploy configurado na Vercel. Não declarar o deploy concluído até conferir o deployment e testar `https://www.chequetto.online/videos` e `/api/videos/process`.
+- **Roteamento tipado:** `src/routeTree.gen.ts` registra `/api/videos/process` para o TanStack Router.
