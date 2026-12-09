@@ -132,6 +132,14 @@ export const Route = createFileRoute("/api/videos/process")({
         const parsed = Body.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return fail(400, "Dados inválidos para processamento de vídeo.");
         const input = parsed.data;
+
+        // A Remodelagem Original usa FFmpeg local no navegador. Nunca deve depender do pool de IA.
+        if (input.goal === "original_remix") {
+          return fail(422, input.inputMode === "file"
+            ? "A Remodelagem Original precisa ser processada localmente no navegador. Selecione o arquivo na tela e use Preparar projeto; não envie o arquivo para esta API."
+            : "A Remodelagem Original desta versão aceita arquivo MP4/MOV do dispositivo. Selecione Remodelar com Arquivo; link e prompt não devem chamar o pool de IA.");
+        }
+
         let source: TikwmData | null = null;
 
         if (input.inputMode === "link") {
