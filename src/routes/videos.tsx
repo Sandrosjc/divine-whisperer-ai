@@ -305,7 +305,7 @@ function VideosPage() {
               <h3 className="mb-4 font-semibold text-white">2. Defina o objetivo do projeto</h3>
               <div className="grid gap-3 md:grid-cols-2">
                 <ChoiceCard active={goal === "privacy"} onClick={() => setGoal("privacy")} icon={<ShieldCheck size={20} />} title="Limpeza de metadados" description="Remove metadados técnicos e de localização desnecessários para proteger a privacidade. Preserva o conteúdo visual e sonoro, dentro dos limites da recodificação." />
-                <ChoiceCard active={goal === "remix"} onClick={() => setGoal("remix")} icon={<WandSparkles size={20} />} title="Remodelagem normal" description="Mantém o fluxo anterior: extrai o vídeo sem a marca d’agua da plataforma e prepara a remodelagem normal." />
+                <ChoiceCard active={goal === "remix"} onClick={() => setGoal("remix")} icon={<WandSparkles size={20} />} title="Remodelagem normal" description="Mantém o fluxo anterior: extrai o vídeo sem a marca d’água da plataforma e prepara a remodelagem normal." />
                 <ChoiceCard active={goal === "creative_remix"} onClick={() => setGoal("creative_remix")} icon={<Sparkles size={20} />} title="Remodelagem criativa + assinatura" description="Transforma visualmente o vídeo, aplica título de autoria e assinatura Sandro Chequetto durante todo o vídeo. Aceita URL TikTok ou arquivo MP4/MOV." />
               </div>
               <p className="mt-3 rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 px-3 py-2.5 text-xs leading-5 text-slate-400">
