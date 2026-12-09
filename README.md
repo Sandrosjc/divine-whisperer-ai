@@ -2454,3 +2454,14 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [ ] Validar compatibilidade do FFmpeg WebAssembly/CDN e limites de memória em aparelhos móveis.
 - [ ] Executar testes, lint e build pelo GitHub Actions; confirmar deployment Vercel e testar /videos.
 - [ ] C2PA assinado não está implementado. A marca d'água e o título identificam visualmente a autoria declarada, mas não constituem prova criptográfica de autoria nem garantem classificação de originalidade por plataformas.
+
+
+## Correção do roteamento da Remodelagem Original — 09/12/2026
+
+- [x] A opção **Remodelagem Original** agora exige explicitamente um arquivo MP4/MOV local; a interface orienta o usuário quando link ou prompt estiver selecionado.
+- [x] O processamento original continua no navegador com FFmpeg WebAssembly e não chama o pool de IA.
+- [x] A API /api/videos/process rejeita requisições original_remix com HTTP 422 antes de executar poolComplete, evitando que esse modo apresente falsamente o erro de indisponibilidade de provedores.
+- [x] A opção **Remodelagem criativa** continua separada e ainda depende de um provedor de IA configurado na Vercel. Se nenhum provedor estiver configurado/disponível, essa mensagem permanece válida para esse modo.
+- [ ] Validar testes, lint e build no GitHub Actions.
+- [ ] Confirmar deployment de Preview da Vercel e testar /videos com um MP4/MOV real em Android e desktop.
+- [ ] Não declarar C2PA implementado: manifesto assinado e verificação criptográfica continuam pendentes.
