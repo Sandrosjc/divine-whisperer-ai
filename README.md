@@ -2419,3 +2419,13 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] Links de outras plataformas não são enviados ao extrator TikWM, evitando chamadas incompatíveis e mantendo o processador disponível para novos pedidos.
 - [ ] Validação automatizada `bun test` e `bun run build`: aguardando execução do GitHub Actions após o push. Não marcar como aprovada até o workflow concluir.
 - [ ] Confirmar deployment Vercel e testar a navegação pública `/videos` e as respostas HTTP do endpoint após o deploy.
+
+
+## Ajuste do Modelador de Vídeos para arquitetura Vercel — 09/12/2026
+
+- [x] Mantida a arquitetura existente 100% na Vercel; nenhuma instância Cobalt, servidor externo, serviço Render ou container foi criado.
+- [x] TikTok continua usando exclusivamente o extrator TikWM existente, sem alterar seu fluxo prioritário.
+- [x] Para links fora do TikTok, o endpoint responde HTTP 422 com orientação amigável para usar o modo Prompt. Nenhuma chamada é feita a instâncias públicas de extração de terceiros.
+- [x] Atalho da Home/soluções e do menu lateral padronizado como **Modelador de Vídeos**, com ícone Film e destaque dourado; adicionado também botão no cabeçalho superior apontando para `/videos`.
+- [ ] Validar `bun test` e `bun run build` pelo GitHub Actions após o push; não marcar como aprovada antes do resultado.
+- [ ] Confirmar deployment Vercel após a conclusão dos workflows.
