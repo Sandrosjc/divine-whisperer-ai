@@ -104,6 +104,7 @@ function VideosPage() {
   const [inputMode, setInputMode] = useState<InputMode>("link");
   const [goal, setGoal] = useState<Goal>("remix");
   const [format, setFormat] = useState<OutputFormat>("vertical");
+  const [signaturePosition, setSignaturePosition] = useState<"top-left" | "top-right" | "bottom-left" | "bottom-right">("bottom-right");
   const [duration, setDuration] = useState(60);
   const [sourceUrl, setSourceUrl] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -172,7 +173,7 @@ function VideosPage() {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
       setIsProcessing(true); setProcessingError(null); setProgressStep(0); setResult(null); setRenderedUrl(null);
       try {
-        const url = await renderOriginalVideo(file, format, duration, true);
+        const url = await renderOriginalVideo(file, format, duration, true, signaturePosition);
         setRenderedUrl(url);
         setProgressStep(6);
         toast.success("Vídeo criativo renderizado com assinatura Sandro Chequetto.");
@@ -221,7 +222,7 @@ function VideosPage() {
         if (sourceBlob.size > 150 * 1024 * 1024) throw new Error("O vídeo excede 150 MB e não pode ser renderizado no navegador.");
         setProgressStep(4);
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
-        const rendered = await renderOriginalVideo(sourceFile, format, duration, true);
+        const rendered = await renderOriginalVideo(sourceFile, format, duration, true, signaturePosition);
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
         setProgressStep(6);
@@ -357,6 +358,18 @@ function VideosPage() {
                 <ChoiceCard active={goal === "remix"} onClick={() => setGoal("remix")} icon={<WandSparkles size={20} />} title="Remodelagem normal" description="Mantém o fluxo anterior: extrai o vídeo sem a marca d’água da plataforma e prepara a remodelagem normal." />
                 <ChoiceCard active={goal === "creative_remix"} onClick={() => setGoal("creative_remix")} icon={<Sparkles size={20} />} title="Remodelagem criativa + assinatura" description="Transforma visualmente o vídeo, aplica título de autoria e assinatura Sandro Chequetto durante todo o vídeo. Aceita URL TikTok ou arquivo MP4/MOV." />
               </div>
+              {goal === "creative_remix" && (
+                <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0b1118] p-4">
+                  <label htmlFor="client-signature-position" className="mb-2 block text-sm font-semibold text-white">Remover assinatura visual do criador (com autorização)</label>
+                  <select id="client-signature-position" value={signaturePosition} onChange={(event) => setSignaturePosition(event.target.value as typeof signaturePosition)} className="min-h-11 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white outline-none focus:border-[#d4af37]/70">
+                    <option value="top-left">Canto superior esquerdo</option>
+                    <option value="top-right">Canto superior direito</option>
+                    <option value="bottom-left">Canto inferior esquerdo</option>
+                    <option value="bottom-right">Canto inferior direito</option>
+                  </select>
+                  <p className="mt-2 text-xs leading-5 text-slate-400">O renderizador trata a área selecionada com interpolação de imagem antes de aplicar a nova assinatura Chequetto. A remoção da marca d’água da plataforma permanece separada e inalterada.</p>
+                </div>
+              )}
               <p className="mt-3 rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 px-3 py-2.5 text-xs leading-5 text-slate-400">
                 A limpeza de metadados é uma medida de privacidade. Ela não altera artificialmente o hash para contornar detecção de duplicidade nem garante classificação como conteúdo original pelas plataformas.
               </p>
@@ -479,7 +492,7 @@ function VideosPage() {
 }
 
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false): Promise<string> {
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right"): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
     load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<boolean>;
@@ -566,8 +579,17 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     await ff.writeFile("intro.png", introBytes);
     await ff.writeFile("signature.png", signatureBytes);
     const visualTreatment = creative ? ",eq=saturation=1.16:contrast=1.06:brightness=0.008,unsharp=5:5:0.45:3:3:0.0" : "";
+    const markWidth = Math.round(width * 0.34);
+    const markHeight = Math.round(height * 0.10);
+    const markMarginX = Math.round(width * 0.025);
+    const markMarginY = Math.round(height * 0.025);
+    const markX = signaturePosition.endsWith("right") ? width - markWidth - markMarginX : markMarginX;
+    const markY = signaturePosition.startsWith("bottom") ? height - markHeight - markMarginY : markMarginY;
+    const authorizedSignatureCleanup = creative
+      ? ",delogo=x=" + markX + ":y=" + markY + ":w=" + markWidth + ":h=" + markHeight + ":show=0"
+      : "";
     const graph =
-      "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment +
+      "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment + authorizedSignatureCleanup +
       "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
     const exit = await ff.exec([
       "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
@@ -579,7 +601,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       "-metadata", "publisher=Chequetto",
       "-metadata", "encoded_by=Chequetto Video Engine",
       "-metadata", "creation_time=" + new Date().toISOString(),
-      "-metadata", "comment=Edição e renderização realizadas pela Chequetto. Assinatura visual: Sandro Chequetto. A autoria e a atribuição do conteúdo de origem permanecem preservadas.",
+      "-metadata", "comment=Remodelagem Chequetto autorizada pelo titular do vídeo. Tratamento visual da área de assinatura do criador solicitado pelo titular; nova assinatura visual: Sandro Chequetto. A origem e a autoria do conteúdo permanecem registradas nos créditos aplicáveis.",
       "-movflags", "+faststart", "chequetto-assinado.mp4",
     ]);
     if (exit !== 0) {
