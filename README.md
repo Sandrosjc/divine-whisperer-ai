@@ -2392,3 +2392,16 @@ O código está no branch main. A publicação foi acionada automaticamente pelo
 - [x] Mantidos os planos restantes e os respetivos destinos, sem apagar produtos ativos.
 - [x] GitHub Actions confirmou sucesso em `bun run test` (script configurado: `vitest run`) e `bun run build` no commit `919e187ade38ceb1ec63024ae8e7c3f877503afc`.
 - [x] Vercel confirmou deployment concluído com sucesso para o mesmo commit.
+
+
+## Super Modelador de Vídeos — 09/12/2026
+
+- **Rota criada:** `src/routes/videos.tsx`, endereço público planejado `https://www.chequetto.online/videos`.
+- **Interface:** seletor de entrada por link, arquivo MP4/MOV ou prompt; objetivos de limpeza de metadados para privacidade e remodelagem criativa; formatos 9:16 e 16:9; régua de duração de 10 segundos a 5 minutos; prévia local e resumo das opções.
+- **SEO:** título, descrição, canonical, Open Graph e Twitter Card.
+- **Identidade visual:** Dark Slate e ouro `#D4AF37`, com layout responsivo.
+- **Integridade e privacidade:** a limpeza de metadados é apresentada como recurso de privacidade. Não há alteração artificial de hash ou microalterações destinadas a contornar sistemas de detecção de duplicidade.
+- **Estado da integração:** a interface foi criada, mas o processamento real, análise do gancho, geração de roteiro/locução, renderização MP4, download e conexões Audius/Freesound/Pixabay ainda precisam de endpoints de servidor verificados. A tela sinaliza essa condição e não simula uma renderização concluída.
+- **Validação:** `bun test` e `bun run build` não foram executados nesta etapa, pois a conexão GitHub usada para publicar arquivos não oferece um terminal local do repositório. A geração automática de `src/routeTree.gen.ts` e a compilação devem ser confirmadas pelo build da Vercel/CI.
+- **Publicação no GitHub:** commit da rota em `main`: `e332b8091338d25baa4f81c1eb3f41726d532c82`.
+- **Deploy:** não declarar a URL de produção disponível até confirmar o deployment concluído na Vercel e testar `/videos`.
