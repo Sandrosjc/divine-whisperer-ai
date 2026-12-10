@@ -3,12 +3,13 @@ import { z } from "zod";
 import { poolComplete } from "@/lib/provider-pool.server";
 
 const Body = z.object({
-  inputMode: z.enum(["link", "file", "prompt"]),
+  inputMode: z.enum(["link", "file", "prompt", "media_prompt"]),
   goal: z.enum(["privacy", "remix", "creative_remix"]),
   format: z.enum(["vertical", "cinema"]),
   duration: z.number().int().min(10).max(300),
   sourceUrl: z.string().url().max(2048).optional().or(z.literal("")),
   prompt: z.string().trim().max(8000).optional().default(""),
+  referenceImageData: z.string().max(6_000_000).optional(),
 });
 
 type TikwmData = {
@@ -87,7 +88,7 @@ async function getBroll(query: string) {
 async function getSounds() {
   const key = process.env.FREESOUND_API_KEY;
   if (!key) return [];
-  const queries = ["cinematic whoosh", "cinematic riser", "dramatic impact"];
+  const queries = ["knife chopping vegetables on wooden cutting board", "food sizzling frying pan close up", "water bubbling boiling pot", "soft cinematic cooking background music"];
   const results = await Promise.all(queries.map(async (query) => {
     const url = new URL("https://freesound.org/apiv2/search/text/");
     url.searchParams.set("query", query);
@@ -113,6 +114,23 @@ async function getSounds() {
   return results.flat();
 }
 
+async function getPexelsBroll(query: string) {
+  const key = process.env.PEXELS_API_KEY;
+  if (!key || !query) return [];
+  const url = new URL("https://api.pexels.com/videos/search");
+  url.searchParams.set("query", query.slice(0, 100));
+  url.searchParams.set("per_page", "5");
+  url.searchParams.set("orientation", "portrait");
+  const response = await fetch(url, { headers: { Authorization: key }, signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error(`Pexels respondeu HTTP ${response.status}`);
+  const data = (await response.json()) as { videos?: Array<{ id: number; duration: number; url: string; image?: string; video_files?: Array<{ link: string; width: number; height: number; quality?: string; file_type?: string }> }> };
+  return (data.videos ?? []).map((video) => {
+    const files = (video.video_files ?? []).filter((file) => file.file_type === "video/mp4" && file.link);
+    const best = files.sort((a, b) => (b.width * b.height) - (a.width * a.height))[0];
+    return { id: video.id, title: "POV hands in action · Pexels", duration: video.duration, pageUrl: video.url, videoUrl: best?.link ?? null, width: best?.width ?? null, height: best?.height ?? null, source: "Pexels" };
+  }).filter((item) => item.videoUrl);
+}
+
 function parseAiJson(text: string): Record<string, unknown> {
   const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
   const start = cleaned.indexOf("{");
@@ -127,7 +145,7 @@ export const Route = createFileRoute("/api/videos/process")({
       GET: async ({ request }) => {
         const source = safeUrl(new URL(request.url).searchParams.get("source"));
         if (!source) return fail(400, "URL de mídia inválida.");
-        const allowedHosts = ["tikwm.com", "tiktok.com", "tiktokcdn.com", "tiktokcdn-us.com", "tiktokcdn-eu.com", "tiktokcdn-in.com", "tiktokv.com", "tiktokv.us", "byteoversea.com", "ibytedtos.com", "muscdn.com", "akamaized.net"];
+        const allowedHosts = ["tikwm.com", "tiktok.com", "tiktokcdn.com", "tiktokcdn-us.com", "tiktokcdn-eu.com", "tiktokcdn-in.com", "tiktokv.com", "tiktokv.us", "byteoversea.com", "ibytedtos.com", "muscdn.com", "akamaized.net", "cdn.pixabay.com", "videos.pexels.com"];
         const allowed = (host: string) => allowedHosts.some((domain) => host === domain || host.endsWith("." + domain));
         if (!allowed(new URL(source).hostname.toLowerCase())) return fail(403, "Host de mídia não autorizado.");
         try {
@@ -159,6 +177,7 @@ export const Route = createFileRoute("/api/videos/process")({
 
         let source: TikwmData | null = null;
 
+        if (input.inputMode === "media_prompt" && !input.referenceImageData) return fail(400, "Envie uma imagem de referência junto com o prompt.");
         if (input.inputMode === "link") {
           if (!input.sourceUrl) return fail(400, "Informe a URL do vídeo.");
           let platform: SourcePlatform;
@@ -204,28 +223,34 @@ export const Route = createFileRoute("/api/videos/process")({
           }, { headers: { "Cache-Control": "no-store" } });
         }
 
-        const isCreativeRemix = input.goal === "creative_remix";
+        const isPromptGeneration = input.inputMode === "prompt" || input.inputMode === "media_prompt";
+        const isCreativeRemix = input.goal === "creative_remix" || isPromptGeneration;
         const prompt = [
-          isCreativeRemix ? "Crie uma edição audiovisual criativa substancial e autoral em português brasileiro, com cortes e ritmo diferentes, enquadramento e proposta narrativa próprios. Não disfarce cópia nem tente contornar detectores." : "Crie um raio-X de gancho e um roteiro de vídeo em português brasileiro.",
+          isCreativeRemix ? "Crie um vídeo audiovisual original em português brasileiro, com linguagem de cinema hiper-realista, sequência visual coesa e instruções de montagem. Priorize POV/primeira pessoa, mãos reais em ação, close-up macro, textura de alimentos e materiais, iluminação cinematográfica natural, foco seletivo, movimentos de câmera controlados e continuidade física. Não disfarce cópia nem tente contornar detectores." : "Crie um raio-X de gancho e um roteiro de vídeo em português brasileiro.",
           "Retorne APENAS JSON válido com as chaves: originalHook, newHook, trigger, acts (array com title, time, narration, visuals), brollKeywords (array de 2 a 4 palavras-chave).",
           "trigger deve ser exatamente Curiosidade, Choque de Realidade ou Quebra de Padrão.",
-          "Estruture 3 atos: Ato 1 (0-15s, gancho), Ato 2 (15-45s, desenvolvimento com fatos verificáveis, sem inventar fatos), Ato 3 (45s até a duração selecionada, clímax e CTA).",
+          "Estruture 3 atos com duração proporcional ao tempo solicitado. Cada ato deve conter narração completa e fluida, descrição de planos de ação em primeira pessoa e instruções visuais concretas. Para culinária, priorize mãos preparando, fatiando, mexendo, fritando, vapor, textura, empratamento e finalização; para outros temas práticos, mostre mãos executando cada etapa real.",
+          "Retorne também narrationFull (texto integral da locução) e brollKeywords (4 a 6 consultas curtas e específicas em inglês para bancos de vídeo).",
           "Não invente dados factuais. Se faltarem fatos, formule uma narrativa criativa sem apresentá-la como informação verificada.",
           ...(isCreativeRemix ? [
-            "Use estrutura narrativa própria, novo gancho, narração original quando habilitada, proposta de cortes e ritmo, e sugestões de cenas de apoio com direitos/licenças compatíveis.",
+            "Use estrutura narrativa própria, novo gancho, locução original em português brasileiro e sugestões de cenas reais com direitos/licenças compatíveis. Escreva buscas que priorizem close-up POV hands cooking, real food preparation, slicing vegetables, sizzling pan, plating, cinematic macro food.",
             "Aplique a identificação visual fixa CHEQUETTO AI em branco com sombra preta, pequena, no canto inferior direito durante todo o vídeo, respeitando margens seguras. A marca identifica a IA que gerou/processou a versão final.",
             "Planeje cartão inicial nos primeiros 3 segundos com o texto exato: CRIADO COM CHEQUETTO AI.",
             "Não solicite nem inclua CPF, CNPJ ou data de nascimento. Não alegue C2PA válido sem manifesto criptograficamente assinado e verificado."
           ] : []),
           `Título/tema de origem: ${title}`,
-          `Orientações do usuário: ${input.prompt || "Remodele o conteúdo com ritmo forte e clareza."}`,
+          `Orientações do usuário: ${input.prompt || "Crie uma sequência hiper-realista de ação prática em primeira pessoa."}`,
+          input.referenceImageData ? "Há uma imagem de referência anexada. Use-a como referência visual de composição, objetos, ingredientes, cenário e paleta; não invente que a imagem contém elementos que não aparecem nela." : "",
           `Duração selecionada: ${input.duration} segundos.`,
           `Formato: ${input.format === "cinema" ? "Cinema 16:9. Planeje composição Ambient Blur com fundo desfocado preenchendo o quadro, sem barras pretas." : "Vertical 9:16"}.`,
         ].join("\n");
+        const userContent = input.referenceImageData
+          ? [{ type: "text" as const, text: prompt }, { type: "image_url" as const, image_url: { url: input.referenceImageData } }]
+          : prompt;
         const completion = await poolComplete([
-          { role: "system", content: "Você é roteirista e estrategista audiovisual. Responda somente JSON válido." },
-          { role: "user", content: prompt },
-        ], 1800, 10000);
+          { role: "system", content: "Você é diretor audiovisual, roteirista e diretor de fotografia especializado em vídeos hiper-realistas POV. Responda somente JSON válido." },
+          { role: "user", content: userContent },
+        ], 2200, 12000);
         if (!completion) return fail(503, "Nenhum provedor de IA do pool está disponível. Verifique as chaves de IA no ambiente da Vercel.");
 
         let creative: Record<string, unknown>;
@@ -239,20 +264,17 @@ export const Route = createFileRoute("/api/videos/process")({
           ? creative.brollKeywords.filter((value): value is string => typeof value === "string").slice(0, 4)
           : [title];
         const searchQuery = keywords.join(" ");
-        const [broll, sounds] = await Promise.all([
-          getBroll(searchQuery).catch((error) => {
-            console.error("[videos] Pixabay:", error);
-            return [];
-          }),
-          getSounds().catch((error) => {
-            console.error("[videos] Freesound:", error);
-            return [];
-          }),
+        const visualQuery = [searchQuery, "POV hands in action close up cinematic realistic"].filter(Boolean).join(" ");
+        const [pixabay, pexels, sounds] = await Promise.all([
+          getBroll(visualQuery).catch((error) => { console.error("[videos] Pixabay:", error); return []; }),
+          getPexelsBroll(visualQuery).catch((error) => { console.error("[videos] Pexels:", error); return []; }),
+          getSounds().catch((error) => { console.error("[videos] Freesound:", error); return []; }),
         ]);
+        const broll = [...pexels, ...pixabay].slice(0, 8);
 
         return Response.json({
           status: isCreativeRemix ? "plan_ready_for_browser_render" : "ready",
-          mode: isCreativeRemix ? "creative_remix" : "remix",
+          mode: isPromptGeneration ? "generation" : isCreativeRemix ? "creative_remix" : "remix",
           videoUrl: isCreativeRemix ? null : videoUrl,
           downloadUrl: isCreativeRemix ? null : videoUrl,
           ...(isCreativeRemix ? { authorship: { author: "Chequetto AI", watermark: "CHEQUETTO AI — branca com sombra preta, pequena, canto inferior direito durante todo o vídeo", titleCard: "CRIADO COM CHEQUETTO AI — primeiros 3 segundos", renderStatus: "aguardando renderização no navegador com FFmpeg WebAssembly", c2paStatus: "não aplicado nem verificado: assinatura/manifesto C2PA não configurados", personalDataIncluded: false as const } } : {}),
@@ -261,7 +283,8 @@ export const Route = createFileRoute("/api/videos/process")({
           broll,
           sounds,
           audioStatus: process.env.FREESOUND_API_KEY ? "searched" : "missing_api_key",
-          brollStatus: process.env.PIXABAY_API_KEY ? "searched" : "missing_api_key",
+          brollStatus: (process.env.PEXELS_API_KEY || process.env.PIXABAY_API_KEY) ? "searched" : "missing_api_key",
+          generation: isPromptGeneration ? { engine: "Chequetto POV Cinema", narration: typeof creative.narrationFull === "string" ? creative.narrationFull : "", renderStatus: "aguardando montagem MP4 no navegador" } : undefined,
           provider: completion.provider,
           cinema: input.format === "cinema" ? {
             aspectRatio: "16:9",
