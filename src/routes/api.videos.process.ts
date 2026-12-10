@@ -10,6 +10,8 @@ const Body = z.object({
   sourceUrl: z.string().url().max(2048).optional().or(z.literal("")),
   prompt: z.string().trim().max(8000).optional().default(""),
   referenceImageData: z.string().max(4_300_000).optional(),
+  action: z.enum(["process", "voice"]).optional(),
+  narration: z.string().trim().max(10000).optional(),
 });
 
 type TikwmData = {
@@ -143,22 +145,26 @@ export const Route = createFileRoute("/api/videos/process")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const source = safeUrl(new URL(request.url).searchParams.get("source"));
-        if (!source) return fail(400, "URL de mídia inválida.");
-        const allowedHosts = ["tikwm.com", "tiktok.com", "tiktokcdn.com", "tiktokcdn-us.com", "tiktokcdn-eu.com", "tiktokcdn-in.com", "tiktokv.com", "tiktokv.us", "byteoversea.com", "ibytedtos.com", "muscdn.com", "akamaized.net", "cdn.pixabay.com", "videos.pexels.com"];
+        const params = new URL(request.url).searchParams;
+        const audio = safeUrl(params.get("audio"));
+        const source = safeUrl(params.get("source"));
+        if (!source && !audio) return fail(400, "URL de mídia inválida.");
+        const allowedHosts = ["tikwm.com", "tiktok.com", "tiktokcdn.com", "tiktokcdn-us.com", "tiktokcdn-eu.com", "tiktokcdn-in.com", "tiktokv.com", "tiktokv.us", "byteoversea.com", "ibytedtos.com", "muscdn.com", "akamaized.net", "cdn.pixabay.com", "videos.pexels.com", "cdn.freesound.org"];
         const allowed = (host: string) => allowedHosts.some((domain) => host === domain || host.endsWith("." + domain));
+        const mediaUrl = audio ?? source;
+        if (!mediaUrl || (audio && !new URL(audio).hostname.toLowerCase().endsWith("cdn.freesound.org"))) return fail(403, "Host de áudio não autorizado.");
         if (!allowed(new URL(source).hostname.toLowerCase())) return fail(403, "Host de mídia não autorizado.");
         try {
-          const media = await fetch(source, { headers: { Accept: "video/mp4,video/*;q=0.9,*/*;q=0.8", "User-Agent": "Mozilla/5.0 ChequettoVideo/1.0" }, signal: AbortSignal.timeout(45000) });
+          const media = await fetch(mediaUrl, { headers: { Accept: audio ? "audio/mpeg,audio/*;q=0.9,*/*;q=0.8" : "video/mp4,video/*;q=0.9,*/*;q=0.8", "User-Agent": "Mozilla/5.0 ChequettoVideo/1.0" }, signal: AbortSignal.timeout(45000) });
           if (!media.ok) return fail(502, `O CDN do vídeo respondeu HTTP ${media.status}. O link extraído pode ter expirado; tente preparar o projeto novamente.`);
           const finalUrl = safeUrl(media.url);
           if (!finalUrl || !allowed(new URL(finalUrl).hostname.toLowerCase())) return fail(403, "Redirecionamento para host de mídia não autorizado.");
           const contentType = media.headers.get("content-type")?.toLowerCase() ?? "";
-          if (!(contentType.startsWith("video/") || contentType.includes("application/octet-stream"))) return fail(502, `O CDN respondeu com conteúdo que não é vídeo (${contentType || "tipo não informado"}). O link pode ter expirado ou retornado uma página de bloqueio.`);
+          if (audio ? !contentType.startsWith("audio/") : !(contentType.startsWith("video/") || contentType.includes("application/octet-stream"))) return fail(502, `O CDN respondeu com tipo de mídia inesperado (${contentType || "tipo não informado"}).`);
           const length = Number(media.headers.get("content-length") || 0);
           if (length > 150 * 1024 * 1024) return fail(413, "O vídeo excede o limite de 150 MB para renderização no navegador.");
           if (!media.body) return fail(502, "O CDN retornou uma resposta sem arquivo de vídeo.");
-          const headers = new Headers({ "Content-Type": contentType.startsWith("video/") ? contentType : "application/octet-stream", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+          const headers = new Headers({ "Content-Type": contentType.startsWith("video/") || contentType.startsWith("audio/") ? contentType : "application/octet-stream", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
           if (length) headers.set("Content-Length", String(length));
           return new Response(media.body, { headers });
         } catch (error) {
@@ -174,6 +180,30 @@ export const Route = createFileRoute("/api/videos/process")({
         const parsed = Body.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return fail(400, "Dados inválidos para processamento de vídeo.");
         const input = parsed.data;
+
+        if (input.action === "voice") {
+          const apiKey = process.env.ELEVENLABS_API_KEY;
+          const voiceId = process.env.ELEVENLABS_VOICE_ID;
+          if (!apiKey || !voiceId) return fail(503, "Configure ELEVENLABS_API_KEY e ELEVENLABS_VOICE_ID na Vercel para gerar a locução neural.");
+          if (!input.narration) return fail(400, "O roteiro de locução está vazio.");
+          const speech = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128", {
+            method: "POST",
+            headers: { "xi-api-key": apiKey, "Content-Type": "application/json", Accept: "audio/mpeg" },
+            body: JSON.stringify({
+              text: input.narration,
+              model_id: "eleven_multilingual_v2",
+              voice_settings: { stability: 0.48, similarity_boost: 0.78, style: 0.18, use_speaker_boost: true, speed: 1.0 },
+            }),
+            signal: AbortSignal.timeout(90000),
+          });
+          if (!speech.ok) {
+            const detail = (await speech.text().catch(() => "")).replace(/[A-Za-z0-9_\\-.]{24,}/g, "…").slice(0, 220);
+            return fail(502, "ElevenLabs não conseguiu gerar a locução (HTTP " + speech.status + "). " + detail);
+          }
+          const bytes = await speech.arrayBuffer();
+          if (!bytes.byteLength) return fail(502, "ElevenLabs retornou um áudio vazio.");
+          return new Response(bytes, { headers: { "Content-Type": "audio/mpeg", "Content-Length": String(bytes.byteLength), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+        }
 
         let source: TikwmData | null = null;
 
