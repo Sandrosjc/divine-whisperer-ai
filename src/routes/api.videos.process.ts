@@ -62,10 +62,17 @@ async function extractTikTok(sourceUrl: string): Promise<TikwmData> {
 
 async function getBroll(searchTerms: string[]) {
   const key = process.env.PIXABAY_API_KEY;
-  if (!key) return [];
-  const queries = [...new Set([...searchTerms, "cooking food", "chef hands"]
-    .map((term) => term.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().split(/\s+/).slice(0, 3).join(" "))
-    .filter(Boolean))];
+  if (!key) {
+    console.warn("[videos] PIXABAY_API_KEY não configurada; seguindo sem B-roll.");
+    return [];
+  }
+
+  // Aceita somente termos curtos em inglês, preservando ações culinárias da receita.
+  const normalizedTerms = searchTerms
+    .map((term) => term.toLowerCase().replace(/[^a-z ]/g, " ").trim().split(/\s+/).slice(0, 3).join(" "))
+    .filter((term) => term && /^[a-z ]+$/.test(term));
+  const queries = [...new Set([...normalizedTerms, "cooking food", "chef hands"])];
+
   for (const query of queries) {
     try {
       const url = new URL("https://pixabay.com/api/videos/");
@@ -74,8 +81,11 @@ async function getBroll(searchTerms: string[]) {
       url.searchParams.set("video_type", "all");
       url.searchParams.set("safesearch", "true");
       url.searchParams.set("per_page", "4");
-      const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
-      if (!response.ok) continue;
+      const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      if (!response.ok) {
+        console.warn("[videos] Pixabay HTTP " + response.status + " para " + query);
+        continue;
+      }
       const data = (await response.json()) as { hits?: Array<{ id: number; tags: string; duration: number; pageURL: string; videos?: { medium?: { url: string; width: number; height: number }; large?: { url: string; width: number; height: number } } }> };
       const clips = (data.hits ?? []).slice(0, 4).map((hit) => ({
         id: hit.id, title: hit.tags, duration: hit.duration, pageUrl: hit.pageURL,
@@ -86,6 +96,7 @@ async function getBroll(searchTerms: string[]) {
       })).filter((item) => item.videoUrl);
       if (clips.length) return clips;
     } catch (error) {
+      // Oscilações/timeout do Pixabay nunca interrompem a preparação do roteiro.
       console.warn("[videos] Pixabay indisponível para " + query, error);
     }
   }
