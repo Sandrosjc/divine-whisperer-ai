@@ -102,7 +102,7 @@ async function getSounds() {
     });
     if (!response.ok) return [];
     const data = (await response.json()) as { results?: Array<{ id: number; name: string; license: string; username: string; duration: number; previews?: { "preview-hq-mp3"?: string; "preview-lq-mp3"?: string } }> };
-    return (data.results ?? []).map((item) => ({
+    return (data.results ?? []).filter((item) => /creativecommons.org\/(publicdomain\/zero|licenses\/by\/)/i.test(item.license)).map((item) => ({
       id: item.id,
       name: item.name,
       duration: item.duration,
@@ -153,7 +153,7 @@ export const Route = createFileRoute("/api/videos/process")({
         const allowed = (host: string) => allowedHosts.some((domain) => host === domain || host.endsWith("." + domain));
         const mediaUrl = audio ?? source;
         if (!mediaUrl || (audio && !new URL(audio).hostname.toLowerCase().endsWith("cdn.freesound.org"))) return fail(403, "Host de áudio não autorizado.");
-        if (!allowed(new URL(source).hostname.toLowerCase())) return fail(403, "Host de mídia não autorizado.");
+        if (!allowed(new URL(mediaUrl).hostname.toLowerCase())) return fail(403, "Host de mídia não autorizado.");
         try {
           const media = await fetch(mediaUrl, { headers: { Accept: audio ? "audio/mpeg,audio/*;q=0.9,*/*;q=0.8" : "video/mp4,video/*;q=0.9,*/*;q=0.8", "User-Agent": "Mozilla/5.0 ChequettoVideo/1.0" }, signal: AbortSignal.timeout(45000) });
           if (!media.ok) return fail(502, `O CDN do vídeo respondeu HTTP ${media.status}. O link extraído pode ter expirado; tente preparar o projeto novamente.`);
