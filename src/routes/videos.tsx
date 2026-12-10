@@ -354,16 +354,16 @@ function VideosPage() {
                   <div className="rounded-xl border border-dashed border-white/20 bg-[#0b1118] p-5 text-center">
                     <input ref={mediaPromptInputRef} type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={(event) => { const selected = event.target.files?.[0] ?? null; if (selected && !/^(image\/(png|jpeg|webp))$/.test(selected.type)) { toast.error("Use uma imagem PNG, JPG ou WEBP."); return; } setMediaPromptFile(selected); }} className="hidden" />
                     <Upload className="mx-auto mb-3 text-[#d4af37]" size={25} />
-                    <p className="text-sm font-medium text-white">Envie uma imagem ou um vídeo</p>
+                    <p className="text-sm font-medium text-white">Envie uma imagem de referência</p>
                     <p className="mt-1 text-xs text-slate-500">Imagem PNG, JPG ou WEBP · até 3 MB</p>
-                    <button type="button" onClick={() => mediaPromptInputRef.current?.click()} className="mt-4 rounded-lg bg-[#d4af37] px-4 py-2.5 text-sm font-semibold text-[#171717] transition hover:bg-[#e5c65d]">Selecionar imagem ou vídeo</button>
+                    <button type="button" onClick={() => mediaPromptInputRef.current?.click()} className="mt-4 rounded-lg bg-[#d4af37] px-4 py-2.5 text-sm font-semibold text-[#171717] transition hover:bg-[#e5c65d]">Selecionar imagem</button>
                     {mediaPromptFile && <div className="mx-auto mt-4 flex max-w-md items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 p-3 text-left"><span className="truncate text-xs text-slate-200">{mediaPromptFile.name}</span><button type="button" aria-label="Remover mídia" onClick={() => { setMediaPromptFile(null); if (mediaPromptInputRef.current) mediaPromptInputRef.current.value = ""; }} className="text-slate-400 hover:text-white"><X size={16} /></button></div>}
                   </div>
                   <div>
                     <label htmlFor="media-creative-prompt" className="mb-2 block text-sm font-medium text-slate-300">Prompt: descreva como deseja transformar a mídia</label>
                     <textarea id="media-creative-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} placeholder="Ex.: mantenha a história e os acontecimentos, mas mude o cenário para uma praia ao pôr do sol, com estilo cinematográfico..." className="w-full resize-y rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-[#d4af37]/70" />
                   </div>
-                  <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2.5 text-xs leading-5 text-amber-100">A imagem será enviada ao provedor multimodal como referência visual para o roteiro e a seleção de cenas.</p>
+                  <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2.5 text-xs leading-5 text-amber-100">A imagem será enviada ao provedor multimodal como referência visual para o roteiro e a seleção de cenas. Formatos aceitos: PNG, JPG e WEBP.</p>
                 </div>
               )}
 
