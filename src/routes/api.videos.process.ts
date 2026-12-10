@@ -9,7 +9,7 @@ const Body = z.object({
   duration: z.number().int().min(10).max(300),
   sourceUrl: z.string().url().max(2048).optional().or(z.literal("")),
   prompt: z.string().trim().max(8000).optional().default(""),
-  referenceImageData: z.string().max(6_000_000).optional(),
+  referenceImageData: z.string().max(4_300_000).optional(),
 });
 
 type TikwmData = {
@@ -114,13 +114,13 @@ async function getSounds() {
   return results.flat();
 }
 
-async function getPexelsBroll(query: string) {
+async function getPexelsBroll(query: string, format: "vertical" | "cinema") {
   const key = process.env.PEXELS_API_KEY;
   if (!key || !query) return [];
   const url = new URL("https://api.pexels.com/videos/search");
   url.searchParams.set("query", query.slice(0, 100));
   url.searchParams.set("per_page", "5");
-  url.searchParams.set("orientation", "portrait");
+  url.searchParams.set("orientation", format === "vertical" ? "portrait" : "landscape");
   const response = await fetch(url, { headers: { Authorization: key }, signal: AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error(`Pexels respondeu HTTP ${response.status}`);
   const data = (await response.json()) as { videos?: Array<{ id: number; duration: number; url: string; image?: string; video_files?: Array<{ link: string; width: number; height: number; quality?: string; file_type?: string }> }> };
@@ -267,7 +267,7 @@ export const Route = createFileRoute("/api/videos/process")({
         const visualQuery = [searchQuery, "POV hands in action close up cinematic realistic"].filter(Boolean).join(" ");
         const [pixabay, pexels, sounds] = await Promise.all([
           getBroll(visualQuery).catch((error) => { console.error("[videos] Pixabay:", error); return []; }),
-          getPexelsBroll(visualQuery).catch((error) => { console.error("[videos] Pexels:", error); return []; }),
+          getPexelsBroll(visualQuery, input.format).catch((error) => { console.error("[videos] Pexels:", error); return []; }),
           getSounds().catch((error) => { console.error("[videos] Freesound:", error); return []; }),
         ]);
         const broll = [...pexels, ...pixabay].slice(0, 8);
