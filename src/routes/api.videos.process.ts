@@ -3,7 +3,7 @@ import { z } from "zod";
 import { poolComplete } from "@/lib/provider-pool.server";
 
 const Body = z.object({
-  inputMode: z.enum(["link", "file", "prompt"]),
+  inputMode: z.enum(["link", "file", "prompt", "media_prompt"]),
   goal: z.enum(["privacy", "remix", "creative_remix"]),
   format: z.enum(["vertical", "cinema"]),
   duration: z.number().int().min(10).max(300),
@@ -205,12 +205,16 @@ export const Route = createFileRoute("/api/videos/process")({
         }
 
         const isCreativeRemix = input.goal === "creative_remix";
+        const isHandsOnPrompt = input.inputMode === "prompt" || input.inputMode === "media_prompt";
         const prompt = [
           isCreativeRemix ? "Crie uma edição audiovisual criativa substancial e autoral em português brasileiro, com cortes e ritmo diferentes, enquadramento e proposta narrativa próprios. Não disfarce cópia nem tente contornar detectores." : "Crie um raio-X de gancho e um roteiro de vídeo em português brasileiro.",
           "Retorne APENAS JSON válido com as chaves: originalHook, newHook, trigger, acts (array com title, time, narration, visuals), brollKeywords (array de 2 a 4 palavras-chave).",
           "trigger deve ser exatamente Curiosidade, Choque de Realidade ou Quebra de Padrão.",
           "Estruture 3 atos: Ato 1 (0-15s, gancho), Ato 2 (15-45s, desenvolvimento com fatos verificáveis, sem inventar fatos), Ato 3 (45s até a duração selecionada, clímax e CTA).",
           "Não invente dados factuais. Se faltarem fatos, formule uma narrativa criativa sem apresentá-la como informação verificada.",
+          ...(isHandsOnPrompt ? [
+            "Para os modos Prompt e Imagem/vídeo + Prompt, priorize palavras-chave de B-roll hiper-realistas com ações manuais e culinárias em primeira pessoa (POV): hands preparing food, chef slicing ingredients, culinary close up, cooking artisan. Prefira close-ups das mãos, ingredientes, utensílios e etapas reais de preparo, evitando cenas genéricas quando o tema for culinária."
+          ] : []),
           ...(isCreativeRemix ? [
             "Use estrutura narrativa própria, novo gancho, narração original quando habilitada, proposta de cortes e ritmo, e sugestões de cenas de apoio com direitos/licenças compatíveis.",
             "Aplique a identificação visual fixa CHEQUETTO AI em branco com sombra preta, pequena, no canto inferior direito durante todo o vídeo, respeitando margens seguras. A marca identifica a IA que gerou/processou a versão final.",

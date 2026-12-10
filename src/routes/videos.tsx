@@ -169,7 +169,6 @@ function VideosPage() {
       toast.info("Informe um link, selecione um vídeo ou escreva seu comando.");
       return;
     }
-    if (goal === "creative_remix" && inputMode === "prompt") { toast.info("Para gerar o vídeo criativo assinado, cole uma URL do TikTok ou selecione um arquivo MP4/MOV."); return; }
     if (inputMode === "file") {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
       setIsProcessing(true); setProcessingError(null); setProgressStep(0); setResult(null); setRenderedUrl(null);
@@ -333,7 +332,17 @@ function VideosPage() {
                   </div>
                   <div>
                     <label htmlFor="media-creative-prompt" className="mb-2 block text-sm font-medium text-slate-300">Prompt: descreva como deseja transformar a mídia</label>
-                    <textarea id="media-creative-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} placeholder="Ex.: mantenha a história e os acontecimentos, mas mude o cenário para uma praia ao pôr do sol, com estilo cinematográfico..." className="w-full resize-y rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-[#d4af37]/70" />
+                    <textarea id="media-creative-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} placeholder="Ex.: descreva a ação, o enquadramento e o resultado desejado para a imagem ou vídeo de referência..." className="w-full resize-y rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-[#d4af37]/70" />
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {[
+                        "Receita: Mãos preparando massa italiana artesanal em close-up",
+                        "Café gourmet: Preparo artesanal em primeira pessoa (POV)",
+                        "Culinária profissional: Cortes precisos e temperos frescos",
+                        "Confeitaria: Montagem de sobremesa com finalização detalhada",
+                      ].map((suggestion) => (
+                        <button key={suggestion} type="button" onClick={() => setPrompt(suggestion)} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-400 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]">{suggestion}</button>
+                      ))}
+                    </div>
                   </div>
                   <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2.5 text-xs leading-5 text-amber-100">Entrada de imagem/vídeo e prompt adicionada. A geração multimodal ainda depende da conexão de um provedor compatível; este modo não enviará a mídia nem simulará uma geração enquanto essa integração não estiver ativa.</p>
                 </div>
@@ -344,8 +353,13 @@ function VideosPage() {
                   <label htmlFor="creative-prompt" className="mb-2 block text-sm font-medium text-slate-300">Descreva a transformação desejada</label>
                   <textarea id="creative-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} placeholder={'Ex.: “Mude o tom para mais dramático”, “Adicione uma introdução de suspense” ou “Use cores sóbrias e destaque o tema de negócios”.'} className="w-full resize-y rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-[#d4af37]/70" />
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {["Tom mais dramático", "Introdução de suspense", "Estilo negócios"].map((suggestion) => (
-                      <button key={suggestion} type="button" onClick={() => setPrompt((current) => current ? `${current}. ${suggestion}` : suggestion)} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-400 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]">{suggestion}</button>
+                    {[
+                      "Receita: Mãos preparando massa italiana artesanal em close-up",
+                      "Café gourmet: Preparo artesanal em primeira pessoa (POV)",
+                      "Culinária profissional: Cortes precisos e temperos frescos",
+                      "Confeitaria: Montagem de sobremesa com finalização detalhada",
+                    ].map((suggestion) => (
+                      <button key={suggestion} type="button" onClick={() => setPrompt(suggestion)} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-400 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]">{suggestion}</button>
                     ))}
                   </div>
                 </div>
@@ -420,7 +434,7 @@ function VideosPage() {
                 <SummaryLine label="Formato" value={format === "vertical" ? "Vertical · 9:16" : "Cinema · 16:9"} />
                 <SummaryLine label="Duração" value={durations.find((item) => item.seconds === duration)?.label ?? "60s"} />
               </div>
-              <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing || inputMode === "media_prompt"} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
+              <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
                 <a href={renderedUrl || result?.downloadUrl || undefined} download="chequetto-video-chequetto.mp4" target="_blank" rel="noreferrer" aria-disabled={!renderedUrl && !result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${renderedUrl || result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
                 <button type="button" onClick={copyPrompt} className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]"><Copy size={14} /> Copiar prompt</button>
