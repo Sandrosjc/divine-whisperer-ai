@@ -197,7 +197,7 @@ export const Route = createFileRoute("/api/videos/process")({
             signal: AbortSignal.timeout(90000),
           });
           if (!speech.ok) {
-            const detail = (await speech.text().catch(() => "")).replace(/[A-Za-z0-9_\\-.]{24,}/g, "…").slice(0, 220);
+            const detail = (await speech.text().catch(() => "")).replace(/[A-Za-z0-9_.-]{24,}/g, "…").slice(0, 220);
             return fail(502, "ElevenLabs não conseguiu gerar a locução (HTTP " + speech.status + "). " + detail);
           }
           const bytes = await speech.arrayBuffer();
