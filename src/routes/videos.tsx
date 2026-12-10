@@ -229,7 +229,32 @@ function VideosPage() {
           return new File([blob], "cena-" + (index + 1) + ".mp4", { type: "video/mp4" });
         }));
         setProgressStep(4);
-        const rendered = await renderOriginalVideo(sourceFiles, format, duration, false, signaturePosition, signatureText);
+        const narration = payload.generation?.narration?.trim();
+        if (!narration) throw new Error("A IA não retornou um texto de locução para narrar.");
+        const voiceResponse = await fetch("/api/videos/process", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "voice", inputMode, goal, format, duration, narration }),
+        });
+        if (!voiceResponse.ok) {
+          let detail = "Não foi possível gerar a locução neural.";
+          try { const failure = await voiceResponse.json() as { error?: string }; if (failure.error) detail = failure.error; } catch { /* resposta sem JSON */ }
+          throw new Error(detail);
+        }
+        const voiceBlob = await voiceResponse.blob();
+        if (!voiceBlob.size || voiceBlob.size > 25 * 1024 * 1024) throw new Error("O áudio de locução retornado está vazio ou excede 25 MB.");
+        const voiceFile = new File([voiceBlob], "locucao-chequetto.mp3", { type: "audio/mpeg" });
+        const licensedSounds = (payload.sounds ?? []).filter((sound) => sound.previewUrl && /creativecommons.org\/(publicdomain\/zero|licenses\/by\/)/i.test(sound.license)).slice(0, 3);
+        if (!licensedSounds.length) throw new Error("Nenhum efeito sonoro com licença CC0 ou CC BY foi encontrado. Configure FREESOUND_API_KEY para incluir efeitos licenciados.");
+        const soundFiles = await Promise.all(licensedSounds.map(async (sound, index) => {
+          const soundResponse = await fetch("/api/videos/process?audio=" + encodeURIComponent(sound.previewUrl as string));
+          if (!soundResponse.ok) throw new Error("Não foi possível baixar o efeito sonoro " + (index + 1) + ".");
+          const soundBlob = await soundResponse.blob();
+          if (!soundBlob.size || soundBlob.size > 12 * 1024 * 1024) throw new Error("O efeito sonoro " + (index + 1) + " está vazio ou excede 12 MB.");
+          return new File([soundBlob], "efeito-" + (index + 1) + ".mp3", { type: "audio/mpeg" });
+        }));
+        setProgressStep(5);
+        const rendered = await renderOriginalVideo(sourceFiles, format, duration, false, signaturePosition, signatureText, [voiceFile, ...soundFiles]);
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", generation: payload.generation ? { ...payload.generation, renderStatus: "MP4 montado no navegador com FFmpeg WebAssembly e assinatura visual aplicada" } : undefined });
         setProgressStep(6);
@@ -517,7 +542,7 @@ function VideosPage() {
 }
 
 
-async function renderOriginalVideo(source: File | File[], outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI"): Promise<string> {
+async function renderOriginalVideo(source: File | File[], outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", audioTracks: File[] = []): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
     load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<boolean>;
@@ -602,6 +627,8 @@ async function renderOriginalVideo(source: File | File[], outputFormat: OutputFo
     await Promise.all(inputNames.map((name, index) => ff.writeFile(name, inputBytes[index] as Uint8Array)));
     await ff.writeFile("intro.png", introBytes);
     await ff.writeFile("signature.png", signatureBytes);
+    const audioNames = audioTracks.map((_, index) => "audio-" + index + ".mp3");
+    await Promise.all(audioNames.map((name, index) => audioTracks[index]!.arrayBuffer().then((value) => ff.writeFile(name, new Uint8Array(value)))));
     const visualTreatment = creative ? ",eq=saturation=1.16:contrast=1.06:brightness=0.008,unsharp=5:5:0.45:3:3:0.0" : "";
     const markWidth = Math.round(width * 0.34);
     const markHeight = Math.round(height * 0.10);
@@ -618,17 +645,33 @@ async function renderOriginalVideo(source: File | File[], outputFormat: OutputFo
     );
     const concatInputs = sources.map((_, index) => "[v" + index + "]").join("");
     const overlayStart = sources.length;
-    const graph =
+    let graph =
       sceneFilters.join(";") + ";" + concatInputs + "concat=n=" + sources.length + ":v=1:a=0[base];" +
       "[base]null[scene];[" + overlayStart + ":v]format=rgba[intro];[scene][intro]overlay=0:0:enable=lt(t\\,3):eof_action=repeat:shortest=0:format=auto[titled];" +
       "[" + (overlayStart + 1) + ":v]format=rgba[signature];[titled][signature]overlay=0:0:eof_action=repeat:shortest=0:format=auto[outv]";
+    if (audioTracks.length) {
+      const audioStart = overlayStart + 2;
+      const audioFilters = audioTracks.map((_, index) => {
+        const inputIndex = audioStart + index;
+        if (index === 0) return "[" + inputIndex + ":a]aresample=44100,volume=1.0,apad,atrim=duration=" + maxDuration + "[voice]";
+        const delay = Math.round(maxDuration * (index / (audioTracks.length + 1)) * 1000);
+        return "[" + inputIndex + ":a]aresample=44100,volume=0.22,adelay=" + delay + "|" + delay + ",apad,atrim=duration=" + maxDuration + "[sfx" + index + "]";
+      });
+      const audioLabels = ["[voice]", ...audioTracks.slice(1).map((_, index) => "[sfx" + (index + 1) + "]")].join("");
+      audioFilters.push(audioLabels + "amix=inputs=" + audioTracks.length + ":duration=longest:dropout_transition=2,alimiter=limit=0.95[aout]");
+      graph += ";" + audioFilters.join(";");
+    }
     const args = ["-hide_banner", "-y"];
     for (const name of inputNames) args.push("-stream_loop", "-1", "-i", name);
     args.push("-loop", "1", "-framerate", "30", "-i", "intro.png", "-loop", "1", "-framerate", "30", "-i", "signature.png");
+    for (const name of audioNames) args.push("-i", name);
+    args.push("-filter_complex", graph, "-map", "[outv]");
+    if (audioTracks.length) args.push("-map", "[aout]", "-c:a", "aac", "-b:a", "192k");
+    else args.push("-an");
     args.push(
-      "-filter_complex", graph, "-map", "[outv]", "-t", String(maxDuration),
+      "-t", String(maxDuration),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p",
-      "-an", "-map_metadata", "-1",
+      "-map_metadata", "-1",
       "-metadata", "title=Chequetto POV Cinema",
       "-metadata", "album=Chequetto Video Studio",
       "-metadata", "publisher=Chequetto",
