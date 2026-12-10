@@ -124,11 +124,13 @@ function VideosPage() {
 
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   const mediaPromptPreviewUrl = useMemo(() => (mediaPromptFile ? URL.createObjectURL(mediaPromptFile) : ""), [mediaPromptFile]);
-  const processingSteps = goal === "creative_remix"
-    ? ["Extração do vídeo", "Análise e roteiro criativo", "Busca de cenas e efeitos", "Transferência interna do vídeo para renderização", "Renderização com tratamento e assinatura", "Liberação do MP4 final"]
-    : goal === "privacy"
-      ? ["Extração do vídeo", "Verificação do arquivo e dos metadados disponíveis", "Entrega do arquivo-fonte e relatório"]
-      : ["Extração sem marca d’água da plataforma", "Análise do gancho", "Roteiro em 3 atos", "Busca de cenas e efeitos", "Projeto preparado"];
+  const processingSteps = inputMode === "prompt" || inputMode === "media_prompt"
+    ? ["Análise da ideia e imagem de referência", "Roteiro POV e direção visual", "Busca de cenas e efeitos licenciados", "Download das cenas e locução neural", "Mixagem de áudio e renderização MP4", "Player e download do vídeo final"]
+    : goal === "creative_remix"
+      ? ["Extração do vídeo", "Análise e roteiro criativo", "Busca de cenas e efeitos", "Transferência interna do vídeo para renderização", "Renderização com tratamento e assinatura", "Liberação do MP4 final"]
+      : goal === "privacy"
+        ? ["Extração do vídeo", "Verificação do arquivo e dos metadados disponíveis", "Entrega do arquivo-fonte e relatório"]
+        : ["Extração sem marca d’água da plataforma", "Análise do gancho", "Roteiro em 3 atos", "Busca de cenas e efeitos", "Projeto preparado"];
 
   const acceptFile = (nextFile?: File) => {
     if (!nextFile) return;
@@ -256,7 +258,7 @@ function VideosPage() {
         setProgressStep(5);
         const rendered = await renderOriginalVideo(sourceFiles, format, duration, false, signaturePosition, signatureText, [voiceFile, ...soundFiles]);
         setRenderedUrl(rendered);
-        setResult({ ...payload, status: "ready", generation: payload.generation ? { ...payload.generation, renderStatus: "MP4 montado no navegador com FFmpeg WebAssembly e assinatura visual aplicada" } : undefined });
+        setResult({ ...payload, status: "ready", generation: payload.generation ? { ...payload.generation, renderStatus: "MP4 renderizado com locução neural, efeitos Freesound mixados e assinatura visual aplicada" } : undefined });
         setProgressStep(6);
       } else if (goal === "creative_remix") {
         if (!payload.extraction?.videoUrl) throw new Error("A extração terminou, mas o provedor não retornou o endereço do arquivo de vídeo.");
