@@ -2593,3 +2593,32 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Mantido o worker principal `/ffmpeg/worker.js` na mesma origem do Chequetto.
 - [ ] Aguardar CI/build e validar a renderização ponta a ponta com MP4 real em Android e desktop. A alteração de código foi enviada, mas não declarar a falha resolvida antes desses testes.
 - Commit: `95d7dc1ef6a4ed75a9592814c188dbdeaa1b6765`.
+
+
+## Super Gerador Audiovisual POV — implementação inicial em 10/12/2026
+
+- [x] Destravados os modos Prompt e Imagem de Referência + Prompt em `/videos`.
+- [x] O modo de referência envia a imagem (PNG/JPG/WEBP, até 3 MB) ao pool multimodal como `image_url`; o pool preserva conteúdo multimodal ao compactar mensagens.
+- [x] Sugestões rápidas culinárias adicionadas à interface.
+- [x] Roteiro orientado a POV/primeira pessoa, mãos em ação, close-up, textura, iluminação cinematográfica e continuidade visual.
+- [x] Pesquisa de cenas nos bancos Pixabay e Pexels; Pexels respeita orientação vertical ou horizontal.
+- [x] Pesquisa de efeitos de ação no Freesound.
+- [x] Montagem local no navegador de até quatro cenas em sequência com FFmpeg WebAssembly, duração selecionada, cartão inicial de 3 segundos e assinatura visual permanente CHEQUETTO AI; player e download usam o MP4 renderizado.
+- [ ] A locução está sendo gerada como roteiro textual; síntese neural de voz e mixagem de efeitos Freesound no áudio final ainda não foram integradas.
+- [ ] A montagem depende de `PEXELS_API_KEY` e/ou `PIXABAY_API_KEY`; efeitos dependem de `FREESOUND_API_KEY`. Provedores multimodais podem variar na aceitação de imagem.
+- [ ] Executar `bun test` e `bun run build` no GitHub Actions e corrigir quaisquer falhas antes de merge/deploy.
+- [ ] Testar MP4 real em Android e desktop, incluindo áudio, duração e formatos 9:16/16:9.
+- Branch: `feat/super-gerador-audiovisual-pov`.
+
+
+### Atualização de áudio do Super Gerador — 10/12/2026
+
+- [x] Adicionada rota de síntese neural via ElevenLabs (eleven_multilingual_v2) com chave e voz configuráveis no servidor.
+- [x] A locução é gerada a partir do texto integral do roteiro e baixada como MP3 antes da renderização.
+- [x] O proxy same-origin de mídia também busca previews de áudio do Freesound, validando HTTPS, host permitido e tipo de conteúdo.
+- [x] O motor FFmpeg recebe a locução e até três efeitos Freesound licenciados sob CC0/CC BY; reduz o volume dos efeitos, distribui-os ao longo do vídeo e faz mixagem AAC estéreo no MP4 final.
+- [x] O fluxo Prompt/Imagem de Referência agora só marca o projeto como concluído depois da locução, download dos efeitos, mixagem e renderização.
+- [ ] Configurar na Vercel: ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, FREESOUND_API_KEY e pelo menos uma das chaves PEXELS_API_KEY ou PIXABAY_API_KEY. Não colocar essas chaves no frontend nem no README.
+- [ ] Validar com chaves reais e um projeto de teste em 9:16 e 16:9; ouvir a locução, conferir os efeitos, duração, volume e sincronização no MP4 baixado em Android e desktop.
+- [ ] Executar bun test e bun run build no CI após esta atualização. A implementação de código não substitui a validação com as credenciais reais e mídia real.
+- **Limite técnico mantido:** o modo atual cria roteiro com IA e monta vídeo usando cenas de bancos de mídia licenciados; não é um modelo de geração sintética de vídeo quadro a quadro. A assinatura visual não é manifesto C2PA.

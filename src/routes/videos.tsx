@@ -61,6 +61,7 @@ type ProcessResult = {
   cinema?: { aspectRatio: string; treatment: string } | null;
   provider?: string;
   authorship?: { author: string; watermark: string; titleCard: string; renderStatus: string; c2paStatus: string; personalDataIncluded: false };
+  generation?: { engine: string; narration: string; renderStatus: string };
 };
 
 export const Route = createFileRoute("/videos")({
@@ -123,11 +124,13 @@ function VideosPage() {
 
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   const mediaPromptPreviewUrl = useMemo(() => (mediaPromptFile ? URL.createObjectURL(mediaPromptFile) : ""), [mediaPromptFile]);
-  const processingSteps = goal === "creative_remix"
-    ? ["Extração do vídeo", "Análise e roteiro criativo", "Busca de cenas e efeitos", "Transferência interna do vídeo para renderização", "Renderização com tratamento e assinatura", "Liberação do MP4 final"]
-    : goal === "privacy"
-      ? ["Extração do vídeo", "Verificação do arquivo e dos metadados disponíveis", "Entrega do arquivo-fonte e relatório"]
-      : ["Extração sem marca d’água da plataforma", "Análise do gancho", "Roteiro em 3 atos", "Busca de cenas e efeitos", "Projeto preparado"];
+  const processingSteps = inputMode === "prompt" || inputMode === "media_prompt"
+    ? ["Análise da ideia e imagem de referência", "Roteiro POV e direção visual", "Busca de cenas e efeitos licenciados", "Download das cenas e locução neural", "Mixagem de áudio e renderização MP4", "Player e download do vídeo final"]
+    : goal === "creative_remix"
+      ? ["Extração do vídeo", "Análise e roteiro criativo", "Busca de cenas e efeitos", "Transferência interna do vídeo para renderização", "Renderização com tratamento e assinatura", "Liberação do MP4 final"]
+      : goal === "privacy"
+        ? ["Extração do vídeo", "Verificação do arquivo e dos metadados disponíveis", "Entrega do arquivo-fonte e relatório"]
+        : ["Extração sem marca d’água da plataforma", "Análise do gancho", "Roteiro em 3 atos", "Busca de cenas e efeitos", "Projeto preparado"];
 
   const acceptFile = (nextFile?: File) => {
     if (!nextFile) return;
@@ -169,7 +172,6 @@ function VideosPage() {
       toast.info("Informe um link, selecione um vídeo ou escreva seu comando.");
       return;
     }
-    if (goal === "creative_remix" && inputMode === "prompt") { toast.info("Para gerar o vídeo criativo assinado, cole uma URL do TikTok ou selecione um arquivo MP4/MOV."); return; }
     if (inputMode === "file") {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
       setIsProcessing(true); setProcessingError(null); setProgressStep(0); setResult(null); setRenderedUrl(null);
@@ -194,10 +196,21 @@ function VideosPage() {
     setResult(null);
     setShowHookAnalysis(false);
     try {
+      let referenceImageData: string | undefined;
+      if (inputMode === "media_prompt" && mediaPromptFile) {
+        if (!mediaPromptFile.type.startsWith("image/")) throw new Error("O modo Imagem de Referência aceita PNG, JPG ou WEBP.");
+        if (mediaPromptFile.size > 3 * 1024 * 1024) throw new Error("A imagem de referência deve ter até 3 MB.");
+        referenceImageData = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Não foi possível ler a imagem."));
+          reader.onerror = () => reject(new Error("Falha ao ler a imagem de referência."));
+          reader.readAsDataURL(mediaPromptFile);
+        });
+      }
       const response = await fetch("/api/videos/process", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ inputMode, goal, format, duration, sourceUrl: sourceUrl.trim(), prompt: prompt.trim() }),
+        body: JSON.stringify({ inputMode, goal, format, duration, sourceUrl: sourceUrl.trim(), prompt: prompt.trim(), referenceImageData }),
       });
       const responseText = await response.text();
       let payload: ProcessResult & { error?: string };
@@ -205,7 +218,49 @@ function VideosPage() {
       catch { throw new Error(`O servidor respondeu HTTP ${response.status} sem um retorno JSON válido: ${responseText.slice(0, 180) || "resposta vazia"}`); }
       if (!response.ok) throw new Error(payload.error || `A preparação do projeto falhou (HTTP ${response.status}).`);
       setResult(payload);
-      if (goal === "creative_remix") {
+      if (payload.mode === "generation") {
+        const clips = (payload.broll ?? []).filter((item) => item.videoUrl).slice(0, 4);
+        if (!clips.length) throw new Error("O roteiro foi criado, mas nenhum clipe de vídeo foi encontrado. Configure PEXELS_API_KEY ou PIXABAY_API_KEY na Vercel.");
+        setProgressStep(3);
+        const sourceFiles = await Promise.all(clips.map(async (clip, index) => {
+          const mediaResponse = await fetch("/api/videos/process?source=" + encodeURIComponent(clip.videoUrl as string));
+          if (!mediaResponse.ok) throw new Error("Não foi possível baixar a cena " + (index + 1) + " (" + mediaResponse.status + ").");
+          const blob = await mediaResponse.blob();
+          if (!blob.size) throw new Error("A cena " + (index + 1) + " veio vazia.");
+          if (blob.size > 80 * 1024 * 1024) throw new Error("A cena " + (index + 1) + " excede 80 MB.");
+          return new File([blob], "cena-" + (index + 1) + ".mp4", { type: "video/mp4" });
+        }));
+        setProgressStep(4);
+        const narration = payload.generation?.narration?.trim();
+        if (!narration) throw new Error("A IA não retornou um texto de locução para narrar.");
+        const voiceResponse = await fetch("/api/videos/process", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "voice", inputMode, goal, format, duration, narration }),
+        });
+        if (!voiceResponse.ok) {
+          let detail = "Não foi possível gerar a locução neural.";
+          try { const failure = await voiceResponse.json() as { error?: string }; if (failure.error) detail = failure.error; } catch { /* resposta sem JSON */ }
+          throw new Error(detail);
+        }
+        const voiceBlob = await voiceResponse.blob();
+        if (!voiceBlob.size || voiceBlob.size > 25 * 1024 * 1024) throw new Error("O áudio de locução retornado está vazio ou excede 25 MB.");
+        const voiceFile = new File([voiceBlob], "locucao-chequetto.mp3", { type: "audio/mpeg" });
+        const licensedSounds = (payload.sounds ?? []).filter((sound) => sound.previewUrl && /creativecommons.org\/(publicdomain\/zero|licenses\/by\/)/i.test(sound.license)).slice(0, 3);
+        if (!licensedSounds.length) throw new Error("Nenhum efeito sonoro com licença CC0 ou CC BY foi encontrado. Configure FREESOUND_API_KEY para incluir efeitos licenciados.");
+        const soundFiles = await Promise.all(licensedSounds.map(async (sound, index) => {
+          const soundResponse = await fetch("/api/videos/process?audio=" + encodeURIComponent(sound.previewUrl as string));
+          if (!soundResponse.ok) throw new Error("Não foi possível baixar o efeito sonoro " + (index + 1) + ".");
+          const soundBlob = await soundResponse.blob();
+          if (!soundBlob.size || soundBlob.size > 12 * 1024 * 1024) throw new Error("O efeito sonoro " + (index + 1) + " está vazio ou excede 12 MB.");
+          return new File([soundBlob], "efeito-" + (index + 1) + ".mp3", { type: "audio/mpeg" });
+        }));
+        setProgressStep(5);
+        const rendered = await renderOriginalVideo(sourceFiles, format, duration, false, signaturePosition, signatureText, [voiceFile, ...soundFiles]);
+        setRenderedUrl(rendered);
+        setResult({ ...payload, status: "ready", generation: payload.generation ? { ...payload.generation, renderStatus: "MP4 renderizado com locução neural, efeitos Freesound mixados e assinatura visual aplicada" } : undefined });
+        setProgressStep(6);
+      } else if (goal === "creative_remix") {
         if (!payload.extraction?.videoUrl) throw new Error("A extração terminou, mas o provedor não retornou o endereço do arquivo de vídeo.");
         setProgressStep(3);
         const sourceResponse = await fetch(`/api/videos/process?source=${encodeURIComponent(payload.extraction.videoUrl)}`);
@@ -324,18 +379,18 @@ function VideosPage() {
               {inputMode === "media_prompt" && (
                 <div className="mt-4 space-y-4">
                   <div className="rounded-xl border border-dashed border-white/20 bg-[#0b1118] p-5 text-center">
-                    <input ref={mediaPromptInputRef} type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,.png,.jpg,.jpeg,.webp,.mp4,.mov" onChange={(event) => { const selected = event.target.files?.[0] ?? null; if (selected && !/^(image\/(png|jpeg|webp)|video\/(mp4|quicktime))$/.test(selected.type)) { toast.error("Use uma imagem PNG, JPG ou WEBP, ou um vídeo MP4/MOV."); return; } setMediaPromptFile(selected); }} className="hidden" />
+                    <input ref={mediaPromptInputRef} type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={(event) => { const selected = event.target.files?.[0] ?? null; if (selected && !/^(image\/(png|jpeg|webp))$/.test(selected.type)) { toast.error("Use uma imagem PNG, JPG ou WEBP."); return; } setMediaPromptFile(selected); }} className="hidden" />
                     <Upload className="mx-auto mb-3 text-[#d4af37]" size={25} />
-                    <p className="text-sm font-medium text-white">Envie uma imagem ou um vídeo</p>
-                    <p className="mt-1 text-xs text-slate-500">Imagem: PNG, JPG ou WEBP · Vídeo: MP4 ou MOV</p>
-                    <button type="button" onClick={() => mediaPromptInputRef.current?.click()} className="mt-4 rounded-lg bg-[#d4af37] px-4 py-2.5 text-sm font-semibold text-[#171717] transition hover:bg-[#e5c65d]">Selecionar imagem ou vídeo</button>
+                    <p className="text-sm font-medium text-white">Envie uma imagem de referência</p>
+                    <p className="mt-1 text-xs text-slate-500">Imagem PNG, JPG ou WEBP · até 3 MB</p>
+                    <button type="button" onClick={() => mediaPromptInputRef.current?.click()} className="mt-4 rounded-lg bg-[#d4af37] px-4 py-2.5 text-sm font-semibold text-[#171717] transition hover:bg-[#e5c65d]">Selecionar imagem</button>
                     {mediaPromptFile && <div className="mx-auto mt-4 flex max-w-md items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 p-3 text-left"><span className="truncate text-xs text-slate-200">{mediaPromptFile.name}</span><button type="button" aria-label="Remover mídia" onClick={() => { setMediaPromptFile(null); if (mediaPromptInputRef.current) mediaPromptInputRef.current.value = ""; }} className="text-slate-400 hover:text-white"><X size={16} /></button></div>}
                   </div>
                   <div>
                     <label htmlFor="media-creative-prompt" className="mb-2 block text-sm font-medium text-slate-300">Prompt: descreva como deseja transformar a mídia</label>
                     <textarea id="media-creative-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} placeholder="Ex.: mantenha a história e os acontecimentos, mas mude o cenário para uma praia ao pôr do sol, com estilo cinematográfico..." className="w-full resize-y rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-[#d4af37]/70" />
                   </div>
-                  <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2.5 text-xs leading-5 text-amber-100">Entrada de imagem/vídeo e prompt adicionada. A geração multimodal ainda depende da conexão de um provedor compatível; este modo não enviará a mídia nem simulará uma geração enquanto essa integração não estiver ativa.</p>
+                  <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2.5 text-xs leading-5 text-amber-100">A imagem será enviada ao provedor multimodal como referência visual para o roteiro e a seleção de cenas. Formatos aceitos: PNG, JPG e WEBP.</p>
                 </div>
               )}
 
@@ -344,7 +399,7 @@ function VideosPage() {
                   <label htmlFor="creative-prompt" className="mb-2 block text-sm font-medium text-slate-300">Descreva a transformação desejada</label>
                   <textarea id="creative-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} placeholder={'Ex.: “Mude o tom para mais dramático”, “Adicione uma introdução de suspense” ou “Use cores sóbrias e destaque o tema de negócios”.'} className="w-full resize-y rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-[#d4af37]/70" />
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {["Tom mais dramático", "Introdução de suspense", "Estilo negócios"].map((suggestion) => (
+                    {["Receita rápida: Mãos preparando massa artesanal", "Café gourmet: Preparo artesanal em primeira pessoa", "Cortes precisos de chef e temperos frescos", "Sobremesa de confeitaria: Montagem e finalização"].map((suggestion) => (
                       <button key={suggestion} type="button" onClick={() => setPrompt((current) => current ? `${current}. ${suggestion}` : suggestion)} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-400 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]">{suggestion}</button>
                     ))}
                   </div>
@@ -420,7 +475,7 @@ function VideosPage() {
                 <SummaryLine label="Formato" value={format === "vertical" ? "Vertical · 9:16" : "Cinema · 16:9"} />
                 <SummaryLine label="Duração" value={durations.find((item) => item.seconds === duration)?.label ?? "60s"} />
               </div>
-              <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing || inputMode === "media_prompt"} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
+              <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
                 <a href={renderedUrl || result?.downloadUrl || undefined} download="chequetto-video-chequetto.mp4" target="_blank" rel="noreferrer" aria-disabled={!renderedUrl && !result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${renderedUrl || result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
                 <button type="button" onClick={copyPrompt} className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]"><Copy size={14} /> Copiar prompt</button>
@@ -444,6 +499,7 @@ function VideosPage() {
           <section className="space-y-4 rounded-2xl border border-white/10 bg-[#111a24] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-white">Resultado do processamento</h3><span className="text-xs text-slate-400">{result.provider ? `IA: ${result.provider}` : result.mode === "privacy" ? "Extração TikWM" : "Projeto preparado"}</span></div>
             {result.privacy && <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-xs leading-5 text-amber-100">{result.privacy.message}</p>}
+            {result.generation && <div className="rounded-xl border border-[#d4af37]/25 bg-[#d4af37]/5 p-4 text-xs leading-5 text-slate-200"><p className="font-semibold text-[#f7d978]">{result.generation.engine}</p><p className="mt-1">Renderização: {result.generation.renderStatus}.</p>{result.generation.narration && <p className="mt-2 whitespace-pre-wrap">Locução planejada: {result.generation.narration}</p>}</div>}
             {result.authorship && <div className="rounded-xl border border-amber-400/25 bg-amber-400/5 p-4 text-xs leading-5 text-amber-100">
               <p className="font-semibold text-amber-200">Plano de autoria — {result.authorship.author}</p>
               <p>Marca d'água: {result.authorship.watermark}. Título inicial: {result.authorship.titleCard}.</p>
@@ -488,7 +544,7 @@ function VideosPage() {
 }
 
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI"): Promise<string> {
+async function renderOriginalVideo(source: File | File[], outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", audioTracks: File[] = []): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
     load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<boolean>;
@@ -562,15 +618,19 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     const wasmURL = core + "/ffmpeg-core.wasm";
     const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
     await ff.load({ coreURL, wasmURL, classWorkerURL });
-    const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
+    const sources = (Array.isArray(source) ? source : [source]).slice(0, 4);
+    if (!sources.length) throw new Error("Nenhum clipe foi recebido para a montagem.");
     const [inputBytes, introBytes, signatureBytes] = await Promise.all([
-      source.arrayBuffer().then((value) => new Uint8Array(value)),
+      Promise.all(sources.map((item) => item.arrayBuffer().then((value) => new Uint8Array(value)))),
       makeOverlay("intro"),
       makeOverlay("signature"),
     ]);
-    await ff.writeFile(inputName, inputBytes);
+    const inputNames = sources.map((item, index) => "scene-" + index + ".mp4");
+    await Promise.all(inputNames.map((name, index) => ff.writeFile(name, inputBytes[index] as Uint8Array)));
     await ff.writeFile("intro.png", introBytes);
     await ff.writeFile("signature.png", signatureBytes);
+    const audioNames = audioTracks.map((_, index) => "audio-" + index + ".mp3");
+    await Promise.all(audioNames.map((name, index) => audioTracks[index]!.arrayBuffer().then((value) => ff.writeFile(name, new Uint8Array(value)))));
     const visualTreatment = creative ? ",eq=saturation=1.16:contrast=1.06:brightness=0.008,unsharp=5:5:0.45:3:3:0.0" : "";
     const markWidth = Math.round(width * 0.34);
     const markHeight = Math.round(height * 0.10);
@@ -581,22 +641,48 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     const authorizedSignatureCleanup = creative
       ? ",delogo=x=" + markX + ":y=" + markY + ":w=" + markWidth + ":h=" + markHeight + ":show=0"
       : "";
-    const graph =
-      "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment + authorizedSignatureCleanup +
-      "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
-    const exit = await ff.exec([
-      "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
-      "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration),
+    const segmentDuration = maxDuration / sources.length;
+    const sceneFilters = sources.map((_, index) =>
+      "[" + index + ":v]setpts=PTS-STARTPTS,scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment + ",fps=30,trim=duration=" + segmentDuration + ",setpts=PTS-STARTPTS[v" + index + "]"
+    );
+    const concatInputs = sources.map((_, index) => "[v" + index + "]").join("");
+    const overlayStart = sources.length;
+    let graph =
+      sceneFilters.join(";") + ";" + concatInputs + "concat=n=" + sources.length + ":v=1:a=0[base];" +
+      "[base]null[scene];[" + overlayStart + ":v]format=rgba[intro];[scene][intro]overlay=0:0:enable=lt(t\\,3):eof_action=repeat:shortest=0:format=auto[titled];" +
+      "[" + (overlayStart + 1) + ":v]format=rgba[signature];[titled][signature]overlay=0:0:eof_action=repeat:shortest=0:format=auto[outv]";
+    if (audioTracks.length) {
+      const audioStart = overlayStart + 2;
+      const audioFilters = audioTracks.map((_, index) => {
+        const inputIndex = audioStart + index;
+        if (index === 0) return "[" + inputIndex + ":a]aresample=44100,volume=1.0,apad,atrim=duration=" + maxDuration + "[voice]";
+        const delay = Math.round(maxDuration * (index / (audioTracks.length + 1)) * 1000);
+        return "[" + inputIndex + ":a]aresample=44100,volume=0.22,adelay=" + delay + "|" + delay + ",apad,atrim=duration=" + maxDuration + "[sfx" + index + "]";
+      });
+      const audioLabels = ["[voice]", ...audioTracks.slice(1).map((_, index) => "[sfx" + (index + 1) + "]")].join("");
+      audioFilters.push(audioLabels + "amix=inputs=" + audioTracks.length + ":duration=longest:dropout_transition=2,alimiter=limit=0.95[aout]");
+      graph += ";" + audioFilters.join(";");
+    }
+    const args = ["-hide_banner", "-y"];
+    for (const name of inputNames) args.push("-stream_loop", "-1", "-i", name);
+    args.push("-loop", "1", "-framerate", "30", "-i", "intro.png", "-loop", "1", "-framerate", "30", "-i", "signature.png");
+    for (const name of audioNames) args.push("-i", name);
+    args.push("-filter_complex", graph, "-map", "[outv]");
+    if (audioTracks.length) args.push("-map", "[aout]", "-c:a", "aac", "-b:a", "192k");
+    else args.push("-an");
+    args.push(
+      "-t", String(maxDuration),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p",
-      "-c:a", "aac", "-b:a", "128k", "-map_metadata", "-1",
-      "-metadata", "title=Remodelagem Chequetto",
+      "-map_metadata", "-1",
+      "-metadata", "title=Chequetto POV Cinema",
       "-metadata", "album=Chequetto Video Studio",
       "-metadata", "publisher=Chequetto",
       "-metadata", "encoded_by=Chequetto Video Engine",
       "-metadata", "creation_time=" + new Date().toISOString(),
-      "-metadata", "comment=Vídeo processado pelo Chequetto Video Studio; assinatura visual aplicada conforme configuração do usuário.",
-      "-movflags", "+faststart", "chequetto-assinado.mp4",
-    ]);
+      "-metadata", "comment=Montagem audiovisual Chequetto; cenas de apoio licenciadas, assinatura visual aplicada.",
+      "-movflags", "+faststart", "chequetto-assinado.mp4"
+    );
+    const exit = await ff.exec(args);
     if (exit !== 0) {
       const diagnostic = ffmpegLogs.slice(-6).join(" | ");
       throw new Error("O FFmpeg encerrou a renderização com erro." + (diagnostic ? " Detalhes: " + diagnostic : " Tente um MP4/MOV menor ou com codec H.264."));

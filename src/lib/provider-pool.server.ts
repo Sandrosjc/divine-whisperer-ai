@@ -54,7 +54,8 @@ let cursor = 0;
 const cooldown = new Map<string, number>();
 const strikes = new Map<string, number>();
 
-export type ChatMsg = { role: "system" | "user" | "assistant"; content: string };
+export type ChatContent = string | Array<{ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } }>;
+export type ChatMsg = { role: "system" | "user" | "assistant"; content: ChatContent };
 
 export function poolSize() { return loadSlots().length; }
 
@@ -103,12 +104,12 @@ export async function testProviders() {
 export function compress(messages: ChatMsg[], keep = 6, maxChars = 1200): ChatMsg[] {
   const sys = messages.filter((m) => m.role === "system");
   const rest = messages.filter((m) => m.role !== "system");
-  const recent = rest.slice(-keep).map((m) => ({ ...m, content: m.content.replace(/\s+/g, " ").slice(0, maxChars) }));
+  const recent = rest.slice(-keep).map((m) => ({ ...m, content: typeof m.content === "string" ? m.content.replace(/\s+/g, " ").slice(0, maxChars) : m.content }));
   // Vários provedores recusam (400) quando a conversa começa por "assistant": começa sempre por "user".
   while (recent.length && recent[0]?.role !== "user") recent.shift();
   const old = rest.slice(0, -keep);
   if (!old.length) return [...sys, ...recent];
-  const digest = old.map((m) => `${m.role === "user" ? "U" : "A"}: ${m.content.replace(/\s+/g, " ").slice(0, 80)}`).join(" | ").slice(0, 600);
+  const digest = old.map((m) => `${m.role === "user" ? "U" : "A"}: ${typeof m.content === "string" ? m.content.replace(/\s+/g, " ").slice(0, 80) : "[imagem de referência]"}`).join(" | ").slice(0, 600);
   const note = `Earlier conversation (summary): ${digest}`;
   // Uma única mensagem de sistema (alguns provedores recusam duas).
   if (sys.length) return [{ role: "system" as const, content: `${sys.map((s) => s.content).join("\n")}\n${note}` }, ...recent];
