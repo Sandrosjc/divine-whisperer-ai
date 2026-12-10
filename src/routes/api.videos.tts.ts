@@ -16,7 +16,7 @@ function escapeXml(value: string) {
 
 function splitText(value: string, maxLength = 180): string[] {
   const parts: string[] = [];
-  let remaining = value.replace(/\\s+/g, " ").trim();
+  let remaining = value.replace(/\s+/g, " ").trim();
   while (remaining.length > maxLength) {
     let cut = remaining.lastIndexOf(" ", maxLength);
     if (cut < Math.floor(maxLength * 0.55)) cut = maxLength;
