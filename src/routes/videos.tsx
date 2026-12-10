@@ -197,7 +197,7 @@ function VideosPage() {
       let referenceImageData: string | undefined;
       if (inputMode === "media_prompt" && mediaPromptFile) {
         if (!mediaPromptFile.type.startsWith("image/")) throw new Error("O modo Imagem de Referência aceita PNG, JPG ou WEBP.");
-        if (mediaPromptFile.size > 4 * 1024 * 1024) throw new Error("A imagem de referência deve ter até 4 MB.");
+        if (mediaPromptFile.size > 3 * 1024 * 1024) throw new Error("A imagem de referência deve ter até 3 MB.");
         referenceImageData = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Não foi possível ler a imagem."));
@@ -355,7 +355,7 @@ function VideosPage() {
                     <input ref={mediaPromptInputRef} type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={(event) => { const selected = event.target.files?.[0] ?? null; if (selected && !/^(image\/(png|jpeg|webp))$/.test(selected.type)) { toast.error("Use uma imagem PNG, JPG ou WEBP."); return; } setMediaPromptFile(selected); }} className="hidden" />
                     <Upload className="mx-auto mb-3 text-[#d4af37]" size={25} />
                     <p className="text-sm font-medium text-white">Envie uma imagem ou um vídeo</p>
-                    <p className="mt-1 text-xs text-slate-500">Imagem PNG, JPG ou WEBP · até 4 MB</p>
+                    <p className="mt-1 text-xs text-slate-500">Imagem PNG, JPG ou WEBP · até 3 MB</p>
                     <button type="button" onClick={() => mediaPromptInputRef.current?.click()} className="mt-4 rounded-lg bg-[#d4af37] px-4 py-2.5 text-sm font-semibold text-[#171717] transition hover:bg-[#e5c65d]">Selecionar imagem ou vídeo</button>
                     {mediaPromptFile && <div className="mx-auto mt-4 flex max-w-md items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 p-3 text-left"><span className="truncate text-xs text-slate-200">{mediaPromptFile.name}</span><button type="button" aria-label="Remover mídia" onClick={() => { setMediaPromptFile(null); if (mediaPromptInputRef.current) mediaPromptInputRef.current.value = ""; }} className="text-slate-400 hover:text-white"><X size={16} /></button></div>}
                   </div>
