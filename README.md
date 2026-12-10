@@ -2593,3 +2593,19 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Mantido o worker principal `/ffmpeg/worker.js` na mesma origem do Chequetto.
 - [ ] Aguardar CI/build e validar a renderização ponta a ponta com MP4 real em Android e desktop. A alteração de código foi enviada, mas não declarar a falha resolvida antes desses testes.
 - Commit: `95d7dc1ef6a4ed75a9592814c188dbdeaa1b6765`.
+
+
+## Super Gerador Audiovisual POV — implementação inicial em 10/12/2026
+
+- [x] Destravados os modos Prompt e Imagem de Referência + Prompt em `/videos`.
+- [x] O modo de referência envia a imagem (PNG/JPG/WEBP, até 3 MB) ao pool multimodal como `image_url`; o pool preserva conteúdo multimodal ao compactar mensagens.
+- [x] Sugestões rápidas culinárias adicionadas à interface.
+- [x] Roteiro orientado a POV/primeira pessoa, mãos em ação, close-up, textura, iluminação cinematográfica e continuidade visual.
+- [x] Pesquisa de cenas nos bancos Pixabay e Pexels; Pexels respeita orientação vertical ou horizontal.
+- [x] Pesquisa de efeitos de ação no Freesound.
+- [x] Montagem local no navegador de até quatro cenas em sequência com FFmpeg WebAssembly, duração selecionada, cartão inicial de 3 segundos e assinatura visual permanente CHEQUETTO AI; player e download usam o MP4 renderizado.
+- [ ] A locução está sendo gerada como roteiro textual; síntese neural de voz e mixagem de efeitos Freesound no áudio final ainda não foram integradas.
+- [ ] A montagem depende de `PEXELS_API_KEY` e/ou `PIXABAY_API_KEY`; efeitos dependem de `FREESOUND_API_KEY`. Provedores multimodais podem variar na aceitação de imagem.
+- [ ] Executar `bun test` e `bun run build` no GitHub Actions e corrigir quaisquer falhas antes de merge/deploy.
+- [ ] Testar MP4 real em Android e desktop, incluindo áudio, duração e formatos 9:16/16:9.
+- Branch: `feat/super-gerador-audiovisual-pov`.
