@@ -117,6 +117,10 @@ function VideosPage() {
   const [processingError, setProcessingError] = useState<string | null>(null);
   const [result, setResult] = useState<ProcessResult | null>(null);
   const [renderedUrl, setRenderedUrl] = useState<string | null>(null);
+  const [voiceUrl, setVoiceUrl] = useState<string | null>(null);
+  const [voiceProvider, setVoiceProvider] = useState<string | null>(null);
+  const [isGeneratingVoice, setIsGeneratingVoice] = useState(false);
+  const voiceAudioRef = useRef<HTMLAudioElement>(null);
   const [showHookAnalysis, setShowHookAnalysis] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -124,7 +128,9 @@ function VideosPage() {
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   const mediaPromptPreviewUrl = useMemo(() => (mediaPromptFile ? URL.createObjectURL(mediaPromptFile) : ""), [mediaPromptFile]);
   const processingSteps = goal === "creative_remix"
-    ? ["Extração do vídeo", "Análise e roteiro criativo", "Busca de cenas e efeitos", "Transferência interna do vídeo para renderização", "Renderização com tratamento e assinatura", "Liberação do MP4 final"]
+    ? (inputMode === "prompt" || inputMode === "media_prompt"
+      ? ["Análise do prompt", "Roteiro criativo em 3 atos", "Locução neural", "Busca de cenas B-roll", "Projeto criativo preparado"]
+      : ["Extração do vídeo", "Análise e roteiro criativo", "Busca de cenas e efeitos", "Transferência interna do vídeo para renderização", "Renderização com tratamento e assinatura", "Liberação do MP4 final"])
     : goal === "privacy"
       ? ["Extração do vídeo", "Verificação do arquivo e dos metadados disponíveis", "Entrega do arquivo-fonte e relatório"]
       : ["Extração sem marca d’água da plataforma", "Análise do gancho", "Roteiro em 3 atos", "Busca de cenas e efeitos", "Projeto preparado"];
@@ -164,6 +170,26 @@ function VideosPage() {
     }
   };
 
+  const generateNarration = async (acts: NonNullable<ProcessResult["creative"]>["acts"], voice: "francisca" | "antonio" = "francisca") => {
+    const narration = (acts ?? []).map((act) => act.narration?.trim()).filter((line): line is string => Boolean(line)).join("\n\n");
+    if (!narration) return;
+    setIsGeneratingVoice(true);
+    try {
+      const response = await fetch("/api/videos/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: narration, voice }) });
+      if (!response.ok) {
+        let detail = `HTTP ${response.status}`;
+        try { const failure = await response.json() as { error?: string }; if (failure.error) detail = failure.error; } catch { /* resposta sem JSON */ }
+        throw new Error(detail);
+      }
+      const audioBlob = await response.blob();
+      if (!audioBlob.size) throw new Error("O serviço de voz retornou um áudio vazio.");
+      setVoiceProvider(response.headers.get("x-tts-provider") || "voz neural");
+      setVoiceUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return URL.createObjectURL(audioBlob); });
+    } catch (error) {
+      toast.info(`O roteiro foi preparado, mas a locução não ficou disponível: ${error instanceof Error ? error.message : "falha de áudio"}. Você pode tentar novamente.`);
+    } finally { setIsGeneratingVoice(false); }
+  };
+
   const requestProcessing = async () => {
     if (!canPrepare) {
       toast.info("Informe um link, selecione um vídeo ou escreva seu comando.");
@@ -190,6 +216,8 @@ function VideosPage() {
     setProgressStep(0);
     setProcessingError(null);
     setRenderedUrl(null);
+    setVoiceUrl(null);
+    setVoiceProvider(null);
     setResult(null);
     setShowHookAnalysis(false);
     try {
@@ -204,7 +232,13 @@ function VideosPage() {
       catch { throw new Error(`O servidor respondeu HTTP ${response.status} sem um retorno JSON válido: ${responseText.slice(0, 180) || "resposta vazia"}`); }
       if (!response.ok) throw new Error(payload.error || `A preparação do projeto falhou (HTTP ${response.status}).`);
       setResult(payload);
-      if (goal === "creative_remix") {
+      if (payload.creative?.acts?.length) await generateNarration(payload.creative.acts, "francisca");
+      if (goal === "creative_remix" && (inputMode === "prompt" || inputMode === "media_prompt")) {
+        const firstBrollUrl = payload.broll?.find((clip) => clip.videoUrl)?.videoUrl ?? null;
+        setResult({ ...payload, status: "ready", videoUrl: firstBrollUrl, downloadUrl: null,
+          authorship: payload.authorship ? { ...payload.authorship, renderStatus: "projeto criativo preparado com roteiro, locução e cenas B-roll; o MP4 final ainda não foi renderizado" } : undefined });
+        setProgressStep(processingSteps.length);
+      } else if (goal === "creative_remix") {
         if (!payload.extraction?.videoUrl) throw new Error("A extração terminou, mas o provedor não retornou o endereço do arquivo de vídeo.");
         setProgressStep(3);
         const sourceResponse = await fetch(`/api/videos/process?source=${encodeURIComponent(payload.extraction.videoUrl)}`);
@@ -229,7 +263,7 @@ function VideosPage() {
       } else {
         setProgressStep(processingSteps.length);
       }
-      toast.success(goal === "creative_remix" ? "Vídeo criativo transformado e assinado está pronto para baixar." : goal === "privacy" ? "Extração concluída. Consulte o relatório sobre os metadados." : "Remodelagem preparada.");
+      toast.success(goal === "creative_remix" && (inputMode === "prompt" || inputMode === "media_prompt") ? "Projeto criativo preparado com roteiro, locução e cenas." : goal === "creative_remix" ? "Vídeo criativo transformado e assinado está pronto para baixar." : goal === "privacy" ? "Extração concluída. Consulte o relatório sobre os metadados." : "Remodelagem preparada.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Falha no processamento do vídeo.";
       setProcessingError(message);
@@ -425,7 +459,7 @@ function VideosPage() {
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.65fr)]">
             <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#080d13]">
-              {inputMode === "media_prompt" && mediaPromptFile?.type.startsWith("image/") && mediaPromptPreviewUrl ? <img src={mediaPromptPreviewUrl} alt="Prévia da imagem enviada" className="max-h-[480px] w-full object-contain" /> : renderedUrl || result?.videoUrl || previewUrl || (inputMode === "media_prompt" && mediaPromptPreviewUrl) ? <video src={renderedUrl || result?.videoUrl || previewUrl || mediaPromptPreviewUrl} poster={result?.extraction?.cover ?? undefined} controls playsInline className="max-h-[480px] w-full object-contain" /> : <div className="px-6 text-center"><Film className="mx-auto mb-3 text-slate-600" size={34} /><p className="text-sm text-slate-400">A prévia do vídeo aparecerá aqui</p><p className="mt-1 text-xs text-slate-600">Selecione um arquivo local para visualizar.</p></div>}
+              {inputMode === "media_prompt" && mediaPromptFile?.type.startsWith("image/") && mediaPromptPreviewUrl ? <img src={mediaPromptPreviewUrl} alt="Prévia da imagem enviada" className="max-h-[480px] w-full object-contain" /> : renderedUrl || result?.videoUrl || result?.broll?.find((clip) => clip.videoUrl)?.videoUrl || previewUrl || (inputMode === "media_prompt" && mediaPromptPreviewUrl) ? <video src={renderedUrl || result?.videoUrl || result?.broll?.find((clip) => clip.videoUrl)?.videoUrl || previewUrl || mediaPromptPreviewUrl} poster={result?.extraction?.cover ?? undefined} controls playsInline className="max-h-[480px] w-full object-contain" /> : <div className="px-6 text-center"><Film className="mx-auto mb-3 text-slate-600" size={34} /><p className="text-sm text-slate-400">A prévia do vídeo aparecerá aqui</p><p className="mt-1 text-xs text-slate-600">Selecione um arquivo local para visualizar.</p></div>}
             </div>
             <div className="flex flex-col justify-between gap-4">
               <div className="space-y-3 rounded-xl border border-white/10 bg-[#0b1118] p-4 text-sm">
@@ -470,6 +504,11 @@ function VideosPage() {
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="rounded-xl border border-white/10 bg-[#0b1118] p-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Gancho original</p><p className="text-sm text-slate-200">{result.creative.originalHook || result.extraction?.title || "Não informado"}</p></div>
                   <div className="rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/5 p-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#e5c65d]">Novo gancho psicológico</p><p className="text-sm text-white">{result.creative.newHook || "Não disponível"}</p><p className="mt-2 text-xs text-slate-400">Gatilho: {result.creative.trigger || "Não informado"}</p></div>
+                </div>
+                <div className="rounded-xl border border-[#d4af37]/30 bg-[#0b1118] p-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h4 className="font-semibold text-white">Locução Neural da Receita</h4><p className="mt-1 text-xs text-slate-500">{voiceProvider ? `Motor de voz: ${voiceProvider}` : isGeneratingVoice ? "Gerando a narração completa..." : "Narração automática do roteiro em português brasileiro."}</p></div><AudioLines className="text-[#d4af37]" size={20} /></div>
+                  {voiceUrl ? <audio ref={voiceAudioRef} className="mb-3 w-full" controls preload="metadata" src={voiceUrl} /> : <p className="mb-3 text-xs text-slate-400">{isGeneratingVoice ? "Preparando o áudio dos três atos..." : "A locução ainda não foi gerada."}</p>}
+                  <div className="flex flex-wrap gap-2"><button type="button" onClick={() => voiceUrl ? void voiceAudioRef.current?.play() : void generateNarration(result.creative?.acts ?? [], "francisca")} disabled={isGeneratingVoice} className="rounded-lg bg-[#d4af37] px-3 py-2 text-xs font-semibold text-[#171717] disabled:opacity-50">{isGeneratingVoice ? "Gerando locução..." : "Ouvir locução Francisca (Voz de estúdio)"}</button><a href={voiceUrl ?? undefined} download="chequetto-locucao-receita.mp3" aria-disabled={!voiceUrl} className={`rounded-lg border border-white/15 px-3 py-2 text-xs ${voiceUrl ? "text-slate-200 hover:border-[#d4af37]/50" : "pointer-events-none text-slate-500"}`}>Baixar áudio da locução (MP3)</a></div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-semibold text-white">Roteiro completo em 3 atos</h4><button type="button" onClick={copyScript} className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-200 hover:border-[#d4af37]/50"><Copy size={14} /> Copiar roteiro</button></div>
                 <div className="grid gap-3">
