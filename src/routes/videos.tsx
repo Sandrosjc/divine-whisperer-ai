@@ -517,7 +517,7 @@ function VideosPage() {
 }
 
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI"): Promise<string> {
+async function renderOriginalVideo(source: File | File[], outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI"): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
     load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<boolean>;
@@ -591,13 +591,15 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     const wasmURL = core + "/ffmpeg-core.wasm";
     const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
     await ff.load({ coreURL, wasmURL, classWorkerURL });
-    const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
+    const sources = (Array.isArray(source) ? source : [source]).slice(0, 4);
+    if (!sources.length) throw new Error("Nenhum clipe foi recebido para a montagem.");
     const [inputBytes, introBytes, signatureBytes] = await Promise.all([
-      source.arrayBuffer().then((value) => new Uint8Array(value)),
+      Promise.all(sources.map((item) => item.arrayBuffer().then((value) => new Uint8Array(value)))),
       makeOverlay("intro"),
       makeOverlay("signature"),
     ]);
-    await ff.writeFile(inputName, inputBytes);
+    const inputNames = sources.map((item, index) => "scene-" + index + ".mp4");
+    await Promise.all(inputNames.map((name, index) => ff.writeFile(name, inputBytes[index] as Uint8Array)));
     await ff.writeFile("intro.png", introBytes);
     await ff.writeFile("signature.png", signatureBytes);
     const visualTreatment = creative ? ",eq=saturation=1.16:contrast=1.06:brightness=0.008,unsharp=5:5:0.45:3:3:0.0" : "";
@@ -610,22 +612,32 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     const authorizedSignatureCleanup = creative
       ? ",delogo=x=" + markX + ":y=" + markY + ":w=" + markWidth + ":h=" + markHeight + ":show=0"
       : "";
+    const segmentDuration = maxDuration / sources.length;
+    const sceneFilters = sources.map((_, index) =>
+      "[" + index + ":v]setpts=PTS-STARTPTS,scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment + ",fps=30,trim=duration=" + segmentDuration + ",setpts=PTS-STARTPTS[v" + index + "]"
+    );
+    const concatInputs = sources.map((_, index) => "[v" + index + "]").join("");
+    const overlayStart = sources.length;
     const graph =
-      "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment + authorizedSignatureCleanup +
-      "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
-    const exit = await ff.exec([
-      "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
-      "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration),
+      sceneFilters.join(";") + ";" + concatInputs + "concat=n=" + sources.length + ":v=1:a=0[base];" +
+      "[base]null[scene];[" + overlayStart + ":v]format=rgba[intro];[scene][intro]overlay=0:0:enable=lt(t\\,3):eof_action=repeat:shortest=0:format=auto[titled];" +
+      "[" + (overlayStart + 1) + ":v]format=rgba[signature];[titled][signature]overlay=0:0:eof_action=repeat:shortest=0:format=auto[outv]";
+    const args = ["-hide_banner", "-y"];
+    for (const name of inputNames) args.push("-stream_loop", "-1", "-i", name);
+    args.push("-loop", "1", "-framerate", "30", "-i", "intro.png", "-loop", "1", "-framerate", "30", "-i", "signature.png");
+    args.push(
+      "-filter_complex", graph, "-map", "[outv]", "-t", String(maxDuration),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p",
-      "-c:a", "aac", "-b:a", "128k", "-map_metadata", "-1",
-      "-metadata", "title=Remodelagem Chequetto",
+      "-an", "-map_metadata", "-1",
+      "-metadata", "title=Chequetto POV Cinema",
       "-metadata", "album=Chequetto Video Studio",
       "-metadata", "publisher=Chequetto",
       "-metadata", "encoded_by=Chequetto Video Engine",
       "-metadata", "creation_time=" + new Date().toISOString(),
-      "-metadata", "comment=Vídeo processado pelo Chequetto Video Studio; assinatura visual aplicada conforme configuração do usuário.",
-      "-movflags", "+faststart", "chequetto-assinado.mp4",
-    ]);
+      "-metadata", "comment=Montagem audiovisual Chequetto; cenas de apoio licenciadas, assinatura visual aplicada.",
+      "-movflags", "+faststart", "chequetto-assinado.mp4"
+    );
+    const exit = await ff.exec(args);
     if (exit !== 0) {
       const diagnostic = ffmpegLogs.slice(-6).join(" | ");
       throw new Error("O FFmpeg encerrou a renderização com erro." + (diagnostic ? " Detalhes: " + diagnostic : " Tente um MP4/MOV menor ou com codec H.264."));
