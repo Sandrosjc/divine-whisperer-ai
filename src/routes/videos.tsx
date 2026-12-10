@@ -229,7 +229,7 @@ function VideosPage() {
           return new File([blob], "cena-" + (index + 1) + ".mp4", { type: "video/mp4" });
         }));
         setProgressStep(4);
-        const rendered = await renderOriginalVideo(sourceFiles, format, duration, true, signaturePosition, signatureText);
+        const rendered = await renderOriginalVideo(sourceFiles, format, duration, false, signaturePosition, signatureText);
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", generation: payload.generation ? { ...payload.generation, renderStatus: "MP4 montado no navegador com FFmpeg WebAssembly e assinatura visual aplicada" } : undefined });
         setProgressStep(6);
