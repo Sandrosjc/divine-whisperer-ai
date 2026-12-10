@@ -2609,3 +2609,16 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [ ] Executar `bun test` e `bun run build` no GitHub Actions e corrigir quaisquer falhas antes de merge/deploy.
 - [ ] Testar MP4 real em Android e desktop, incluindo áudio, duração e formatos 9:16/16:9.
 - Branch: `feat/super-gerador-audiovisual-pov`.
+
+
+### Atualização de áudio do Super Gerador — 10/12/2026
+
+- [x] Adicionada rota de síntese neural via ElevenLabs (eleven_multilingual_v2) com chave e voz configuráveis no servidor.
+- [x] A locução é gerada a partir do texto integral do roteiro e baixada como MP3 antes da renderização.
+- [x] O proxy same-origin de mídia também busca previews de áudio do Freesound, validando HTTPS, host permitido e tipo de conteúdo.
+- [x] O motor FFmpeg recebe a locução e até três efeitos Freesound licenciados sob CC0/CC BY; reduz o volume dos efeitos, distribui-os ao longo do vídeo e faz mixagem AAC estéreo no MP4 final.
+- [x] O fluxo Prompt/Imagem de Referência agora só marca o projeto como concluído depois da locução, download dos efeitos, mixagem e renderização.
+- [ ] Configurar na Vercel: ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, FREESOUND_API_KEY e pelo menos uma das chaves PEXELS_API_KEY ou PIXABAY_API_KEY. Não colocar essas chaves no frontend nem no README.
+- [ ] Validar com chaves reais e um projeto de teste em 9:16 e 16:9; ouvir a locução, conferir os efeitos, duração, volume e sincronização no MP4 baixado em Android e desktop.
+- [ ] Executar bun test e bun run build no CI após esta atualização. A implementação de código não substitui a validação com as credenciais reais e mídia real.
+- **Limite técnico mantido:** o modo atual cria roteiro com IA e monta vídeo usando cenas de bancos de mídia licenciados; não é um modelo de geração sintética de vídeo quadro a quadro. A assinatura visual não é manifesto C2PA.
