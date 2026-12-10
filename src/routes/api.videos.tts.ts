@@ -3,7 +3,6 @@ import { z } from "zod";
 
 const Body = z.object({
   text: z.string().trim().min(1).max(10000),
-  voice: z.enum(["francisca", "antonio"]).optional().default("francisca"),
 });
 
 function fail(status: number, error: string) {
@@ -27,12 +26,12 @@ function splitText(value: string, maxLength = 180): string[] {
   return parts;
 }
 
-async function synthesizeAzure(text: string, voice: "francisca" | "antonio") {
+async function synthesizeAzure(text: string) {
   const key = process.env.AZURE_SPEECH_KEY;
   const region = process.env.AZURE_SPEECH_REGION || "brazilsouth";
   if (!key) return null;
   if (!/^[a-z0-9-]+$/i.test(region)) throw new Error("AZURE_SPEECH_REGION inválida.");
-  const voiceName = voice === "antonio" ? "pt-BR-AntonioNeural" : "pt-BR-FranciscaNeural";
+  const voiceName = "pt-BR-FranciscaNeural";
   const ssml = `<speak version="1.0" xml:lang="pt-BR"><voice name="${voiceName}">${escapeXml(text)}</voice></speak>`;
   const response = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: "POST",
@@ -80,9 +79,9 @@ export const Route = createFileRoute("/api/videos/tts")({
       POST: async ({ request }) => {
         const parsed = Body.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return fail(400, "Envie o texto da locução e uma voz válida.");
-        const { text, voice } = parsed.data;
+        const { text } = parsed.data;
         try {
-          const neuralAudio = await synthesizeAzure(text, voice).catch((error) => {
+          const neuralAudio = await synthesizeAzure(text).catch((error) => {
             console.warn("[videos/tts] Microsoft Neural indisponível; usando fallback:", error instanceof Error ? error.message : "erro");
             return null;
           });
