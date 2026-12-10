@@ -581,11 +581,14 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     const authorizedSignatureCleanup = creative
       ? ",delogo=x=" + markX + ":y=" + markY + ":w=" + markWidth + ":h=" + markHeight + ":show=0"
       : "";
+    // Normalize timestamps on every input before compositing. TikTok downloads may
+    // start at a non-zero PTS; without this, FFmpeg can render the video while
+    // silently placing the PNG overlays outside the visible timeline.
     const graph =
-      "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment + authorizedSignatureCleanup +
-      "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
+      "[0:v]setpts=PTS-STARTPTS,scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment + authorizedSignatureCleanup +
+      "[base];[1:v]setpts=PTS-STARTPTS,format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,3):eof_action=repeat:shortest=0:format=auto[titled];[2:v]setpts=PTS-STARTPTS,format=rgba[signature];[titled][signature]overlay=0:0:eof_action=repeat:shortest=0:format=auto[outv]";
     const exit = await ff.exec([
-      "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
+      "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-framerate", "30", "-i", "intro.png", "-loop", "1", "-framerate", "30", "-i", "signature.png",
       "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "128k", "-map_metadata", "-1",

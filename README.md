@@ -2593,3 +2593,15 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Mantido o worker principal `/ffmpeg/worker.js` na mesma origem do Chequetto.
 - [ ] Aguardar CI/build e validar a renderização ponta a ponta com MP4 real em Android e desktop. A alteração de código foi enviada, mas não declarar a falha resolvida antes desses testes.
 - Commit: `95d7dc1ef6a4ed75a9592814c188dbdeaa1b6765`.
+
+
+
+## Correção da assinatura visual no renderizador FFmpeg — 10/12/2026
+
+- [x] Normalizados os timestamps do vídeo e das imagens de sobreposição com `setpts=PTS-STARTPTS`, evitando que vídeos baixados com PTS inicial diferente de zero deixem os overlays fora da linha do tempo.
+- [x] Definido framerate explícito de 30 fps para os PNGs de abertura e assinatura.
+- [x] Configurado o filtro `overlay` para repetir a sobreposição e não encerrar o processamento pela duração do PNG.
+- [ ] Executar testes, lint e build pelo GitHub Actions.
+- [ ] Validar MP4 real com assinatura visível durante todo o vídeo e cartão inicial nos primeiros 3 segundos, em Android e desktop.
+- [ ] Confirmar deployment Vercel e testar a versão pública. A correção está em branch de validação; não declarar produção corrigida antes dessas verificações.
+- Commit da correção: `1b23e9f7409c858758acd44fadf6f0ee4abda6a0`.
