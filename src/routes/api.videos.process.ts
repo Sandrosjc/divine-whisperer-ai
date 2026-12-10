@@ -60,28 +60,36 @@ async function extractTikTok(sourceUrl: string): Promise<TikwmData> {
   return { ...payload.data, play: videoUrl, hdplay: videoUrl };
 }
 
-async function getBroll(query: string) {
+async function getBroll(searchTerms: string[]) {
   const key = process.env.PIXABAY_API_KEY;
-  if (!key || !query) return [];
-  const url = new URL("https://pixabay.com/api/videos/");
-  url.searchParams.set("key", key);
-  url.searchParams.set("q", query.slice(0, 100));
-  url.searchParams.set("video_type", "all");
-  url.searchParams.set("safesearch", "true");
-  url.searchParams.set("per_page", "4");
-  const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
-  if (!response.ok) throw new Error(`Pixabay respondeu HTTP ${response.status}`);
-  const data = (await response.json()) as { hits?: Array<{ id: number; tags: string; duration: number; pageURL: string; videos?: { medium?: { url: string; width: number; height: number }; large?: { url: string; width: number; height: number } } }> };
-  return (data.hits ?? []).slice(0, 4).map((hit) => ({
-    id: hit.id,
-    title: hit.tags,
-    duration: hit.duration,
-    pageUrl: hit.pageURL,
-    videoUrl: hit.videos?.large?.url ?? hit.videos?.medium?.url ?? null,
-    width: hit.videos?.large?.width ?? hit.videos?.medium?.width ?? null,
-    height: hit.videos?.large?.height ?? hit.videos?.medium?.height ?? null,
-    source: "Pixabay",
-  })).filter((item) => item.videoUrl);
+  if (!key) return [];
+  const queries = [...new Set([...searchTerms, "cooking food", "chef hands"]
+    .map((term) => term.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().split(/\s+/).slice(0, 3).join(" "))
+    .filter(Boolean))];
+  for (const query of queries) {
+    try {
+      const url = new URL("https://pixabay.com/api/videos/");
+      url.searchParams.set("key", key);
+      url.searchParams.set("q", query);
+      url.searchParams.set("video_type", "all");
+      url.searchParams.set("safesearch", "true");
+      url.searchParams.set("per_page", "4");
+      const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+      if (!response.ok) continue;
+      const data = (await response.json()) as { hits?: Array<{ id: number; tags: string; duration: number; pageURL: string; videos?: { medium?: { url: string; width: number; height: number }; large?: { url: string; width: number; height: number } } }> };
+      const clips = (data.hits ?? []).slice(0, 4).map((hit) => ({
+        id: hit.id, title: hit.tags, duration: hit.duration, pageUrl: hit.pageURL,
+        videoUrl: hit.videos?.large?.url ?? hit.videos?.medium?.url ?? null,
+        width: hit.videos?.large?.width ?? hit.videos?.medium?.width ?? null,
+        height: hit.videos?.large?.height ?? hit.videos?.medium?.height ?? null,
+        source: "Pixabay",
+      })).filter((item) => item.videoUrl);
+      if (clips.length) return clips;
+    } catch (error) {
+      console.warn("[videos] Pixabay indisponível para " + query, error);
+    }
+  }
+  return [];
 }
 
 async function getSounds() {
@@ -208,7 +216,7 @@ export const Route = createFileRoute("/api/videos/process")({
         const isHandsOnPrompt = input.inputMode === "prompt" || input.inputMode === "media_prompt";
         const prompt = [
           isCreativeRemix ? "Crie uma edição audiovisual criativa substancial e autoral em português brasileiro, com cortes e ritmo diferentes, enquadramento e proposta narrativa próprios. Não disfarce cópia nem tente contornar detectores." : "Crie um raio-X de gancho e um roteiro de vídeo em português brasileiro.",
-          "Retorne APENAS JSON válido com as chaves: originalHook, newHook, trigger, acts (array com title, time, narration, visuals), brollKeywords (array de 2 a 4 palavras-chave).",
+          "Retorne APENAS JSON válido com as chaves: originalHook, newHook, trigger, acts (array com title, time, narration, visuals), brollKeywords (array de 2 a 4 termos curtos em inglês, com no máximo 3 palavras cada).",
           "trigger deve ser exatamente Curiosidade, Choque de Realidade ou Quebra de Padrão.",
           "Estruture 3 atos: Ato 1 (0-15s, gancho), Ato 2 (15-45s, desenvolvimento com fatos verificáveis, sem inventar fatos), Ato 3 (45s até a duração selecionada, clímax e CTA).",
           "Não invente dados factuais. Se faltarem fatos, formule uma narrativa criativa sem apresentá-la como informação verificada.",
@@ -241,13 +249,10 @@ export const Route = createFileRoute("/api/videos/process")({
 
         const keywords = Array.isArray(creative.brollKeywords)
           ? creative.brollKeywords.filter((value): value is string => typeof value === "string").slice(0, 4)
-          : [title];
-        const searchQuery = keywords.join(" ");
+          : [];
+        const searchTerms = keywords.length ? keywords : ["cooking hands", "culinary preparation", "delicious food"];
         const [broll, sounds] = await Promise.all([
-          getBroll(searchQuery).catch((error) => {
-            console.error("[videos] Pixabay:", error);
-            return [];
-          }),
+          getBroll(searchTerms),
           getSounds().catch((error) => {
             console.error("[videos] Freesound:", error);
             return [];
