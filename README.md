@@ -2696,3 +2696,16 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - Esta regra substitui a especificação anterior de exibição intermitente (1,45 s visível / 0,55 s oculta). Preservar duração integral do vídeo e demais tratamentos de áudio/imagem.
 - Implementação registrada em `src/routes/videos.tsx`; aguardar CI/build e validar um MP4 real em Android e desktop antes de declarar o comportamento confirmado em produção.
 - Commit do código: `c8bfc1ad809a7d6db1864946738185af942564fe`.
+
+
+## Moldura Chequetto no remodelador Cinema — 11/12/2026
+
+- [x] Reutilizar a seleção já existente de formato: Short Vertical 9:16 ou Cinema 16:9. Não criar um segundo controle.
+- [x] Preservar integralmente o caminho vertical: resolução, filtros e assinatura continuam no ramo original sem moldura.
+- [x] No ramo Cinema, usar a arte existente `public/images/Gemini_Generated_Image_14h0zv14h0zv14h0.jpeg` como moldura fixa, abrindo a janela central da imagem e encaixando o vídeo 16:9 proporcionalmente, sem esticar nem cortar.
+- [x] A moldura é aplicada no renderizador de navegador tanto ao arquivo local MP4/MOV quanto ao vídeo extraído pelo fluxo de link, depois da transferência interna pela rota GET existente.
+- [x] Destacar a frase já presente na arte — “Faça suas receitas com a IA Chequetto, ela te acompanha passo a passo.” — com painel dourado e pulsação de até 15%, em ciclo de 3 segundos, sem animar nem deslocar os painéis laterais.
+- [x] Atualizar a descrição da opção Cinema na interface e os metadados da rota de preparação para refletir a moldura.
+- [ ] Executar testes, build, CI e renderização real de MP4/MOV em Android e desktop; conferir posição da janela, áudio, duração integral e arquivo baixado.
+- [ ] Confirmar o deployment de produção na Vercel após o commit e validar a URL pública.
+- **Status:** implementação enviada para validação; não considerar concluída em produção até os itens acima serem verificados.
