@@ -651,7 +651,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
       "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
-      "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-af", "aresample=44100,atempo=1.02,aloop=loop=-1:size=" + String(Math.ceil(maxDuration * 44100)),
+      "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-af", "aresample=44100,atempo=1.02,aloop=loop=-1:size=2e+09",
       "-map_metadata", "-1",
       "-metadata", "title=Video Mastered by Chequetto AI",
       "-metadata", "publisher=Created with www.chequetto.online",
