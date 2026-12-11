@@ -243,7 +243,7 @@ export const Route = createFileRoute("/api/videos/process")({
           `Título/tema de origem: ${title}`,
           `Orientações do usuário: ${input.prompt || "Remodele o conteúdo com ritmo forte e clareza."}`,
           `Duração: ${isCreativeRemix ? "usar o vídeo original completo e preservar exatamente sua duração, sem cortes por tempo selecionado" : `${input.duration} segundos`}.`,
-          `Formato: ${input.format === "cinema" ? "Cinema 16:9. Planeje composição Ambient Blur com fundo desfocado preenchendo o quadro, sem barras pretas." : "Vertical 9:16"}.`,
+          `Formato: ${input.format === "cinema" ? "Cinema 16:9 com moldura Chequetto fixa nas laterais e vídeo principal centralizado na abertura da arte, preservando a proporção." : "Vertical 9:16"}.`,
         ].join("\n");
         const completion = await poolComplete([
           { role: "system", content: "Você é roteirista e estrategista audiovisual. Responda somente JSON válido." },
@@ -285,7 +285,7 @@ export const Route = createFileRoute("/api/videos/process")({
           provider: completion.provider,
           cinema: input.format === "cinema" ? {
             aspectRatio: "16:9",
-            treatment: "Ambient Blur: ampliar o fundo desfocado para preencher o quadro e manter o vídeo principal centralizado, sem barras pretas.",
+            treatment: "Moldura Chequetto fixa nas laterais; vídeo Cinema 16:9 centralizado na janela central, sem deformação ou corte.",
           } : null,
         }, { headers: { "Cache-Control": "no-store" } });
       },
