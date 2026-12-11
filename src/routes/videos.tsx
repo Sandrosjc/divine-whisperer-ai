@@ -722,15 +722,14 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[0:v]" + visualTreatment +
       "[base];[1:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[signature];[base][signature]overlay=x='(W-w)/2':y=0[outv]";
     const cinemaGraph =
-      // A janela transparente da moldura ocupa x=307..661 e toda a altura (540 px).
-      // Preencher exatamente essa abertura com comportamento cover: preserva a proporção,
-      // recorta apenas o excedente e não cria faixas pretas nem reduz o vídeo.
-      "[0:v]scale=354:540:force_original_aspect_ratio=increase,crop=354:540,setsar=1[base];" +
-      "[1:v]format=rgba[frame];[base][frame]overlay=307:0[framed];" +
-      "[2:v]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)))'[promo];" +
-      "[framed][promo]overlay=x='800-w/2':y='303-(h-58)/2'[promoted];" +
-      "[3:v]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)))'[signature];" +
-      "[promoted][signature]overlay=x='(W-w)/2':y=0[outv]";
+      // Grafo Cinema deliberadamente simples e estável no FFmpeg WebAssembly:
+      // todas as entradas são normalizadas a 30 fps e os PNGs entram como RGBA estático.
+      // Evita geq/expressões por frame, que podem falhar ao negociar pads no WASM.
+      // A janela transparente mede 354×540 em x=307; o vídeo preenche-a em cover.
+      "[0:v]fps=30,scale=354:540:force_original_aspect_ratio=increase,crop=354:540,setsar=1[base];" +
+      "[1:v]format=rgba[frame];[base][frame]overlay=307:0:format=auto[framed];" +
+      "[2:v]format=rgba[promo];[framed][promo]overlay=x='800-w/2':y=303:format=auto[promoted];" +
+      "[3:v]format=rgba[signature];[promoted][signature]overlay=x='(W-w)/2':y=0:format=auto[outv]";
     const graph = isCinema ? cinemaGraph : verticalGraph;
     const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
     if (isCinema) {
@@ -741,7 +740,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "signature.png");
     }
     ffmpegArgs.push(
-      "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
+      "-filter_complex_threads", "1", "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
       "-map_metadata", "-1",
