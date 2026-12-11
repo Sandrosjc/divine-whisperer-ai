@@ -589,10 +589,10 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       ctx.shadowBlur = 5;
       ctx.fillStyle = "#F7D978";
       ctx.font = "700 " + Math.round(width * 0.034) + "px Arial";
-      ctx.fillText("Created with www.chequetto.online", width / 2, pillY + pillH * 0.37, pillW * 0.92);
+      ctx.fillText("Created by", width / 2, pillY + pillH * 0.37, pillW * 0.92);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "600 " + Math.round(width * 0.022) + "px Arial";
-      ctx.fillText("CHEQUETTO IA", width / 2, pillY + pillH * 0.76, pillW * 0.9);
+      ctx.fillText("Chequetto.online", width / 2, pillY + pillH * 0.76, pillW * 0.9);
     } else {
       const padX = width * 0.018;
       const boxW = width * 0.54;
@@ -641,7 +641,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       : "scale=" + Math.round(width * 1.03) + ":" + Math.round(height * 1.03) + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height;
     const graph =
       "[0:v]" + visualTreatment +
-      "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,2.5)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
+      "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,2.5)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0:enable=gte(t\\,2.5)[outv]";
     const exit = await ff.exec([
       "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
       "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?",
