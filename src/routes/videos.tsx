@@ -722,14 +722,15 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[0:v]" + visualTreatment +
       "[base];[1:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[signature];[base][signature]overlay=x='(W-w)/2':y=0[outv]";
     const cinemaGraph =
-      // Grafo Cinema deliberadamente simples e estável no FFmpeg WebAssembly:
-      // todas as entradas são normalizadas a 30 fps e os PNGs entram como RGBA estático.
-      // Evita geq/expressões por frame, que podem falhar ao negociar pads no WASM.
-      // A janela transparente mede 354×540 em x=307; o vídeo preenche-a em cover.
-      "[0:v]fps=30,scale=354:540:force_original_aspect_ratio=increase,crop=354:540,setsar=1[base];" +
-      "[1:v]format=rgba[frame];[base][frame]overlay=307:0:format=auto[framed];" +
-      "[2:v]format=rgba[promo];[framed][promo]overlay=x='800-w/2':y=303:format=auto[promoted];" +
-      "[3:v]format=rgba[signature];[promoted][signature]overlay=x='(W-w)/2':y=0:format=auto[outv]";
+      // A composição inteira usa 960×540. O vídeo é uma camada 354×540
+      // posicionada dentro da janela; a moldura nunca pode definir o tamanho da saída.
+      // Todas as entradas começam em PTS zero e trabalham a 30 fps no FFmpeg WASM.
+      "color=c=black:s=960x540:r=30:d=" + sourceDuration.toFixed(6) + "[canvas];" +
+      "[0:v]setpts=PTS-STARTPTS,fps=30,scale=354:540:force_original_aspect_ratio=increase,crop=354:540,setsar=1,format=rgba[video];" +
+      "[canvas][video]overlay=x=307:y=0:shortest=1:format=auto[base];" +
+      "[1:v]setpts=PTS-STARTPTS,format=rgba[frame];[base][frame]overlay=x=0:y=0:shortest=1:format=auto[framed];" +
+      "[2:v]setpts=PTS-STARTPTS,format=rgba[promo];[framed][promo]overlay=x=665:y=303:shortest=1:format=auto[promoted];" +
+      "[3:v]setpts=PTS-STARTPTS,format=rgba[signature];[promoted][signature]overlay=x=0:y=0:shortest=1:format=auto[outv]";
     const graph = isCinema ? cinemaGraph : verticalGraph;
     const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
     if (isCinema) {
@@ -741,7 +742,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     }
     ffmpegArgs.push(
       "-filter_complex_threads", "1", "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
-      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
+      "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-crf", "25", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
       "-map_metadata", "-1",
       "-metadata", "title=Video Mastered by Chequetto AI",
@@ -752,7 +753,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     );
     const exit = await ff.exec(ffmpegArgs);
     if (exit !== 0) {
-      const diagnostic = ffmpegLogs.slice(-6).join(" | ");
+      const diagnostic = ffmpegLogs.slice(-12).join(" | ");
       throw new Error("O FFmpeg encerrou a renderização com erro." + (diagnostic ? " Detalhes: " + diagnostic : " Tente um MP4/MOV menor ou com codec H.264."));
     }
     const output = await ff.readFile("chequetto-assinado.mp4");
