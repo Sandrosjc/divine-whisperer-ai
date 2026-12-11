@@ -2742,3 +2742,12 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Ramo Vertical preservado sem alterações funcionais.
 - [ ] CI/build e deployment Vercel ainda precisam ser verificados; renderização real com o arquivo do usuário continua necessária para confirmar a etapa 5.
 - Commit do código: `ee299408b46d04f81dc5a00afa1a6fdec85c8c28`.
+
+## Normalização explícita dos formatos de pixel — Cinema FFmpeg — 11/12/2026
+
+- [x] Diagnóstico do grafo Cinema: as quatro composições sucessivas usavam `overlay=format=auto`, deixando a negociação de formatos intermediários ao FFmpeg WASM entre vídeo YUV e PNGs RGBA com transparência.
+- [x] Normalizado o vídeo/canvas para `yuv420p` e cada camada PNG transparente para `yuva420p` antes de cada composição.
+- [x] Todas as etapas Cinema agora forçam saída `overlay=format=yuv420`; a saída final também é explicitamente `yuv420p`.
+- [x] Alteração restrita ao grafo Cinema; o grafo Vertical foi preservado.
+- [x] Commit de implementação: `6b97e3ae468a210b4fe0b0ed6dde540ec4ba835e`.
+- [ ] Build/CI, deploy Vercel e renderização real MP4/MOV ainda precisam ser conferidos. A aprovação do build não substitui o teste audiovisual real no navegador/Android.
