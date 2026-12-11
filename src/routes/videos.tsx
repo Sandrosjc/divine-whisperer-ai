@@ -5,7 +5,6 @@ import {
   AudioLines,
   Check,
   Clapperboard,
-  Clock3,
   Copy,
   FileVideo,
   Film,
@@ -20,24 +19,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-
-const durations = [
-  { label: "10s", seconds: 10 },
-  { label: "20s", seconds: 20 },
-  { label: "30s", seconds: 30 },
-  { label: "40s", seconds: 40 },
-  { label: "50s", seconds: 50 },
-  { label: "60s · 1m", seconds: 60 },
-  { label: "1m10s", seconds: 70 },
-  { label: "1m30s", seconds: 90 },
-  { label: "2m00s", seconds: 120 },
-  { label: "2m30s", seconds: 150 },
-  { label: "3m00s", seconds: 180 },
-  { label: "3m30s", seconds: 210 },
-  { label: "4m00s", seconds: 240 },
-  { label: "4m30s", seconds: 270 },
-  { label: "5m00s", seconds: 300 },
-];
 
 type InputMode = "link" | "file" | "prompt" | "media_prompt";
 type Goal = "privacy" | "remix" | "creative_remix";
@@ -200,7 +181,7 @@ function VideosPage() {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
       setIsProcessing(true); setProcessingError(null); setProgressStep(4); setRenderProgress(0); setResult(null); setRenderedUrl(null);
       try {
-        const url = await renderOriginalVideo(file, format, duration, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent));
+        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent));
         setRenderedUrl(url);
         setProgressStep(6);
         toast.success(`Vídeo renderizado com a assinatura ${signatureText.trim() || "CHEQUETTO AI"}.`);
@@ -257,7 +238,7 @@ function VideosPage() {
         if (sourceBlob.size > 150 * 1024 * 1024) throw new Error("O vídeo excede 150 MB e não pode ser renderizado no navegador.");
         setProgressStep(4);
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
-        const rendered = await renderOriginalVideo(sourceFile, format, duration, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent));
+        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent));
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
         setProgressStep(6);
@@ -433,13 +414,25 @@ function VideosPage() {
 
             <div className="rounded-2xl border border-white/10 bg-[#111a24] p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <h3 className="font-semibold text-white">4. Duração do vídeo</h3>
-                <span className="flex items-center gap-1 text-xs text-slate-500"><Clock3 size={13} /> 10s a 5m</span>
+                <h3 className="font-semibold text-white">4. Ajuste de duração</h3>
+                <span className="rounded-lg border border-[#d4af37]/30 bg-[#d4af37]/10 px-3 py-1.5 text-sm font-semibold tabular-nums text-[#f7d978]">{formatVideoDuration(duration)}</span>
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                {durations.map((item) => <button key={item.seconds} type="button" onClick={() => setDuration(item.seconds)} className={`min-h-10 rounded-lg border px-2 text-xs font-medium transition ${duration === item.seconds ? "border-[#d4af37] bg-[#d4af37]/15 text-[#e5c65d]" : "border-white/10 bg-[#0b1118] text-slate-400 hover:border-white/25 hover:text-white"}`}>{item.label}</button>)}
-              </div>
-              <p className="mt-3 text-xs leading-5 text-slate-500">Em caso de sobrecarga, o serviço poderá sugerir a duração imediatamente inferior antes de iniciar o processamento.</p>
+              <input
+                type="range"
+                min={10}
+                max={300}
+                step={5}
+                value={duration}
+                onChange={(event) => setDuration(Number(event.target.value))}
+                aria-label="Duração desejada"
+                className="h-2 w-full cursor-pointer accent-[#d4af37]"
+              />
+              <div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>10 segundos</span><span>5 minutos</span></div>
+              {goal === "creative_remix" ? (
+                <p className="mt-3 text-xs leading-5 text-[#f7d978]">Na remodelagem com assinatura Chequetto, este ajuste é ignorado: o vídeo completo será processado automaticamente, do primeiro ao último segundo.</p>
+              ) : (
+                <p className="mt-3 text-xs leading-5 text-slate-500">Arraste a seta para ajustar a duração desejada nos modos que permitem selecionar um trecho.</p>
+              )}
             </div>
 
             <div className="rounded-2xl border border-[#d4af37]/25 bg-gradient-to-br from-[#d4af37]/10 to-transparent p-4 sm:p-5">
@@ -467,7 +460,7 @@ function VideosPage() {
                 <SummaryLine label="Entrada" value={inputMode === "link" ? (sourceUrl ? "Link informado" : "Aguardando link") : inputMode === "file" ? (file?.name ?? "Aguardando arquivo") : inputMode === "media_prompt" ? (mediaPromptFile?.name ?? "Aguardando imagem/vídeo") : (prompt ? "Prompt informado" : "Aguardando prompt")} />
                 <SummaryLine label="Objetivo" value={goal === "privacy" ? "Limpeza de metadados" : goal === "creative_remix" ? "Remodelagem criativa + assinatura" : "Remodelagem normal"} />
                 <SummaryLine label="Formato" value={format === "vertical" ? "Vertical · 9:16" : "Cinema · 16:9"} />
-                <SummaryLine label="Duração" value={durations.find((item) => item.seconds === duration)?.label ?? "60s"} />
+                <SummaryLine label="Duração" value={formatVideoDuration(duration)} />
               </div>
               <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
@@ -542,7 +535,7 @@ function VideosPage() {
 }
 
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", onProgress?: (percent: number) => void): Promise<string> {
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", onProgress?: (percent: number) => void): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
     on(event: "progress", callback: (event: { progress: number }) => void): void;
@@ -649,7 +642,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,2.5)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
     const exit = await ff.exec([
       "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
-      "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration),
+      "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-shortest",
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-af", "aresample=44100,atempo=1.02,aloop=loop=-1:size=2e+09",
       "-map_metadata", "-1",
@@ -676,6 +669,14 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     ff.terminate();
   }
 }
+function formatVideoDuration(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return minutes > 0
+    ? `${minutes}m ${String(seconds).padStart(2, "0")}s`
+    : `${seconds}s`;
+}
+
 function ModeButton({ active, onClick, icon, title, description }: { active: boolean; onClick: () => void; icon: React.ReactNode; title: string; description: string }) {
   return <button type="button" onClick={onClick} className={`flex min-h-[82px] items-center gap-3 rounded-xl border p-3 text-left transition ${active ? "border-[#d4af37]/70 bg-[#d4af37]/10 text-[#e5c65d]" : "border-white/10 bg-[#0b1118] text-slate-300 hover:border-white/25"}`}><span className={active ? "text-[#d4af37]" : "text-slate-500"}>{icon}</span><span className="min-w-0"><span className="block text-sm font-semibold">{title}</span><span className="mt-1 block text-xs leading-4 text-slate-500">{description}</span></span></button>;
 }
