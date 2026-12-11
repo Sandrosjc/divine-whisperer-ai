@@ -2616,4 +2616,5 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - Assinatura permanente compacta em duas linhas, com URL em dourado e `CHEQUETTO IA` em branco, preservando as quatro posições de `signaturePosition`.
 - Metadados MP4 atualizados: `publisher=www.chequetto.online`, `comment=https://www.chequetto.online` e `artist=Chequetto IA (www.chequetto.online)`.
 - Commit de implementação: `c9508099343573254c9214df88c7c70c780ab657`.
-- **Validação pendente neste registro:** confirmar execução dos 16 testes via `bun test`, `bun run build`, e teste de renderização real; não marcar como concluído até os resultados dos workflows e teste funcional estarem disponíveis.
+- **CI confirmado no commit de implementação:** `bun run test` (script `vitest run`) — **16 testes aprovados em 4 arquivos**; `bun run build` — concluído sem erros. O workflow adicional “Video processing validation” também concluiu testes e build com sucesso.
+- Deployment Vercel associado ao commit de implementação: status **success**. O teste visual com arquivo MP4/MOV real em dispositivos ainda não foi executado nesta etapa.
