@@ -604,7 +604,10 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   });
   // Use URLs HTTPS diretas: importar o core por blob: dentro do worker pode falhar
   // em navegadores móveis/CSP. O core ESM é servido com CORS pelo unpkg.
-  const core = "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm";
+  const hasSimd = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
+  const core = hasSimd
+    ? "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm"
+    : "https://unpkg.com/@ffmpeg/core@0.12.0/dist/esm";
   const width = outputFormat === "vertical" ? 540 : 960;
   const height = outputFormat === "vertical" ? 960 : 540;
   const makeCinemaFrameOverlay = async () => {
@@ -660,7 +663,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     return new Uint8Array(await blob.arrayBuffer());
   };
 
-  const makeOverlay = async () => {
+  const makeOverlay = async (highlighted = false) => {
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
@@ -678,22 +681,22 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     ctx.roundRect(x, y, boxW, boxH, radius);
     ctx.fillStyle = "rgba(7, 12, 19, 0.76)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(212, 175, 55, 0.82)";
-    ctx.lineWidth = Math.max(1, width * 0.002);
+    ctx.strokeStyle = highlighted ? "#F7D978" : "rgba(212, 175, 55, 0.82)";
+    ctx.lineWidth = highlighted ? Math.max(2, width * 0.004) : Math.max(1, width * 0.002);
     ctx.stroke();
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.shadowColor = "rgba(247, 217, 120, 0.72)";
-    ctx.shadowBlur = Math.max(3, width * 0.012);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "600 " + Math.round(width * 0.026) + "px Arial";
+    ctx.shadowBlur = highlighted ? Math.max(7, width * 0.022) : Math.max(3, width * 0.012);
+    ctx.fillStyle = highlighted ? "#F7D978" : "#FFFFFF";
+    ctx.font = "600 " + Math.round(width * (highlighted ? 0.028 : 0.026)) + "px Arial";
     ctx.fillText("Created by", width / 2, y + boxH * 0.29, boxW * 0.94);
 
     ctx.shadowColor = "rgba(247, 217, 120, 0.9)";
-    ctx.shadowBlur = Math.max(5, width * 0.018);
+    ctx.shadowBlur = highlighted ? Math.max(9, width * 0.03) : Math.max(5, width * 0.018);
     ctx.fillStyle = "#F7D978";
-    ctx.font = "700 " + Math.round(width * 0.047) + "px Arial";
+    ctx.font = "700 " + Math.round(width * (highlighted ? 0.052 : 0.047)) + "px Arial";
     ctx.fillText(signatureText, width / 2, y + boxH * 0.70, boxW * 0.96);
 
     const blob = await new Promise<Blob>((resolve, reject) =>
@@ -707,14 +710,16 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     await ff.load({ coreURL, wasmURL, classWorkerURL });
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
     const isCinema = outputFormat === "cinema";
-    const [inputBytes, signatureBytes, frameBytes, promoBytes] = await Promise.all([
+    const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes, promoBytes] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
-      makeOverlay(),
+      makeOverlay(false),
+      makeOverlay(true),
       isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
       isCinema ? makeCinemaPromoOverlay() : Promise.resolve(null),
     ]);
     await ff.writeFile(inputName, inputBytes);
     await ff.writeFile("signature.png", signatureBytes);
+    await ff.writeFile("signature-highlight.png", signatureHighlightBytes);
     if (frameBytes) await ff.writeFile("cinema-frame.png", frameBytes);
     if (promoBytes) await ff.writeFile("cinema-promo.png", promoBytes);
 
@@ -726,8 +731,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[0:v]scale=" + width + ":" + height +
       ":force_original_aspect_ratio=increase:force_divisible_by=2,crop=" + width + ":" + height +
       ",setsar=1,format=yuv420p[base];" +
-      "[1:v]format=yuva420p[signature];" +
-      "[base][signature]overlay=x=0:y=0:shortest=1:format=yuv420,format=yuv420p[outv]";
+      "[1:v]format=yuva420p[sigNormal];[base][sigNormal]overlay=x=0:y=0:shortest=1:format=yuv420[s1];" +
+      "[2:v]format=yuva420p[sigDestaque];[s1][sigDestaque]overlay=x=0:y=0:shortest=1:format=yuv420:enable='lt(mod(t\\,3)\\,1.5)',format=yuv420p[outv]";
     const cinemaGraph =
       // A composição inteira usa 960×540. O vídeo é uma camada 354×540
       // posicionada dentro da janela; a moldura nunca pode definir o tamanho da saída.
@@ -739,15 +744,18 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[canvas][video]overlay=x=307:y=0:shortest=1:format=yuv420[base];" +
       "[1:v]setpts=PTS-STARTPTS,format=yuva420p[frame];[base][frame]overlay=x=0:y=0:shortest=1:format=yuv420[framed];" +
       "[2:v]setpts=PTS-STARTPTS,format=yuva420p[promo];[framed][promo]overlay=x=665:y=303:shortest=1:format=yuv420[promoted];" +
-      "[3:v]setpts=PTS-STARTPTS,format=yuva420p[signature];[promoted][signature]overlay=x=0:y=0:shortest=1:format=yuv420,format=yuv420p[outv]";
+      "[3:v]setpts=PTS-STARTPTS,format=yuva420p[sigNormal];[promoted][sigNormal]overlay=x=0:y=0:shortest=1:format=yuv420[s1];" +
+      "[4:v]setpts=PTS-STARTPTS,format=yuva420p[sigDestaque];[s1][sigDestaque]overlay=x=0:y=0:shortest=1:format=yuv420:enable='lt(mod(t\\,3)\\,1.5)',format=yuv420p[outv]";
     const graph = isCinema ? cinemaGraph : verticalGraph;
     const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
     if (isCinema) {
       ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "cinema-frame.png",
         "-loop", "1", "-framerate", "30", "-i", "cinema-promo.png",
-        "-loop", "1", "-framerate", "30", "-i", "signature.png");
+        "-loop", "1", "-framerate", "30", "-i", "signature.png",
+        "-loop", "1", "-framerate", "30", "-i", "signature-highlight.png");
     } else {
-      ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "signature.png");
+      ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "signature.png",
+        "-loop", "1", "-framerate", "30", "-i", "signature-highlight.png");
     }
     ffmpegArgs.push(
       "-filter_complex_threads", "1", "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
