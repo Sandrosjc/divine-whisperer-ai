@@ -722,12 +722,15 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[0:v]" + visualTreatment +
       "[base];[1:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[signature];[base][signature]overlay=x='(W-w)/2':y=0[outv]";
     const cinemaGraph =
-      "[0:v]scale=354:199:force_original_aspect_ratio=decrease,pad=354:199:(ow-iw)/2:(oh-ih)/2:black,setsar=1,pad=960:540:304:170:black[base];" +
-      "[1:v]format=rgba[frame];[base][frame]overlay=0:0[framed];" +
-      "[2:v]format=rgba,lut=a='val*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)) )'[promo];" +
-      "[framed][promo]overlay=x='800-w/2':y='303-(h-58)/2'[promoted];" +
-      "[3:v]format=rgba,lut=a='val*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)) )'[signature];" +
-      "[promoted][signature]overlay=x='(W-w)/2':y=0[outv]";
+      // Normalize the source first, then use ONE pad to create the full 16:9 canvas.
+      // This avoids chained pad negotiation failures on mobile FFmpeg/WebAssembly.
+      "[0:v]fps=30,scale=354:199:force_original_aspect_ratio=decrease:force_divisible_by=2," +
+      "pad=960:540:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p[base];" +
+      "[1:v]fps=30,format=rgba,setsar=1[frame];[base][frame]overlay=0:0:shortest=1[framed];" +
+      "[2:v]fps=30,format=rgba,setsar=1,lut=a='val*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)))'[promo];" +
+      "[framed][promo]overlay=x='(W-w)/2+320':y='303-(h-58)/2':shortest=1[promoted];" +
+      "[3:v]fps=30,format=rgba,setsar=1,lut=a='val*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)))'[signature];" +
+      "[promoted][signature]overlay=x='(W-w)/2':y=0:shortest=1,format=yuv420p[outv]";
     const graph = isCinema ? cinemaGraph : verticalGraph;
     const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
     if (isCinema) {
