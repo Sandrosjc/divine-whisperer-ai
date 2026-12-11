@@ -576,38 +576,52 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     if (!ctx) throw new Error("Não foi possível preparar a assinatura visual.");
     ctx.textBaseline = "middle";
     if (kind === "intro") {
-      ctx.fillStyle = "rgba(7, 12, 19, 0.82)";
-      ctx.fillRect(width * 0.07, height * 0.12, width * 0.86, height * 0.19);
-      ctx.fillStyle = "#D4AF37";
-      ctx.fillRect(width * 0.07, height * 0.12, width * 0.012, height * 0.19);
+      const pillW = width * 0.74;
+      const pillH = height * 0.065;
+      const pillX = (width - pillW) / 2;
+      const pillY = height * 0.04;
+      const radius = pillH / 2;
+      ctx.beginPath();
+      ctx.roundRect(pillX, pillY, pillW, pillH, radius);
+      ctx.fillStyle = "rgba(7, 12, 19, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.9)";
+      ctx.lineWidth = Math.max(1, width * 0.0025);
+      ctx.stroke();
       ctx.textAlign = "center";
-      ctx.shadowColor = "rgba(0,0,0,.55)";
-      ctx.shadowBlur = 10;
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,.5)";
+      ctx.shadowBlur = 5;
       ctx.fillStyle = "#F7D978";
-      ctx.font = "700 " + Math.round(width * 0.052) + "px Arial";
-      ctx.fillText("CRIADO COM", width / 2, height * 0.185, width * 0.78);
+      ctx.font = "700 " + Math.round(width * 0.034) + "px Arial";
+      ctx.fillText("www.chequetto.online", width / 2, pillY + pillH * 0.37, pillW * 0.92);
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "700 " + Math.round(width * 0.064) + "px Arial";
-      ctx.fillText("CHEQUETTO AI", width / 2, height * 0.255, width * 0.8);
+      ctx.font = "600 " + Math.round(width * 0.022) + "px Arial";
+      ctx.fillText("CHEQUETTO IA", width / 2, pillY + pillH * 0.76, pillW * 0.9);
     } else {
-      const padX = width * 0.028;
-      const boxW = width * 0.43;
-      const boxH = height * 0.064;
-      const x = signaturePosition.endsWith("right") ? width - boxW - width * 0.035 : width * 0.035;
-      const y = signaturePosition.startsWith("bottom") ? height - boxH - height * 0.035 : height * 0.035;
-      ctx.fillStyle = "rgba(7, 12, 19, 0.86)";
-      ctx.fillRect(x, y, boxW, boxH);
-      ctx.fillStyle = "#D4AF37";
-      ctx.fillRect(x, y, width * 0.009, boxH);
+      const padX = width * 0.018;
+      const boxW = width * 0.49;
+      const boxH = height * 0.082;
+      const x = signaturePosition.endsWith("right") ? width - boxW - width * 0.025 : width * 0.025;
+      const y = signaturePosition.startsWith("bottom") ? height - boxH - height * 0.025 : height * 0.025;
+      const radius = Math.min(boxH * 0.22, width * 0.018);
+      ctx.beginPath();
+      ctx.roundRect(x, y, boxW, boxH, radius);
+      ctx.fillStyle = "rgba(7, 12, 19, 0.82)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.72)";
+      ctx.lineWidth = Math.max(1, width * 0.0018);
+      ctx.stroke();
       ctx.textAlign = "left";
-      ctx.shadowColor = "rgba(0,0,0,.65)";
-      ctx.shadowBlur = 7;
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,.55)";
+      ctx.shadowBlur = 4;
       ctx.fillStyle = "#F7D978";
-      ctx.font = "700 " + Math.round(width * 0.027) + "px Arial";
-      ctx.fillText("CHEQUETTO AI", x + padX, y + boxH * 0.39, boxW - padX * 1.5);
+      ctx.font = "700 " + Math.round(width * 0.024) + "px Arial";
+      ctx.fillText("www.chequetto.online", x + padX, y + boxH * 0.36, boxW - padX * 1.5);
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "600 " + Math.round(width * 0.014) + "px Arial";
-      ctx.fillText("GERADO COM IA", x + padX, y + boxH * 0.73, boxW - padX * 1.5);
+      ctx.font = "600 " + Math.round(width * 0.017) + "px Arial";
+      ctx.fillText("CHEQUETTO IA", x + padX, y + boxH * 0.75, boxW - padX * 1.5);
     }
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar a arte da assinatura.")), "image/png"));
@@ -630,14 +644,16 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     const visualTreatment = creative ? ",eq=saturation=1.12:contrast=1.04:brightness=0.01" : "";
     const graph =
       "[0:v]scale=" + Math.round(width * 1.03) + ":" + Math.round(height * 1.03) + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment +
-      "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
+      "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,2.5)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
     const exit = await ff.exec([
       "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
       "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
       "-c:a", "copy", "-map_metadata", "-1",
       "-metadata", "title=Remodelagem Chequetto",
-      "-metadata", "publisher=Chequetto AI",
+      "-metadata", "publisher=www.chequetto.online",
+      "-metadata", "comment=https://www.chequetto.online",
+      "-metadata", "artist=Chequetto IA (www.chequetto.online)",
       "-metadata", "creation_time=" + new Date().toISOString(),
       "-movflags", "+faststart", "chequetto-assinado.mp4",
     ]);
