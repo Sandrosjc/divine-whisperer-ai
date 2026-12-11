@@ -2731,3 +2731,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Ramo Vertical mantido sem alterações.
 - [ ] Executar renderização real com MP4/MOV no navegador e confirmar a liberação do arquivo final; CI/build não substituem o teste com mídia real.
 - Commit de código: `a7ad0814cd65ffcadd555e123d490f91844dc0b5`.
+
+
+## Correção estrutural da composição Cinema — 11/12/2026
+
+- [x] Corrigida a raiz da composição: o grafo FFmpeg agora cria primeiro um canvas completo de **960×540**, em vez de usar o vídeo central de 354×540 como quadro principal.
+- [x] O vídeo é escalado/cortado proporcionalmente para **354×540** e posicionado em x=307; moldura, painel promocional e assinatura são compostos sobre o canvas 16:9 completo.
+- [x] Todas as camadas recebem PTS inicial normalizado e a saída Cinema fica limitada à duração original.
+- [x] Codificação H.264 limitada a uma thread para reduzir pressão de memória/CPU em dispositivos móveis; diagnóstico de falha agora preserva até 12 linhas recentes do FFmpeg.
+- [x] Ramo Vertical preservado sem alterações funcionais.
+- [ ] CI/build e deployment Vercel ainda precisam ser verificados; renderização real com o arquivo do usuário continua necessária para confirmar a etapa 5.
+- Commit do código: `ee299408b46d04f81dc5a00afa1a6fdec85c8c28`.
