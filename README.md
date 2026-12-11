@@ -2717,5 +2717,8 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Substituir o vídeo reduzido de 354 × 199 px com grandes áreas pretas por preenchimento integral da abertura (cover), usando escala proporcional, corte somente do excedente e SAR 1:1. O vídeo não é deformado, não fica miúdo e não deixa bordas vazias dentro da janela.
 - [x] Manter intactos a arte/moldura, os painéis laterais, a frase promocional pulsante, a assinatura, o áudio e o ramo Vertical.
 - [x] Código atualizado em `src/routes/videos.tsx`; commit de implementação: `fc668f52e6c1f2aa415a884916e20c3a5b022b71`.
-- [ ] Aguardar e verificar o workflow de CI e o deployment de produção da Vercel; depois testar visualmente um MP4 real no celular.
-- **Status:** correção de código commitada; publicação e validação visual em dispositivo aguardando confirmação.
+- [x] Workflow “Video processing validation” (run 76) — sucesso no commit de código `fc668f52e6c1f2aa415a884916e20c3a5b022b71`.
+- [x] Workflow “Chequetto — testes e build da main” — sucesso nos commits de código e documentação.
+- [x] Check de deployment Vercel — **success** para o commit de código e para o README atualizado.
+- [ ] Testar visualmente um MP4 real no celular para confirmar o enquadramento final na tela física.
+- **Status:** código commitado, CI/build aprovados e deployment Vercel confirmado; a inspeção audiovisual em aparelho real ainda depende de teste do responsável.
