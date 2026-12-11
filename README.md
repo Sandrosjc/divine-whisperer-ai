@@ -2751,3 +2751,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Alteração restrita ao grafo Cinema; o grafo Vertical foi preservado.
 - [x] Commit de implementação: `6b97e3ae468a210b4fe0b0ed6dde540ec4ba835e`.
 - [ ] Build/CI, deploy Vercel e renderização real MP4/MOV ainda precisam ser conferidos. A aprovação do build não substitui o teste audiovisual real no navegador/Android.
+
+
+## Correção do grafo FFmpeg Vertical — 11/12/2026
+
+- [x] Diagnóstico da falha recorrente: a tela inicia no formato Vertical; a correção anterior havia alterado somente o grafo Cinema e, por isso, não atingia o caminho executado pelo usuário.
+- [x] Removidos do grafo Vertical os filtros de equalização que geravam etapas LUT (eq) e o redimensionamento animado da assinatura.
+- [x] Normalizados o vídeo-base e a assinatura PNG para dimensões pares e formatos explícitos (yuv420p/yuva420p), com escala proporcional, recorte central, SAR 1:1 e composição simples.
+- [x] Alteração restrita ao grafo Vertical; grafo Cinema preservado.
+- [ ] Confirmar build/CI, deployment Vercel e renderização real MP4/MOV no navegador/Android.
+- Commit de implementação: 972600082f3e1250ed9a7169c983d3cb39c367d3.
+- **Status:** causa identificada no caminho Vertical e correção publicada no GitHub; validação de deploy e renderização real ainda pendentes.
