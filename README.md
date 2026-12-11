@@ -2653,3 +2653,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Commit complementar do loop contínuo de áudio: `1ee5d207e96b45685c032ab1f0728c7b4001ccef` — `fix(videos): aplicar loop continuo de audio no filtro de exportacao`.
 - [x] CI confirmado no commit de implementação: `bun run test` (Vitest) — **16 testes aprovados em 4 arquivos, 0 falhas**; `bun run build` — concluído sem erros. O workflow adicional “Video processing validation” também concluiu testes e build com sucesso (runs 160 e 60). O `package.json` define `test: vitest run`, executado no CI como `bun run test`; não foi executado o comando literal `bun test`.
 - [ ] Renderização e inspeção ponta a ponta com arquivos MP4/MOV reais em Android e desktop permanecem pendentes.
+
+
+## Duração integral na remodelagem com assinatura e controle compacto — 11/12/2026
+
+- [x] Em `src/routes/videos.tsx`, substituído o conjunto de botões de duração por um controle deslizante compacto (10 segundos a 5 minutos), ajustável por toque/arraste, com indicação legível do valor selecionado.
+- [x] O controle continua disponível na interface, mas é explicitamente ignorado na **Remodelagem criativa + assinatura Chequetto AI**. O renderizador não recebe mais uma duração máxima manual.
+- [x] A renderização de arquivo MP4/MOV e de vídeo extraído por URL processa o fluxo de vídeo até o fim, sem o parâmetro FFmpeg `-t`.
+- [x] Adicionado `-shortest` para encerrar a saída quando o vídeo terminar, mesmo com o áudio em loop contínuo; assim, o áudio não prolonga a exportação além da duração visual.
+- [x] O ajuste de duração permanece disponível para os demais modos que enviam a duração escolhida à API; o modo com assinatura sempre usa o vídeo integral, independentemente da posição do controle.
+- [ ] CI/build e validação de renderização com arquivos MP4/MOV reais ainda pendentes nesta etapa.
+- Commit do código: `55fbfa1be66f4080987ad09feb744409111a2d24`.
