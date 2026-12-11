@@ -725,12 +725,14 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       // A composição inteira usa 960×540. O vídeo é uma camada 354×540
       // posicionada dentro da janela; a moldura nunca pode definir o tamanho da saída.
       // Todas as entradas começam em PTS zero e trabalham a 30 fps no FFmpeg WASM.
-      "color=c=black:s=960x540:r=30:d=" + sourceDuration.toFixed(6) + "[canvas];" +
-      "[0:v]setpts=PTS-STARTPTS,fps=30,scale=354:540:force_original_aspect_ratio=increase,crop=354:540,setsar=1,format=rgba[video];" +
-      "[canvas][video]overlay=x=307:y=0:shortest=1:format=auto[base];" +
-      "[1:v]setpts=PTS-STARTPTS,format=rgba[frame];[base][frame]overlay=x=0:y=0:shortest=1:format=auto[framed];" +
-      "[2:v]setpts=PTS-STARTPTS,format=rgba[promo];[framed][promo]overlay=x=665:y=303:shortest=1:format=auto[promoted];" +
-      "[3:v]setpts=PTS-STARTPTS,format=rgba[signature];[promoted][signature]overlay=x=0:y=0:shortest=1:format=auto[outv]";
+      "color=c=black:s=960x540:r=30:d=" + sourceDuration.toFixed(6) + ",format=yuv420p[canvas];" +
+      // Normalize the source and every transparent PNG before overlay. Avoid format=auto:
+      // FFmpeg WASM can negotiate different intermediate pixel formats across overlay pads.
+      "[0:v]setpts=PTS-STARTPTS,fps=30,scale=354:540:force_original_aspect_ratio=increase,crop=354:540,setsar=1,format=yuv420p[video];" +
+      "[canvas][video]overlay=x=307:y=0:shortest=1:format=yuv420[base];" +
+      "[1:v]setpts=PTS-STARTPTS,format=yuva420p[frame];[base][frame]overlay=x=0:y=0:shortest=1:format=yuv420[framed];" +
+      "[2:v]setpts=PTS-STARTPTS,format=yuva420p[promo];[framed][promo]overlay=x=665:y=303:shortest=1:format=yuv420[promoted];" +
+      "[3:v]setpts=PTS-STARTPTS,format=yuva420p[signature];[promoted][signature]overlay=x=0:y=0:shortest=1:format=yuv420,format=yuv420p[outv]";
     const graph = isCinema ? cinemaGraph : verticalGraph;
     const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
     if (isCinema) {
