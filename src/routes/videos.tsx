@@ -726,9 +726,9 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       // Mantém a área de vídeo 16:9 centralizada na moldura, sem alterar os overlays.
       "[0:v]scale=354:199:force_original_aspect_ratio=decrease,pad=960:540:304+(354-iw)/2:170+(199-ih)/2:black,setsar=1[base];" +
       "[1:v]format=rgba[frame];[base][frame]overlay=0:0[framed];" +
-      "[2:v]format=rgba,lut=a='val*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)) )'[promo];" +
+      "[2:v]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)))'[promo];" +
       "[framed][promo]overlay=x='800-w/2':y='303-(h-58)/2'[promoted];" +
-      "[3:v]format=rgba,lut=a='val*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)) )'[signature];" +
+      "[3:v]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)))'[signature];" +
       "[promoted][signature]overlay=x='(W-w)/2':y=0[outv]";
     const graph = isCinema ? cinemaGraph : verticalGraph;
     const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
