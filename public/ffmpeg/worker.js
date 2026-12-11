@@ -78,7 +78,9 @@ self.onmessage = async ({ data: { id, type, data } }) => {
       default: throw ERROR_UNKNOWN_MESSAGE_TYPE;
     }
   } catch (error) {
-    self.postMessage({ id, type: FFMessageType.ERROR, data: String(error) });
+    const message = error instanceof Error ? error.message : typeof error === "string" ? error : error && typeof error === "object" && "message" in error && typeof error.message === "string" ? error.message : String(error);
+    const stack = error instanceof Error ? error.stack : error && typeof error === "object" && "stack" in error && typeof error.stack === "string" ? error.stack : undefined;
+    self.postMessage({ id, type: FFMessageType.ERROR, data: { type: "error", message, stack } });
     return;
   }
   if (result instanceof Uint8Array) transfers.push(result.buffer);
