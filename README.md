@@ -2674,3 +2674,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] GitHub Actions “Video processing validation” (run 65) concluiu testes e build com sucesso no commit de código. O workflow “Chequetto — testes e build da main” (run 169) também aprovou os testes; o build ainda estava em andamento no momento deste registro.
 - [ ] Validar renderização com MP4 real em Android e desktop e confirmar o deploy da Vercel. Ainda não declarar o problema resolvido em produção antes desses testes.
 - Commit da correção: b778237ab8cb8f13449d4b9c0d4108ea90ff0266.
+
+
+## Faixa de assinatura superior animada — 11/12/2026
+
+- [x] No modo **Remodelagem criativa + assinatura**, a identificação visual foi simplificada para duas linhas exatas: **“Created by”** (menor) e **“www.chequetto.online”** (maior).
+- [x] A faixa fica centralizada no limite superior do vídeo, com margem superior mínima, formato fino e largura de 70% do quadro. O endereço aparece em dourado e com destaque maior; “Created by” fica em branco e menor.
+- [x] A assinatura é exibida ao longo de toda a duração do vídeo, com efeito intermitente repetido: visível por 1,45 s e oculta por 0,55 s.
+- [x] Removida a vinheta/intro separada dos primeiros 2,5 segundos; a mesma faixa animada é a única identificação visual do modo.
+- [x] Preservados o limite de duração original (-t), o tratamento de imagem/áudio e os demais fluxos da página.
+- [x] Commit de implementação: 7ce959f38b7a2ef724f69e8c3a5b76b85c55ff46.
+- [ ] Aguardar CI/build e validar visualmente um MP4 real, especialmente em Short vertical e em Android. Não declarar o comportamento validado em produção até esses testes.
