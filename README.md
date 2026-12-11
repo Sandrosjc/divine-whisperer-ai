@@ -2722,3 +2722,12 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Check de deployment Vercel — **success** para o commit de código e para o README atualizado.
 - [ ] Testar visualmente um MP4 real no celular para confirmar o enquadramento final na tela física.
 - **Status:** código commitado, CI/build aprovados e deployment Vercel confirmado; a inspeção audiovisual em aparelho real ainda depende de teste do responsável.
+
+## Estabilização do grafo FFmpeg Cinema — 11/12/2026
+
+- [x] Simplificado o grafo do modo Cinema para evitar filtros `geq` com expressões por frame nas camadas de promoção e assinatura, uma fonte de incompatibilidade na negociação de pads do FFmpeg WebAssembly.
+- [x] Normalizadas as imagens de sobreposição para RGBA e o vídeo-base para 30 fps antes da composição; preservados moldura, janela central 354×540 em x=307, painéis, frase promocional, assinatura, áudio e duração.
+- [x] Limitado o processamento do grafo a uma thread com `-filter_complex_threads 1`, reduzindo instabilidade de negociação/recursos no WASM.
+- [x] Ramo Vertical mantido sem alterações.
+- [ ] Executar renderização real com MP4/MOV no navegador e confirmar a liberação do arquivo final; CI/build não substituem o teste com mídia real.
+- Commit de código: `a7ad0814cd65ffcadd555e123d490f91844dc0b5`.
