@@ -6,7 +6,7 @@ const Body = z.object({
   inputMode: z.enum(["link", "file", "prompt", "media_prompt"]),
   goal: z.enum(["privacy", "remix", "creative_remix"]),
   format: z.enum(["vertical", "cinema"]),
-  duration: z.number().int().min(10).max(300),
+  duration: z.number().int().min(10).max(300).optional().default(60),
   sourceUrl: z.string().url().max(2048).optional().or(z.literal("")),
   prompt: z.string().trim().max(8000).optional().default(""),
 });
@@ -229,20 +229,20 @@ export const Route = createFileRoute("/api/videos/process")({
           isCreativeRemix ? "Crie uma edição audiovisual criativa substancial e autoral em português brasileiro, com cortes e ritmo diferentes, enquadramento e proposta narrativa próprios. Não disfarce cópia nem tente contornar detectores." : "Crie um raio-X de gancho e um roteiro de vídeo em português brasileiro.",
           "Retorne APENAS JSON válido com as chaves: originalHook, newHook, trigger, acts (array com title, time, narration, visuals), brollKeywords (array de 2 a 4 termos curtos em inglês, com no máximo 3 palavras cada).",
           "trigger deve ser exatamente Curiosidade, Choque de Realidade ou Quebra de Padrão.",
-          "Estruture 3 atos: Ato 1 (0-15s, gancho), Ato 2 (15-45s, desenvolvimento com fatos verificáveis, sem inventar fatos), Ato 3 (45s até a duração selecionada, clímax e CTA).",
+          "Estruture 3 atos: Ato 1 (0-15s, gancho), Ato 2 (15-45s, desenvolvimento com fatos verificáveis, sem inventar fatos), Ato 3 (45s até o final do vídeo, clímax e CTA).",
           "Não invente dados factuais. Se faltarem fatos, formule uma narrativa criativa sem apresentá-la como informação verificada.",
           ...(isHandsOnPrompt ? [
             "Para os modos Prompt e Imagem/vídeo + Prompt, priorize palavras-chave de B-roll hiper-realistas com ações manuais e culinárias em primeira pessoa (POV): hands preparing food, chef slicing ingredients, culinary close up, cooking artisan. Prefira close-ups das mãos, ingredientes, utensílios e etapas reais de preparo, evitando cenas genéricas quando o tema for culinária."
           ] : []),
           ...(isCreativeRemix ? [
             "Use estrutura narrativa própria, novo gancho, narração original quando habilitada, proposta de cortes e ritmo, e sugestões de cenas de apoio com direitos/licenças compatíveis.",
-            "Aplique a identificação visual fixa CHEQUETTO AI em branco com sombra preta, pequena, no canto inferior direito durante todo o vídeo, respeitando margens seguras. A marca identifica a IA que gerou/processou a versão final.",
-            "Planeje cartão inicial nos primeiros 3 segundos com o texto exato: CRIADO COM CHEQUETTO AI.",
+            "Aplique a identificação visual fixa no alto do vídeo, centralizada e próxima à borda superior, durante toda a reprodução: primeira linha exata “Created by” e segunda linha exata “Chequetto.online”. Não use português nessa assinatura.",
+            "Se houver cartão inicial, use as duas linhas exatas “Created by” e “Chequetto.online”, posicionadas no alto do vídeo.",
             "Não solicite nem inclua CPF, CNPJ ou data de nascimento. Não alegue C2PA válido sem manifesto criptograficamente assinado e verificado."
           ] : []),
           `Título/tema de origem: ${title}`,
           `Orientações do usuário: ${input.prompt || "Remodele o conteúdo com ritmo forte e clareza."}`,
-          `Duração selecionada: ${input.duration} segundos.`,
+          `Duração: ${isCreativeRemix ? "usar o vídeo original completo e preservar exatamente sua duração, sem cortes por tempo selecionado" : `${input.duration} segundos`}.`,
           `Formato: ${input.format === "cinema" ? "Cinema 16:9. Planeje composição Ambient Blur com fundo desfocado preenchendo o quadro, sem barras pretas." : "Vertical 9:16"}.`,
         ].join("\n");
         const completion = await poolComplete([
@@ -275,7 +275,7 @@ export const Route = createFileRoute("/api/videos/process")({
           mode: isCreativeRemix ? "creative_remix" : "remix",
           videoUrl: isCreativeRemix ? null : videoUrl,
           downloadUrl: isCreativeRemix ? null : videoUrl,
-          ...(isCreativeRemix ? { authorship: { author: "Chequetto AI", watermark: "CHEQUETTO AI — branca com sombra preta, pequena, canto inferior direito durante todo o vídeo", titleCard: "CRIADO COM CHEQUETTO AI — primeiros 3 segundos", renderStatus: "aguardando renderização no navegador com FFmpeg WebAssembly", c2paStatus: "não aplicado nem verificado: assinatura/manifesto C2PA não configurados", personalDataIncluded: false as const } } : {}),
+          ...(isCreativeRemix ? { authorship: { author: "Chequetto AI", watermark: "Created by / Chequetto.online — no alto, centralizada, durante todo o vídeo", titleCard: "Created by / Chequetto.online — no alto", renderStatus: "aguardando renderização no navegador com FFmpeg WebAssembly", c2paStatus: "não aplicado nem verificado: assinatura/manifesto C2PA não configurados", personalDataIncluded: false as const } } : {}),
           extraction,
           creative,
           broll,
