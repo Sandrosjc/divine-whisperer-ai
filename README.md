@@ -2710,3 +2710,12 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Check de deployment Vercel associado ao commit de código `7a4b03e39fb078cf58ce28ed3210ac1c34e9c654`: **success**.
 - [ ] Renderização e inspeção ponta a ponta com MP4/MOV reais em Android e desktop; conferir visualmente os limites exatos da janela, áudio, duração integral e MP4 baixado.
 - **Status:** commit, testes, builds de CI e deployment Vercel concluídos; a validação audiovisual real em dispositivos continua pendente e deve ser feita antes de declarar o enquadramento perfeito em todos os aparelhos.
+
+## Correção do preenchimento da janela Cinema — 11/12/2026
+
+- [x] Corrigir a geometria do vídeo no filtro FFmpeg: a abertura transparente central da moldura tem 354 × 540 px, na posição x=307, y=0, e ocupa toda a altura da janela.
+- [x] Substituir o vídeo reduzido de 354 × 199 px com grandes áreas pretas por preenchimento integral da abertura (cover), usando escala proporcional, corte somente do excedente e SAR 1:1. O vídeo não é deformado, não fica miúdo e não deixa bordas vazias dentro da janela.
+- [x] Manter intactos a arte/moldura, os painéis laterais, a frase promocional pulsante, a assinatura, o áudio e o ramo Vertical.
+- [x] Código atualizado em `src/routes/videos.tsx`; commit de implementação: `fc668f52e6c1f2aa415a884916e20c3a5b022b71`.
+- [ ] Aguardar e verificar o workflow de CI e o deployment de produção da Vercel; depois testar visualmente um MP4 real no celular.
+- **Status:** correção de código commitada; publicação e validação visual em dispositivo aguardando confirmação.
