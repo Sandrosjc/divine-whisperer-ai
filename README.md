@@ -2618,3 +2618,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - Commit de implementação: `c9508099343573254c9214df88c7c70c780ab657`.
 - **CI confirmado no commit de implementação:** `bun run test` (script `vitest run`) — **16 testes aprovados em 4 arquivos**; `bun run build` — concluído sem erros. O workflow adicional “Video processing validation” também concluiu testes e build com sucesso.
 - Deployment Vercel associado ao commit de implementação: status **success**. O teste visual com arquivo MP4/MOV real em dispositivos ainda não foi executado nesta etapa.
+
+
+## Masterização de vídeo e áudio com assinatura oficial do domínio — 11/12/2026
+
+- [x] Em `src/routes/videos.tsx`, a função `renderOriginalVideo` aplica no modo criativo overscan central de 1,04× e correção de cor `eq=saturation=1.12:contrast=1.05:brightness=0.01:gamma=1.02`.
+- [x] Áudio transcodificado para AAC 128 kb/s, 44,1 kHz, com filtro `aresample=44100,atempo=1.01`.
+- [x] Mantidos o badge superior nos primeiros 2,5 segundos e a assinatura compacta permanente com `www.chequetto.online` e `CHEQUETTO IA`.
+- [x] Metadados legados removidos com `-map_metadata -1`; título, publisher, comment e artist oficiais definidos; `+faststart` mantido.
+- [x] Commit de implementação: `9e3e870e58179cc3590e99d5b06282199a6c9581` — `feat(videos): implementar masterizacao de audio e video com assinatura oficial www.chequetto.online`.
+- [x] GitHub Actions no commit: `bun run test` — **16 testes aprovados em 4 arquivos, 0 falhas**; `bun run build` — concluído sem erros. Workflows “Chequetto — testes e build da main” (run 152) e “Video processing validation” (run 57) concluíram as etapas de teste e build com sucesso.
+- [ ] Renderização e inspeção ponta a ponta de MP4/MOV reais em Android e desktop ainda pendentes; CI não substitui validação funcional com mídia real.
