@@ -715,12 +715,16 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     if (frameBytes) await ff.writeFile("cinema-frame.png", frameBytes);
     if (promoBytes) await ff.writeFile("cinema-promo.png", promoBytes);
 
-    const visualTreatment = creative
-      ? "scale=trunc(iw*1.04/2)*2:trunc(ih*1.04/2)*2,crop=" + width + ":" + height + ",eq=saturation=1.12:contrast=1.05:brightness=0.01:gamma=1.02,vignette=PI/6"
-      : "scale=" + Math.round(width * 1.03) + ":" + Math.round(height * 1.03) + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height;
+    // Stable vertical graph: even dimensions, explicit pixel formats,
+    // and no per-frame scaling/equalizer filters in FFmpeg WASM.
+    // The eq filter expands into LUT stages; animated scaling can trigger
+    // implicit pad/format negotiation on mobile decoders.
     const verticalGraph =
-      "[0:v]" + visualTreatment +
-      "[base];[1:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[signature];[base][signature]overlay=x='(W-w)/2':y=0[outv]";
+      "[0:v]scale=" + width + ":" + height +
+      ":force_original_aspect_ratio=increase:force_divisible_by=2,crop=" + width + ":" + height +
+      ",setsar=1,format=yuv420p[base];" +
+      "[1:v]format=yuva420p[signature];" +
+      "[base][signature]overlay=x=0:y=0:shortest=1:format=yuv420,format=yuv420p[outv]";
     const cinemaGraph =
       // A composição inteira usa 960×540. O vídeo é uma camada 354×540
       // posicionada dentro da janela; a moldura nunca pode definir o tamanho da saída.
