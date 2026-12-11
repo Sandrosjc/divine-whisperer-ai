@@ -2665,3 +2665,11 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] CI do commit `55fbfa1be66f4080987ad09feb744409111a2d24`: `bun run test` — **16 testes aprovados em 4 arquivos, 0 falhas**; `bun run build` — concluído sem erros. Workflows “Chequetto — testes e build da main” (run 163) e “Video processing validation” (run 61) concluíram com sucesso.
 - [ ] Renderização e inspeção ponta a ponta com arquivos MP4/MOV reais em Android e desktop ainda pendentes; CI não substitui esse teste funcional.
 - Commit do código: `55fbfa1be66f4080987ad09feb744409111a2d24`.
+## Correção da finalização em 99% — 11/12/2026
+
+- [x] Diagnóstico: o filtro de vídeo usa intro.png e signature.png como entradas em loop (-loop 1). Ao retirar o limitador de saída, essas entradas infinitas podiam manter o FFmpeg renderizando indefinidamente, deixando a interface parada em 99%.
+- [x] Corrigido em src/routes/videos.tsx: a duração real do arquivo é lida pelo elemento de vídeo do navegador antes da renderização.
+- [x] O comando FFmpeg recebe -t como limite de saída com a duração original detectada, encerrando os overlays infinitos sem depender de -shortest (que poderia cortar o vídeo se o áudio terminasse antes).
+- [x] Mantidos o controle de duração bloqueado no modo com assinatura e os textos oficiais Created by / Chequetto.online.
+- [ ] Executar CI após esta correção e validar renderização com MP4 real em Android e desktop. Ainda não declarar o problema resolvido em produção antes desses testes.
+- Commit da correção: b778237ab8cb8f13449d4b9c0d4108ea90ff0266.
