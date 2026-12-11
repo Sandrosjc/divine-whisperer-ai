@@ -642,7 +642,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     await ff.writeFile("intro.png", introBytes);
     await ff.writeFile("signature.png", signatureBytes);
     const visualTreatment = creative
-      ? "scale=trunc(iw*1.04/2)*2:trunc(ih*1.04/2)*2,crop=" + width + ":" + height + ",eq=saturation=1.12:contrast=1.05:brightness=0.01:gamma=1.02"
+      ? "scale=trunc(iw*1.04/2)*2:trunc(ih*1.04/2)*2,crop=" + width + ":" + height + ",eq=saturation=1.12:contrast=1.05:brightness=0.01:gamma=1.02,vignette=PI/6,setpts=PTS/1.02"
       : "scale=" + Math.round(width * 1.03) + ":" + Math.round(height * 1.03) + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height;
     const graph =
       "[0:v]" + visualTreatment +
@@ -651,7 +651,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
       "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
-      "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-af", "aresample=44100,atempo=1.01",
+      "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-af", "aresample=44100,atempo=1.02,aloop=loop=-1:size=" + String(Math.ceil(maxDuration * 44100)),
       "-map_metadata", "-1",
       "-metadata", "title=Vídeo Masterizado Chequetto IA",
       "-metadata", "publisher=www.chequetto.online",
