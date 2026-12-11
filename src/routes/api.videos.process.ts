@@ -245,17 +245,28 @@ export const Route = createFileRoute("/api/videos/process")({
           `Duração: ${isCreativeRemix ? "usar o vídeo original completo e preservar exatamente sua duração, sem cortes por tempo selecionado" : `${input.duration} segundos`}.`,
           `Formato: ${input.format === "cinema" ? "Cinema 16:9 com moldura Chequetto fixa nas laterais e vídeo principal centralizado na abertura da arte, preservando a proporção." : "Vertical 9:16"}.`,
         ].join("\n");
-        const completion = await poolComplete([
-          { role: "system", content: "Você é roteirista e estrategista audiovisual. Responda somente JSON válido." },
-          { role: "user", content: prompt },
-        ], 1800, 10000);
-        if (!completion) return fail(503, "Nenhum provedor de IA do pool está disponível. Verifique as chaves de IA no ambiente da Vercel.");
-
-        let creative: Record<string, unknown>;
-        try {
-          creative = parseAiJson(completion.text);
-        } catch (error) {
-          return fail(502, error instanceof Error ? error.message : "Resposta inválida do provedor de IA.");
+        let creative: Record<string, unknown> | null = null;
+        let provider = "fallback";
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          const completion = await poolComplete([
+            { role: "system", content: "Você é roteirista e estrategista audiovisual. Responda somente JSON válido." },
+            { role: "user", content: prompt },
+          ], 1800, 10000);
+          if (!completion) {
+            console.warn(`[videos] Pool sem resposta de IA na tentativa ${attempt}/3.`);
+            continue;
+          }
+          try {
+            creative = parseAiJson(completion.text);
+            provider = completion.provider;
+            break;
+          } catch (error) {
+            console.warn(`[videos] JSON inválido da IA na tentativa ${attempt}/3:`, error);
+          }
+        }
+        if (!creative) {
+          console.warn("[videos] As 3 tentativas falharam; usando roteiro mínimo para não bloquear a renderização.");
+          creative = { acts: [], brollKeywords: ["cooking", "kitchen"] };
         }
 
         const keywords = Array.isArray(creative.brollKeywords)
@@ -282,7 +293,7 @@ export const Route = createFileRoute("/api/videos/process")({
           sounds,
           audioStatus: process.env.FREESOUND_API_KEY ? "searched" : "missing_api_key",
           brollStatus: process.env.PIXABAY_API_KEY ? "searched" : "missing_api_key",
-          provider: completion.provider,
+          provider,
           cinema: input.format === "cinema" ? {
             aspectRatio: "16:9",
             treatment: "Moldura Chequetto fixa nas laterais; vídeo Cinema 16:9 centralizado na janela central, sem deformação ou corte.",
