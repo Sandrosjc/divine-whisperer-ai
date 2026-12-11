@@ -2671,5 +2671,6 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Corrigido em src/routes/videos.tsx: a duração real do arquivo é lida pelo elemento de vídeo do navegador antes da renderização.
 - [x] O comando FFmpeg recebe -t como limite de saída com a duração original detectada, encerrando os overlays infinitos sem depender de -shortest (que poderia cortar o vídeo se o áudio terminasse antes).
 - [x] Mantidos o controle de duração bloqueado no modo com assinatura e os textos oficiais Created by / Chequetto.online.
-- [ ] Executar CI após esta correção e validar renderização com MP4 real em Android e desktop. Ainda não declarar o problema resolvido em produção antes desses testes.
+- [x] GitHub Actions “Video processing validation” (run 65) concluiu testes e build com sucesso no commit de código. O workflow “Chequetto — testes e build da main” (run 169) também aprovou os testes; o build ainda estava em andamento no momento deste registro.
+- [ ] Validar renderização com MP4 real em Android e desktop e confirmar o deploy da Vercel. Ainda não declarar o problema resolvido em produção antes desses testes.
 - Commit da correção: b778237ab8cb8f13449d4b9c0d4108ea90ff0266.
