@@ -2706,6 +2706,7 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] A moldura é aplicada no renderizador de navegador tanto ao arquivo local MP4/MOV quanto ao vídeo extraído pelo fluxo de link, depois da transferência interna pela rota GET existente.
 - [x] Destacar a frase já presente na arte — “Faça suas receitas com a IA Chequetto, ela te acompanha passo a passo.” — com painel dourado e pulsação de até 15%, em ciclo de 3 segundos, sem animar nem deslocar os painéis laterais.
 - [x] Atualizar a descrição da opção Cinema na interface e os metadados da rota de preparação para refletir a moldura.
-- [ ] Executar testes, build, CI e renderização real de MP4/MOV em Android e desktop; conferir posição da janela, áudio, duração integral e arquivo baixado.
-- [ ] Confirmar o deployment de produção na Vercel após o commit e validar a URL pública.
-- **Status:** implementação enviada para validação; não considerar concluída em produção até os itens acima serem verificados.
+- [x] GitHub Actions no commit `7a4b03e39fb078cf58ce28ed3210ac1c34e9c654`: workflow “Chequetto — testes e build da main” (run 180) — testes e build concluídos com sucesso; workflow “Video processing validation” (run 70) — testes e build concluídos com sucesso.
+- [x] Check de deployment Vercel associado ao commit de código `7a4b03e39fb078cf58ce28ed3210ac1c34e9c654`: **success**.
+- [ ] Renderização e inspeção ponta a ponta com MP4/MOV reais em Android e desktop; conferir visualmente os limites exatos da janela, áudio, duração integral e MP4 baixado.
+- **Status:** commit, testes, builds de CI e deployment Vercel concluídos; a validação audiovisual real em dispositivos continua pendente e deve ser feita antes de declarar o enquadramento perfeito em todos os aparelhos.
