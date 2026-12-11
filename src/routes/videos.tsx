@@ -724,9 +724,9 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     const cinemaGraph =
       "[0:v]scale=354:199:force_original_aspect_ratio=decrease,pad=354:199:(ow-iw)/2:(oh-ih)/2:black,setsar=1,pad=960:540:304:170:black[base];" +
       "[1:v]format=rgba[frame];[base][frame]overlay=0:0[framed];" +
-      "[2:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[promo];" +
+      "[2:v]format=rgba,lut=a='val*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)) )'[promo];" +
       "[framed][promo]overlay=x='800-w/2':y='303-(h-58)/2'[promoted];" +
-      "[3:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[signature];" +
+      "[3:v]format=rgba,lut=a='val*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)) )'[signature];" +
       "[promoted][signature]overlay=x='(W-w)/2':y=0[outv]";
     const graph = isCinema ? cinemaGraph : verticalGraph;
     const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
