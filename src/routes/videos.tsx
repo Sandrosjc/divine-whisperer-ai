@@ -85,8 +85,8 @@ function VideosPage() {
   const [inputMode, setInputMode] = useState<InputMode>("link");
   const [goal, setGoal] = useState<Goal>("remix");
   const [format, setFormat] = useState<OutputFormat>("vertical");
-  const signaturePosition = "bottom-right" as const;
-  const signatureText = "CHEQUETTO AI";
+  const signaturePosition = "top-left" as const;
+  const signatureText = "Chequetto.online";
   const [duration, setDuration] = useState(60);
   const [sourceUrl, setSourceUrl] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -206,7 +206,7 @@ function VideosPage() {
       const response = await fetch("/api/videos/process", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ inputMode, goal, format, duration, sourceUrl: sourceUrl.trim(), prompt: prompt.trim() }),
+        body: JSON.stringify({ inputMode, goal, format, ...(goal === "creative_remix" ? {} : { duration }), sourceUrl: sourceUrl.trim(), prompt: prompt.trim() }),
       });
       const responseText = await response.text();
       let payload: ProcessResult & { error?: string };
@@ -391,9 +391,10 @@ function VideosPage() {
               </div>
               {goal === "creative_remix" && (
                 <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0b1118] p-4">
-                  <p className="text-sm font-semibold text-white">Assinatura fixa do teste</p>
-                  <p className="mt-1 text-base font-bold tracking-wide text-[#f7d978]">CHEQUETTO AI</p>
-                  <p className="mt-2 text-xs leading-5 text-slate-400">Aplicada automaticamente no canto inferior direito. O nome fica definido no código e não pode ser alterado nesta tela.</p>
+                  <p className="text-sm font-semibold text-white">Assinatura fixa Chequetto</p>
+                  <p className="mt-1 text-base font-bold tracking-wide text-[#f7d978]">Created by</p>
+                  <p className="text-base font-bold tracking-wide text-white">Chequetto.online</p>
+                  <p className="mt-2 text-xs leading-5 text-slate-400">Aplicada automaticamente no alto do vídeo durante toda a reprodução. O texto fica definido no código.</p>
                 </div>
               )}
               <p className="mt-3 rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 px-3 py-2.5 text-xs leading-5 text-slate-400">
@@ -419,17 +420,18 @@ function VideosPage() {
               </div>
               <input
                 type="range"
+                disabled={goal === "creative_remix"}
                 min={10}
                 max={300}
                 step={5}
                 value={duration}
                 onChange={(event) => setDuration(Number(event.target.value))}
                 aria-label="Duração desejada"
-                className="h-2 w-full cursor-pointer accent-[#d4af37]"
+                className={`h-2 w-full accent-[#d4af37] ${goal === "creative_remix" ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
               />
               <div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>10 segundos</span><span>5 minutos</span></div>
               {goal === "creative_remix" ? (
-                <p className="mt-3 text-xs leading-5 text-[#f7d978]">Na remodelagem com assinatura Chequetto, este ajuste é ignorado: o vídeo completo será processado automaticamente, do primeiro ao último segundo.</p>
+                <p className="mt-3 text-xs leading-5 text-[#f7d978]">Bloqueado na remodelagem com assinatura: o vídeo completo será processado do primeiro ao último segundo, mantendo a duração original.</p>
               ) : (
                 <p className="mt-3 text-xs leading-5 text-slate-500">Arraste a seta para ajustar a duração desejada nos modos que permitem selecionar um trecho.</p>
               )}
@@ -460,7 +462,7 @@ function VideosPage() {
                 <SummaryLine label="Entrada" value={inputMode === "link" ? (sourceUrl ? "Link informado" : "Aguardando link") : inputMode === "file" ? (file?.name ?? "Aguardando arquivo") : inputMode === "media_prompt" ? (mediaPromptFile?.name ?? "Aguardando imagem/vídeo") : (prompt ? "Prompt informado" : "Aguardando prompt")} />
                 <SummaryLine label="Objetivo" value={goal === "privacy" ? "Limpeza de metadados" : goal === "creative_remix" ? "Remodelagem criativa + assinatura" : "Remodelagem normal"} />
                 <SummaryLine label="Formato" value={format === "vertical" ? "Vertical · 9:16" : "Cinema · 16:9"} />
-                <SummaryLine label="Duração" value={formatVideoDuration(duration)} />
+                <SummaryLine label="Duração" value={goal === "creative_remix" ? "Vídeo completo · duração original" : formatVideoDuration(duration)} />
               </div>
               <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
@@ -595,8 +597,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       const padX = width * 0.018;
       const boxW = width * 0.54;
       const boxH = height * 0.082;
-      const x = signaturePosition.endsWith("right") ? width - boxW - width * 0.025 : width * 0.025;
-      const y = signaturePosition.startsWith("bottom") ? height - boxH - height * 0.025 : height * 0.025;
+      const x = (width - boxW) / 2;
+      const y = height * 0.012;
       const radius = Math.min(boxH * 0.22, width * 0.018);
       ctx.beginPath();
       ctx.roundRect(x, y, boxW, boxH, radius);
@@ -605,16 +607,16 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       ctx.strokeStyle = "rgba(212, 175, 55, 0.72)";
       ctx.lineWidth = Math.max(1, width * 0.0018);
       ctx.stroke();
-      ctx.textAlign = "left";
+      ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.shadowColor = "rgba(0,0,0,.55)";
       ctx.shadowBlur = 4;
       ctx.fillStyle = "#F7D978";
       ctx.font = "700 " + Math.round(width * 0.024) + "px Arial";
-      ctx.fillText("Created with www.chequetto.online", x + padX, y + boxH * 0.36, boxW - padX * 1.5);
+      ctx.fillText("Created by", width / 2, y + boxH * 0.34, boxW - padX * 1.5);
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "600 " + Math.round(width * 0.017) + "px Arial";
-      ctx.fillText("CHEQUETTO IA", x + padX, y + boxH * 0.75, boxW - padX * 1.5);
+      ctx.font = "700 " + Math.round(width * 0.019) + "px Arial";
+      ctx.fillText(signatureText, width / 2, y + boxH * 0.72, boxW - padX * 1.5);
     }
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar a arte da assinatura.")), "image/png"));
@@ -635,16 +637,16 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     await ff.writeFile("intro.png", introBytes);
     await ff.writeFile("signature.png", signatureBytes);
     const visualTreatment = creative
-      ? "scale=trunc(iw*1.04/2)*2:trunc(ih*1.04/2)*2,crop=" + width + ":" + height + ",eq=saturation=1.12:contrast=1.05:brightness=0.01:gamma=1.02,vignette=PI/6,setpts=PTS/1.02"
+      ? "scale=trunc(iw*1.04/2)*2:trunc(ih*1.04/2)*2,crop=" + width + ":" + height + ",eq=saturation=1.12:contrast=1.05:brightness=0.01:gamma=1.02,vignette=PI/6"
       : "scale=" + Math.round(width * 1.03) + ":" + Math.round(height * 1.03) + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height;
     const graph =
       "[0:v]" + visualTreatment +
       "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,2.5)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
     const exit = await ff.exec([
       "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
-      "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-shortest",
+      "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?",
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
-      "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-af", "aresample=44100,atempo=1.02,aloop=loop=-1:size=2e+09",
+      "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
       "-map_metadata", "-1",
       "-metadata", "title=Video Mastered by Chequetto AI",
       "-metadata", "publisher=Created with www.chequetto.online",
