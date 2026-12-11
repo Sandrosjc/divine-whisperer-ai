@@ -2662,5 +2662,6 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] A renderização de arquivo MP4/MOV e de vídeo extraído por URL processa o fluxo de vídeo até o fim, sem o parâmetro FFmpeg `-t`.
 - [x] Adicionado `-shortest` para encerrar a saída quando o vídeo terminar, mesmo com o áudio em loop contínuo; assim, o áudio não prolonga a exportação além da duração visual.
 - [x] O ajuste de duração permanece disponível para os demais modos que enviam a duração escolhida à API; o modo com assinatura sempre usa o vídeo integral, independentemente da posição do controle.
-- [ ] CI/build e validação de renderização com arquivos MP4/MOV reais ainda pendentes nesta etapa.
+- [x] CI do commit `55fbfa1be66f4080987ad09feb744409111a2d24`: `bun run test` — **16 testes aprovados em 4 arquivos, 0 falhas**; `bun run build` — concluído sem erros. Workflows “Chequetto — testes e build da main” (run 163) e “Video processing validation” (run 61) concluíram com sucesso.
+- [ ] Renderização e inspeção ponta a ponta com arquivos MP4/MOV reais em Android e desktop ainda pendentes; CI não substitui esse teste funcional.
 - Commit do código: `55fbfa1be66f4080987ad09feb744409111a2d24`.
