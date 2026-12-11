@@ -2685,3 +2685,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Preservados o limite de duração original (-t), o tratamento de imagem/áudio e os demais fluxos da página.
 - [x] Commit de implementação: 7ce959f38b7a2ef724f69e8c3a5b76b85c55ff46.
 - [ ] Aguardar CI/build e validar visualmente um MP4 real, especialmente em Short vertical e em Android. Não declarar o comportamento validado em produção até esses testes.
+
+
+## Regra oficial da assinatura superior pulsante — 11/12/2026
+
+- No modo **Remodelagem criativa + assinatura**, a faixa oficial permanece centralizada no topo absoluto do vídeo, com margem mínima, largura de aproximadamente 70% do quadro e duas linhas: **“Created by”** em branco, menor, e **“www.chequetto.online”** em dourado `#F7D978`.
+- A assinatura fica **visível durante todo o vídeo**; não pisca nem desaparece.
+- Aplicar pulsação suave de escala, de 100% até **115%** (aumento máximo de 15%) e retorno contínuo ao tamanho normal, em ciclo de 3 segundos. A animação afeta somente a faixa/assinatura, nunca o vídeo de fundo.
+- A faixa deve continuar fina e discreta, sem cobrir elementos importantes da cena. A escala é centralizada horizontalmente e ancorada no topo.
+- Esta regra substitui a especificação anterior de exibição intermitente (1,45 s visível / 0,55 s oculta). Preservar duração integral do vídeo e demais tratamentos de áudio/imagem.
+- Implementação registrada em `src/routes/videos.tsx`; aguardar CI/build e validar um MP4 real em Android e desktop antes de declarar o comportamento confirmado em produção.
+- Commit do código: `c8bfc1ad809a7d6db1864946738185af942564fe`.
