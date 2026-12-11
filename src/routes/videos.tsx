@@ -747,7 +747,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "-metadata", "comment=https://www.chequetto.online",
       "-metadata", "artist=Chequetto IA (www.chequetto.online)",
       "-movflags", "+faststart", "chequetto-assinado.mp4",
-    ]);
+    );
+    const exit = await ff.exec(ffmpegArgs);
     if (exit !== 0) {
       const diagnostic = ffmpegLogs.slice(-6).join(" | ");
       throw new Error("O FFmpeg encerrou a renderização com erro." + (diagnostic ? " Detalhes: " + diagnostic : " Tente um MP4/MOV menor ou com codec H.264."));
