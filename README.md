@@ -2593,3 +2593,16 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Mantido o worker principal `/ffmpeg/worker.js` na mesma origem do Chequetto.
 - [ ] Aguardar CI/build e validar a renderização ponta a ponta com MP4 real em Android e desktop. A alteração de código foi enviada, mas não declarar a falha resolvida antes desses testes.
 - Commit: `95d7dc1ef6a4ed75a9592814c188dbdeaa1b6765`.
+
+
+## Otimização da renderização criativa e progresso FFmpeg — 11/12/2026
+
+- [x] Resolução de trabalho reduzida para 540×960 (vertical) e 960×540 (cinema), preservando proporção de saída.
+- [x] Aplicado micro-zoom/crop central com escala de 1,03 e crop nas dimensões de trabalho; removidos os filtros pesados `unsharp` e `delogo`.
+- [x] Tratamento cromático leve: saturação 1,12, contraste 1,04 e brilho 0,01.
+- [x] Mantido cartão inicial “CRIADO COM CHEQUETTO AI” nos primeiros 3 segundos e selo persistente “CHEQUETTO AI / GERADO COM IA”.
+- [x] Exportação H.264 ultrafast, CRF 25, yuv420p, áudio copiado sem recompressão, metadados anteriores removidos e metadados oficiais Chequetto AI adicionados; faststart mantido.
+- [x] Adicionado callback de progresso FFmpeg e percentual em tempo real no passo 5 da renderização.
+- [x] CI do commit `edaae6a0a633dd7beb65c63870e60b4e7008db8d`: `bun run test` e `bun run build` concluídos com sucesso nos workflows “Chequetto — testes e build da main” (run 147) e “Video processing validation” (run 55).
+- [ ] Teste ponta a ponta com arquivos MP4/MOV reais em Android e desktop ainda pendente; CI não substitui esse teste funcional.
+- Commit de implementação: `edaae6a0a633dd7beb65c63870e60b4e7008db8d`.
