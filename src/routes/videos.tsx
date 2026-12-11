@@ -86,7 +86,7 @@ function VideosPage() {
   const [goal, setGoal] = useState<Goal>("remix");
   const [format, setFormat] = useState<OutputFormat>("vertical");
   const signaturePosition = "top-left" as const;
-  const signatureText = "Chequetto.online";
+  const signatureText = "www.chequetto.online";
   const [duration, setDuration] = useState(60);
   const [sourceUrl, setSourceUrl] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -604,61 +604,42 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   const core = "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm";
   const width = outputFormat === "vertical" ? 540 : 960;
   const height = outputFormat === "vertical" ? 960 : 540;
-  const makeOverlay = async (kind: "intro" | "signature") => {
+  const makeOverlay = async () => {
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Não foi possível preparar a assinatura visual.");
+
+    // Faixa fina no limite superior, com 70% da largura do vídeo.
+    const boxW = width * 0.70;
+    const boxH = height * 0.066;
+    const x = (width - boxW) / 2;
+    const y = height * 0.003;
+    const radius = Math.min(boxH * 0.2, width * 0.016);
+
+    ctx.beginPath();
+    ctx.roundRect(x, y, boxW, boxH, radius);
+    ctx.fillStyle = "rgba(7, 12, 19, 0.76)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(212, 175, 55, 0.82)";
+    ctx.lineWidth = Math.max(1, width * 0.002);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    if (kind === "intro") {
-      const pillW = width * 0.74;
-      const pillH = height * 0.065;
-      const pillX = (width - pillW) / 2;
-      const pillY = height * 0.04;
-      const radius = pillH / 2;
-      ctx.beginPath();
-      ctx.roundRect(pillX, pillY, pillW, pillH, radius);
-      ctx.fillStyle = "rgba(7, 12, 19, 0.88)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(212, 175, 55, 0.9)";
-      ctx.lineWidth = Math.max(1, width * 0.0025);
-      ctx.stroke();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.shadowColor = "rgba(0,0,0,.5)";
-      ctx.shadowBlur = 5;
-      ctx.fillStyle = "#F7D978";
-      ctx.font = "700 " + Math.round(width * 0.034) + "px Arial";
-      ctx.fillText("Created by", width / 2, pillY + pillH * 0.37, pillW * 0.92);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.font = "600 " + Math.round(width * 0.022) + "px Arial";
-      ctx.fillText("Chequetto.online", width / 2, pillY + pillH * 0.76, pillW * 0.9);
-    } else {
-      const padX = width * 0.018;
-      const boxW = width * 0.54;
-      const boxH = height * 0.082;
-      const x = (width - boxW) / 2;
-      const y = height * 0.012;
-      const radius = Math.min(boxH * 0.22, width * 0.018);
-      ctx.beginPath();
-      ctx.roundRect(x, y, boxW, boxH, radius);
-      ctx.fillStyle = "rgba(7, 12, 19, 0.82)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(212, 175, 55, 0.72)";
-      ctx.lineWidth = Math.max(1, width * 0.0018);
-      ctx.stroke();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.shadowColor = "rgba(0,0,0,.55)";
-      ctx.shadowBlur = 4;
-      ctx.fillStyle = "#F7D978";
-      ctx.font = "700 " + Math.round(width * 0.024) + "px Arial";
-      ctx.fillText("Created by", width / 2, y + boxH * 0.34, boxW - padX * 1.5);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.font = "700 " + Math.round(width * 0.019) + "px Arial";
-      ctx.fillText(signatureText, width / 2, y + boxH * 0.72, boxW - padX * 1.5);
-    }
+    ctx.shadowColor = "rgba(247, 217, 120, 0.72)";
+    ctx.shadowBlur = Math.max(3, width * 0.012);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "600 " + Math.round(width * 0.026) + "px Arial";
+    ctx.fillText("Created by", width / 2, y + boxH * 0.29, boxW * 0.94);
+
+    ctx.shadowColor = "rgba(247, 217, 120, 0.9)";
+    ctx.shadowBlur = Math.max(5, width * 0.018);
+    ctx.fillStyle = "#F7D978";
+    ctx.font = "700 " + Math.round(width * 0.047) + "px Arial";
+    ctx.fillText(signatureText, width / 2, y + boxH * 0.70, boxW * 0.96);
+
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar a arte da assinatura.")), "image/png"));
     return new Uint8Array(await blob.arrayBuffer());
@@ -669,22 +650,20 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
     await ff.load({ coreURL, wasmURL, classWorkerURL });
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
-    const [inputBytes, introBytes, signatureBytes] = await Promise.all([
+    const [inputBytes, signatureBytes] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
-      makeOverlay("intro"),
-      makeOverlay("signature"),
+      makeOverlay(),
     ]);
     await ff.writeFile(inputName, inputBytes);
-    await ff.writeFile("intro.png", introBytes);
     await ff.writeFile("signature.png", signatureBytes);
     const visualTreatment = creative
       ? "scale=trunc(iw*1.04/2)*2:trunc(ih*1.04/2)*2,crop=" + width + ":" + height + ",eq=saturation=1.12:contrast=1.05:brightness=0.01:gamma=1.02,vignette=PI/6"
       : "scale=" + Math.round(width * 1.03) + ":" + Math.round(height * 1.03) + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height;
     const graph =
       "[0:v]" + visualTreatment +
-      "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,2.5)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0:enable=gte(t\\,2.5)[outv]";
+      "[base];[1:v]format=rgba[signature];[base][signature]overlay=0:0:enable=lt(mod(t\\,2.0)\\,1.45)[outv]";
     const exit = await ff.exec([
-      "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
+      "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "signature.png",
       "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
