@@ -114,6 +114,7 @@ function VideosPage() {
   const mediaPromptInputRef = useRef<HTMLInputElement>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressStep, setProgressStep] = useState(0);
+  const [renderProgress, setRenderProgress] = useState(0);
   const [processingError, setProcessingError] = useState<string | null>(null);
   const [result, setResult] = useState<ProcessResult | null>(null);
   const [renderedUrl, setRenderedUrl] = useState<string | null>(null);
@@ -197,9 +198,9 @@ function VideosPage() {
     }
     if (inputMode === "file") {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
-      setIsProcessing(true); setProcessingError(null); setProgressStep(0); setResult(null); setRenderedUrl(null);
+      setIsProcessing(true); setProcessingError(null); setProgressStep(4); setRenderProgress(0); setResult(null); setRenderedUrl(null);
       try {
-        const url = await renderOriginalVideo(file, format, duration, true, signaturePosition, signatureText);
+        const url = await renderOriginalVideo(file, format, duration, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent));
         setRenderedUrl(url);
         setProgressStep(6);
         toast.success(`Vídeo renderizado com a assinatura ${signatureText.trim() || "CHEQUETTO AI"}.`);
@@ -256,7 +257,7 @@ function VideosPage() {
         if (sourceBlob.size > 150 * 1024 * 1024) throw new Error("O vídeo excede 150 MB e não pode ser renderizado no navegador.");
         setProgressStep(4);
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
-        const rendered = await renderOriginalVideo(sourceFile, format, duration, true, signaturePosition, signatureText);
+        const rendered = await renderOriginalVideo(sourceFile, format, duration, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent));
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
         setProgressStep(6);
@@ -483,7 +484,7 @@ function VideosPage() {
             <div className="mb-3 flex items-center justify-between gap-3"><h3 className="font-semibold text-white">Processamento do projeto</h3><span className={`text-xs ${processingError ? "text-red-300" : "text-[#e5c65d]"}`}>{processingError ? `Falha na etapa ${Math.min(progressStep + 1, processingSteps.length)} de ${processingSteps.length}` : !isProcessing && progressStep === processingSteps.length ? `${processingSteps.length} de ${processingSteps.length} · Concluído` : `Etapa ${Math.min(progressStep + 1, processingSteps.length)} de ${processingSteps.length}`}</span></div>
             <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d4af37] transition-all duration-500" style={{ width: `${Math.max(8, (progressStep / processingSteps.length) * 100)}%` }} /></div>
             <ol className="mt-4 grid gap-2 sm:grid-cols-2">
-              {processingSteps.map((step, index) => <li key={step} className={`flex items-center gap-2 text-xs ${index < progressStep ? "text-emerald-300" : index === progressStep && processingError ? "text-red-300" : index === progressStep ? "text-[#e5c65d]" : "text-slate-500"}`}><span className="grid h-5 w-5 place-items-center rounded-full border border-current">{index < progressStep ? "✓" : index === progressStep && processingError ? "!" : index + 1}</span>{step}</li>)}
+              {processingSteps.map((step, index) => <li key={step} className={`flex items-center gap-2 text-xs ${index < progressStep ? "text-emerald-300" : index === progressStep && processingError ? "text-red-300" : index === progressStep ? "text-[#e5c65d]" : "text-slate-500"}`}><span className="grid h-5 w-5 place-items-center rounded-full border border-current">{index < progressStep ? "✓" : index === progressStep && processingError ? "!" : index + 1}</span>{index === 4 && progressStep === 4 && isProcessing && goal === "creative_remix" && !(inputMode === "prompt" || inputMode === "media_prompt") ? `${step} (${renderProgress}%)` : step}</li>)}
             </ol>
             {processingError && <p role="alert" className="mt-3 rounded-lg border border-red-400/25 bg-red-400/5 p-3 text-xs leading-5 text-red-200">{processingError}</p>}
           </section>
@@ -541,9 +542,10 @@ function VideosPage() {
 }
 
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI"): Promise<string> {
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, maxDuration: number, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", onProgress?: (percent: number) => void): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
+    on(event: "progress", callback: (event: { progress: number }) => void): void;
     load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<boolean>;
     writeFile(name: string, data: Uint8Array): Promise<void>;
     exec(args: string[]): Promise<number>;
@@ -554,6 +556,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
   const ffModule = await import(/* @vite-ignore */ ffModuleUrl) as { FFmpeg: new () => FF };
   const ff = new ffModule.FFmpeg();
   const ffmpegLogs: string[] = [];
+  ff.on("progress", ({ progress }) => onProgress?.(Math.min(99, Math.max(1, Math.round(progress * 100)))));
   ff.on("log", ({ message }) => {
     if (message) {
       ffmpegLogs.push(message);
@@ -563,8 +566,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
   // Use URLs HTTPS diretas: importar o core por blob: dentro do worker pode falhar
   // em navegadores móveis/CSP. O core ESM é servido com CORS pelo unpkg.
   const core = "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm";
-  const width = outputFormat === "vertical" ? 1080 : 1920;
-  const height = outputFormat === "vertical" ? 1920 : 1080;
+  const width = outputFormat === "vertical" ? 540 : 960;
+  const height = outputFormat === "vertical" ? 960 : 540;
   const makeOverlay = async (kind: "intro" | "signature") => {
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -624,30 +627,18 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     await ff.writeFile(inputName, inputBytes);
     await ff.writeFile("intro.png", introBytes);
     await ff.writeFile("signature.png", signatureBytes);
-    const visualTreatment = creative ? ",eq=saturation=1.16:contrast=1.06:brightness=0.008,unsharp=5:5:0.45:3:3:0.0" : "";
-    const markWidth = Math.round(width * 0.34);
-    const markHeight = Math.round(height * 0.10);
-    const markMarginX = Math.round(width * 0.025);
-    const markMarginY = Math.round(height * 0.025);
-    const markX = signaturePosition.endsWith("right") ? width - markWidth - markMarginX : markMarginX;
-    const markY = signaturePosition.startsWith("bottom") ? height - markHeight - markMarginY : markMarginY;
-    const authorizedSignatureCleanup = creative
-      ? ",delogo=x=" + markX + ":y=" + markY + ":w=" + markWidth + ":h=" + markHeight + ":show=0"
-      : "";
+    const visualTreatment = creative ? ",eq=saturation=1.12:contrast=1.04:brightness=0.01" : "";
     const graph =
-      "[0:v]scale=" + width + ":" + height + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment + authorizedSignatureCleanup +
+      "[0:v]scale=" + Math.round(width * 1.03) + ":" + Math.round(height * 1.03) + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height + visualTreatment +
       "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,3)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0[outv]";
     const exit = await ff.exec([
       "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
       "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", String(maxDuration),
-      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p",
-      "-c:a", "aac", "-b:a", "128k", "-map_metadata", "-1",
+      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
+      "-c:a", "copy", "-map_metadata", "-1",
       "-metadata", "title=Remodelagem Chequetto",
-      "-metadata", "album=Chequetto Video Studio",
-      "-metadata", "publisher=Chequetto",
-      "-metadata", "encoded_by=Chequetto Video Engine",
+      "-metadata", "publisher=Chequetto AI",
       "-metadata", "creation_time=" + new Date().toISOString(),
-      "-metadata", "comment=Vídeo processado pelo Chequetto Video Studio; assinatura visual aplicada conforme configuração do usuário.",
       "-movflags", "+faststart", "chequetto-assinado.mp4",
     ]);
     if (exit !== 0) {
@@ -656,6 +647,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
     }
     const output = await ff.readFile("chequetto-assinado.mp4");
     if (!output.byteLength) throw new Error("A renderização terminou sem gerar um arquivo MP4 válido.");
+    onProgress?.(100);
     return URL.createObjectURL(new Blob([output as BlobPart], { type: "video/mp4" }));
   } catch (error) {
     if (error instanceof Error && /worker|wasm|core|load/i.test(error.message)) {
