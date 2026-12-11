@@ -97,6 +97,7 @@ function VideosPage() {
   const [progressStep, setProgressStep] = useState(0);
   const [renderProgress, setRenderProgress] = useState(0);
   const [processingError, setProcessingError] = useState<string | null>(null);
+  const [processingDiagnostic, setProcessingDiagnostic] = useState<string[]>([]);
   const [result, setResult] = useState<ProcessResult | null>(null);
   const [renderedUrl, setRenderedUrl] = useState<string | null>(null);
   const [voiceUrl, setVoiceUrl] = useState<string | null>(null);
@@ -179,14 +180,14 @@ function VideosPage() {
     }
     if (inputMode === "file") {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
-      setIsProcessing(true); setProcessingError(null); setProgressStep(4); setRenderProgress(0); setResult(null); setRenderedUrl(null);
+      setIsProcessing(true); setProcessingError(null); setProcessingDiagnostic([]); setProgressStep(4); setRenderProgress(0); setResult(null); setRenderedUrl(null);
       try {
-        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent));
+        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent), (lines) => setProcessingDiagnostic(lines));
         setRenderedUrl(url);
         setProgressStep(6);
         toast.success(`Vídeo renderizado com a assinatura ${signatureText.trim() || "CHEQUETTO AI"}.`);
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Falha ao renderizar o vídeo.";
+        const message = getVideoErrorMessage(error, "Falha ao renderizar o vídeo.");
         setProcessingError(message);
         toast.error(message);
       } finally {
@@ -197,6 +198,7 @@ function VideosPage() {
     setIsProcessing(true);
     setProgressStep(0);
     setProcessingError(null);
+    setProcessingDiagnostic([]);
     setRenderedUrl(null);
     setVoiceUrl(null);
     setVoiceProvider(null);
@@ -238,7 +240,7 @@ function VideosPage() {
         if (sourceBlob.size > 150 * 1024 * 1024) throw new Error("O vídeo excede 150 MB e não pode ser renderizado no navegador.");
         setProgressStep(4);
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
-        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent));
+        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent), (lines) => setProcessingDiagnostic(lines));
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
         setProgressStep(6);
@@ -247,7 +249,7 @@ function VideosPage() {
       }
       toast.success(goal === "creative_remix" && (inputMode === "prompt" || inputMode === "media_prompt") ? "Projeto criativo preparado com roteiro, locução e cenas." : goal === "creative_remix" ? "Vídeo criativo transformado e assinado está pronto para baixar." : goal === "privacy" ? "Extração concluída. Consulte o relatório sobre os metadados." : "Remodelagem preparada.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Falha no processamento do vídeo.";
+      const message = getVideoErrorMessage(error, "Falha no processamento do vídeo.");
       setProcessingError(message);
       toast.error(message);
     } finally {
@@ -481,7 +483,7 @@ function VideosPage() {
             <ol className="mt-4 grid gap-2 sm:grid-cols-2">
               {processingSteps.map((step, index) => <li key={step} className={`flex items-center gap-2 text-xs ${index < progressStep ? "text-emerald-300" : index === progressStep && processingError ? "text-red-300" : index === progressStep ? "text-[#e5c65d]" : "text-slate-500"}`}><span className="grid h-5 w-5 place-items-center rounded-full border border-current">{index < progressStep ? "✓" : index === progressStep && processingError ? "!" : index + 1}</span>{index === 4 && progressStep === 4 && isProcessing && goal === "creative_remix" && !(inputMode === "prompt" || inputMode === "media_prompt") ? `${step} (${renderProgress}%)` : step}</li>)}
             </ol>
-            {processingError && <p role="alert" className="mt-3 rounded-lg border border-red-400/25 bg-red-400/5 p-3 text-xs leading-5 text-red-200">{processingError}</p>}
+            {processingError && <div role="alert" className="mt-3 rounded-lg border border-red-400/25 bg-red-400/5 p-3 text-xs leading-5 text-red-200"><p className="font-semibold">{processingError}</p>{processingDiagnostic.length > 0 && <div className="mt-3 rounded-lg border border-white/10 bg-black/30 p-3"><div className="mb-2 flex items-center justify-between gap-2"><span className="font-semibold text-slate-300">Últimas 30 linhas do FFmpeg</span><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(`${processingError}\n\n${processingDiagnostic.join("\n")}`); toast.success("Diagnóstico copiado."); } catch { toast.error("Não foi possível copiar o diagnóstico."); } }} className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2 py-1 text-slate-200 hover:bg-white/5"><Copy size={12} /> Copiar</button></div><pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-4 text-slate-300">{processingDiagnostic.join("\n")}</pre></div>}</div>}
           </section>
         )}
         {result && (
@@ -528,7 +530,7 @@ function VideosPage() {
           </div>
         )}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-600">
-          <span>Chequetto AI · Super Modelador de Vídeos</span>
+          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-11a</span></span>
           <span className="flex items-center gap-1"><Check size={13} className="text-[#d4af37]" /> Seus arquivos locais permanecem no navegador até o envio.</span>
         </footer>
       </div>
@@ -576,7 +578,7 @@ async function readVideoDuration(source: File): Promise<number> {
   }
 }
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", onProgress?: (percent: number) => void): Promise<string> {
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", onProgress?: (percent: number) => void, onDiagnostic?: (lines: string[]) => void): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
     on(event: "progress", callback: (event: { progress: number }) => void): void;
@@ -596,7 +598,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   ff.on("log", ({ message }) => {
     if (message) {
       ffmpegLogs.push(message);
-      if (ffmpegLogs.length > 12) ffmpegLogs.shift();
+      if (ffmpegLogs.length > 30) ffmpegLogs.shift();
+      onDiagnostic?.([...ffmpegLogs]);
     }
   });
   // Use URLs HTTPS diretas: importar o core por blob: dentro do worker pode falhar
@@ -759,8 +762,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     );
     const exit = await ff.exec(ffmpegArgs);
     if (exit !== 0) {
-      const diagnostic = ffmpegLogs.slice(-12).join(" | ");
-      throw new Error("O FFmpeg encerrou a renderização com erro." + (diagnostic ? " Detalhes: " + diagnostic : " Tente um MP4/MOV menor ou com codec H.264."));
+      const diagnostic = ffmpegLogs.slice(-30).join("\n");
+      throw new Error("O FFmpeg encerrou a renderização com erro." + (diagnostic ? " Consulte as últimas 30 linhas do log abaixo." : " Tente um MP4/MOV menor ou com codec H.264."));
     }
     const output = await ff.readFile("chequetto-assinado.mp4");
     if (!output.byteLength) throw new Error("A renderização terminou sem gerar um arquivo MP4 válido.");
@@ -775,6 +778,16 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     ff.terminate();
   }
 }
+function getVideoErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === "string" && error.trim()) return error;
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return fallback;
+}
+
 function formatVideoDuration(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
