@@ -712,14 +712,14 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     const isCinema = outputFormat === "cinema";
     const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes, promoBytes] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
-      makeOverlay(false),
-      makeOverlay(true),
+      isCinema ? Promise.resolve(null) : makeOverlay(false),
+      isCinema ? Promise.resolve(null) : makeOverlay(true),
       isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
       isCinema ? makeCinemaPromoOverlay() : Promise.resolve(null),
     ]);
     await ff.writeFile(inputName, inputBytes);
-    await ff.writeFile("signature.png", signatureBytes);
-    await ff.writeFile("signature-highlight.png", signatureHighlightBytes);
+    if (signatureBytes) await ff.writeFile("signature.png", signatureBytes);
+    if (signatureHighlightBytes) await ff.writeFile("signature-highlight.png", signatureHighlightBytes);
     if (frameBytes) await ff.writeFile("cinema-frame.png", frameBytes);
     if (promoBytes) await ff.writeFile("cinema-promo.png", promoBytes);
 
@@ -743,16 +743,12 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[0:v]setpts=PTS-STARTPTS,fps=30,scale=354:540:force_original_aspect_ratio=increase,crop=354:540,setsar=1,format=yuv420p[video];" +
       "[canvas][video]overlay=x=307:y=0:shortest=1:format=yuv420[base];" +
       "[1:v]setpts=PTS-STARTPTS,format=yuva420p[frame];[base][frame]overlay=x=0:y=0:shortest=1:format=yuv420[framed];" +
-      "[2:v]setpts=PTS-STARTPTS,format=yuva420p[promo];[framed][promo]overlay=x=665:y=303:shortest=1:format=yuv420[promoted];" +
-      "[3:v]setpts=PTS-STARTPTS,format=yuva420p[sigNormal];[promoted][sigNormal]overlay=x=0:y=0:shortest=1:format=yuv420[s1];" +
-      "[4:v]setpts=PTS-STARTPTS,format=yuva420p[sigDestaque];[s1][sigDestaque]overlay=x=0:y=0:shortest=1:format=yuv420:enable='lt(mod(t\\,3)\\,1.5)',format=yuv420p[outv]";
+      "[2:v]setpts=PTS-STARTPTS,format=yuva420p[promo];[framed][promo]overlay=x=665:y=303:shortest=1:format=yuv420,format=yuv420p[outv]";
     const graph = isCinema ? cinemaGraph : verticalGraph;
     const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
     if (isCinema) {
       ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "cinema-frame.png",
-        "-loop", "1", "-framerate", "30", "-i", "cinema-promo.png",
-        "-loop", "1", "-framerate", "30", "-i", "signature.png",
-        "-loop", "1", "-framerate", "30", "-i", "signature-highlight.png");
+        "-loop", "1", "-framerate", "30", "-i", "cinema-promo.png");
     } else {
       ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "signature.png",
         "-loop", "1", "-framerate", "30", "-i", "signature-highlight.png");
