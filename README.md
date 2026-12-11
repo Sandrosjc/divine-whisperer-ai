@@ -2629,3 +2629,15 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Commit de implementação: `9e3e870e58179cc3590e99d5b06282199a6c9581` — `feat(videos): implementar masterizacao de audio e video com assinatura oficial www.chequetto.online`.
 - [x] GitHub Actions no commit: `bun run test` — **16 testes aprovados em 4 arquivos, 0 falhas**; `bun run build` — concluído sem erros. Workflows “Chequetto — testes e build da main” (run 152) e “Video processing validation” (run 57) concluíram as etapas de teste e build com sucesso.
 - [ ] Renderização e inspeção ponta a ponta de MP4/MOV reais em Android e desktop ainda pendentes; CI não substitui validação funcional com mídia real.
+
+
+## Ajuste temporal, vinheta cinematográfica e áudio contínuo — 11/12/2026
+
+- [x] Em `src/routes/videos.tsx`, o modo criativo mantém o overscan 1,04× e a correção de cor aprovados, acrescentando `vignette=PI/6` e `setpts=PTS/1.02`.
+- [x] O modo padrão mantém a escala 1,03× com `force_original_aspect_ratio=increase` e crop nas dimensões de saída.
+- [x] O áudio passa a usar AAC 128 kb/s, 44,1 kHz e `aresample=44100,atempo=1.02`; a fonte é repetida com `aloop` até o limite de duração configurado.
+- [x] O tamanho do buffer `aloop` é calculado pela duração máxima efetiva (`maxDuration × 44100` amostras), em vez de reservar um buffer fixo de 2 bilhões de amostras, evitando alocação desnecessariamente grande no navegador.
+- [x] Preservados badge de 2,5 segundos, assinatura permanente `www.chequetto.online / CHEQUETTO IA`, limpeza `-map_metadata -1`, metadados oficiais e `+faststart`.
+- [x] Commit de implementação: `77a42fc7aaff16bde54a4d0ec232659509748628` — `feat(videos): adicionar ajuste temporal 1.02x, vinheta cinematografica e audio continuo`.
+- [ ] CI de testes e build deste commit: aguardando execução/confirmação. O projeto define `bun run test` como `vitest run`; o comando literal `bun test` não é o script de teste declarado no `package.json`.
+- [ ] Renderização e inspeção ponta a ponta de MP4/MOV reais em Android e desktop permanecem pendentes; CI não substitui validação funcional com mídia real.
