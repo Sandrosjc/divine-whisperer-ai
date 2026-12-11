@@ -2606,3 +2606,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] CI do commit `edaae6a0a633dd7beb65c63870e60b4e7008db8d`: `bun run test` e `bun run build` concluídos com sucesso nos workflows “Chequetto — testes e build da main” (run 147) e “Video processing validation” (run 55).
 - [ ] Teste ponta a ponta com arquivos MP4/MOV reais em Android e desktop ainda pendente; CI não substitui esse teste funcional.
 - Commit de implementação: `edaae6a0a633dd7beb65c63870e60b4e7008db8d`.
+
+
+## Assinatura virtual oficial do domínio — 11/12/2026
+
+**Implementado em** `src/routes/videos.tsx`, na função `renderOriginalVideo` / `makeOverlay`:
+
+- Intro substituída por badge translúcido compacto no topo, com contorno dourado, URL `www.chequetto.online` em dourado e `CHEQUETTO IA` em branco; exibição limitada aos primeiros 2,5 segundos.
+- Assinatura permanente compacta em duas linhas, com URL em dourado e `CHEQUETTO IA` em branco, preservando as quatro posições de `signaturePosition`.
+- Metadados MP4 atualizados: `publisher=www.chequetto.online`, `comment=https://www.chequetto.online` e `artist=Chequetto IA (www.chequetto.online)`.
+- Commit de implementação: `c9508099343573254c9214df88c7c70c780ab657`.
+- **Validação pendente neste registro:** confirmar execução dos 16 testes via `bun test`, `bun run build`, e teste de renderização real; não marcar como concluído até os resultados dos workflows e teste funcional estarem disponíveis.
