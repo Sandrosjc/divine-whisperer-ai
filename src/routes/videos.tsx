@@ -410,7 +410,7 @@ function VideosPage() {
                 <FormatButton active={format === "vertical"} onClick={() => setFormat("vertical")} icon={<span className="inline-block h-5 w-3 rounded-sm border-2 border-current" />} title="Short Vertical" ratio="9:16" />
                 <FormatButton active={format === "cinema"} onClick={() => setFormat("cinema")} icon={<span className="inline-block h-4 w-6 rounded-sm border-2 border-current" />} title="Cinema / Filme" ratio="16:9" />
               </div>
-              {format === "cinema" && <div className="mt-3 rounded-lg bg-[#0b1118] p-3 text-xs leading-5 text-slate-400">Adaptação horizontal com Ambient Blur (fundo desfocado) ou composição com cenas B-roll, conforme o material disponível.</div>}
+              {format === "cinema" && <div className="mt-3 rounded-lg bg-[#0b1118] p-3 text-xs leading-5 text-slate-400">Vídeo Cinema 16:9 centralizado na moldura Chequetto, com a arte fixa nas laterais e sem deformar o vídeo.</div>}
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-[#111a24] p-4 sm:p-5">
@@ -604,6 +604,59 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   const core = "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm";
   const width = outputFormat === "vertical" ? 540 : 960;
   const height = outputFormat === "vertical" ? 960 : 540;
+  const makeCinemaFrameOverlay = async () => {
+    const image = new Image();
+    image.src = "/images/Gemini_Generated_Image_14h0zv14h0zv14h0.jpeg";
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("Não foi possível carregar a moldura Chequetto. Confira se a imagem está disponível em /public/images."));
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = 960;
+    canvas.height = 540;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Não foi possível preparar a moldura Cinema.");
+    // A arte original mede 1344×768. Ajuste proporcional ao quadro 16:9,
+    // recortando poucos pixels verticais e abrindo somente a janela central.
+    const frameHeight = 960 * 768 / 1344;
+    ctx.drawImage(image, 0, (540 - frameHeight) / 2, 960, frameHeight);
+    // Janela central preta da arte original: x≈430..926 px na imagem-fonte.
+    // O vídeo 16:9 é encaixado abaixo, centralizado e sem crop/deformação.
+    ctx.clearRect(307, 0, 354, 540);
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar a moldura transparente.")), "image/png"));
+    return new Uint8Array(await blob.arrayBuffer());
+  };
+
+  const makeCinemaPromoOverlay = async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 270;
+    canvas.height = 58;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Não foi possível preparar o destaque da IA Chequetto.");
+    ctx.shadowColor = "rgba(247, 217, 120, 0.9)";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "rgba(5, 8, 14, 0.97)";
+    ctx.strokeStyle = "rgba(212, 175, 55, 0.95)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(2, 2, 266, 54, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "600 12px Arial";
+    ctx.fillText("Faça suas receitas com a IA Chequetto,", 135, 21, 254);
+    ctx.fillStyle = "#F7D978";
+    ctx.font = "700 12px Arial";
+    ctx.fillText("ela te acompanha passo a passo.", 135, 40, 254);
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar o destaque da frase promocional.")), "image/png"));
+    return new Uint8Array(await blob.arrayBuffer());
+  };
+
   const makeOverlay = async () => {
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -650,20 +703,41 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
     await ff.load({ coreURL, wasmURL, classWorkerURL });
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
-    const [inputBytes, signatureBytes] = await Promise.all([
+    const isCinema = outputFormat === "cinema";
+    const [inputBytes, signatureBytes, frameBytes, promoBytes] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
       makeOverlay(),
+      isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
+      isCinema ? makeCinemaPromoOverlay() : Promise.resolve(null),
     ]);
     await ff.writeFile(inputName, inputBytes);
     await ff.writeFile("signature.png", signatureBytes);
+    if (frameBytes) await ff.writeFile("cinema-frame.png", frameBytes);
+    if (promoBytes) await ff.writeFile("cinema-promo.png", promoBytes);
+
     const visualTreatment = creative
       ? "scale=trunc(iw*1.04/2)*2:trunc(ih*1.04/2)*2,crop=" + width + ":" + height + ",eq=saturation=1.12:contrast=1.05:brightness=0.01:gamma=1.02,vignette=PI/6"
       : "scale=" + Math.round(width * 1.03) + ":" + Math.round(height * 1.03) + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height;
-    const graph =
+    const verticalGraph =
       "[0:v]" + visualTreatment +
       "[base];[1:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[signature];[base][signature]overlay=x='(W-w)/2':y=0[outv]";
-    const exit = await ff.exec([
-      "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-framerate", "30", "-i", "signature.png",
+    const cinemaGraph =
+      "[0:v]scale=354:199:force_original_aspect_ratio=decrease,pad=354:199:(ow-iw)/2:(oh-ih)/2:black,setsar=1,pad=960:540:304:170:black[base];" +
+      "[1:v]format=rgba[frame];[base][frame]overlay=0:0[framed];" +
+      "[2:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[promo];" +
+      "[framed][promo]overlay=x='800-w/2':y='303-(h-58)/2'[promoted];" +
+      "[3:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[signature];" +
+      "[promoted][signature]overlay=x='(W-w)/2':y=0[outv]";
+    const graph = isCinema ? cinemaGraph : verticalGraph;
+    const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
+    if (isCinema) {
+      ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "cinema-frame.png",
+        "-loop", "1", "-framerate", "30", "-i", "cinema-promo.png",
+        "-loop", "1", "-framerate", "30", "-i", "signature.png");
+    } else {
+      ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "signature.png");
+    }
+    ffmpegArgs.push(
       "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
