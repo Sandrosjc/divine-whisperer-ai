@@ -722,10 +722,11 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[0:v]" + visualTreatment +
       "[base];[1:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[signature];[base][signature]overlay=x='(W-w)/2':y=0[outv]";
     const cinemaGraph =
-      // Uma única etapa de pad evita a falha de negociação entre pads no FFmpeg WebAssembly.
-      // Mantém a área de vídeo 16:9 centralizada na moldura, sem alterar os overlays.
-      "[0:v]scale=354:199:force_original_aspect_ratio=decrease,pad=960:540:304+(354-iw)/2:170+(199-ih)/2:black,setsar=1[base];" +
-      "[1:v]format=rgba[frame];[base][frame]overlay=0:0[framed];" +
+      // A janela transparente da moldura ocupa x=307..661 e toda a altura (540 px).
+      // Preencher exatamente essa abertura com comportamento cover: preserva a proporção,
+      // recorta apenas o excedente e não cria faixas pretas nem reduz o vídeo.
+      "[0:v]scale=354:540:force_original_aspect_ratio=increase,crop=354:540,setsar=1[base];" +
+      "[1:v]format=rgba[frame];[base][frame]overlay=307:0[framed];" +
       "[2:v]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)))'[promo];" +
       "[framed][promo]overlay=x='800-w/2':y='303-(h-58)/2'[promoted];" +
       "[3:v]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='alpha(X,Y)*(0.85+0.15*(0.5-0.5*cos(2*PI*N/90)))'[signature];" +
