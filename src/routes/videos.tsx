@@ -537,6 +537,45 @@ function VideosPage() {
 }
 
 
+async function readVideoDuration(source: File): Promise<number> {
+  const objectUrl = URL.createObjectURL(source);
+  try {
+    return await new Promise<number>((resolve, reject) => {
+      const video = document.createElement("video");
+      let timeoutId: number | undefined;
+      const cleanup = () => {
+        if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+        video.removeEventListener("loadedmetadata", onLoaded);
+        video.removeEventListener("error", onError);
+        video.removeAttribute("src");
+        video.load();
+      };
+      const onLoaded = () => {
+        const duration = video.duration;
+        cleanup();
+        if (Number.isFinite(duration) && duration > 0) resolve(duration);
+        else reject(new Error("Não foi possível identificar a duração original do vídeo."));
+      };
+      const onError = () => {
+        cleanup();
+        reject(new Error("O navegador não conseguiu ler a duração do vídeo. Tente um arquivo MP4 compatível."));
+      };
+      timeoutId = window.setTimeout(() => {
+        cleanup();
+        reject(new Error("A leitura da duração do vídeo demorou demais. Tente novamente com um MP4."));
+      }, 30000);
+      video.preload = "metadata";
+      video.muted = true;
+      video.addEventListener("loadedmetadata", onLoaded, { once: true });
+      video.addEventListener("error", onError, { once: true });
+      video.src = objectUrl;
+      video.load();
+    });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 async function renderOriginalVideo(source: File, outputFormat: OutputFormat, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", onProgress?: (percent: number) => void): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
@@ -547,6 +586,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     readFile(name: string): Promise<Uint8Array>;
     terminate(): void;
   };
+  // As imagens de overlay ficam em loop; limitar a saída à duração da fonte é obrigatório.
+  const sourceDuration = await readVideoDuration(source);
   const ffModuleUrl = "https://esm.sh/@ffmpeg/ffmpeg@0.12.10";
   const ffModule = await import(/* @vite-ignore */ ffModuleUrl) as { FFmpeg: new () => FF };
   const ff = new ffModule.FFmpeg();
@@ -644,7 +685,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[base];[1:v]format=rgba[intro];[base][intro]overlay=0:0:enable=lt(t\\,2.5)[titled];[2:v]format=rgba[signature];[titled][signature]overlay=0:0:enable=gte(t\\,2.5)[outv]";
     const exit = await ff.exec([
       "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "intro.png", "-loop", "1", "-i", "signature.png",
-      "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?",
+      "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
       "-map_metadata", "-1",
