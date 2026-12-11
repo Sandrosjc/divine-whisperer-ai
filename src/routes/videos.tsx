@@ -594,13 +594,13 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       ctx.shadowBlur = 5;
       ctx.fillStyle = "#F7D978";
       ctx.font = "700 " + Math.round(width * 0.034) + "px Arial";
-      ctx.fillText("www.chequetto.online", width / 2, pillY + pillH * 0.37, pillW * 0.92);
+      ctx.fillText("Created with www.chequetto.online", width / 2, pillY + pillH * 0.37, pillW * 0.92);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "600 " + Math.round(width * 0.022) + "px Arial";
       ctx.fillText("CHEQUETTO IA", width / 2, pillY + pillH * 0.76, pillW * 0.9);
     } else {
       const padX = width * 0.018;
-      const boxW = width * 0.49;
+      const boxW = width * 0.54;
       const boxH = height * 0.082;
       const x = signaturePosition.endsWith("right") ? width - boxW - width * 0.025 : width * 0.025;
       const y = signaturePosition.startsWith("bottom") ? height - boxH - height * 0.025 : height * 0.025;
@@ -618,7 +618,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       ctx.shadowBlur = 4;
       ctx.fillStyle = "#F7D978";
       ctx.font = "700 " + Math.round(width * 0.024) + "px Arial";
-      ctx.fillText("www.chequetto.online", x + padX, y + boxH * 0.36, boxW - padX * 1.5);
+      ctx.fillText("Created with www.chequetto.online", x + padX, y + boxH * 0.36, boxW - padX * 1.5);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "600 " + Math.round(width * 0.017) + "px Arial";
       ctx.fillText("CHEQUETTO IA", x + padX, y + boxH * 0.75, boxW - padX * 1.5);
@@ -653,8 +653,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, max
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-af", "aresample=44100,atempo=1.02,aloop=loop=-1:size=" + String(Math.ceil(maxDuration * 44100)),
       "-map_metadata", "-1",
-      "-metadata", "title=Vídeo Masterizado Chequetto IA",
-      "-metadata", "publisher=www.chequetto.online",
+      "-metadata", "title=Video Mastered by Chequetto AI",
+      "-metadata", "publisher=Created with www.chequetto.online",
       "-metadata", "comment=https://www.chequetto.online",
       "-metadata", "artist=Chequetto IA (www.chequetto.online)",
       "-movflags", "+faststart", "chequetto-assinado.mp4",
