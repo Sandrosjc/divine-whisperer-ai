@@ -661,9 +661,9 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       : "scale=" + Math.round(width * 1.03) + ":" + Math.round(height * 1.03) + ":force_original_aspect_ratio=increase,crop=" + width + ":" + height;
     const graph =
       "[0:v]" + visualTreatment +
-      "[base];[1:v]format=rgba[signature];[base][signature]overlay=0:0:enable=lt(mod(t\\,2.0)\\,1.45)[outv]";
+      "[base];[1:v]format=rgba,scale=w='trunc(iw*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':h='trunc(ih*(1+0.15*(0.5-0.5*cos(2*PI*n/90)))/2)*2':eval=frame[signature];[base][signature]overlay=x='(W-w)/2':y=0[outv]";
     const exit = await ff.exec([
-      "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-i", "signature.png",
+      "-hide_banner", "-y", "-i", inputName, "-loop", "1", "-framerate", "30", "-i", "signature.png",
       "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
