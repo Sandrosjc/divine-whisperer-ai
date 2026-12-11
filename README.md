@@ -2641,3 +2641,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Commit de implementação: `77a42fc7aaff16bde54a4d0ec232659509748628` — `feat(videos): adicionar ajuste temporal 1.02x, vinheta cinematografica e audio continuo`.
 - [x] CI no commit de implementação: `bun run test` (script `vitest run`) — **16 testes aprovados em 4 arquivos, 0 falhas**; `bun run build` — concluído sem erros. Workflow adicional “Video processing validation” também concluiu testes e build com sucesso (runs 154 e 58). O projeto usa `bun run test` para executar Vitest; o comando literal `bun test` não é o script declarado no `package.json`.
 - [ ] Renderização e inspeção ponta a ponta de MP4/MOV reais em Android e desktop permanecem pendentes; CI não substitui validação funcional com mídia real.
+
+## Branding internacional e exportação Chequetto AI — 11/12/2026
+
+- [x] Em `makeOverlay`, badge inicial e assinatura permanente exibem “Created with www.chequetto.online” em dourado `#F7D978` e “CHEQUETTO AI” em branco `#FFFFFF`.
+- [x] Largura da assinatura permanente ajustada para `width * 0.54`.
+- [x] O modo criativo mantém overscan 1,04×, correção cromática, vinheta `PI/6` e ajuste temporal `setpts=PTS/1.02`; o modo padrão preserva a escala/crop 1,03×.
+- [x] Áudio exportado em AAC 128 kb/s, 44,1 kHz, com `aresample=44100,atempo=1.02,aloop`; o tamanho do buffer é calculado pela duração máxima efetiva (`maxDuration × 44100` amostras), evitando o buffer fixo de 2 bilhões de amostras, excessivo para execução no navegador.
+- [x] Metadados oficiais em inglês: title `Video Mastered by Chequetto AI`, publisher `Created with www.chequetto.online`, comment `https://www.chequetto.online`, artist `Chequetto AI (www.chequetto.online)`; limpeza `-map_metadata -1` mantida.
+- [x] Commit de implementação: `da135aec26ff285facb7ac5e275ca443d8096945` — `feat(videos): branding internacional Created with www.chequetto.online e melhorias anti-fingerprint`.
+- [ ] CI de testes e build deste commit aguardando confirmação. O script de testes declarado no `package.json` é `bun run test` (Vitest); `bun test` não está configurado como script do projeto.
+- [ ] Renderização e inspeção ponta a ponta com arquivos MP4/MOV reais em Android e desktop permanecem pendentes.
