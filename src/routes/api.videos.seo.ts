@@ -6,6 +6,7 @@ const Body = z.object({
   idioma: z.enum(["pt", "en", "both"]).default("both"),
   canal: z.enum(["recipes", "birds", "garden"]),
   titulo_tiktok: z.string().trim().max(300).optional().default(""),
+  titulo_video: z.string().trim().max(300).optional().default(""),
   titulo_receita: z.string().trim().max(200).optional().default(""),
   atos: z.array(z.object({
     titulo: z.string().trim().max(300).optional().default(""),
@@ -16,7 +17,7 @@ const Body = z.object({
   duracao: z.number().finite().min(0).max(86400).optional().default(0),
   transcricao: z.string().trim().max(20000).optional().default(""),
 }).refine((value) =>
-  Boolean(value.titulo_tiktok || value.titulo_receita || value.atos.length || value.transcricao),
+  Boolean(value.titulo_tiktok || value.titulo_video || value.titulo_receita || value.atos.length || value.transcricao),
   { message: "Informe um título, roteiro ou transcrição para gerar o pacote." },
 );
 
@@ -31,7 +32,7 @@ const PackSchema = z.object({
   const totalTags = pack.tags.join(",").length;
   if (totalTags >= 500) context.addIssue({ code: "custom", message: "As tags ultrapassam 500 caracteres.", path: ["tags"] });
   const words = pack.thumb_texto.toLocaleLowerCase().split(/\s+/);
-  if (words.length > 4) context.addIssue({ code: "custom", message: "O texto da thumbnail deve ter até quatro palavras.", path: ["thumb_texto"] });
+  if (words.length < 2 || words.length > 4) context.addIssue({ code: "custom", message: "O texto da thumbnail deve ter até quatro palavras.", path: ["thumb_texto"] });
   if (!words.includes(pack.thumb_destaque.toLocaleLowerCase())) {
     context.addIssue({ code: "custom", message: "A palavra destacada deve estar no texto da thumbnail.", path: ["thumb_destaque"] });
   }
@@ -63,6 +64,7 @@ export const Route = createFileRoute("/api/videos/seo")({
         } as const;
         const source = [
           input.titulo_tiktok ? "Título extraído do TikTok: " + input.titulo_tiktok : "",
+          input.titulo_video ? "Título/assunto informado do vídeo: " + input.titulo_video : "",
           input.titulo_receita ? "Título da receita: " + input.titulo_receita : "",
           input.atos.length ? "Roteiro/atos:\n" + input.atos.map((act, index) =>
             [`Ato ${index + 1}: ${act.titulo}`, act.tempo, act.narracao, act.visual].filter(Boolean).join("\n")
