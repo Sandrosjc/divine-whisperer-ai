@@ -96,6 +96,8 @@ function VideosPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressStep, setProgressStep] = useState(0);
   const [renderProgress, setRenderProgress] = useState(0);
+  const [renderTimeInfo, setRenderTimeInfo] = useState("");
+  const [renderFinalizing, setRenderFinalizing] = useState(false);
   const [recipeTitle, setRecipeTitle] = useState("");
   const [introVideo, setIntroVideo] = useState<File | null>(null);
   const [outroVideo, setOutroVideo] = useState<File | null>(null);
@@ -209,7 +211,7 @@ function VideosPage() {
       setIsProcessing(true); setProcessingError(null); setProcessingDiagnostic([]); setProgressStep(4); setRenderProgress(0); setResult(null); setRenderedUrl(null);
       try {
         const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
-        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent), (lines) => setProcessingDiagnostic(lines), { recipeTitle, introVideo, outroVideo, audioMode, musicBytes: activeMusic });
+        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle, introVideo, outroVideo, audioMode, musicBytes: activeMusic });
         setRenderedUrl(url);
         setProgressStep(6);
         toast.success(`Vídeo renderizado com a assinatura ${signatureText.trim() || "CHEQUETTO AI"}.`);
@@ -268,7 +270,7 @@ function VideosPage() {
         setProgressStep(4);
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
         const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
-        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent), (lines) => setProcessingDiagnostic(lines), { recipeTitle: recipeTitle || payload.extraction?.title || "", introVideo, outroVideo, audioMode, musicBytes: activeMusic });
+        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle: recipeTitle || payload.extraction?.title || "", introVideo, outroVideo, audioMode, musicBytes: activeMusic });
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
         setProgressStep(6);
@@ -536,6 +538,12 @@ function VideosPage() {
             <ol className="mt-4 grid gap-2 sm:grid-cols-2">
               {processingSteps.map((step, index) => <li key={step} className={`flex items-center gap-2 text-xs ${index < progressStep ? "text-emerald-300" : index === progressStep && processingError ? "text-red-300" : index === progressStep ? "text-[#e5c65d]" : "text-slate-500"}`}><span className="grid h-5 w-5 place-items-center rounded-full border border-current">{index < progressStep ? "✓" : index === progressStep && processingError ? "!" : index + 1}</span>{index === 4 && progressStep === 4 && isProcessing && goal === "creative_remix" && !(inputMode === "prompt" || inputMode === "media_prompt") ? `${step} (${renderProgress}%)` : step}</li>)}
             </ol>
+            {isProcessing && goal === "creative_remix" && format === "cinema" && <div className="mt-3 space-y-1">
+              <div className="flex justify-between text-xs text-slate-300"><span>{renderFinalizing ? "Finalizando arquivo MP4…" : "Renderização Cinema"}</span><span className="tabular-nums">{renderProgress}%</span></div>
+              <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d4af37] transition-all" style={{ width: renderProgress + "%" }} /></div>
+              {renderTimeInfo && <p className="text-[11px] text-slate-400">{renderTimeInfo}</p>}
+              <p className="text-[11px] leading-4 text-slate-500">A renderização acontece no seu aparelho. Vídeos longos podem levar alguns minutos; não feche a aba.</p>
+            </div>}
             {processingError && <div role="alert" className="mt-3 rounded-lg border border-red-400/25 bg-red-400/5 p-3 text-xs leading-5 text-red-200"><p className="font-semibold">{processingError}</p>{processingDiagnostic.length > 0 && <div className="mt-3 rounded-lg border border-white/10 bg-black/30 p-3"><div className="mb-2 flex items-center justify-between gap-2"><span className="font-semibold text-slate-300">Últimas 30 linhas do FFmpeg</span><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(`${processingError}\n\n${processingDiagnostic.join("\n")}`); toast.success("Diagnóstico copiado."); } catch { toast.error("Não foi possível copiar o diagnóstico."); } }} className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2 py-1 text-slate-200 hover:bg-white/5"><Copy size={12} /> Copiar</button></div><pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-4 text-slate-300">{processingDiagnostic.join("\n")}</pre></div>}</div>}
           </section>
         )}
@@ -655,12 +663,26 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   const ffModule = await import(/* @vite-ignore */ ffModuleUrl) as { FFmpeg: new () => FF };
   const ff = new ffModule.FFmpeg();
   const ffmpegLogs: string[] = [];
-  ff.on("progress", ({ progress }) => onProgress?.(Math.min(99, Math.max(1, Math.round(progress * 100)))));
+  const renderStartedAt = performance.now();
+  const clock = (value: number) => {
+    const seconds = Math.max(0, Math.floor(value));
+    return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  };
+  ff.on("progress", ({ progress }) => { if (!isCinema) onProgress?.(Math.min(99, Math.max(1, Math.round(progress * 100)))); });
   ff.on("log", ({ message }) => {
-    if (message) {
-      ffmpegLogs.push(message);
-      if (ffmpegLogs.length > 30) ffmpegLogs.shift();
-      onDiagnostic?.([...ffmpegLogs]);
+    if (!message) return;
+    ffmpegLogs.push(message);
+    if (ffmpegLogs.length > 30) ffmpegLogs.shift();
+    onDiagnostic?.([...ffmpegLogs]);
+    if (isCinema) {
+      const match = message.match(/time=(\\d{2}):(\\d{2}):(\\d{2}(?:\\.\\d+)?)/);
+      if (match) {
+        const current = Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+        const elapsed = (performance.now() - renderStartedAt) / 1000;
+        const remaining = current > 0 ? elapsed * Math.max(0, totalDuration - current) / current : 0;
+        onProgress?.(Math.min(99, Math.max(1, Math.floor(current / totalDuration * 100))),
+          clock(current) + " de " + clock(totalDuration) + " s · decorrido " + clock(elapsed) + " · restante ~" + clock(remaining));
+      }
     }
   });
   // Use URLs HTTPS diretas: importar o core por blob: dentro do worker pode falhar
@@ -921,9 +943,10 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       const diagnostic = ffmpegLogs.slice(-30).join("\n");
       throw new Error("O FFmpeg encerrou a renderização com erro." + (diagnostic ? " Consulte as últimas 30 linhas do log abaixo." : " Tente um MP4/MOV menor ou com codec H.264."));
     }
+    onProgress?.(99, "Finalizando arquivo MP4…", true);
     const output = await ff.readFile("chequetto-assinado.mp4");
     if (!output.byteLength) throw new Error("A renderização terminou sem gerar um arquivo MP4 válido.");
-    onProgress?.(100);
+    onProgress?.(100, "Arquivo MP4 finalizado.", false);
     return URL.createObjectURL(new Blob([output as BlobPart], { type: "video/mp4" }));
   } catch (error) {
     if (error instanceof Error && /worker|wasm|core|load/i.test(error.message)) {
