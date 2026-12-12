@@ -723,6 +723,40 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     return frames;
   };
 
+  const makeCinemaCardFrames = async (kind: "intro" | "outro") => {
+    const frames: Uint8Array[] = [];
+    const scales = [0.96, 1, 1.04, 1];
+    for (let index = 0; index < scales.length; index++) {
+      const canvas = document.createElement("canvas"); canvas.width = 316; canvas.height = 540;
+      const ctx = canvas.getContext("2d"); if (!ctx) throw new Error("Não foi possível preparar o cartão Cinema.");
+      const gradient = ctx.createLinearGradient(0, 0, 316, 540);
+      gradient.addColorStop(0, "#080b10"); gradient.addColorStop(0.55, "#17140d"); gradient.addColorStop(1, "#05070b");
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, 316, 540);
+      ctx.strokeStyle = "rgba(212,175,55,.4)"; ctx.lineWidth = 2; ctx.strokeRect(14, 14, 288, 512);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#F7D978";
+      ctx.shadowColor = "rgba(247,217,120,.7)"; ctx.shadowBlur = 14; ctx.font = "700 25px Arial"; ctx.fillText("CHEQUETTO", 158, 76);
+      ctx.shadowBlur = 0; ctx.save(); ctx.translate(158, 275); ctx.scale(scales[index], scales[index]);
+      if (kind === "intro") {
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "700 30px Arial";
+        const words = (options?.recipeTitle || "Uma receita especial").trim().split(/\\s+/);
+        const lines: string[] = []; let line = "";
+        for (const word of words) { const candidate = line ? line + " " + word : word; if (ctx.measureText(candidate).width > 270 && line) { lines.push(line); line = word; } else line = candidate; }
+        if (line) lines.push(line);
+        const shown = lines.slice(0, 3); shown.forEach((value, i) => ctx.fillText(value, 0, (i - (shown.length - 1) / 2) * 42, 272));
+        ctx.restore(); ctx.fillStyle = "#D4AF37"; ctx.font = "600 16px Arial"; ctx.fillText("Receita passo a passo", 158, 454);
+      } else {
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "700 27px Arial"; ctx.fillText("Gostou da receita?", 0, -54, 280);
+        ctx.shadowColor = "rgba(247,217,120,.95)"; ctx.shadowBlur = 14; ctx.fillStyle = "#F7D978"; ctx.font = "700 23px Arial";
+        ctx.fillText("Aprenda passo a passo", 0, 2, 280); ctx.fillText("com a IA Chequetto", 0, 36, 280);
+        ctx.restore(); ctx.shadowBlur = 0; ctx.fillStyle = "#D4AF37"; ctx.font = "600 15px Arial";
+        ctx.fillText("www.chequetto.online/receitas", 158, 446); ctx.fillStyle = "#FFFFFF"; ctx.fillText("Siga para mais receitas", 158, 478);
+      }
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar cartão.")), "image/png"));
+      frames.push(new Uint8Array(await blob.arrayBuffer()));
+    }
+    return frames;
+  };
+
   const makeOverlay = async (highlighted = false) => {
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -769,18 +803,22 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
     await ff.load({ coreURL, wasmURL, classWorkerURL });
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
-    const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes, phraseFrames] = await Promise.all([
+    const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes, phraseFrames, introFrames, outroFrames] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
       isCinema ? Promise.resolve(null) : makeOverlay(false),
       isCinema ? Promise.resolve(null) : makeOverlay(true),
       isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
       isCinema ? makeCinemaPhraseFrames() : Promise.resolve([] as Uint8Array[]),
+      isCinema && !options?.introVideo ? makeCinemaCardFrames("intro") : Promise.resolve([] as Uint8Array[]),
+      isCinema && !options?.outroVideo ? makeCinemaCardFrames("outro") : Promise.resolve([] as Uint8Array[]),
     ]);
     await ff.writeFile(inputName, inputBytes);
     if (signatureBytes) await ff.writeFile("signature.png", signatureBytes);
     if (signatureHighlightBytes) await ff.writeFile("signature-highlight.png", signatureHighlightBytes);
     if (frameBytes) await ff.writeFile("cinema-frame.png", frameBytes);
     for (let index = 0; index < phraseFrames.length; index++) await ff.writeFile("cinema-phrase-" + index + ".png", phraseFrames[index]);
+    for (let index = 0; index < introFrames.length; index++) await ff.writeFile("cinema-intro-" + index + ".png", introFrames[index]);
+    for (let index = 0; index < outroFrames.length; index++) await ff.writeFile("cinema-outro-" + index + ".png", outroFrames[index]);
 
     // Stable vertical graph: even dimensions, explicit pixel formats,
     // and no per-frame scaling/equalizer filters in FFmpeg WASM.
@@ -792,55 +830,92 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       ",setsar=1,format=yuv420p[base];" +
       "[1:v]format=yuva420p[sigNormal];[base][sigNormal]overlay=x=0:y=0:shortest=1:format=yuv420[s1];" +
       "[2:v]format=yuva420p[sigDestaque];[s1][sigDestaque]overlay=x=0:y=0:shortest=1:format=yuv420:enable='lt(mod(t\\,3)\\,1.5)',format=yuv420p[outv]";
-    const cinemaGraph =
-      "color=c=black:s=960x540:r=30:d=" + sourceDuration.toFixed(6) + ",format=yuv420p[canvas];" +
-      "[0:v]fps=30,setpts=PTS-STARTPTS,scale=316:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=316:540,setsar=1,format=yuv420p[video];" +
-      "[canvas][video]overlay=x=322:y=0:shortest=1:format=yuv420[base];" +
-      "[1:v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[frame];" +
-      "[base][frame]overlay=x=0:y=0:shortest=1:format=yuv420[framed];" +
-      phraseFrames.map((_, index) => "[" + (index + 2) + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[phrase" + index + "]").join(";") + ";" +
-      phraseFrames.map((_, index) => {
-        const start = (index * 0.4).toFixed(1);
-        const end = ((index + 1) * 0.4).toFixed(1);
-        const previous = index === 0 ? "framed" : "phraseout" + (index - 1);
-        const next = "phraseout" + index;
-        return "[" + previous + "][phrase" + index + "]overlay=x=664:y=398:shortest=1:enable='between(mod(t\\,2)\\," + start + "\\," + end + ")'" + (index === phraseFrames.length - 1 ? ",fade=t=in:st=0:d=0.6,fade=t=out:st=" + Math.max(0, sourceDuration - 0.8).toFixed(3) + ":d=0.8,format=yuv420p[outv]" : "[" + next + "]");
-      }).join(";");
-    const graph = isCinema ? cinemaGraph : verticalGraph;
-    const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
-    if (isCinema) {
-      ffmpegArgs.push("-i", "cinema-frame.png");
-      for (let index = 0; index < phraseFrames.length; index++) ffmpegArgs.push("-i", "cinema-phrase-" + index + ".png");
+    let ffmpegArgs: string[];
+    let graph = verticalGraph;
+    if (!isCinema) {
+      ffmpegArgs = ["-hide_banner", "-y", "-i", inputName, "-loop", "1", "-framerate", "30", "-i", "signature.png", "-loop", "1", "-framerate", "30", "-i", "signature-highlight.png"];
+      ffmpegArgs.push("-filter_complex_threads", "1", "-filter_complex", verticalGraph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
+        "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-crf", "25", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-map_metadata", "-1",
+        "-metadata", "title=Video Mastered by Chequetto AI", "-metadata", "publisher=Created with www.chequetto.online",
+        "-metadata", "comment=https://www.chequetto.online", "-metadata", "artist=Chequetto IA (www.chequetto.online)",
+        "-metadata", "encoder=Chequetto AI", "-metadata", "creation_time=" + new Date().toISOString(), "-movflags", "+faststart", "chequetto-assinado.mp4");
     } else {
-      ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "signature.png",
-        "-loop", "1", "-framerate", "30", "-i", "signature-highlight.png");
-    }
-    let musicInput = -1;
-    if (isCinema && options?.audioMode !== "original_only" && options?.musicBytes?.length) {
-      await ff.writeFile("music.mp3", options.musicBytes);
-      musicInput = 2 + phraseFrames.length;
-      ffmpegArgs.push("-stream_loop", "-1", "-i", "music.mp3");
-    }
-    const audioGraph = isCinema
-      ? (options?.audioMode === "music_only" && musicInput >= 0
-        ? "[" + musicInput + ":a]volume=0.35,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0, sourceDuration - 2) + ":d=2,atrim=duration=" + sourceDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
+      let nextInput = 1, introInput = -1, outroInput = -1, frameInput = -1, musicInput = -1;
+      const args = ["-hide_banner", "-y", "-i", inputName];
+      if (options?.introVideo) {
+        introInput = nextInput++;
+        const name = options.introVideo.name.toLowerCase().endsWith(".mov") ? "cinema-intro.mov" : "cinema-intro.mp4";
+        await ff.writeFile(name, new Uint8Array(await options.introVideo.arrayBuffer())); args.push("-i", name);
+      }
+      if (options?.outroVideo) {
+        outroInput = nextInput++;
+        const name = options.outroVideo.name.toLowerCase().endsWith(".mov") ? "cinema-outro.mov" : "cinema-outro.mp4";
+        await ff.writeFile(name, new Uint8Array(await options.outroVideo.arrayBuffer())); args.push("-i", name);
+      }
+      frameInput = nextInput++; args.push("-i", "cinema-frame.png");
+      const phraseInputs: number[] = [];
+      for (let i = 0; i < phraseFrames.length; i++) { phraseInputs.push(nextInput++); args.push("-i", "cinema-phrase-" + i + ".png"); }
+      const introCardInputs: number[] = [];
+      for (let i = 0; i < introFrames.length; i++) { introCardInputs.push(nextInput++); args.push("-i", "cinema-intro-" + i + ".png"); }
+      const outroCardInputs: number[] = [];
+      for (let i = 0; i < outroFrames.length; i++) { outroCardInputs.push(nextInput++); args.push("-i", "cinema-outro-" + i + ".png"); }
+      if (options?.audioMode !== "original_only" && options?.musicBytes?.length) {
+        musicInput = nextInput++; await ff.writeFile("music.mp3", options.musicBytes); args.push("-stream_loop", "-1", "-i", "music.mp3");
+      }
+      const filters: string[] = [];
+      const addCard = (inputs: number[], prefix: string, duration: number) => {
+        filters.push("color=c=#090b10:s=316x540:r=30:d=" + duration + ",format=yuv420p[" + prefix + "bg]");
+        let current = prefix + "bg";
+        inputs.forEach((input, i) => {
+          const label = prefix + "png" + i, output = prefix + "frame" + i;
+          const start = (i * duration / inputs.length).toFixed(3), end = ((i + 1) * duration / inputs.length).toFixed(3);
+          filters.push("[" + input + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[" + label + "]");
+          filters.push("[" + current + "][" + label + "]overlay=x=0:y=0:enable='between(t," + start + "," + end + ")'[" + output + "]");
+          current = output;
+        });
+        filters.push("[" + current + "]trim=duration=" + duration + ",setpts=PTS-STARTPTS,fps=30,setsar=1,format=yuv420p,fade=t=in:st=0:d=0.6[" + prefix + "v]");
+        filters.push("anullsrc=r=44100:cl=stereo:d=" + duration + ",aformat=sample_rates=44100:channel_layouts=stereo,asetpts=PTS-STARTPTS[" + prefix + "a]");
+      };
+      if (introInput >= 0) {
+        filters.push("[" + introInput + ":v]fps=30,scale=316:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=316:540,setsar=1,format=yuv420p,trim=duration=" + introDuration + ",setpts=PTS-STARTPTS,fade=t=in:st=0:d=0.6[introv]");
+        filters.push("[" + introInput + ":a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + introDuration + ",asetpts=PTS-STARTPTS[introa]");
+      } else addCard(introCardInputs, "intro", introDuration);
+      filters.push("[0:v]fps=30,scale=316:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=316:540,setsar=1,format=yuv420p,trim=duration=" + sourceDuration + ",setpts=PTS-STARTPTS[recipev]");
+      filters.push("[0:a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + sourceDuration + ",asetpts=PTS-STARTPTS[recipea]");
+      if (outroInput >= 0) {
+        filters.push("[" + outroInput + ":v]fps=30,scale=316:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=316:540,setsar=1,format=yuv420p,trim=duration=" + outroDuration + ",setpts=PTS-STARTPTS[outrov]");
+        filters.push("[" + outroInput + ":a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + outroDuration + ",asetpts=PTS-STARTPTS[outroa]");
+      } else addCard(outroCardInputs, "outro", outroDuration);
+      filters.push("[introv][introa][recipev][recipea][outrov][outroa]concat=n=3:v=1:a=1[concatv][concata]");
+      filters.push("color=c=black:s=960x540:r=30:d=" + totalDuration + ",format=yuv420p[canvas]");
+      filters.push("[concatv]fps=30,setsar=1,format=yuv420p[scaled];[canvas][scaled]overlay=x=322:y=0:shortest=1[video]");
+      filters.push("[" + frameInput + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[frame]");
+      filters.push("[video][frame]overlay=x=0:y=0:shortest=1[framed]");
+      phraseInputs.forEach((input, i) => filters.push("[" + input + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[phrase" + i + "]"));
+      let phraseCurrent = "framed";
+      phraseInputs.forEach((input, i) => {
+        const start = (i * 0.4).toFixed(1), end = ((i + 1) * 0.4).toFixed(1);
+        const output = i === phraseInputs.length - 1 ? "faded" : "phrasepass" + i;
+        filters.push("[" + phraseCurrent + "][phrase" + i + "]overlay=x=664:y=398:shortest=1:enable='between(mod(t\\,2)\\," + start + "\\," + end + ")'[" + output + "]");
+        phraseCurrent = output;
+      });
+      filters.push("[" + phraseCurrent + "]fade=t=in:st=0:d=0.6,fade=t=out:st=" + Math.max(0,totalDuration-0.8).toFixed(3) + ":d=0.8,format=yuv420p[outv]");
+      const audioGraph = options?.audioMode === "music_only" && musicInput >= 0
+        ? "[" + musicInput + ":a]volume=0.35,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
         : options?.audioMode !== "original_only" && musicInput >= 0
-          ? "[0:a]anull[originalaudio];[" + musicInput + ":a]volume=0.12[musiclow];[originalaudio][musiclow]amix=inputs=2:duration=first:normalize=0,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0, sourceDuration - 2) + ":d=2,atrim=duration=" + sourceDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
-          : "[0:a]afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0, sourceDuration - 2) + ":d=2,atrim=duration=" + sourceDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]")
-      : "";
-    const finalGraph = isCinema ? graph + ";" + audioGraph : graph;
-    ffmpegArgs.push(
-      "-filter_complex_threads", "1", "-filter_complex", finalGraph, "-map", "[outv]", "-map", isCinema ? "[outa]" : "0:a?", "-t", sourceDuration.toFixed(6),
-      "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-crf", "25", "-pix_fmt", "yuv420p",
-      "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
-      "-map_metadata", "-1",
-      "-metadata", "title=Video Mastered by Chequetto AI",
-      "-metadata", "publisher=Created with www.chequetto.online",
-      "-metadata", "comment=https://www.chequetto.online",
-      "-metadata", "artist=Chequetto IA (www.chequetto.online)",
-      "-metadata", "encoder=Chequetto AI", "-metadata", "creation_time=" + new Date().toISOString(),
-      "-movflags", "+faststart", "chequetto-assinado.mp4",
-    );
+          ? "[concata]anull[originalaudio];[" + musicInput + ":a]volume=0.12[musiclow];[originalaudio][musiclow]amix=inputs=2:duration=first:normalize=0,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
+          : "[concata]afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]";
+      args.push("-filter_complex_threads", "1", "-filter_complex", filters.join(";") + ";" + audioGraph, "-map", "[outv]", "-map", "[outa]", "-t", totalDuration.toFixed(3),
+        "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-crf", "25", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-map_metadata", "-1",
+        "-metadata", "title=Video Mastered by Chequetto AI", "-metadata", "publisher=Created with www.chequetto.online",
+        "-metadata", "comment=https://www.chequetto.online", "-metadata", "artist=Chequetto IA (www.chequetto.online)",
+        "-metadata", "encoder=Chequetto AI", "-metadata", "creation_time=" + new Date().toISOString(),
+        "-movflags", "+faststart", "chequetto-assinado.mp4");
+      ffmpegArgs = args;
+    }
+    const exit = await ff.exec(ffmpegArgs);
     const exit = await ff.exec(ffmpegArgs);
     if (exit !== 0) {
       const diagnostic = ffmpegLogs.slice(-30).join("\n");
