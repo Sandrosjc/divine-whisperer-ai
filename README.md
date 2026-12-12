@@ -2762,3 +2762,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [ ] Confirmar build/CI, deployment Vercel e renderização real MP4/MOV no navegador/Android.
 - Commit de implementação: 972600082f3e1250ed9a7169c983d3cb39c367d3.
 - **Status:** causa identificada no caminho Vertical e correção publicada no GitHub; validação de deploy e renderização real ainda pendentes.
+
+## Ajuste final da arte Cinema e separação da assinatura dos Shorts — 12/12/2026
+
+- [x] Arte oficial do vídeo longo/Cinema: `public/images/1797054414180.jpg` (imagem 16:9, 1344×756), preservada como enviada.
+- [x] No modo Cinema, a frase completa do painel direito — “Faça suas receitas com a IA Chequetto, ela te acompanha passo a passo” e a faixa “Reinvente seu paladar!” — é animada como um único bloco.
+- [x] Pulsação suave em ciclo de 3 segundos, da escala 100% até 170% (expansão máxima de 70%), com limite geométrico dentro do painel direito; a animação não entra na janela central do vídeo.
+- [x] A área original da frase é limpa na camada estática antes de compor o bloco animado, evitando texto duplicado. Todo o restante da arte permanece estático.
+- [x] A assinatura superior “Created by / www.chequetto.online” permanece exclusiva do ramo Vertical/Short. O Cinema não recebe assinatura superior adicional, pois a arte já contém “www.chequetto.online/receitas”.
+- [x] Alteração restrita à composição Cinema e à regra de separação da assinatura; o processamento Vertical/Short permanece preservado.
+- Commit do código: `7f88ab9e4da7f5f536bb65016a3c1360853086c8`.
+- [ ] Confirmar CI/build e deployment Vercel deste commit; renderizar um MP4 real para validar a pulsação e o enquadramento no dispositivo.
