@@ -2908,3 +2908,13 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - A página mantém os ciclos e preços já aprovados: R$ 29,90 mensal, R$ 69,90 trimestral e R$ 228,00 anual.
 - A contratação segue Sandbox-only, conforme os registros de homologação anteriores; nenhuma cobrança de produção foi ativada.
 - Testes/build e deploy de produção desta alteração: pendentes de execução e confirmação.
+
+## Correção provisória — chat público em Chequetto Receitas (12/12/2026)
+
+- [x] A rota `/receitas` passa a exibir um chat funcional diretamente na página, sem exigir login para iniciar a conversa.
+- [x] O chat utiliza o endpoint público já existente `/api/public/guest-chat`, preservando a cota de **5 mensagens gratuitas por visitante por dia** e o bloqueio seguro quando a cota não pode ser validada.
+- [x] O botão de experimentar gratuitamente e o CTA da receita em destaque levam o visitante ao chat incorporado, sem redirecioná-lo para autenticação ou para a rota privada `/chat`.
+- [x] A contratação e os fluxos de conta permanecem separados; nenhum acesso pago ou administrativo é liberado pelo chat público.
+- **Arquivo alterado:** `src/routes/receitas.tsx`.
+- **Commit da implementação:** `49abb3e6b9c79230388433d5311af3f498fead1c`.
+- **Validação pendente:** aguardar build/deploy da Vercel e testar a rota pública e o envio real de mensagens antes de declarar a correção concluída.
