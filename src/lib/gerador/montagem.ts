@@ -15,7 +15,7 @@ type FFmpegInstance = {
 const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
 const stamp = (seconds: number) => {
   const value = Math.round(seconds * 1000);
-  return [Math.floor(value / 3600000), Math.floor(value / 60000) % 60, Math.floor(value / 1000) % 60, value % 1000]
+  const parts = [Math.floor(value / 3600000), Math.floor(value / 60000) % 60, Math.floor(value / 1000) % 60, value % 1000]
     .map((part, index) => String(part).padStart(index === 3 ? 3 : 2, "0"));
   return value >= 3600000
     ? parts.slice(0, 3).join(":") + "," + parts[3]
@@ -147,7 +147,7 @@ export async function renderProject(project: Roteiro, format: Formato, cb: any =
       const duration = project.cenas[index].duracao_seg;
       await exec(["-y", "-loop", "1", "-i", "frame" + index + ".png", "-t", String(duration),
         "-vf", `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=30,format=yuv420p,fade=t=in:st=0:d=.3,fade=t=out:st=${Math.max(0, duration - .4)}:d=.4`,
-        "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", clips[index]], .18 + (index + 1) / project.cenas.length * .34, "Renderizando cena " + (index + 1));
+        "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", clips[index]], .18 + index / project.cenas.length * .34, .34 / project.cenas.length, "Renderizando cena " + (index + 1));
       await engine.deleteFile("frame" + index + ".png");
     }
 
