@@ -440,13 +440,19 @@ function VideosPage() {
             <div className="rounded-2xl border border-white/10 bg-[#111a24] p-4 sm:p-5">
               <h3 className="mb-4 font-semibold text-white">3. Formato de saída</h3>
               <div className="grid grid-cols-2 gap-2">
-                <FormatButton active={format === "vertical"} onClick={() => setFormat("vertical")} icon={<span className="inline-block h-5 w-3 rounded-sm border-2 border-current" />} title="Short Vertical" ratio="9:16" />
-                <FormatButton active={format === "cinema"} onClick={() => setFormat("cinema")} icon={<span className="inline-block h-4 w-6 rounded-sm border-2 border-current" />} title="Cinema / Filme" ratio="16:9" />
+                <button type="button" aria-pressed={format === "vertical"} onClick={() => setFormat("vertical")} className={`flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border transition ${format === "vertical" ? "border-[#d4af37]/70 bg-[#d4af37]/10 text-[#e5c65d]" : "border-white/10 bg-[#0b1118] text-slate-400 hover:border-white/25"}`}>
+                  <span className="inline-block h-5 w-3 rounded-sm border-2 border-current" />
+                  <span className="text-xs font-semibold">Short Vertical</span><span className="text-[11px] opacity-70">9:16</span>
+                </button>
+                <button type="button" aria-pressed={format === "cinema"} onClick={() => setFormat("cinema")} className={`flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border transition ${format === "cinema" ? "border-[#d4af37] bg-[#d4af37]/20 text-[#f7d978] ring-2 ring-[#d4af37]/30" : "border-white/10 bg-[#0b1118] text-slate-400 hover:border-white/25"}`}>
+                  <span className="inline-block h-4 w-6 rounded-sm border-2 border-current" />
+                  <span className="text-xs font-semibold">Cinema / Filme</span><span className="text-[11px] opacity-70">16:9</span>
+                </button>
               </div>
               {format === "cinema" && <>
         <div className="mt-4 rounded-xl border-2 border-[#d4af37]/50 bg-[#0b1118] p-4">
-          <p className="mb-1 text-sm font-bold text-[#f7d978]">ESCOLHA A MOLDURA DO CANAL</p>
-          <p className="mb-3 text-xs text-slate-400">Vire a chave para selecionar qual identidade será usada neste Cinema 16:9.</p>
+          <p className="mb-1 text-sm font-bold text-[#f7d978]">SELECIONE O CANAL DA MOLDURA</p>
+          <p className="mb-3 text-xs text-slate-300">Escolha uma opção. Ela será aplicada somente ao vídeo Cinema 16:9.</p>
           <div className="grid grid-cols-3 gap-2">
             <button type="button" aria-pressed={channelStyle === "recipes"} onClick={() => setChannelStyle("recipes")} className={`min-h-14 rounded-xl border-2 px-2 py-2 text-xs font-bold transition ${channelStyle === "recipes" ? "border-[#d4af37] bg-[#d4af37]/20 text-[#f7d978] shadow-[0_0_12px_rgba(212,175,55,0.18)]" : "border-white/15 bg-white/[0.03] text-slate-300"}`}>🍕<br/>RECEITAS</button>
             <button type="button" aria-pressed={channelStyle === "birds"} onClick={() => setChannelStyle("birds")} className={`min-h-14 rounded-xl border-2 px-2 py-2 text-xs font-bold transition ${channelStyle === "birds" ? "border-[#d4af37] bg-[#d4af37]/20 text-[#f7d978] shadow-[0_0_12px_rgba(212,175,55,0.18)]" : "border-white/15 bg-white/[0.03] text-slate-300"}`}>🐦<br/>PÁSSAROS</button>
