@@ -17,9 +17,7 @@ const stamp = (seconds: number) => {
   const value = Math.round(seconds * 1000);
   const parts = [Math.floor(value / 3600000), Math.floor(value / 60000) % 60, Math.floor(value / 1000) % 60, value % 1000]
     .map((part, index) => String(part).padStart(index === 3 ? 3 : 2, "0"));
-  return value >= 3600000
-    ? parts.slice(0, 3).join(":") + "," + parts[3]
-    : parts.slice(1, 3).join(":") + "," + parts[3];
+  return parts.slice(0, 3).join(":") + "," + parts[3];
 };
 
 function supportsSimd() {
