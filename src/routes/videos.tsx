@@ -706,6 +706,9 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     ctx.drawImage(image, 0, 0, 960, 540);
     // Abertura central exclusiva para o vídeo 316×540.
     ctx.clearRect(322, 0, 316, 540);
+    // O texto promocional é redesenhado em uma camada própria para pulsar
+    // sem duplicação e sempre dentro do painel direito (fora do vídeo central).
+    ctx.clearRect(668, 392, 292, 145);
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar a moldura transparente.")), "image/png"));
     return new Uint8Array(await blob.arrayBuffer());
@@ -719,21 +722,20 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       image.onerror = () => reject(new Error("Não foi possível carregar a frase da moldura Cinema."));
     });
     const frames: Uint8Array[] = [];
-    const scales = [1, 1.03, 1.06, 1.03, 1];
+    // Pulso de 100% a 170% (expansão máxima de 70%), com o bloco completo:
+    // frase "Faça suas receitas..." e faixa "Reinvente seu paladar!".
+    // A caixa de 290×145 fica inteiramente no painel direito, sem alcançar o vídeo.
+    const scales = [1, 1.12, 1.28, 1.45, 1.6, 1.7, 1.6, 1.45, 1.28, 1.12];
     for (let index = 0; index < scales.length; index++) {
       const canvas = document.createElement("canvas");
-      canvas.width = 272;
-      canvas.height = 48;
+      canvas.width = 290;
+      canvas.height = 145;
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("Não foi possível preparar o brilho da frase.");
       ctx.save();
-      ctx.translate(136, 24);
+      ctx.translate(145, 72.5);
       ctx.scale(scales[index], scales[index]);
-      ctx.filter = "brightness(" + (1 + index * 0.12) + ")";
-      ctx.shadowColor = "rgba(247,217,120," + (0.2 + index * 0.14) + ")";
-      ctx.shadowBlur = 2 + index * 3;
-      // Recorte da frase impressa na própria arte 1344×756; não recria o texto.
-      ctx.drawImage(image, 930, 558, 380, 68, -136, -24, 272, 48);
+      ctx.drawImage(image, 930, 550, 390, 190, -85, -41.5, 170, 83);
       ctx.restore();
       const blob = await new Promise<Blob>((resolve, reject) =>
         canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar o pulso da frase.")), "image/png"));
@@ -914,9 +916,9 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       phraseInputs.forEach((input, i) => filters.push("[" + input + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[phrase" + i + "]"));
       let phraseCurrent = "framed";
       phraseInputs.forEach((input, i) => {
-        const start = (i * 0.4).toFixed(1), end = ((i + 1) * 0.4).toFixed(1);
+        const start = (i * 0.3).toFixed(1), end = ((i + 1) * 0.3).toFixed(1);
         const output = i === phraseInputs.length - 1 ? "faded" : "phrasepass" + i;
-        filters.push("[" + phraseCurrent + "][phrase" + i + "]overlay=x=664:y=398:shortest=1:format=yuv420:enable='between(mod(t\\,2)\\," + start + "\\," + end + ")'[" + output + "]");
+        filters.push("[" + phraseCurrent + "][phrase" + i + "]overlay=x=669:y=392:shortest=1:format=yuv420:enable='between(mod(t\\,3)\\," + start + "\\," + end + ")'[" + output + "]");
         phraseCurrent = output;
       });
       filters.push("[" + phraseCurrent + "]fade=t=in:st=0:d=0.6,fade=t=out:st=" + Math.max(0,totalDuration-0.8).toFixed(3) + ":d=0.8,format=yuv420p[outv]");
