@@ -284,7 +284,9 @@ function Chat() {
         <div className="mx-auto max-w-3xl border-t border-gold/30 bg-card/60 p-5 text-center text-sm rounded-lg my-2">
           <p className="mb-3 text-muted-foreground">
             {isRecipesJourney
-              ? "Seu limite diário de experimentação foi alcançado. Amanhã você pode voltar gratuitamente ou liberar a experiência completa de Receitas: cozinha, casa, economia e gestão de pequenos negócios em uma só assinatura."
+              ? limitNotice === "paid"
+                ? "Você atingiu o limite diário do seu plano Chequetto Receitas. Sua cota será renovada amanhã; até lá, você pode consultar o e-book e os recursos já liberados."
+                : "Seu limite diário de experimentação foi alcançado. Amanhã você pode voltar gratuitamente ou liberar a experiência completa de Receitas: cozinha, casa, economia e gestão de pequenos negócios em uma só assinatura."
               : limitNotice === "paid"
                 ? "Você aproveitou bastante o Chequetto hoje! 💛 Atingimos o limite do seu plano por hoje. Estamos cuidando de tudo com carinho para oferecer uma experiência cada vez melhor. Sua cota será renovada amanhã. Obrigado por confiar no Chequetto! 💛"
                 : "Você chegou ao limite de mensagens gratuitas de hoje! 😊 Que tal conhecer nossos planos e descobrir tudo o que o Chequetto pode fazer por você? Amanhã você poderá voltar a conversar gratuitamente. Será sempre um prazer receber você por aqui! 💛"}
