@@ -1172,11 +1172,11 @@ async function captureYouTubeFrames(sourceFile: File): Promise<VideoFrame[]> {
         const bgScale = Math.max(1280 / sw, 720 / sh), bgW = sw * bgScale, bgH = sh * bgScale;
         context.drawImage(video, (1280 - bgW) / 2, (720 - bgH) / 2, bgW, bgH);
         context.restore();
-        const targetX = 690, targetW = 590, scale = 720 / sh, sourceW = targetW / scale;
-        const sourceX = Math.max(0, Math.min(sw - sourceW, (sw - sourceW) / 2));
+        const targetX = 690, targetW = 590, sourceH = Math.min(sh, sw * 720 / targetW);
+        const sourceY = Math.max(0, (sh - sourceH) / 2);
         context.save();
         context.filter = "contrast(1.1) saturate(1.18)";
-        context.drawImage(video, sourceX, 0, Math.min(sourceW, sw), sh, targetX, 0, targetW, 720);
+        context.drawImage(video, 0, sourceY, sw, sourceH, targetX, 0, targetW, 720);
         context.restore();
       }
       const sample = document.createElement("canvas"); sample.width = 160; sample.height = 90;
@@ -1217,6 +1217,10 @@ async function createYouTubeThumbnail(frameDataUrl: string, pack: SeoPack, chann
   const gradient = ctx.createLinearGradient(0, 0, 1040, 0);
   gradient.addColorStop(0, "rgba(0,0,0,.94)"); gradient.addColorStop(0.48, "rgba(0,0,0,.76)"); gradient.addColorStop(0.78, "rgba(0,0,0,.16)"); gradient.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1280, 720);
+  const vignette = ctx.createRadialGradient(640, 360, 260, 640, 360, 820);
+  vignette.addColorStop(0, "rgba(0,0,0,0)");
+  vignette.addColorStop(1, "rgba(0,0,0,.34)");
+  ctx.fillStyle = vignette; ctx.fillRect(0, 0, 1280, 720);
   const color = channel === "birds" ? "#5EEAD4" : channel === "garden" ? "#84CC16" : "#F7D978";
   const words = pack.thumb_texto.trim().split(/\s+/).filter(Boolean).slice(0, 4);
   if (words.length < 2) throw new Error("O texto da thumbnail precisa ter pelo menos duas palavras.");
