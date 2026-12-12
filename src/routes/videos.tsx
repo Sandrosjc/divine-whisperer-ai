@@ -655,9 +655,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   const introDuration = isCinema ? (options?.introVideo ? await readVideoDuration(options.introVideo) : 4) : 0;
   const outroDuration = isCinema ? (options?.outroVideo ? await readVideoDuration(options.outroVideo) : 6) : 0;
   const totalDuration = sourceDuration + introDuration + outroDuration;
-  const introDuration = isCinema ? (options?.introVideo ? await readVideoDuration(options.introVideo) : 4) : 0;
-  const outroDuration = isCinema ? (options?.outroVideo ? await readVideoDuration(options.outroVideo) : 6) : 0;
-  const totalDuration = sourceDuration + introDuration + outroDuration;
+
   const ffModuleUrl = "https://esm.sh/@ffmpeg/ffmpeg@0.12.10";
   const ffModule = await import(/* @vite-ignore */ ffModuleUrl) as { FFmpeg: new () => FF };
   const ff = new ffModule.FFmpeg();
@@ -936,7 +934,6 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
         "-movflags", "+faststart", "chequetto-assinado.mp4");
       ffmpegArgs = args;
     }
-    const exit = await ff.exec(ffmpegArgs);
     const exit = await ff.exec(ffmpegArgs);
     if (exit !== 0) {
       const diagnostic = ffmpegLogs.slice(-30).join("\n");
