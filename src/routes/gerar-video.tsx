@@ -1,42 +1,174 @@
-import { useEffect,useMemo,useState } from "react";
-import { createFileRoute,Link } from "@tanstack/react-router";
-import { salvarProjeto,carregarProjetos } from "@/lib/gerador/armazenamento";
-import type { Cena,Roteiro,Formato } from "@/lib/gerador/tipos";
+import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { salvarProjeto } from "@/lib/gerador/armazenamento";
+import type { Roteiro, Formato } from "@/lib/gerador/tipos";
 import { renderProject, replaceNarration } from "@/lib/gerador/montagem";
-export const Route=createFileRoute("/gerar-video")({head:()=>({meta:[{title:"Gerar vídeo com Prompt e Imagem | Chequetto AI"},{name:"description",content:"Crie um roteiro audiovisual original a partir do seu prompt e imagens."}]}),component:Gerador});
-const voices=["Kore","Puck","Charon","Fenrir","Aoede","Leda","Orus","Zephyr"];
-function Gerador(){
- const [prompt,setPrompt]=useState("");const [duration,setDuration]=useState(60);const [format,setFormat]=useState<Formato>("vertical");const [voice,setVoice]=useState("Kore");const [style,setStyle]=useState("narrador");const [noVoice,setNoVoice]=useState(false);const [refs,setRefs]=useState<File[]>([]);const [script,setScript]=useState<Roteiro|null>(null);const [busy,setBusy]=useState(false);const [status,setStatus]=useState("");const [error,setError]=useState("");const [projectId,setProjectId]=useState("gerador-"+Date.now());const [saved,setSaved]=useState(false);const [rendering,setRendering]=useState(false);const [renderPct,setRenderPct]=useState(0);const [outputs,setOutputs]=useState<any>(null);const [newVoice,setNewVoice]=useState<File|null>(null);const [remix,setRemix]=useState<Blob|null>(null);
- const [resume,setResume]=useState<any[]>([]);const [refNotice,setRefNotice]=useState("");const [refUrls,setRefUrls]=useState<string[]>([]);
- const lowMemory=typeof navigator!=="undefined"&&((navigator as any).deviceMemory??8)<=4;const mobile=typeof window!=="undefined"&&window.matchMedia("(max-width: 767px)").matches;const reduced=lowMemory||mobile;
- useEffect(()=>{carregarProjetos().then(setResume).catch(()=>{});},[]);
- useEffect(()=>{const urls=refs.map(file=>URL.createObjectURL(file));setRefUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[refs]);
- function addRefs(files:FileList|File[]|null){if(!files)return;const incoming=Array.from(files).filter(file=>file.type.startsWith("image/"));setRefs(current=>{const remaining=Math.max(0,4-current.length);if(incoming.length>remaining)setRefNotice("Limite de 4 imagens. Selecionei apenas as vagas disponíveis.");else setRefNotice("");return [...current,...incoming.slice(0,remaining)];});}
- function removeRef(index:number){setRefs(current=>current.filter((_,i)=>i!==index));setRefNotice("");}
- const dims=useMemo(()=>format==="vertical"?(reduced?"720×1280":"1080×1920"):(reduced?"1280×720":"1920×1080"),[format,reduced]);
- async function save(next:Roteiro){setScript(next);await salvarProjeto({id:projectId,updatedAt:Date.now(),prompt,duration,format,voice,style,noVoice,refs,script:next} as any);setSaved(true);}
- async function generate(){setBusy(true);setError("");setStatus("Gerando roteiro…");try{const res=await fetch("/api/gerador/roteiro",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,duration})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Falha ao gerar roteiro.");await save(data);setStatus("Roteiro pronto. Revise e aprove cada cena.");}catch(e){setError(e instanceof Error?e.message:"Erro desconhecido");setStatus("");}finally{setBusy(false);}}
- function edit(i:number,key:keyof Cena,value:string){if(!script)return;const cenas=script.cenas.map((c,n)=>n===i?{...c,[key]:key==="duracao_seg"?Number(value):value}:c);setScript({...script,cenas});setSaved(false);}
- async function approve(){if(!script)return;const sum=script.cenas.reduce((a,c)=>a+c.duracao_seg,0);if(Math.abs(sum-duration)>1){setError("A soma das durações das cenas deve ser "+duration+" segundos (atual: "+sum.toFixed(1)+").");return;}await save(script);setStatus("Roteiro aprovado e salvo. As etapas de geração de imagens, voz e montagem serão executadas no navegador.");}
- async function resumeProject(p:any){setProjectId(p.id);setPrompt(p.prompt||"");setDuration(p.duration||60);setFormat(p.format||"vertical");setVoice(p.voice||"Kore");setStyle(p.style||"narrador");setNoVoice(!!p.noVoice);setScript(p.script||null);setStatus("Projeto retomado do armazenamento local.");}
- async function createImages(){if(!script)return;setBusy(true);setError("");let done=0;try{for(let i=0;i<script.cenas.length;i++){setStatus("Buscando imagem "+(i+1)+"/"+script.cenas.length);const res=await fetch("/api/gerador/midia",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:script.cenas[i].descricao_visual,orientation:format})});const j=await res.json();if(!res.ok)throw new Error(j.error||"Falha na mídia");const image=await fetch(j.items[0].url);if(!image.ok)throw new Error("Falha ao baixar imagem da cena "+(i+1));const blob=await image.blob();const url=URL.createObjectURL(blob);const cenas=script.cenas.map((c,n)=>n===i?{...c,imagem:url,imagemBlob:blob}:c);const next={...script,cenas};setScript(next);done++;await salvarProjeto({id:projectId,updatedAt:Date.now(),prompt,duration,format,voice,style,noVoice,refs,script:next} as any);}setStatus("Imagens baixadas: "+done+"/"+script.cenas.length+".");}catch(e){setError(e instanceof Error?e.message:"Erro nas imagens");}finally{setBusy(false);}}
- async function createVoices(){if(!script||noVoice)return;setBusy(true);setError("");try{for(let i=0;i<script.cenas.length;i++){setStatus("Gerando voz "+(i+1)+"/"+script.cenas.length);const res=await fetch("/api/gerador/voz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:script.cenas[i].narracao,voice,style})});if(!res.ok){const j=await res.json().catch(()=>({}));if(res.status===429)setStatus("Cota de voz esgotada. Continue mais tarde.");throw new Error(j.error||"Falha na voz");}const blob=await res.blob();const cenas=script.cenas.map((c,n)=>n===i?{...c,audio:blob}:c);const next={...script,cenas};setScript(next);await salvarProjeto({id:projectId,updatedAt:Date.now(),prompt,duration,format,script:next} as any);}}catch(e){setError(e instanceof Error?e.message:"Erro na voz");}finally{setBusy(false);}}
- function download(name:string,blob:Blob){const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
- async function render(){if(!script)return;setRendering(true);setRenderPct(0);setError("");try{const result=await renderProject(script,format,{onProgress:(p,label)=>{setRenderPct(p);setStatus(label);}});setOutputs(result);setStatus("Renderização concluída. Os arquivos estão prontos.");}catch(e){setError(e instanceof Error?e.message:"Falha na montagem FFmpeg.");}finally{setRendering(false);}}
- async function applyNewVoice(){if(!outputs?.noVoice||!newVoice)return;setRendering(true);try{const blob=await replaceNarration(outputs.noVoice,newVoice,{onProgress:(p,l)=>{setRenderPct(p);setStatus(l);}});setRemix(blob);setStatus("Nova narração aplicada.");}catch(e){setError(e instanceof Error?e.message:"Falha ao substituir narração.");}finally{setRendering(false);}}
- const total=script?.cenas.reduce((a,c)=>a+c.duracao_seg,0)||0;
- return <main className="min-h-screen bg-[#080d14] px-4 py-8 text-white"><div className="mx-auto max-w-4xl"><Link to="/videos" className="text-sm text-amber-300">← Voltar aos vídeos</Link><header className="mb-8 mt-5"><p className="text-xs font-semibold uppercase tracking-[.25em] text-amber-300">Chequetto AI Studio</p><h1 className="mt-2 text-3xl font-bold">Gerar vídeo com Prompt e Imagem</h1><p className="mt-2 text-sm text-slate-400">Criação original. Não usa TikTok nem remodelagem.</p></header>
- {reduced&&<p className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">Modo econômico ativado: resolução {dims} para preservar memória do dispositivo.</p>}
- {resume.length>0&&<section className="mb-6 rounded-xl border border-white/10 p-4"><h2 className="font-semibold">Retomar projeto salvo</h2>{resume.map(p=><button key={p.id} onClick={()=>resumeProject(p)} className="mt-2 block w-full rounded-lg bg-white/5 p-3 text-left text-sm hover:bg-white/10">{p.prompt||p.id} · {new Date(p.updatedAt).toLocaleString("pt-BR")}</button>)}</section>}
- <section className="space-y-5 rounded-2xl border border-white/10 bg-[#101823] p-5"><label className="block text-sm font-semibold">Descreva o vídeo que deseja criar<textarea value={prompt} onChange={e=>setPrompt(e.target.value)} rows={5} maxLength={12000} placeholder="Descreva cenas, ambiente, personagens, ações, ritmo e resultado desejado…" className="mt-2 w-full rounded-xl border border-white/10 bg-[#080d14] p-3 text-sm outline-none focus:border-amber-400"/></label>
- <div className="space-y-3"><label onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();addRefs(e.dataTransfer.files);}} className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-amber-300/50 bg-[#080d14] px-4 py-6 text-center transition hover:border-amber-300 hover:bg-amber-300/5"><span className="text-3xl" aria-hidden="true">📷</span><span className="mt-2 text-sm font-semibold text-amber-200">Subir imagens de referência (até 4)</span><span className="mt-1 text-xs text-slate-400">Toque para escolher da galeria ou da câmera</span><span className="mt-1 text-xs text-slate-500">Você também pode arrastar e soltar imagens aqui.</span><input type="file" accept="image/*" multiple onChange={e=>{addRefs(e.target.files);e.currentTarget.value="";}} className="sr-only"/></label>{refNotice&&<p role="status" className="text-xs text-amber-200">{refNotice}</p>}{refs.length>0&&<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{refs.map((file,i)=><div key={file.name+"-"+file.lastModified+"-"+i} className="relative overflow-hidden rounded-lg border border-white/10 bg-black/30"><img src={refUrls[i]} alt={"Imagem de referência "+(i+1)} className="h-28 w-full object-cover"/><button type="button" onClick={()=>removeRef(i)} aria-label={"Remover imagem "+(i+1)} className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/80 text-lg text-white hover:bg-red-600">×</button><p className="truncate px-2 py-1 text-xs text-slate-300">{file.name}</p></div>)}</div>}</div>
- <div><label className="text-sm font-semibold">Duração: {duration} segundos</label><input type="range" min="30" max="300" step="15" value={duration} onChange={e=>setDuration(Number(e.target.value))} className="mt-3 w-full accent-amber-400"/><div className="flex justify-between text-xs text-slate-500"><span>30 s</span><span>5 min</span></div></div>
- <div><p className="mb-2 text-sm font-semibold">Formato</p><div className="grid grid-cols-2 gap-3"><button onClick={()=>setFormat("vertical")} className={`rounded-xl border p-4 text-left ${format==="vertical"?"border-amber-300 bg-amber-300/10":"border-white/10 bg-black/20"}`}>📱 <b className="block">Celular (Short)</b><span className="text-xs text-slate-400">9:16 · {format==="vertical"?dims:"1080×1920"}</span></button><button onClick={()=>setFormat("horizontal")} className={`rounded-xl border p-4 text-left ${format==="horizontal"?"border-amber-300 bg-amber-300/10":"border-white/10 bg-black/20"}`}>🖥️ <b className="block">Vídeo Longo</b><span className="text-xs text-slate-400">16:9 · {format==="horizontal"?dims:"1920×1080"}</span></button></div></div>
- <div className="grid grid-cols-2 gap-3"><label className="text-sm">Voz Gemini<select value={voice} onChange={e=>setVoice(e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080d14] p-3">{voices.map(v=><option key={v}>{v}</option>)}</select></label><label className="text-sm">Estilo<select value={style} onChange={e=>setStyle(e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080d14] p-3">{["calmo","animado","professor","chef","narrador"].map(v=><option key={v}>{v}</option>)}</select></label></div>
- <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={noVoice} onChange={e=>setNoVoice(e.target.checked)}/> Gerar sem narração (vou usar ElevenLabs depois)</label>
- <button disabled={busy||prompt.trim().length<10} onClick={generate} className="w-full rounded-xl bg-amber-300 px-5 py-4 font-bold text-black disabled:opacity-40">{busy?"Processando…":"1. Gerar roteiro para revisão"}</button></section>
- {status&&<p className="mt-4 rounded-lg bg-white/5 p-3 text-sm text-slate-200">{status}</p>}{error&&<pre className="mt-3 whitespace-pre-wrap rounded-lg border border-red-400/30 bg-red-950/30 p-3 text-sm text-red-200">{error}</pre>}
- {script&&<section className="mt-6 space-y-4 rounded-2xl border border-white/10 bg-[#101823] p-5"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">2. Revisar roteiro</h2><span className="text-xs text-slate-400">{script.provider||"IA"} · {total.toFixed(1)}s / {duration}s</span></div><label className="block text-sm">Título<input value={script.titulo} onChange={e=>setScript({...script,titulo:e.target.value})} className="mt-1 w-full rounded-lg bg-[#080d14] p-3"/></label>{script.cenas.map((c,i)=><article key={i} className="space-y-2 rounded-xl border border-white/10 p-3"><b className="text-amber-200">Cena {i+1}</b><label className="block text-xs text-slate-400">Narração<textarea value={c.narracao} onChange={e=>edit(i,"narracao",e.target.value)} rows={3} className="mt-1 w-full rounded bg-[#080d14] p-2 text-sm text-white"/></label><label className="block text-xs text-slate-400">Descrição visual<textarea value={c.descricao_visual} onChange={e=>edit(i,"descricao_visual",e.target.value)} rows={2} className="mt-1 w-full rounded bg-[#080d14] p-2 text-sm text-white"/></label><label className="block text-xs text-slate-400">Legenda<input value={c.legenda} onChange={e=>edit(i,"legenda",e.target.value)} className="mt-1 w-full rounded bg-[#080d14] p-2 text-sm text-white"/></label><label className="block text-xs text-slate-400">Duração (segundos)<input type="number" min="1" step=".5" value={c.duracao_seg} onChange={e=>edit(i,"duracao_seg",e.target.value)} className="mt-1 w-32 rounded bg-[#080d14] p-2 text-sm text-white"/></label>{(c.imagem||c.imagemBlob)&&<img src={c.imagem||(c.imagemBlob?URL.createObjectURL(c.imagemBlob):"")} className="max-h-48 rounded-lg object-contain"/>}</article>)}
- <div className="grid gap-2 sm:grid-cols-2"><button disabled={busy} onClick={approve} className="rounded-lg bg-amber-300 p-3 font-semibold text-black">Aprovar e salvar roteiro</button><button disabled={busy} onClick={createImages} className="rounded-lg border border-amber-300/50 p-3 font-semibold text-amber-200">3. Buscar imagens das cenas</button><button disabled={busy||noVoice} onClick={createVoices} className="rounded-lg border border-white/20 p-3">4. Gerar voz por cena</button><button onClick={()=>download("roteiro.json",new Blob([JSON.stringify(script,null,2)],{type:"application/json"}))} className="rounded-lg border border-white/20 p-3">Baixar roteiro JSON</button><button onClick={()=>download("roteiro.txt",new Blob([script.titulo+"\n\n"+script.cenas.map((c,i)=>`Cena ${i+1} (${c.duracao_seg}s)\n${c.narracao}\nVisual: ${c.descricao_visual}\nLegenda: ${c.legenda}`).join("\n\n")],{type:"text/plain"}))} className="rounded-lg border border-white/20 p-3">Baixar roteiro TXT</button><button onClick={()=>download("legendas.srt",new Blob([script.cenas.reduce((acc,c,i)=>{const start=script.cenas.slice(0,i).reduce((s,x)=>s+x.duracao_seg,0);const fmt=(n:number)=>{const ms=Math.round(n*1000);return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60,ms%1000].map((v,k)=>String(v).padStart(k===3?3:2,"0")).join(k===3?",":":")};return acc+`${i+1}\n${fmt(start)} --> ${fmt(start+c.duracao_seg)}\n${c.legenda||c.narracao}\n\n`;}, "")],{type:"text/plain"}))} className="rounded-lg border border-white/20 p-3">Baixar legendas SRT</button></div><div className="mt-4 space-y-3 rounded-xl border border-amber-300/30 bg-black/20 p-4"><h3 className="font-semibold text-amber-200">5. Renderizar e exportar MP4</h3><p className="text-xs text-slate-400">Renderização local com FFmpeg WebAssembly · {format==="vertical"?"9:16":"16:9"} · 30 fps · sem moldura.</p><button disabled={rendering||!script.cenas.every(c=>c.imagemBlob||c.imagem)} onClick={render} className="w-full rounded-lg bg-amber-300 p-3 font-bold text-black disabled:opacity-40">{rendering?"Renderizando… "+renderPct+"%":"Renderizar vídeos MP4"}</button>{rendering&&<div className="h-2 overflow-hidden rounded bg-white/10"><div className="h-full bg-amber-300" style={{width:renderPct+"%"}}/></div>}{outputs&&<div className="grid grid-cols-2 gap-2">{outputs.narrated&&<button onClick={()=>download("chequetto-narrado.mp4",outputs.narrated)} className="rounded border border-white/20 p-2 text-sm">MP4 narrado</button>}<button onClick={()=>download("chequetto-sem-voz.mp4",outputs.noVoice)} className="rounded border border-white/20 p-2 text-sm">MP4 sem voz</button>{outputs.voice&&<button onClick={()=>download("narracao.wav",outputs.voice)} className="rounded border border-white/20 p-2 text-sm">WAV</button>}<button onClick={()=>download("legendas.srt",outputs.srt)} className="rounded border border-white/20 p-2 text-sm">SRT</button><button onClick={()=>download("roteiro.txt",outputs.script)} className="rounded border border-white/20 p-2 text-sm">Roteiro TXT</button><button onClick={()=>download("roteiro.json",outputs.json)} className="rounded border border-white/20 p-2 text-sm">JSON</button></div>}<label className="block text-sm">Nova narração ElevenLabs (MP3/WAV)<input type="file" accept="audio/mpeg,audio/wav,audio/*" onChange={e=>setNewVoice(e.target.files?.[0]||null)} className="mt-2 block w-full text-xs"/></label><button disabled={rendering||!newVoice||!outputs?.noVoice} onClick={applyNewVoice} className="w-full rounded border border-amber-300/50 p-3 text-sm text-amber-200">Aplicar nova narração ao vídeo sem voz</button>{remix&&<button onClick={()=>download("chequetto-nova-narracao.mp4",remix)} className="w-full rounded bg-white/10 p-3 text-sm">Baixar MP4 com nova narração</button>}</div></section>}
- <footer className="mt-8 text-center text-xs text-slate-600">Chequetto AI · Gerador original de vídeos</footer></div></main>;
+
+export const Route = createFileRoute("/gerar-video")({
+  head: () => ({ meta: [{ title: "Gerar vídeo | Chequetto AI" }, { name: "description", content: "Crie vídeos originais com prompt, imagens e narração." }] }),
+  component: Gerador,
+});
+
+const voices = ["Kore", "Puck", "Charon", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr"];
+const styles = ["calmo", "animado", "professor", "chef", "narrador"];
+type ReferenceTab = "image" | "video";
+type VoiceMode = "auto" | "custom";
+
+function Gerador() {
+  const [prompt, setPrompt] = useState("");
+  const [referenceTab, setReferenceTab] = useState<ReferenceTab>("image");
+  const [images, setImages] = useState<File[]>([]);
+  const [referenceVideo, setReferenceVideo] = useState<File | null>(null);
+  const [voiceMode, setVoiceMode] = useState<VoiceMode>("auto");
+  const [voice, setVoice] = useState("Kore");
+  const [style, setStyle] = useState("narrador");
+  const [customVoice, setCustomVoice] = useState<File | null>(null);
+  const [format, setFormat] = useState<Formato>("vertical");
+  const [resolution, setResolution] = useState<"720p" | "1080p">("720p");
+  const [duration, setDuration] = useState(60);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const [progress, setProgress] = useState(0);
+  const [outputs, setOutputs] = useState<any>(null);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [more, setMore] = useState(false);
+  const [script, setScript] = useState<Roteiro | null>(null);
+  const [projectId] = useState("gerador-" + Date.now());
+
+  const imageUrls = useMemo(() => images.map((file) => URL.createObjectURL(file)), [images]);
+  useEffect(() => () => imageUrls.forEach((url) => URL.revokeObjectURL(url)), [imageUrls]);
+  useEffect(() => {
+    const blob = outputs?.narrated || outputs?.noVoice;
+    if (!blob) { setVideoUrl(""); return; }
+    const url = URL.createObjectURL(blob);
+    setVideoUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [outputs]);
+
+  useEffect(() => {
+    setResolution(format === "vertical" ? "720p" : "1080p");
+  }, [format]);
+
+  function chooseImages(files: FileList | null) {
+    if (!files) return;
+    const incoming = Array.from(files).filter((file) => file.type.startsWith("image/"));
+    setImages((current) => [...current, ...incoming].slice(0, 4));
+  }
+
+  function download(name: string, blob: Blob) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = name;
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  async function generate() {
+    if (prompt.trim().length < 10) { setError("Escreva um prompt com pelo menos 10 caracteres."); return; }
+    if (referenceTab === "video" && referenceVideo) {
+      setError("A análise automática de vídeo de referência ainda não está disponível nesta versão. Use a aba Imagem ou somente o prompt.");
+      return;
+    }
+    if (voiceMode === "custom" && !customVoice) { setError("Selecione seu arquivo de voz MP3 ou WAV."); return; }
+    setBusy(true); setError(""); setOutputs(null); setProgress(0);
+    try {
+      setStatus("Criando roteiro…"); setProgress(5);
+      const scriptResponse = await fetch("/api/gerador/roteiro", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, duration }),
+      });
+      const scriptData = await scriptResponse.json();
+      if (!scriptResponse.ok) throw new Error(scriptData.error || "Falha ao criar roteiro.");
+      let next: Roteiro = scriptData;
+      next = { ...next, cenas: next.cenas.map((scene, index) => ({ ...scene, imagemBlob: images[index] })) };
+      setScript(next);
+      await salvarProjeto({ id: projectId, updatedAt: Date.now(), prompt, duration, format, voice, style, script: next } as any);
+      setStatus("Preparando imagens…"); setProgress(15);
+      for (let i = 0; i < next.cenas.length; i++) {
+        if (next.cenas[i].imagemBlob) continue;
+        const mediaResponse = await fetch("/api/gerador/midia", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: next.cenas[i].descricao_visual, orientation: format }),
+        });
+        const mediaData = await mediaResponse.json();
+        if (!mediaResponse.ok || !mediaData.items?.[0]?.url) throw new Error(mediaData.error || "Não foi possível encontrar imagem para a cena " + (i + 1) + ".");
+        const imageResponse = await fetch(mediaData.items[0].url);
+        if (!imageResponse.ok) throw new Error("Falha ao baixar imagem da cena " + (i + 1) + ".");
+        next.cenas[i] = { ...next.cenas[i], imagemBlob: await imageResponse.blob() };
+        setProgress(15 + Math.round(((i + 1) / next.cenas.length) * 25));
+      }
+      if (voiceMode === "auto") {
+        for (let i = 0; i < next.cenas.length; i++) {
+          setStatus("Gerando narração " + (i + 1) + " de " + next.cenas.length + "…");
+          const voiceResponse = await fetch("/api/gerador/voz", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: next.cenas[i].narracao, voice, style }),
+          });
+          if (!voiceResponse.ok) {
+            const data = await voiceResponse.json().catch(() => ({}));
+            if (voiceResponse.status === 429) throw new Error("Cota de voz esgotada. Use Continuar depois e tente novamente mais tarde.");
+            throw new Error(data.error || "Falha ao gerar a narração.");
+          }
+          next.cenas[i] = { ...next.cenas[i], audio: await voiceResponse.blob() };
+          setProgress(40 + Math.round(((i + 1) / next.cenas.length) * 30));
+        }
+      }
+      setScript(next);
+      await salvarProjeto({ id: projectId, updatedAt: Date.now(), prompt, duration, format, voice, style, script: next } as any);
+      setStatus("Montando o vídeo…"); setProgress(72);
+      let result = await renderProject(next, format, { onProgress: (value: number, label: string) => { setProgress(72 + Math.round(value * 0.28)); setStatus(label); } });
+      if (voiceMode === "custom" && customVoice) {
+        setStatus("Aplicando sua voz…");
+        const narrated = await replaceNarration(result.noVoice, customVoice, { onProgress: (value: number, label: string) => { setProgress(value); setStatus(label); } });
+        result = { ...result, narrated };
+      }
+      setOutputs(result); setProgress(100); setStatus("Vídeo pronto!");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Erro inesperado ao gerar o vídeo.");
+      setStatus("");
+    } finally { setBusy(false); }
+  }
+
+  const durationLabel = referenceVideo ? Math.round(referenceVideo.size / 1000000) + " MB" : ({30:"30 segundos",60:"1 minuto",120:"2 minutos",180:"3 minutos",240:"4 minutos",300:"5 minutos"} as Record<number,string>)[duration];
+  return (
+    <main className="min-h-screen bg-[#080d14] px-4 py-6 text-white">
+      <div className="mx-auto max-w-3xl">
+        <Link to="/videos" className="text-sm text-amber-300">← Voltar aos vídeos</Link>
+        <header className="mb-6 mt-4"><p className="text-xs font-semibold uppercase tracking-[.22em] text-amber-300">Chequetto AI Studio</p><h1 className="mt-2 text-3xl font-bold">Gerar vídeo</h1><p className="mt-2 text-sm text-slate-400">Descreva sua ideia, escolha referências e gere seu vídeo em um único fluxo.</p></header>
+
+        <section className="space-y-6 rounded-2xl border border-white/10 bg-[#101823] p-4 sm:p-6">
+          <div><label htmlFor="video-prompt" className="mb-2 block text-base font-semibold">Seu prompt</label><textarea id="video-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} maxLength={12000} placeholder="Descreva o vídeo que deseja criar: cenas, ambiente, ações, estilo e narração…" className="w-full rounded-xl border border-white/10 bg-[#080d14] p-4 text-sm outline-none focus:border-amber-300" /></div>
+
+          <div><h2 className="mb-3 text-base font-semibold">Referência <span className="font-normal text-slate-400">(opcional)</span></h2>
+            <div className="mb-3 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setReferenceTab("image")} className={`rounded-xl border p-4 font-semibold ${referenceTab === "image" ? "border-amber-300 bg-amber-300/10 text-amber-200" : "border-white/10 bg-black/20"}`}>📷 Imagem</button>
+              <button type="button" onClick={() => setReferenceTab("video")} className={`rounded-xl border p-4 font-semibold ${referenceTab === "video" ? "border-amber-300 bg-amber-300/10 text-amber-200" : "border-white/10 bg-black/20"}`}>🎥 Vídeo</button>
+            </div>
+            {referenceTab === "image" ? <label className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-amber-300/50 bg-[#080d14] p-5 text-center"><span className="text-3xl">📷</span><span className="mt-2 font-semibold text-amber-100">Toque para escolher até 4 imagens</span><span className="mt-1 text-xs text-slate-400">JPG, PNG ou WebP</span><input type="file" accept="image/*" multiple className="sr-only" onChange={(event) => { chooseImages(event.target.files); event.currentTarget.value = ""; }} /></label> : <label className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-amber-300/50 bg-[#080d14] p-5 text-center"><span className="text-3xl">🎥</span><span className="mt-2 font-semibold text-amber-100">Toque para escolher 1 vídeo (até 5 min)</span><span className="mt-1 text-xs text-slate-400">MP4 ou MOV · análise de referência ainda não habilitada</span><input type="file" accept="video/mp4,video/quicktime,video/*" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) { const url = URL.createObjectURL(file); const video = document.createElement("video"); video.preload = "metadata"; video.onloadedmetadata = () => { URL.revokeObjectURL(url); if (video.duration > 300) setError("O vídeo deve ter no máximo 5 minutos."); else setReferenceVideo(file); }; video.src = url; } event.currentTarget.value = ""; }} /></label>}
+            {referenceTab === "image" && images.length > 0 && <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{images.map((file, index) => <div key={file.name + file.lastModified + index} className="relative overflow-hidden rounded-lg border border-white/10"><img src={imageUrls[index]} alt={"Referência " + (index + 1)} className="h-28 w-full object-cover" /><button type="button" onClick={() => setImages((current) => current.filter((_, i) => i !== index))} aria-label="Remover imagem" className="absolute right-2 top-2 h-7 w-7 rounded-full bg-black/80 text-lg">×</button></div>)}</div>}
+            {referenceTab === "video" && referenceVideo && <div className="mt-3 rounded-lg border border-white/10 p-3"><video controls playsInline className="max-h-56 w-full rounded-lg" src={URL.createObjectURL(referenceVideo)} /><p className="mt-2 text-xs text-slate-400">{referenceVideo.name} · {durationLabel}</p><button type="button" onClick={() => setReferenceVideo(null)} className="mt-2 text-sm text-amber-200">Remover vídeo</button></div>}
+          </div>
+
+          <div><h2 className="mb-3 text-base font-semibold">Voz</h2><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setVoiceMode("auto")} className={`rounded-xl border p-3 font-semibold ${voiceMode === "auto" ? "border-amber-300 bg-amber-300/10 text-amber-200" : "border-white/10"}`}>Voz automática</button><button type="button" onClick={() => setVoiceMode("custom")} className={`rounded-xl border p-3 font-semibold ${voiceMode === "custom" ? "border-amber-300 bg-amber-300/10 text-amber-200" : "border-white/10"}`}>Colar minha voz</button></div>
+            {voiceMode === "auto" ? <div className="mt-3 grid grid-cols-2 gap-3"><label className="text-sm text-slate-300">Voz Gemini<select value={voice} onChange={(event) => setVoice(event.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-[#080d14] p-3 text-white">{voices.map((item) => <option key={item}>{item}</option>)}</select></label><label className="text-sm text-slate-300">Estilo<select value={style} onChange={(event) => setStyle(event.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-[#080d14] p-3 text-white">{styles.map((item) => <option key={item}>{item}</option>)}</select></label></div> : <label className="mt-3 block rounded-xl border border-dashed border-white/20 p-4 text-sm text-slate-300">Escolha sua narração MP3 ou WAV<input type="file" accept="audio/mpeg,audio/wav,audio/*" onChange={(event) => setCustomVoice(event.target.files?.[0] || null)} className="mt-2 block w-full text-xs" />{customVoice && <span className="mt-2 block text-amber-200">{customVoice.name}</span>}</label>}
+          </div>
+
+          <div><h2 className="mb-3 text-base font-semibold">Proporção</h2><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setFormat("vertical")} className={`rounded-xl border p-4 text-left ${format === "vertical" ? "border-amber-300 bg-amber-300/10" : "border-white/10"}`}>📱 <b className="block">Celular 9:16</b></button><button type="button" onClick={() => setFormat("horizontal")} className={`rounded-xl border p-4 text-left ${format === "horizontal" ? "border-amber-300 bg-amber-300/10" : "border-white/10"}`}>🖥️ <b className="block">Computador 16:9</b></button></div></div>
+
+          <div><h2 className="mb-3 text-base font-semibold">Resolução</h2><div className="grid grid-cols-2 gap-2">{(["720p","1080p"] as const).map((item) => <button key={item} type="button" onClick={() => setResolution(item)} className={`rounded-xl border p-3 font-semibold ${resolution === item ? "border-amber-300 bg-amber-300/10 text-amber-200" : "border-white/10"}`}>{item}</button>)}</div><p className="mt-1 text-xs text-slate-500">Resolução escolhida: {resolution}. O renderizador atual usa 720p vertical e 720p horizontal.</p></div>
+
+          <div><h2 className="mb-3 text-base font-semibold">Duração</h2>{referenceTab === "video" && referenceVideo ? <p className="rounded-lg bg-black/20 p-3 text-sm text-slate-300">Duração do arquivo: {durationLabel}. A análise e reprodução da estrutura do vídeo de referência ainda não está disponível.</p> : <select value={duration} onChange={(event) => setDuration(Number(event.target.value))} className="w-full rounded-xl border border-white/10 bg-[#080d14] p-3 text-white">{[[30,"30 s"],[60,"1 min"],[120,"2 min"],[180,"3 min"],[240,"4 min"],[300,"5 min"]].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select>}</div>
+
+          <button type="button" disabled={busy || prompt.trim().length < 10 || (referenceTab === "video" && !!referenceVideo)} onClick={generate} className="w-full rounded-xl bg-amber-300 px-5 py-5 text-lg font-extrabold text-black shadow-lg shadow-amber-300/10 disabled:cursor-not-allowed disabled:opacity-40">{busy ? "Gerando seu vídeo…" : "🎬 GERAR VÍDEO"}</button>
+          {busy && <div className="space-y-2"><div className="h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-amber-300 transition-all" style={{ width: progress + "%" }} /></div><p className="text-center text-sm text-slate-300">{progress}% · {status}</p></div>}
+          {error && <div role="alert" className="rounded-lg border border-red-400/30 bg-red-950/30 p-3 text-sm text-red-200">{error}</div>}
+          {outputs && videoUrl && <div className="space-y-3 rounded-xl border border-amber-300/30 p-3"><h2 className="font-semibold text-amber-200">Seu vídeo está pronto</h2><video controls playsInline src={videoUrl} className="w-full rounded-lg" /><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => download("chequetto-video.mp4", outputs.narrated || outputs.noVoice)} className="rounded-lg bg-amber-300 p-3 font-bold text-black">Baixar MP4</button><button type="button" onClick={() => download("chequetto-sem-voz.mp4", outputs.noVoice)} className="rounded-lg border border-white/20 p-3 font-semibold">Baixar MP4 sem voz</button></div></div>}
+          <div><button type="button" onClick={() => setMore((value) => !value)} className="text-sm text-slate-400 underline">{more ? "Ocultar" : "Mais opções"}</button>{more && <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 p-3"><button type="button" disabled={!script} onClick={() => script && download("roteiro.json", new Blob([JSON.stringify(script, null, 2)], { type: "application/json" }))} className="rounded-lg border border-white/10 p-2 text-sm">Roteiro JSON</button><button type="button" disabled={!outputs?.srt} onClick={() => outputs?.srt && download("legendas.srt", outputs.srt)} className="rounded-lg border border-white/10 p-2 text-sm">Legendas SRT</button><button type="button" disabled={!outputs?.script} onClick={() => outputs?.script && download("roteiro.txt", outputs.script)} className="rounded-lg border border-white/10 p-2 text-sm">Roteiro TXT</button><button type="button" disabled={!outputs?.voice} onClick={() => outputs?.voice && download("narracao.wav", outputs.voice)} className="rounded-lg border border-white/10 p-2 text-sm">Narração WAV</button></div>}</div>
+        </section>
+        <footer className="mt-6 text-center text-xs text-slate-600">Chequetto AI · Gerador de vídeos · v2.0</footer>
+      </div>
+    </main>
+  );
 }
