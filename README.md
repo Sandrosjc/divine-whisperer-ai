@@ -2903,7 +2903,7 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 
 - A página pública `/receitas` incorpora o vídeo fornecido pelo responsável: https://www.youtube.com/watch?v=ZA2Lf61cF1M.
 - A seção apresenta a pizza de frigideira e um CTA que abre o chat com o link do vídeo e ativa a jornada Receitas.
-- A API do chat identifica termos culinários e ativa instruções básicas de Chef de Cozinha para qualquer plano, inclusive Grátis, sem exigir seleção de especialidade ou contratação. As cotas e permissões normais de cada plano permanecem em vigor.
+- A API do chat identifica termos culinários e links do YouTube colados no chat e ativa instruções básicas de Chef de Cozinha para qualquer plano, inclusive Grátis, sem exigir seleção de especialidade ou contratação. Se o vídeo não for culinário ou não puder ser verificado, o assistente deve esclarecer isso sem inventar conteúdo. As cotas e permissões normais de cada plano permanecem em vigor.
 - O Chef deve calcular porções com base em dados confirmados e pedir transcrição/ingredientes quando não conseguir acessar o vídeo; não pode inventar medidas ou etapas.
 - A página mantém os ciclos e preços já aprovados: R$ 29,90 mensal, R$ 69,90 trimestral e R$ 228,00 anual.
 - A contratação segue Sandbox-only, conforme os registros de homologação anteriores; nenhuma cobrança de produção foi ativada.
