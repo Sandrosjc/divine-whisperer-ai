@@ -85,6 +85,7 @@ function VideosPage() {
   const [inputMode, setInputMode] = useState<InputMode>("link");
   const [goal, setGoal] = useState<Goal>("remix");
   const [format, setFormat] = useState<OutputFormat>("vertical");
+  const [channelStyle, setChannelStyle] = useState<"recipes" | "birds" | "garden">("recipes");
   const signaturePosition = "top-left" as const;
   const signatureText = "www.chequetto.online";
   const [duration, setDuration] = useState(60);
@@ -211,7 +212,7 @@ function VideosPage() {
       setIsProcessing(true); setProcessingError(null); setProcessingDiagnostic([]); setProgressStep(4); setRenderProgress(0); setRenderTimeInfo(""); setRenderFinalizing(false); setResult(null); setRenderedUrl(null);
       try {
         const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
-        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle, introVideo, outroVideo, audioMode, musicBytes: activeMusic });
+        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle, introVideo, outroVideo, audioMode, musicBytes: activeMusic, channelStyle });
         setRenderedUrl(url);
         setProgressStep(6);
         toast.success(`Vídeo renderizado com a assinatura ${signatureText.trim() || "CHEQUETTO AI"}.`);
@@ -270,7 +271,7 @@ function VideosPage() {
         setProgressStep(4);
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
         const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
-        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle: recipeTitle || payload.extraction?.title || "", introVideo, outroVideo, audioMode, musicBytes: activeMusic });
+        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle: recipeTitle || payload.extraction?.title || "", introVideo, outroVideo, audioMode, musicBytes: activeMusic, channelStyle });
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
         setProgressStep(6);
@@ -443,6 +444,15 @@ function VideosPage() {
                 <FormatButton active={format === "cinema"} onClick={() => setFormat("cinema")} icon={<span className="inline-block h-4 w-6 rounded-sm border-2 border-current" />} title="Cinema / Filme" ratio="16:9" />
               </div>
               {format === "cinema" && <>
+        <div className="mt-4 rounded-xl border border-white/10 bg-[#0b1118] p-3">
+          <p className="mb-2 text-xs font-semibold text-slate-300">Identidade do canal / moldura</p>
+          <div className="grid grid-cols-3 gap-2">
+            <button type="button" onClick={() => setChannelStyle("recipes")} className={`rounded-lg border px-2 py-2 text-xs font-semibold transition ${channelStyle === "recipes" ? "border-[#d4af37] bg-[#d4af37]/10 text-[#f7d978]" : "border-white/10 text-slate-400 hover:border-white/30"}`}>Receitas</button>
+            <button type="button" onClick={() => setChannelStyle("birds")} className={`rounded-lg border px-2 py-2 text-xs font-semibold transition ${channelStyle === "birds" ? "border-[#d4af37] bg-[#d4af37]/10 text-[#f7d978]" : "border-white/10 text-slate-400 hover:border-white/30"}`}>Pássaros Relax</button>
+            <button type="button" onClick={() => setChannelStyle("garden")} className={`rounded-lg border px-2 py-2 text-xs font-semibold transition ${channelStyle === "garden" ? "border-[#d4af37] bg-[#d4af37]/10 text-[#f7d978]" : "border-white/10 text-slate-400 hover:border-white/30"}`}>Horta</button>
+          </div>
+          <p className="mt-2 text-[11px] leading-4 text-slate-500">A moldura escolhida é aplicada ao vídeo Cinema 16:9. Receitas mantém a moldura e os cartões atuais.</p>
+        </div>
         <div className="mt-3 rounded-lg bg-[#0b1118] p-3 text-xs leading-5 text-slate-400">Cinema 16:9 com janela central, entrada de 4 s e saída de 6 s.</div>
         <div className="mt-3 space-y-3">
           <label className="block text-xs text-slate-300">Título da receita
@@ -639,7 +649,7 @@ async function readVideoDuration(source: File): Promise<number> {
   }
 }
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", onProgress?: (percent: number, info?: string, finalizing?: boolean) => void, onDiagnostic?: (lines: string[]) => void, options?: { recipeTitle?: string; introVideo?: File | null; outroVideo?: File | null; audioMode?: "original_music" | "music_only" | "original_only"; musicBytes?: Uint8Array | null }): Promise<string> {
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", onProgress?: (percent: number, info?: string, finalizing?: boolean) => void, onDiagnostic?: (lines: string[]) => void, options?: { recipeTitle?: string; introVideo?: File | null; outroVideo?: File | null; audioMode?: "original_music" | "music_only" | "original_only"; musicBytes?: Uint8Array | null; channelStyle?: "recipes" | "birds" | "garden" }): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
     on(event: "progress", callback: (event: { progress: number }) => void): void;
@@ -692,7 +702,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   const height = outputFormat === "vertical" ? 960 : 540;
   const makeCinemaFrameOverlay = async () => {
     const image = new Image();
-    image.src = "/images/1797054414180.jpg";
+    image.src = options?.channelStyle === "birds" ? "/images/pasaros%20relex.jpg" : options?.channelStyle === "garden" ? "/images/horta.jpg" : "/images/1797054414180.jpg";
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve();
       image.onerror = () => reject(new Error("Não foi possível carregar a moldura Chequetto. Confira se a imagem está disponível em /public/images."));
@@ -759,18 +769,24 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       ctx.shadowBlur = 0; ctx.save(); ctx.translate(158, 275); ctx.scale(scales[index], scales[index]);
       if (kind === "intro") {
         ctx.fillStyle = "#FFFFFF"; ctx.font = "700 30px Arial";
-        const words = (options?.recipeTitle || "Uma receita especial").trim().split(/\s+/);
+        const introTitle = options?.channelStyle === "birds" ? "Bird Therapy" : options?.channelStyle === "garden" ? "Horta Caseira" : (options?.recipeTitle || "Uma receita especial");
+        const introSubtitle = options?.channelStyle === "birds" ? "Relaxamento e canto dos pássaros" : options?.channelStyle === "garden" ? "Dicas para cultivar em casa" : "Receita passo a passo";
+        const words = introTitle.trim().split(/\s+/);
         const lines: string[] = []; let line = "";
         for (const word of words) { const candidate = line ? line + " " + word : word; if (ctx.measureText(candidate).width > 270 && line) { lines.push(line); line = word; } else line = candidate; }
         if (line) lines.push(line);
         const shown = lines.slice(0, 3); shown.forEach((value, i) => ctx.fillText(value, 0, (i - (shown.length - 1) / 2) * 42, 272));
-        ctx.restore(); ctx.fillStyle = "#D4AF37"; ctx.font = "600 16px Arial"; ctx.fillText("Receita passo a passo", 158, 454);
+        ctx.restore(); ctx.fillStyle = "#D4AF37"; ctx.font = "600 16px Arial"; ctx.fillText(introSubtitle, 158, 454);
       } else {
-        ctx.fillStyle = "#FFFFFF"; ctx.font = "700 27px Arial"; ctx.fillText("Gostou da receita?", 0, -54, 280);
+        const outroTitle = options?.channelStyle === "birds" ? "Gostou dos cantos?" : options?.channelStyle === "garden" ? "Gostou das dicas?" : "Gostou da receita?";
+        const outroLine = options?.channelStyle === "birds" ? "Mais natureza e relaxamento" : options?.channelStyle === "garden" ? "Cultive com a Chequetto" : "Aprenda passo a passo";
+        const outroUrl = options?.channelStyle === "birds" ? "www.chequetto.online/passaros" : options?.channelStyle === "garden" ? "www.chequetto.online/horta" : "www.chequetto.online/receitas";
+        const outroFollow = options?.channelStyle === "birds" ? "Siga para mais pássaros" : options?.channelStyle === "garden" ? "Siga para mais dicas" : "Siga para mais receitas";
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "700 27px Arial"; ctx.fillText(outroTitle, 0, -54, 280);
         ctx.shadowColor = "rgba(247,217,120,.95)"; ctx.shadowBlur = 14; ctx.fillStyle = "#F7D978"; ctx.font = "700 23px Arial";
-        ctx.fillText("Aprenda passo a passo", 0, 2, 280); ctx.fillText("com a IA Chequetto", 0, 36, 280);
+        ctx.fillText(outroLine, 0, 2, 280); ctx.fillText("com a IA Chequetto", 0, 36, 280);
         ctx.restore(); ctx.shadowBlur = 0; ctx.fillStyle = "#D4AF37"; ctx.font = "600 15px Arial";
-        ctx.fillText("www.chequetto.online/receitas", 158, 446); ctx.fillStyle = "#FFFFFF"; ctx.fillText("Siga para mais receitas", 158, 478);
+        ctx.fillText(outroUrl, 158, 446); ctx.fillStyle = "#FFFFFF"; ctx.fillText(outroFollow, 158, 478);
       }
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar cartão.")), "image/png"));
       frames.push(new Uint8Array(await blob.arrayBuffer()));
@@ -829,7 +845,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       isCinema ? Promise.resolve(null) : makeOverlay(false),
       isCinema ? Promise.resolve(null) : makeOverlay(true),
       isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
-      isCinema ? makeCinemaPhraseFrames() : Promise.resolve([] as Uint8Array[]),
+      isCinema && (!options?.channelStyle || options.channelStyle === "recipes") ? makeCinemaPhraseFrames() : Promise.resolve([] as Uint8Array[]),
       isCinema && !options?.introVideo ? makeCinemaCardFrames("intro") : Promise.resolve([] as Uint8Array[]),
       isCinema && !options?.outroVideo ? makeCinemaCardFrames("outro") : Promise.resolve([] as Uint8Array[]),
     ]);
