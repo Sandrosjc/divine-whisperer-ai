@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/videos/music")({
       GET: async () => {
         const key = process.env.FREESOUND_API_KEY;
         if (!key) return fail(503, "FREESOUND_API_KEY não configurada.");
-        const queries = ["acoustic cooking background", "lofi chill", "jazz kitchen", "upbeat ukulele"];
+        const queries = ["forest birds ambience", "gentle wind in trees nature ambience", "flowing stream water ambience", "birds wind and water forest ambience"];
         const query = queries[Math.floor(Math.random() * queries.length)];
         try {
           const searchUrl = new URL("https://freesound.org/apiv2/search/text/");
