@@ -155,7 +155,7 @@ function RecipesPage() {
             <p className="mt-3 text-xs text-slate-400">Pagamento recorrente pelo Asaas. Acesso completo liberado após confirmação do pagamento.</p>
             <p className="mt-2 text-xs text-slate-500">O plano é exclusivo desta página e não altera os planos gerais do Chequetto.</p>
           </div>
-          <div className="mt-5 text-center"><a href="/receitas/ebook" className="text-sm font-semibold text-[#f7d978] underline underline-offset-4">Conheça o super e-book incluído</a></div>
+          <div className="mt-5 text-center"><a href="/ebook-receitas" className="text-sm font-semibold text-[#f7d978] underline underline-offset-4">Conheça o super e-book incluído</a></div>
         </section>
         <footer className="mt-10 text-center text-xs text-slate-500"><LockKeyhole className="mr-1 inline" size={12}/> Seus dados e pagamentos são tratados em ambiente protegido.</footer>
       </section>
