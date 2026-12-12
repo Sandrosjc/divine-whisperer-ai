@@ -2803,3 +2803,13 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - A moldura e os cartões de abertura/encerramento acompanham o canal selecionado; a animação promocional específica de receitas permanece exclusiva de Receitas.
 - Mantidos o fluxo de extração TikTok, os endpoints, o processamento vertical e o restante do Cinema existente.
 - Verificação: alteração revisada no código; build automatizado ainda precisa ser confirmado no deployment da Vercel.
+
+
+## Restauração da assinatura Chequetto e da moldura Cinema — 12/12/2026
+
+- Restaurado o controle original `FormatButton` para Short Vertical e Cinema; a seleção de canal continua aparecendo somente quando Cinema 16:9 está ativo.
+- Reativadas no render Cinema as duas camadas da assinatura oficial `Created by` / `www.chequetto.online`, sem alterar o grafo Vertical.
+- Corrigida a abertura central para a geometria aprovada de 354×540 em x=307, e o vídeo/intro/outro agora preenchem essa janela proporcionalmente.
+- Mantidas as três opções de moldura (Receitas, Pássaros e Horta) e a passagem de `channelStyle` nos fluxos de arquivo e link.
+- Commit de código: `6adb593031cc77467fad42c0a943ecf3ffca610a`.
+- Validação de build, deploy Vercel e renderização real MP4/MOV: pendente de confirmação; não declarar concluído até verificar.
