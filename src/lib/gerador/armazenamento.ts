@@ -1,0 +1,5 @@
+const DB="chequetto-gerador",STORE="projetos";
+export type Projeto={id:string;updatedAt:number;[key:string]:unknown};
+function openDb(){return new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:"id"});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+export async function salvarProjeto(project:Projeto){const db=await openDb();await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put({...project,updatedAt:Date.now()});tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});db.close();}
+export async function carregarProjetos():Promise<Projeto[]>{const db=await openDb();const rows=await new Promise<Projeto[]>((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result as Projeto[]);r.onerror=()=>reject(r.error);});db.close();return rows.sort((a,b)=>b.updatedAt-a.updatedAt);}
