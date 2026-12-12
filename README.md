@@ -2784,3 +2784,13 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Preservados a assinatura visual oficial, a mistura da narração com a trilha opcional de `/api/videos/music` e os arquivos de exportação (vídeo narrado, vídeo sem voz, áudio, SRT e roteiro).
 - [x] GitHub Actions no commit `19bcff2085d344e2bb56e851ee995a98acd3c1e8`: `bun run test` — 4 arquivos / 16 testes aprovados, 0 falhas; `bun run build` — sucesso.
 - [ ] Teste funcional de renderização em Safari/iOS e confirmação do deployment de produção: pendente de validação prática.
+
+
+## Correção de áudio e vídeo dinâmico do gerador — 12/12/2026
+
+- Rotas públicas adicionadas para roteiro, mídia e voz; chamadas do gerador migradas para os caminhos públicos.
+- Resposta de voz MP3 validada pelo cliente antes da montagem.
+- Pixabay Videos consultado antes do fallback de imagens; clipes MP4 usados como base visual com corte/loop na duração de cada cena.
+- Cenas estáticas recebem Ken Burns alternado; marca d'água oficial permanece em camada transparente sobre clipes reais.
+- Narração MP3 é concatenada e exportada como AAC 128 kbps / 44,1 kHz.
+- Testes/build/deploy desta alteração: em validação.

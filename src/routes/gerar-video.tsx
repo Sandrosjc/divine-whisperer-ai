@@ -133,7 +133,7 @@ function Gerador() {
     try {
       setStatus("Criando roteiro…");
       setProgress(5);
-      const scriptResponse = await fetch("/api/gerador/roteiro", {
+      const scriptResponse = await fetch("/api/public/gerador/roteiro", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt, duration }),
@@ -156,14 +156,22 @@ function Gerador() {
         if (next.cenas[i].imagemBlob) continue;
         let imageBlob: Blob | null = null;
         try {
-          const mediaResponse = await fetch("/api/gerador/midia", {
+          const mediaResponse = await fetch("/api/public/gerador/midia", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ query: next.cenas[i].descricao_visual, orientation: format }),
           });
           const mediaData = await mediaResponse.json().catch(() => ({ items: [] }));
+          const videoUrl = mediaData.videos?.[0]?.url;
+          if (mediaResponse.ok && videoUrl) {
+            const videoResponse = await fetch(videoUrl);
+            if (videoResponse.ok && (videoResponse.headers.get("content-type") || "").includes("video/")) {
+              const videoBlob = await videoResponse.blob();
+              if (videoBlob.size > 100000) next.cenas[i] = { ...next.cenas[i], videoBlob };
+            }
+          }
           const imageUrl = mediaData.items?.[0]?.url;
-          if (mediaResponse.ok && imageUrl) {
+          if (!next.cenas[i].videoBlob && mediaResponse.ok && imageUrl) {
             const imageResponse = await fetch(imageUrl);
             if (imageResponse.ok) imageBlob = await imageResponse.blob();
           }
@@ -193,17 +201,20 @@ function Gerador() {
 
       for (let i = 0; i < next.cenas.length; i++) {
         setStatus("Preparando narração automática " + (i + 1) + " de " + next.cenas.length + "…");
-        const voiceResponse = await fetch("/api/gerador/voz", {
+        const voiceResponse = await fetch("/api/public/gerador/voz", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: next.cenas[i].narracao, style: "narrador" }),
         });
-        if (!voiceResponse.ok) {
+        const voiceContentType = voiceResponse.headers.get("content-type") || "";
+        if (!voiceResponse.ok || !voiceContentType.toLowerCase().startsWith("audio/")) {
           const data = await voiceResponse.json().catch(() => ({}));
           if (voiceResponse.status === 429) throw new Error("Limite de narração atingido. Tente novamente mais tarde.");
           throw new Error(data.error || "Não foi possível gerar a narração automática.");
         }
-        next.cenas[i] = { ...next.cenas[i], audio: await voiceResponse.blob() };
+        const voiceBlob = await voiceResponse.blob();
+        if (voiceBlob.size < 100 || !voiceBlob.type.toLowerCase().startsWith("audio/")) throw new Error("A narração retornou um arquivo de áudio inválido.");
+        next.cenas[i] = { ...next.cenas[i], audio: voiceBlob };
         setProgress(40 + Math.round(((i + 1) / next.cenas.length) * 30));
       }
 

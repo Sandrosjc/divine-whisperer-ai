@@ -100,6 +100,25 @@ async function frame(image: Blob, text: string, width: number, height: number) {
   }
 }
 
+
+async function brandOverlay(width: number, height: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width; canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas indisponível para assinatura.");
+  const bandHeight = Math.max(58, Math.round(height * .075));
+  context.fillStyle = "rgba(8,13,20,.88)";
+  context.fillRect(0, height - bandHeight, width, bandHeight);
+  context.textAlign = "center";
+  context.font = "bold " + Math.max(16, Math.round(width * .021)) + "px Arial";
+  context.fillStyle = "#F7D978";
+  context.fillText("Created with www.chequetto.online", width / 2, height - bandHeight * .56);
+  context.font = "bold " + Math.max(14, Math.round(width * .018)) + "px Arial";
+  context.fillStyle = "#FFFFFF";
+  context.fillText("CHEQUETTO AI", width / 2, height - bandHeight * .19);
+  return await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("PNG de assinatura falhou")),"image/png"));
+}
+
 export async function renderProject(project: Roteiro, format: Formato, cb: any = {}, resolution: "720p" | "1080p" = "720p") {
   const files: string[] = [];
   const clips: string[] = [];
@@ -137,17 +156,26 @@ export async function renderProject(project: Roteiro, format: Formato, cb: any =
       await write("frame" + index + ".png", await bytes(await frame(source, scene.legenda || scene.narracao, width, height)));
       clips.push("clip" + index + ".mp4");
       if (scene.audio instanceof Blob) {
-        await write("voice" + index + ".wav", await bytes(scene.audio));
-        voices.push("voice" + index + ".wav");
+        await write("voice" + index + ".mp3", await bytes(scene.audio));
+        voices.push("voice" + index + ".mp3");
       }
       say((index + 1) / project.cenas.length * .18, "Preparando cena " + (index + 1));
     }
 
     for (let index = 0; index < project.cenas.length; index++) {
       const duration = project.cenas[index].duracao_seg;
-      await exec(["-y", "-loop", "1", "-i", "frame" + index + ".png", "-t", String(duration),
-        "-vf", `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=30,format=yuv420p,fade=t=in:st=0:d=0.3,fade=t=out:st=${Math.max(0, duration - 0.4).toFixed(2)}:d=0.4`,
-        "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", clips[index]], .18 + index / project.cenas.length * .34, .34 / project.cenas.length, "Renderizando cena " + (index + 1));
+      const motion = index % 2 === 0
+        ? `zoompan=z='min(zoom+0.0015,1.2)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${width}x${height}:fps=30`
+        : `zoompan=z='if(eq(on,1),1.12,max(1.0,zoom-0.0015))':d=1:x='min(iw-iw/zoom,max(0,(iw-iw/zoom)*on/${Math.max(1,Math.round(duration*30))}))':y='ih/2-(ih/zoom/2)':s=${width}x${height}:fps=30`;
+      if (project.cenas[index].videoBlob instanceof Blob) {
+        await exec(["-y","-stream_loop","-1","-i","video"+index+".mp4","-i","brand"+index+".png","-t",String(duration),
+          "-filter_complex",`[0:v]scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},${motion},format=yuv420p[v];[v][1:v]overlay=0:0:format=auto,fade=t=in:st=0:d=0.3,fade=t=out:st=${Math.max(0,duration-0.4).toFixed(2)}:d=0.4[outv]`,
+          "-map","[outv]","-an","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p","-shortest",clips[index]],.18+index/project.cenas.length*.34,.34/project.cenas.length,"Renderizando vídeo de apoio "+(index+1));
+      } else {
+        await exec(["-y","-loop","1","-i","frame"+index+".png","-t",String(duration),
+          "-vf",`scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},${motion},format=yuv420p,fade=t=in:st=0:d=0.3,fade=t=out:st=${Math.max(0,duration-0.4).toFixed(2)}:d=0.4`,
+          "-an","-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",clips[index]],.18+index/project.cenas.length*.34,.34/project.cenas.length,"Renderizando cena dinâmica "+(index+1));
+      }
       await engine.deleteFile("frame" + index + ".png");
     }
 
@@ -160,9 +188,9 @@ export async function renderProject(project: Roteiro, format: Formato, cb: any =
     if (voices.length === project.cenas.length && voices.length > 0) {
       const list = voices.map(name => "file '" + name + "'").join("\n");
       await write("voices.txt", new TextEncoder().encode(list));
-      await exec(["-y", "-f", "concat", "-safe", "0", "-i", "voices.txt", "-c", "copy", "voice.wav"], .62, .03, "Unindo narração");
-      const voice = await engine.readFile("voice.wav");
-      voiceBlob = new Blob([voice], { type: "audio/wav" });
+      await exec(["-y", "-f", "concat", "-safe", "0", "-i", "voices.txt", "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100", "voice.mp3"], .62, .03, "Unindo narração MP3");
+      const voice = await engine.readFile("voice.mp3");
+      voiceBlob = new Blob([voice], { type: "audio/mpeg" });
     }
 
     // A trilha de fundo é opcional: indisponibilidade nunca interrompe a montagem.
@@ -189,7 +217,7 @@ export async function renderProject(project: Roteiro, format: Formato, cb: any =
       else if (withVoice && voiceBlob) args.push("-map", "0:v", "-map", "1:a");
       else if (music) args.push("-filter_complex", "[1:a]volume=0.12[a]", "-map", "0:v", "-map", "[a]");
       else args.push("-map", "0:v", "-an");
-      args.push("-c:v", "copy", "-c:a", "aac", "-shortest", output);
+      args.push("-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", output);
       return args;
     };
 
