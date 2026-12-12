@@ -423,9 +423,8 @@ function VideosPage() {
               {goal === "creative_remix" && (
                 <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0b1118] p-4">
                   <p className="text-sm font-semibold text-white">Assinatura fixa Chequetto</p>
-                  <p className="mt-1 text-base font-bold tracking-wide text-[#f7d978]">Created by</p>
-                  <p className="text-base font-bold tracking-wide text-white">Chequetto.online</p>
-                  <p className="mt-2 text-xs leading-5 text-slate-400">Aplicada automaticamente no alto do vídeo durante toda a reprodução. O texto fica definido no código.</p>
+                  <p className="mt-1 text-base font-semibold tracking-wide text-white">www.chequetto.online</p>
+                  <p className="mt-2 text-xs leading-5 text-slate-400">Assinatura fixa, discreta e centralizada no topo durante todo o vídeo.</p>
                 </div>
               )}
               <p className="mt-3 rounded-lg border border-[#d4af37]/20 bg-[#d4af37]/5 px-3 py-2.5 text-xs leading-5 text-slate-400">
@@ -456,14 +455,14 @@ function VideosPage() {
             <p className="px-2 py-1 text-center text-[10px] text-slate-300">Prévia da moldura que será aplicada no MP4 Cinema</p>
           </div>
         </div>
-        <div className="mt-3 rounded-lg bg-[#0b1118] p-3 text-xs leading-5 text-slate-400">Cinema 16:9 com janela central, entrada de 4 s e saída de 6 s.</div>
+        <div className="mt-3 rounded-lg bg-[#0b1118] p-3 text-xs leading-5 text-slate-400">Cinema 16:9: começa diretamente no vídeo enviado e termina com o encerramento de 6 segundos do canal.</div>
         <div className="mt-3 space-y-3">
           {channelStyle === "recipes" && <label className="block text-xs text-slate-300">Título da receita
             <input value={recipeTitle} maxLength={70} onChange={(e) => setRecipeTitle(e.target.value)} placeholder="Ex.: Lasanha de berinjela" className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white" />
           </label>}
           <label className="block text-xs text-slate-300">Áudio do vídeo
             <select value={audioMode} onChange={(e) => setAudioMode(e.target.value as typeof audioMode)} className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white">
-              <option value="original_music">Original + música baixinha</option><option value="music_only">Só música</option><option value="original_only">Só áudio original</option>
+              <option value="original_music">Áudio original + natureza baixinha</option><option value="original_only">Só áudio original</option>
             </select>
           </label>
           {audioMode !== "original_only" && <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b1118] p-3">
@@ -657,7 +656,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   // As imagens de overlay ficam em loop; limitar a saída à duração da fonte é obrigatório.
   const isCinema = outputFormat === "cinema";
   const sourceDuration = await readVideoDuration(source);
-  const introDuration = isCinema ? 4 : 0;
+  const introDuration = isCinema && options?.introVideo ? await readVideoDuration(options.introVideo) : 0;
   const outroDuration = isCinema ? 6 : 0;
   const totalDuration = sourceDuration + introDuration + outroDuration;
 
@@ -789,42 +788,22 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     return frames;
   };
 
-  const makeOverlay = async (highlighted = false) => {
+  const makeOverlay = async () => {
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Não foi possível preparar a assinatura visual.");
-
-    // Faixa fina no limite superior, com 70% da largura do vídeo.
-    const boxW = width * 0.70;
-    const boxH = height * 0.066;
-    const x = (width - boxW) / 2;
-    const y = height * 0.003;
-    const radius = Math.min(boxH * 0.2, width * 0.016);
-
-    ctx.beginPath();
-    ctx.roundRect(x, y, boxW, boxH, radius);
-    ctx.fillStyle = "rgba(7, 12, 19, 0.76)";
-    ctx.fill();
-    ctx.strokeStyle = highlighted ? "#F7D978" : "rgba(212, 175, 55, 0.82)";
-    ctx.lineWidth = highlighted ? Math.max(2, width * 0.004) : Math.max(1, width * 0.002);
-    ctx.stroke();
-
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.shadowColor = "rgba(247, 217, 120, 0.72)";
-    ctx.shadowBlur = highlighted ? Math.max(7, width * 0.022) : Math.max(3, width * 0.012);
-    ctx.fillStyle = highlighted ? "#F7D978" : "#FFFFFF";
-    ctx.font = "600 " + Math.round(width * (highlighted ? 0.028 : 0.026)) + "px Arial";
-    ctx.fillText("Created by", width / 2, y + boxH * 0.29, boxW * 0.94);
-
-    ctx.shadowColor = "rgba(247, 217, 120, 0.9)";
-    ctx.shadowBlur = highlighted ? Math.max(9, width * 0.03) : Math.max(5, width * 0.018);
-    ctx.fillStyle = "#F7D978";
-    ctx.font = "700 " + Math.round(width * (highlighted ? 0.052 : 0.047)) + "px Arial";
-    ctx.fillText(signatureText, width / 2, y + boxH * 0.70, boxW * 0.96);
-
+    const boxW = width * 0.48, boxH = height * 0.052;
+    const x = (width - boxW) / 2, y = height * 0.012;
+    const radius = Math.min(boxH * 0.28, width * 0.012);
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = Math.max(4, width * 0.008);
+    ctx.beginPath(); ctx.roundRect(x, y, boxW, boxH, radius);
+    ctx.fillStyle = "rgba(7,12,19,.45)"; ctx.fill(); ctx.restore();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,.65)"; ctx.shadowBlur = Math.max(2, width * 0.004);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "600 " + Math.round(width * 0.022) + "px Arial, sans-serif";
+    ctx.fillText(signatureText, width / 2, y + boxH / 2, boxW * 0.94);
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar a arte da assinatura.")), "image/png"));
     return new Uint8Array(await blob.arrayBuffer());
@@ -835,21 +814,17 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
     await ff.load({ coreURL, wasmURL, classWorkerURL });
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
-    const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes, phraseFrames, introFrames, outroFrames] = await Promise.all([
+    const [inputBytes, signatureBytes, frameBytes, phraseFrames, outroFrames] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
-      makeOverlay(false),
-      makeOverlay(true),
+      makeOverlay(),
       isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
       isCinema && (!options?.channelStyle || options.channelStyle === "recipes") ? makeCinemaPhraseFrames() : Promise.resolve([] as Uint8Array[]),
-      isCinema ? makeCinemaCardFrames("intro") : Promise.resolve([] as Uint8Array[]),
       isCinema ? makeCinemaCardFrames("outro") : Promise.resolve([] as Uint8Array[]),
     ]);
     await ff.writeFile(inputName, inputBytes);
     if (signatureBytes) await ff.writeFile("signature.png", signatureBytes);
-    if (signatureHighlightBytes) await ff.writeFile("signature-highlight.png", signatureHighlightBytes);
     if (frameBytes) await ff.writeFile("cinema-frame.png", frameBytes);
     for (let index = 0; index < phraseFrames.length; index++) await ff.writeFile("cinema-phrase-" + index + ".png", phraseFrames[index]);
-    for (let index = 0; index < introFrames.length; index++) await ff.writeFile("cinema-intro-" + index + ".png", introFrames[index]);
     for (let index = 0; index < outroFrames.length; index++) await ff.writeFile("cinema-outro-" + index + ".png", outroFrames[index]);
 
     // Stable vertical graph: even dimensions, explicit pixel formats,
@@ -860,12 +835,11 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[0:v]scale=" + width + ":" + height +
       ":force_original_aspect_ratio=increase:force_divisible_by=2,crop=" + width + ":" + height +
       ",setsar=1,format=yuv420p[base];" +
-      "[1:v]format=yuva420p[sigNormal];[base][sigNormal]overlay=x=0:y=0:shortest=1:format=yuv420[s1];" +
-      "[2:v]format=yuva420p[sigDestaque];[s1][sigDestaque]overlay=x=0:y=0:shortest=1:format=yuv420:enable='lt(mod(t\\,3)\\,1.5)',format=yuv420p[outv]";
+      "[1:v]format=yuva420p[signature];[base][signature]overlay=x=0:y=0:shortest=1:format=yuv420,format=yuv420p[outv]";
     let ffmpegArgs: string[];
     let graph = verticalGraph;
     if (!isCinema) {
-      ffmpegArgs = ["-hide_banner", "-y", "-i", inputName, "-loop", "1", "-framerate", "30", "-i", "signature.png", "-loop", "1", "-framerate", "30", "-i", "signature-highlight.png"];
+      ffmpegArgs = ["-hide_banner", "-y", "-i", inputName, "-loop", "1", "-framerate", "30", "-i", "signature.png"];
       ffmpegArgs.push("-filter_complex_threads", "1", "-filter_complex", verticalGraph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
         "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-crf", "25", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-map_metadata", "-1",
@@ -873,7 +847,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
         "-metadata", "publisher=www.chequetto.online", "-metadata", "comment=https://www.chequetto.online",
         "-metadata", "encoder=Chequetto AI", "-metadata", "creation_time=" + new Date().toISOString(), "-movflags", "+faststart", "chequetto-assinado.mp4");
     } else {
-      let nextInput = 1, introInput = -1, outroInput = -1, frameInput = -1, signatureInput = -1, signatureHighlightInput = -1, musicInput = -1;
+      let nextInput = 1, introInput = -1, outroInput = -1, frameInput = -1, signatureInput = -1, musicInput = -1;
       const args = ["-hide_banner", "-y", "-i", inputName];
       if (options?.introVideo) {
         introInput = nextInput++;
@@ -887,11 +861,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       }
       frameInput = nextInput++; args.push("-i", "cinema-frame.png");
       signatureInput = nextInput++; args.push("-loop", "1", "-framerate", "30", "-i", "signature.png");
-      signatureHighlightInput = nextInput++; args.push("-loop", "1", "-framerate", "30", "-i", "signature-highlight.png");
       const phraseInputs: number[] = [];
       for (let i = 0; i < phraseFrames.length; i++) { phraseInputs.push(nextInput++); args.push("-i", "cinema-phrase-" + i + ".png"); }
-      const introCardInputs: number[] = [];
-      for (let i = 0; i < introFrames.length; i++) { introCardInputs.push(nextInput++); args.push("-i", "cinema-intro-" + i + ".png"); }
       const outroCardInputs: number[] = [];
       for (let i = 0; i < outroFrames.length; i++) { outroCardInputs.push(nextInput++); args.push("-i", "cinema-outro-" + i + ".png"); }
       if (options?.audioMode !== "original_only" && options?.musicBytes?.length) {
@@ -914,34 +885,34 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       if (introInput >= 0) {
         filters.push("[" + introInput + ":v]fps=30,scale=354:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=354:540,setsar=1,format=yuv420p,trim=duration=" + introDuration + ",setpts=PTS-STARTPTS,fade=t=in:st=0:d=0.6[introv]");
         filters.push("[" + introInput + ":a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + introDuration + ",asetpts=PTS-STARTPTS[introa]");
-      } else addCard(introCardInputs, "intro", introDuration);
+      }
       filters.push("[0:v]fps=30,scale=354:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=354:540,setsar=1,format=yuv420p,trim=duration=" + sourceDuration + ",setpts=PTS-STARTPTS[recipev]");
       filters.push("[0:a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + sourceDuration + ",asetpts=PTS-STARTPTS[recipea]");
       if (outroInput >= 0) {
         filters.push("[" + outroInput + ":v]fps=30,scale=354:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=354:540,setsar=1,format=yuv420p,trim=duration=" + outroDuration + ",setpts=PTS-STARTPTS[outrov]");
         filters.push("[" + outroInput + ":a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + outroDuration + ",asetpts=PTS-STARTPTS[outroa]");
       } else addCard(outroCardInputs, "outro", outroDuration);
-      filters.push("[introv][introa][recipev][recipea][outrov][outroa]concat=n=3:v=1:a=1[concatv][concata]");
+      const sequence = introInput >= 0
+        ? "[introv][introa][recipev][recipea][outrov][outroa]concat=n=3:v=1:a=1[concatv][concata]"
+        : "[recipev][recipea][outrov][outroa]concat=n=2:v=1:a=1[concatv][concata]";
+      filters.push(sequence);
       filters.push("color=c=black:s=960x540:r=30:d=" + totalDuration + ",format=yuv420p[canvas]");
       filters.push("[concatv]fps=30,setsar=1,format=yuv420p[scaled];[canvas][scaled]overlay=x=307:y=0:shortest=1:format=yuv420[video]");
       filters.push("[" + frameInput + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[frame]");
       filters.push("[video][frame]overlay=x=0:y=0:shortest=1:format=yuv420[framed]");
       filters.push("[" + signatureInput + ":v]format=yuva420p[cinemaSignature];[framed][cinemaSignature]overlay=x=0:y=0:shortest=1:format=yuv420[signed]");
-      filters.push("[" + signatureHighlightInput + ":v]format=yuva420p[cinemaSignatureHighlight];[signed][cinemaSignatureHighlight]overlay=x=0:y=0:shortest=1:format=yuv420:enable='lt(mod(t\\,3)\\,1.5)'[signedHighlight]");
       phraseInputs.forEach((input, i) => filters.push("[" + input + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[phrase" + i + "]"));
-      let phraseCurrent = "signedHighlight";
+      let phraseCurrent = "signed";
       phraseInputs.forEach((input, i) => {
         const start = (i * 0.3).toFixed(1), end = ((i + 1) * 0.3).toFixed(1);
         const output = i === phraseInputs.length - 1 ? "faded" : "phrasepass" + i;
         filters.push("[" + phraseCurrent + "][phrase" + i + "]overlay=x=669:y=392:shortest=1:format=yuv420:enable='between(mod(t\\,3)\\," + start + "\\," + end + ")'[" + output + "]");
         phraseCurrent = output;
       });
-      filters.push("[" + phraseCurrent + "]fade=t=in:st=0:d=0.6,fade=t=out:st=" + Math.max(0,totalDuration-0.8).toFixed(3) + ":d=0.8,format=yuv420p[outv]");
-      const audioGraph = options?.audioMode === "music_only" && musicInput >= 0
-        ? "[" + musicInput + ":a]volume=0.07,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
-        : options?.audioMode !== "original_only" && musicInput >= 0
-          ? "[concata]anull[originalaudio];[" + musicInput + ":a]volume=0.07,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + "[musiclow];[originalaudio][musiclow]amix=inputs=2:duration=first:normalize=0,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
-          : "[concata]afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]";
+      filters.push("[" + phraseCurrent + "]format=yuv420p[outv]");
+      const audioGraph = options?.audioMode !== "original_only" && musicInput >= 0
+        ? "[concata]anull[originalaudio];[" + musicInput + ":a]volume=0.07,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + "[musiclow];[originalaudio][musiclow]amix=inputs=2:duration=first:normalize=0,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
+        : "[concata]anull,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]";
       args.push("-filter_complex_threads", "1", "-filter_complex", filters.join(";") + ";" + audioGraph, "-map", "[outv]", "-map", "[outa]", "-t", totalDuration.toFixed(3),
         "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-crf", "25", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-map_metadata", "-1",
