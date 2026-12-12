@@ -96,6 +96,14 @@ function VideosPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressStep, setProgressStep] = useState(0);
   const [renderProgress, setRenderProgress] = useState(0);
+  const [recipeTitle, setRecipeTitle] = useState("");
+  const [introVideo, setIntroVideo] = useState<File | null>(null);
+  const [outroVideo, setOutroVideo] = useState<File | null>(null);
+  const [audioMode, setAudioMode] = useState<"original_music" | "music_only" | "original_only">("original_music");
+  const [musicTrack, setMusicTrack] = useState<{ name: string; author: string; license: string } | null>(null);
+  const [musicBytes, setMusicBytes] = useState<Uint8Array | null>(null);
+  const [musicLoading, setMusicLoading] = useState(false);
+  const [musicWarning, setMusicWarning] = useState("");
   const [processingError, setProcessingError] = useState<string | null>(null);
   const [processingDiagnostic, setProcessingDiagnostic] = useState<string[]>([]);
   const [result, setResult] = useState<ProcessResult | null>(null);
@@ -109,6 +117,24 @@ function VideosPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
+  const loadCinemaMusic = async (): Promise<Uint8Array | null> => {
+    setMusicLoading(true);
+    setMusicWarning("");
+    try {
+      const response = await fetch("/api/videos/music", { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (!bytes.length) throw new Error("Faixa vazia");
+      setMusicBytes(bytes);
+      setMusicTrack({ name: response.headers.get("x-track-name") || "Faixa instrumental", author: response.headers.get("x-track-author") || "Freesound", license: response.headers.get("x-track-license") || "CC0" });
+      return bytes;
+    } catch {
+      setMusicBytes(null);
+      setMusicTrack(null);
+      setMusicWarning("Não foi possível carregar a música; o vídeo seguirá com o áudio original");
+      return null;
+    } finally { setMusicLoading(false); }
+  };
   const mediaPromptPreviewUrl = useMemo(() => (mediaPromptFile ? URL.createObjectURL(mediaPromptFile) : ""), [mediaPromptFile]);
   const processingSteps = goal === "creative_remix"
     ? (inputMode === "prompt" || inputMode === "media_prompt"
@@ -182,7 +208,8 @@ function VideosPage() {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
       setIsProcessing(true); setProcessingError(null); setProcessingDiagnostic([]); setProgressStep(4); setRenderProgress(0); setResult(null); setRenderedUrl(null);
       try {
-        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent), (lines) => setProcessingDiagnostic(lines));
+        const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
+        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent), (lines) => setProcessingDiagnostic(lines), { recipeTitle, introVideo, outroVideo, audioMode, musicBytes: activeMusic });
         setRenderedUrl(url);
         setProgressStep(6);
         toast.success(`Vídeo renderizado com a assinatura ${signatureText.trim() || "CHEQUETTO AI"}.`);
@@ -240,7 +267,8 @@ function VideosPage() {
         if (sourceBlob.size > 150 * 1024 * 1024) throw new Error("O vídeo excede 150 MB e não pode ser renderizado no navegador.");
         setProgressStep(4);
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
-        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent), (lines) => setProcessingDiagnostic(lines));
+        const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
+        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent) => setRenderProgress(percent), (lines) => setProcessingDiagnostic(lines), { recipeTitle: recipeTitle || payload.extraction?.title || "", introVideo, outroVideo, audioMode, musicBytes: activeMusic });
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
         setProgressStep(6);
@@ -412,7 +440,32 @@ function VideosPage() {
                 <FormatButton active={format === "vertical"} onClick={() => setFormat("vertical")} icon={<span className="inline-block h-5 w-3 rounded-sm border-2 border-current" />} title="Short Vertical" ratio="9:16" />
                 <FormatButton active={format === "cinema"} onClick={() => setFormat("cinema")} icon={<span className="inline-block h-4 w-6 rounded-sm border-2 border-current" />} title="Cinema / Filme" ratio="16:9" />
               </div>
-              {format === "cinema" && <div className="mt-3 rounded-lg bg-[#0b1118] p-3 text-xs leading-5 text-slate-400">Vídeo Cinema 16:9 centralizado na moldura Chequetto, com a arte fixa nas laterais e sem deformar o vídeo.</div>}
+              {format === "cinema" && <>
+        <div className="mt-3 rounded-lg bg-[#0b1118] p-3 text-xs leading-5 text-slate-400">Cinema 16:9 com janela central, entrada de 4 s e saída de 6 s.</div>
+        <div className="mt-3 space-y-3">
+          <label className="block text-xs text-slate-300">Título da receita
+            <input value={recipeTitle} maxLength={70} onChange={(e) => setRecipeTitle(e.target.value)} placeholder="Ex.: Lasanha de berinjela" className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white" />
+          </label>
+          <label className="block text-xs text-slate-300">Vídeo de entrada (opcional)
+            <input type="file" accept="video/mp4,video/quicktime,.mp4,.mov" onChange={(e) => { const f=e.target.files?.[0]; if(f && ["video/mp4","video/quicktime"].includes(f.type)) setIntroVideo(f); else if(f) toast.error("Use MP4 ou MOV."); }} className="mt-1 block w-full text-xs text-slate-400" />
+            {introVideo && <span className="block text-[11px] text-[#e5c65d]">{introVideo.name}</span>}
+          </label>
+          <label className="block text-xs text-slate-300">Vídeo de saída (opcional)
+            <input type="file" accept="video/mp4,video/quicktime,.mp4,.mov" onChange={(e) => { const f=e.target.files?.[0]; if(f && ["video/mp4","video/quicktime"].includes(f.type)) setOutroVideo(f); else if(f) toast.error("Use MP4 ou MOV."); }} className="mt-1 block w-full text-xs text-slate-400" />
+            {outroVideo && <span className="block text-[11px] text-[#e5c65d]">{outroVideo.name}</span>}
+          </label>
+          <label className="block text-xs text-slate-300">Áudio do vídeo
+            <select value={audioMode} onChange={(e) => setAudioMode(e.target.value as typeof audioMode)} className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white">
+              <option value="original_music">Original + música baixinha</option><option value="music_only">Só música</option><option value="original_only">Só áudio original</option>
+            </select>
+          </label>
+          {audioMode !== "original_only" && <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0b1118] p-3">
+            <div className="min-w-0 text-[11px] text-slate-400">{musicTrack ? <><span className="block truncate text-slate-200">{musicTrack.name}</span><span>{musicTrack.author} · {musicTrack.license}</span></> : musicWarning || "Trilha instrumental CC0"}</div>
+            <button type="button" disabled={musicLoading} onClick={() => void loadCinemaMusic()} className="rounded-md border border-[#d4af37]/40 px-3 py-2 text-xs text-[#e5c65d] disabled:opacity-50">{musicLoading ? "Carregando…" : "Trocar música"}</button>
+          </div>}
+          {musicWarning && <p className="text-[11px] text-amber-200">{musicWarning}</p>}
+        </div>
+      </>}
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-[#111a24] p-4 sm:p-5">
@@ -530,7 +583,7 @@ function VideosPage() {
           </div>
         )}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-600">
-          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-11a</span></span>
+          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-12a</span></span>
           <span className="flex items-center gap-1"><Check size={13} className="text-[#d4af37]" /> Seus arquivos locais permanecem no navegador até o envio.</span>
         </footer>
       </div>
