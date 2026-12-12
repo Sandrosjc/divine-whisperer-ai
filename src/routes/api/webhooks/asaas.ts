@@ -18,12 +18,12 @@ export const Route = createFileRoute("/api/webhooks/asaas")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const secret = process.env["ASAAS_WEBHOOK_TOKEN"];
+        const secrets = [process.env["ASAAS_WEBHOOK_TOKEN"], process.env["ASAAS_SANDBOX_WEBHOOK_TOKEN"]].filter((value): value is string => !!value);
         if (!process.env["SUPABASE_SERVICE_ROLE_KEY"] || !process.env["SUPABASE_URL"]) {
           return json(503, { error: "webhook_storage_not_configured" });
         }
         const received = request.headers.get("asaas-access-token") ?? "";
-        if (!secret || !received || !safeEqual(secret, received)) return json(401, { error: "unauthorized" });
+        if (!received || !secrets.some((secret) => safeEqual(secret, received))) return json(401, { error: "unauthorized" });
 
         const payload = await request.json().catch(() => null) as Record<string, any> | null;
         const eventId = typeof payload?.["id"] === "string" ? payload["id"] : "";
