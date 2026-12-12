@@ -271,7 +271,7 @@ function VideosPage() {
         const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
         const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle: recipeTitle || payload.extraction?.title || "", audioMode, musicBytes: activeMusic, channelStyle });
         setRenderedUrl(rendered);
-        setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
+        setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "sem cartão de abertura automático" } : undefined });
         setProgressStep(6);
       } else {
         setProgressStep(processingSteps.length);
@@ -595,7 +595,7 @@ function VideosPage() {
           </div>
         )}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-600">
-          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-12a</span></span>
+          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-12b</span></span>
           <span className="flex items-center gap-1"><Check size={13} className="text-[#d4af37]" /> Seus arquivos locais permanecem no navegador até o envio.</span>
         </footer>
       </div>
@@ -748,7 +748,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     return frames;
   };
 
-  const makeCinemaCardFrames = async (kind: "intro" | "outro") => {
+  const makeCinemaCardFrames = async (kind: "outro") => {
     const frames: Uint8Array[] = [];
     const scales = [0.96, 1, 1.04, 1];
     for (let index = 0; index < scales.length; index++) {
@@ -761,17 +761,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#F7D978";
       ctx.shadowColor = "rgba(247,217,120,.7)"; ctx.shadowBlur = 14; ctx.font = "700 25px Arial"; ctx.fillText("CHEQUETTO", 158, 76);
       ctx.shadowBlur = 0; ctx.save(); ctx.translate(158, 275); ctx.scale(scales[index], scales[index]);
-      if (kind === "intro") {
-        ctx.fillStyle = "#FFFFFF"; ctx.font = "700 30px Arial";
-        const introTitle = options?.channelStyle === "birds" ? "Bird Therapy" : options?.channelStyle === "garden" ? "Horta Caseira" : (options?.recipeTitle || "Uma receita especial");
-        const introSubtitle = options?.channelStyle === "birds" ? "Relaxamento e canto dos pássaros" : options?.channelStyle === "garden" ? "Dicas para cultivar em casa" : "Receita passo a passo";
-        const words = introTitle.trim().split(/\s+/);
-        const lines: string[] = []; let line = "";
-        for (const word of words) { const candidate = line ? line + " " + word : word; if (ctx.measureText(candidate).width > 270 && line) { lines.push(line); line = word; } else line = candidate; }
-        if (line) lines.push(line);
-        const shown = lines.slice(0, 3); shown.forEach((value, i) => ctx.fillText(value, 0, (i - (shown.length - 1) / 2) * 42, 272));
-        ctx.restore(); ctx.fillStyle = "#D4AF37"; ctx.font = "600 16px Arial"; ctx.fillText(introSubtitle, 158, 454);
-      } else {
+      {
         const outroTitle = options?.channelStyle === "birds" ? "Gostou dos cantos?" : options?.channelStyle === "garden" ? "Gostou das dicas?" : "Gostou da receita?";
         const outroLine = options?.channelStyle === "birds" ? "Mais natureza e relaxamento" : options?.channelStyle === "garden" ? "Cultive com a Chequetto" : "Aprenda passo a passo";
         const outroUrl = options?.channelStyle === "birds" ? "www.chequetto.online/passaros" : options?.channelStyle === "garden" ? "www.chequetto.online/horta" : "www.chequetto.online/receitas";
