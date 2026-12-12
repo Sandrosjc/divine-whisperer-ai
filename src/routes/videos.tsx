@@ -631,7 +631,7 @@ async function readVideoDuration(source: File): Promise<number> {
   }
 }
 
-async function renderOriginalVideo(source: File, outputFormat: OutputFormat, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", onProgress?: (percent: number) => void, onDiagnostic?: (lines: string[]) => void): Promise<string> {
+async function renderOriginalVideo(source: File, outputFormat: OutputFormat, creative = false, signaturePosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" = "bottom-right", signatureText = "CHEQUETTO AI", onProgress?: (percent: number, info?: string, finalizing?: boolean) => void, onDiagnostic?: (lines: string[]) => void, options?: { recipeTitle?: string; introVideo?: File | null; outroVideo?: File | null; audioMode?: "original_music" | "music_only" | "original_only"; musicBytes?: Uint8Array | null }): Promise<string> {
   type FF = {
     on(event: "log", callback: (event: { message: string; type: string }) => void): void;
     on(event: "progress", callback: (event: { progress: number }) => void): void;
@@ -642,7 +642,11 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     terminate(): void;
   };
   // As imagens de overlay ficam em loop; limitar a saída à duração da fonte é obrigatório.
+  const isCinema = outputFormat === "cinema";
   const sourceDuration = await readVideoDuration(source);
+  const introDuration = isCinema ? (options?.introVideo ? await readVideoDuration(options.introVideo) : 4) : 0;
+  const outroDuration = isCinema ? (options?.outroVideo ? await readVideoDuration(options.outroVideo) : 6) : 0;
+  const totalDuration = sourceDuration + introDuration + outroDuration;
   const ffModuleUrl = "https://esm.sh/@ffmpeg/ffmpeg@0.12.10";
   const ffModule = await import(/* @vite-ignore */ ffModuleUrl) as { FFmpeg: new () => FF };
   const ff = new ffModule.FFmpeg();
@@ -761,7 +765,6 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
     await ff.load({ coreURL, wasmURL, classWorkerURL });
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
-    const isCinema = outputFormat === "cinema";
     const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes, phraseFrames] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
       isCinema ? Promise.resolve(null) : makeOverlay(false),
@@ -808,8 +811,22 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "signature.png",
         "-loop", "1", "-framerate", "30", "-i", "signature-highlight.png");
     }
+    let musicInput = -1;
+    if (isCinema && options?.audioMode !== "original_only" && options?.musicBytes?.length) {
+      await ff.writeFile("music.mp3", options.musicBytes);
+      musicInput = 2 + phraseFrames.length;
+      ffmpegArgs.push("-stream_loop", "-1", "-i", "music.mp3");
+    }
+    const audioGraph = isCinema
+      ? (options?.audioMode === "music_only" && musicInput >= 0
+        ? "[" + musicInput + ":a]volume=0.35,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0, sourceDuration - 2) + ":d=2,atrim=duration=" + sourceDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
+        : options?.audioMode !== "original_only" && musicInput >= 0
+          ? "[0:a]anull[originalaudio];[" + musicInput + ":a]volume=0.12[musiclow];[originalaudio][musiclow]amix=inputs=2:duration=first:normalize=0,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0, sourceDuration - 2) + ":d=2,atrim=duration=" + sourceDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
+          : "[0:a]afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0, sourceDuration - 2) + ":d=2,atrim=duration=" + sourceDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]")
+      : "";
+    const finalGraph = isCinema ? graph + ";" + audioGraph : graph;
     ffmpegArgs.push(
-      "-filter_complex_threads", "1", "-filter_complex", graph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
+      "-filter_complex_threads", "1", "-filter_complex", finalGraph, "-map", "[outv]", "-map", isCinema ? "[outa]" : "0:a?", "-t", sourceDuration.toFixed(6),
       "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-crf", "25", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
       "-map_metadata", "-1",
