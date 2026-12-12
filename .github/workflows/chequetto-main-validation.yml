@@ -25,12 +25,12 @@ jobs:
           bunx tsc --noEmit --pretty false > /tmp/chequetto-tsc.log 2>&1
           tsc_status=$?
           set -e
-          if grep -E '^src/routes/(videos\\.tsx|api\\.videos\\.seo\\.ts)\\(' /tmp/chequetto-tsc.log; then
+          if grep -E '^src/routes/(videos\.tsx|api\.videos\.seo\.ts)\(' /tmp/chequetto-tsc.log; then
             cat /tmp/chequetto-tsc.log
             exit 1
           fi
           echo "TypeScript sem erros nos arquivos Super Modelador e API SEO."
           if [ "$tsc_status" -ne 0 ]; then
             echo "Diagnósticos preexistentes fora do escopo desta tarefa:"
-            grep -v -E '^src/routes/(videos\\.tsx|api\\.videos\\.seo\\.ts)\\(' /tmp/chequetto-tsc.log | head -n 25
+            grep -v -E '^src/routes/(videos\.tsx|api\.videos\.seo\.ts)\(' /tmp/chequetto-tsc.log | head -n 25
           fi
