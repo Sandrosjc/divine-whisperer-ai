@@ -100,12 +100,14 @@ async function frame(image: Blob, text: string, width: number, height: number) {
   }
 }
 
-export async function renderProject(project: Roteiro, format: Formato, cb: any = {}) {
+export async function renderProject(project: Roteiro, format: Formato, cb: any = {}, resolution: "720p" | "1080p" = "720p") {
   const files: string[] = [];
   const clips: string[] = [];
   const voices: string[] = [];
-  const width = format === "vertical" ? 720 : 1280;
-  const height = format === "vertical" ? 1280 : 720;
+  const vertical = format === "vertical";
+  const scale = resolution === "1080p" ? 1.5 : 1;
+  const width = Math.round((vertical ? 720 : 1280) * scale);
+  const height = Math.round((vertical ? 1280 : 720) * scale);
   const logs: string[] = [];
   let engine: FFmpegInstance | null = null;
   const say = (progress: number, message: string) => cb.onProgress?.(Math.round(progress * 100), message);
