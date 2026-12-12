@@ -116,10 +116,8 @@ export const Route = createFileRoute("/api/videos/seo")({
             const uniqueHashtags = [...new Set(pack.hashtags)];
             const uniqueTags = [...new Set(pack.tags.map((tag) => tag.trim()).filter(Boolean))];
             if (uniqueHashtags.length < 3 || uniqueTags.join(",").length >= 500) return fail(502, "A IA retornou hashtags ou tags fora dos limites permitidos.");
-            const description = pack.descricao.trim();
-            const descriptionWithHashtags = uniqueHashtags.every((tag) => description.includes(tag))
-              ? description
-              : description + "\n\n" + uniqueHashtags.join(" ");
+            const description = pack.descricao.trim().replace(/(?:\\s+#[\\p{L}\\p{N}_]+)+\\s*$/u, "").trim();
+            const descriptionWithHashtags = description + "\n\n" + uniqueHashtags.join(" ");
             result[language] = { ...pack, descricao: descriptionWithHashtags, hashtags: uniqueHashtags, tags: uniqueTags };
           }
           return Response.json({ ...result, provider: completion.provider }, { headers: { "Cache-Control": "no-store" } });
