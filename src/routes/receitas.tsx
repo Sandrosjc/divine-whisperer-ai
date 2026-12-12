@@ -54,6 +54,7 @@ function RecipesPage() {
       if (!alive) return;
       setFullName(profile?.full_name ?? "");
       setActivePlan(profile?.plan === "recipes_plus");
+      if (profile?.plan === "recipes_plus") setPaymentStatus(null);
     })();
     return () => { alive = false; };
   }, []);
