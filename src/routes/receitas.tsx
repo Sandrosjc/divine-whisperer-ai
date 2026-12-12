@@ -40,8 +40,11 @@ function RecipesPage() {
   const [signedIn, setSignedIn] = useState(false);
   const [activePlan, setActivePlan] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<"processing" | "canceled" | null>(null);
 
   useEffect(() => {
+    const payment = new URLSearchParams(window.location.search).get("payment");
+    if (payment === "processing" || payment === "canceled") setPaymentStatus(payment);
     let alive = true;
     void (async () => {
       const { data } = await supabase.auth.getSession();
@@ -97,6 +100,7 @@ function RecipesPage() {
           return;
         }
         if (result.error === "recipes_payment_not_configured") throw new Error("A contratação está preparada, mas o Asaas Sandbox ainda precisa ser configurado para testes.");
+        if (result.error === "first_payment_not_ready") throw new Error("A primeira cobrança ainda está sendo criada pelo Asaas. Aguarde alguns instantes e tente novamente.");
         throw new Error("Não foi possível iniciar a contratação. Tente novamente.");
       }
       window.location.assign(result.paymentUrl);
