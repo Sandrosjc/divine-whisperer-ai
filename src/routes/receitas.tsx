@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Check, ChefHat, Loader2, LockKeyhole, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp, Check, ChefHat, Loader2, LockKeyhole, MessageCircle, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 type Period = "monthly" | "quarterly" | "annual";
+type GuestMessage = { role: "user" | "assistant"; content: string };
 const prices: Record<Period, { label: string; amount: number; monthly: string; note: string }> = {
   monthly: { label: "Mensal", amount: 29.9, monthly: "R$ 29,90/mês", note: "Cobrança mensal" },
   quarterly: { label: "Trimestral", amount: 69.9, monthly: "R$ 23,30/mês", note: "R$ 69,90 a cada 3 meses" },
@@ -43,6 +44,13 @@ function RecipesPage() {
   const [checkoutReady, setCheckoutReady] = useState(false);
   const [checkingCheckout, setCheckingCheckout] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState<"processing" | "canceled" | null>(null);
+  const [guestMessages, setGuestMessages] = useState<GuestMessage[]>([]);
+  const [guestDraft, setGuestDraft] = useState("");
+  const [guestBusy, setGuestBusy] = useState(false);
+  const [guestLocked, setGuestLocked] = useState(false);
+  const [guestQuotaUnavailable, setGuestQuotaUnavailable] = useState(false);
+  const chatRef = useRef<HTMLElement>(null);
+  const guestInputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -72,13 +80,42 @@ function RecipesPage() {
   }, []);
 
   function startFree() {
-    if (!signedIn) {
-      window.location.assign("/auth?next=recipes");
-      return;
+    chatRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => guestInputRef.current?.focus(), 250);
+  }
+
+  async function sendGuestMessage(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const content = guestDraft.trim().slice(0, 2000);
+    if (!content || guestBusy || guestLocked) return;
+    const next = [...guestMessages, { role: "user" as const, content }];
+    setGuestMessages(next);
+    setGuestDraft("");
+    setGuestBusy(true);
+    try {
+      const response = await fetch("/api/public/guest-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang: "pt", messages: next.slice(-12) }),
+      });
+      const result = await response.json().catch(() => ({})) as { text?: string; limitReached?: boolean; remaining?: number; error?: string };
+      if (response.status === 402 || result.error === "limit") {
+        setGuestLocked(true);
+        return;
+      }
+      if (!response.ok) {
+        setGuestQuotaUnavailable(result.error === "quota_unavailable");
+        setGuestLocked(true);
+        return;
+      }
+      if (result.text) setGuestMessages((messages) => [...messages, { role: "assistant", content: result.text! }]);
+      if (result.limitReached === true || result.remaining === 0) setGuestLocked(true);
+    } catch {
+      setGuestQuotaUnavailable(true);
+      setGuestLocked(true);
+    } finally {
+      setGuestBusy(false);
     }
-    sessionStorage.setItem("chq-vertical", "recipes");
-    sessionStorage.setItem("chq-next", "recipes");
-    window.location.assign("/chat");
   }
 
   async function subscribe() {
@@ -153,13 +190,31 @@ function RecipesPage() {
             <h2 className="mt-2 text-2xl font-bold leading-tight">Pizza de frigideira: rápida, prática e sem sovar.</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">Veja o preparo e peça ao Chef Chequetto para organizar os ingredientes, ajustar as quantidades para o número de pessoas e orientar cada etapa. Se o vídeo não fornecer algum detalhe, o Chef vai pedir a informação em vez de inventar medidas.</p>
             <Button onClick={() => {
-              sessionStorage.setItem("chq-vertical", "recipes");
-              sessionStorage.setItem("chq-next", "recipes");
-              sessionStorage.setItem("chq-prompt", "Quero preparar a pizza de frigideira deste vídeo: https://www.youtube.com/watch?v=ZA2Lf61cF1M. Ative o modo Chef de Cozinha, ajude com ingredientes, medidas e quantidades para o número de pessoas. Não invente informações que não conseguir confirmar.");
-              window.location.assign("/chat");
+              setGuestDraft("Quero preparar a pizza de frigideira deste vídeo: https://www.youtube.com/watch?v=ZA2Lf61cF1M. Ajude com ingredientes, medidas e quantidades para o número de pessoas, sem inventar informações.");
+              startFree();
             }} className="mt-5 bg-[#d4af37] font-bold text-[#171717] hover:bg-[#f7d978]">Conversar com o Chef Chequetto</Button>
           </div>
         </section>
+        <section ref={chatRef} aria-label="Chat gratuito com a IA Chequetto" className="mx-auto mt-10 max-w-4xl scroll-mt-6 overflow-hidden rounded-3xl border border-[#d4af37]/45 bg-[#111a26] shadow-xl">
+          <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#d4af37]/15 text-[#f7d978]"><MessageCircle size={22}/></span>
+            <div><h2 className="font-bold text-white">Converse agora com a IA Chequetto</h2><p className="text-xs text-slate-400">Acesso imediato, sem cadastro. Até 5 mensagens gratuitas por dia.</p></div>
+          </div>
+          <div className="max-h-[420px] min-h-[180px] space-y-3 overflow-y-auto px-4 py-5 md:px-6">
+            {guestMessages.length === 0 && <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-slate-200">Olá! Sou a Chequetta. Posso ajudar com receitas, ingredientes, quantidades, planejamento da cozinha e organização da casa. O que você gostaria de preparar hoje?</div>}
+            {guestMessages.map((message, index) => <div key={index} className={message.role === "user" ? "ml-auto max-w-[88%] rounded-2xl rounded-br-sm bg-[#d4af37]/15 px-4 py-3 text-sm leading-6 text-white" : "mr-auto max-w-[94%] whitespace-pre-wrap rounded-2xl rounded-bl-sm border border-white/10 bg-white/[0.04] px-4 py-3 text-sm leading-6 text-slate-100"}>{message.content}</div>)}
+            {guestBusy && <p className="text-sm text-[#f7d978]" role="status">A Chequetto está preparando sua resposta…</p>}
+            {guestLocked && <div className="rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 p-4 text-sm text-slate-100" role="status">{guestQuotaUnavailable ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente mais tarde." : "Você utilizou as 5 mensagens gratuitas de hoje. Crie sua conta para continuar e receber mais mensagens gratuitas."}{!guestQuotaUnavailable && <a href="/auth?next=recipes" className="ml-2 font-semibold text-[#f7d978] underline">Criar conta gratuita</a>}</div>}
+          </div>
+          <form onSubmit={sendGuestMessage} className="border-t border-white/10 bg-[#0b1018] p-3 md:p-4">
+            <div className="flex items-end gap-2 rounded-2xl border border-white/15 bg-white/[0.04] p-2 focus-within:border-[#d4af37]/60">
+              <textarea ref={guestInputRef} value={guestDraft} onChange={(event) => setGuestDraft(event.target.value)} maxLength={2000} rows={2} placeholder="Pergunte sobre uma receita ou qualquer assunto…" disabled={guestLocked || guestBusy} className="min-h-12 max-h-32 flex-1 resize-y bg-transparent px-2 py-2 text-sm text-white outline-none placeholder:text-slate-500 disabled:opacity-50"/>
+              <button type="submit" aria-label="Enviar mensagem" disabled={guestLocked || guestBusy || !guestDraft.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#d4af37] text-[#171717] transition hover:bg-[#f7d978] disabled:cursor-not-allowed disabled:opacity-40"><ArrowUp size={20}/></button>
+            </div>
+            <p className="mt-2 text-center text-[11px] text-slate-500">Sem login para começar. O limite gratuito diário continua protegido.</p>
+          </form>
+        </section>
+
         <div className="mx-auto mt-10 grid max-w-4xl gap-3 md:grid-cols-2">
           {benefits.map((item) => <div key={item} className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-slate-200"><Check className="mt-0.5 shrink-0 text-[#f7d978]" size={18}/>{item}</div>)}
         </div>
@@ -167,7 +222,7 @@ function RecipesPage() {
         <div className="mx-auto mt-8 max-w-3xl rounded-2xl border border-[#d4af37]/35 bg-[#d4af37]/[0.06] p-5 text-center">
           <p className="text-sm font-semibold text-[#f7d978]">Experimente gratuitamente com limite diário.</p>
           <p className="mt-1 text-sm text-slate-300">Use a Chequetto sem pagar para conhecer a experiência. Ao atingir o limite gratuito, você poderá voltar no dia seguinte ou escolher a assinatura completa.</p>
-          <Button onClick={startFree} className="mt-4 bg-[#d4af37] font-bold text-[#171717] hover:bg-[#f7d978]">{activePlan ? "Abrir assistente Receitas" : signedIn ? "Experimentar gratuitamente" : "Criar conta e experimentar grátis"}</Button>
+          <Button onClick={startFree} className="mt-4 bg-[#d4af37] font-bold text-[#171717] hover:bg-[#f7d978]">Conversar gratuitamente com a IA</Button>
         </div>
 
         <section id="assinar" className="mx-auto mt-12 max-w-3xl rounded-3xl border border-[#d4af37]/45 bg-[#111a26] p-6 shadow-2xl md:p-9">
