@@ -337,7 +337,7 @@ function VideosPage() {
       for (const language of ["pt", "en"] as const) {
         const pack = seoPacks[language];
         const frame = thumbnailFrames[selectedFrames[language] ?? 0] ?? thumbnailFrames[0];
-        if (!pack || !frame) continue;
+        if (!pack || !frame || pack.thumb_texto.trim().split(/\s+/).filter(Boolean).length < 2) continue;
         try { previews[language] = await blobToDataUrl(await createYouTubeThumbnail(frame.dataUrl, pack, seoChannel)); }
         catch (error) { if (!cancelled) toast.error(error instanceof Error ? error.message : "Falha ao atualizar a thumbnail."); }
       }
@@ -727,7 +727,7 @@ function VideosPage() {
             <div><h3 className="flex items-center gap-2 font-semibold text-white"><Package size={18} className="text-[#f7d978]" /> Pacote completo para YouTube</h3><p className="mt-1 text-xs leading-5 text-slate-400">Gere título, descrição, hashtags, tags e Superthumbnail. Revise e edite tudo antes de aprovar o download.</p></div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-medium text-slate-300">Canal do YouTube
-                <select value={seoChannel} onChange={(event) => { setSeoChannel(event.target.value as typeof seoChannel); setPackageApproved(false); }} disabled={isGeneratingPackage} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white"><option value="recipes">Receitas</option><option value="birds">Pássaros</option><option value="garden">Horta</option></select>
+                <select value={seoChannel} onChange={(event) => { setSeoChannel(event.target.value as typeof seoChannel); setPackageApproved(false); }} disabled={isGeneratingPackage || format === "cinema"} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white"><option value="recipes">Receitas</option><option value="birds">Pássaros</option><option value="garden">Horta</option></select>
               </label>
               <label className="text-xs font-medium text-slate-300">Título/assunto do vídeo (se necessário)
                 <input value={seoSourceTitle} onChange={(event) => setSeoSourceTitle(event.target.value)} maxLength={300} placeholder="Ex.: Beija-flor em visita ao jardim" disabled={isGeneratingPackage} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white" />
