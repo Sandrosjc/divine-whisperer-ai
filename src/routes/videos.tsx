@@ -594,6 +594,7 @@ function VideosPage() {
             <button type="button" aria-pressed={channelStyle === "garden"} onClick={() => setChannelStyle("garden")} className={`min-h-14 rounded-xl border-2 px-2 py-2 text-xs font-bold transition ${channelStyle === "garden" ? "border-[#d4af37] bg-[#d4af37]/20 text-[#f7d978] shadow-[0_0_12px_rgba(212,175,55,0.18)]" : "border-white/15 bg-white/[0.03] text-slate-300"}`}>🌱<br/>HORTA</button>
           </div>
           <p className="mt-3 text-center text-xs font-semibold text-[#f7d978]">MOLDURA ATIVA: {channelStyle === "birds" ? "PÁSSAROS" : channelStyle === "garden" ? "HORTA" : "RECEITAS"}</p>
+          {channelStyle === "recipes" && <a href="/receitas" className="mt-3 block rounded-lg border border-[#d4af37]/50 bg-[#d4af37]/10 px-3 py-2 text-center text-xs font-bold text-[#f7d978] transition hover:bg-[#d4af37]/20">Conheça a Chequetto Receitas: cozinha, casa e negócios em uma só IA →</a>}
           <div className="mt-3 overflow-hidden rounded-lg border border-[#d4af37]/40 bg-black">
             <img src={channelStyle === "birds" ? "/images/pasaros%20relex.jpg" : channelStyle === "garden" ? "/images/horta.jpg" : "/images/1797054414180.jpg"} alt={"Prévia da moldura " + (channelStyle === "birds" ? "Pássaros" : channelStyle === "garden" ? "Horta" : "Receitas")} className="block aspect-video w-full object-cover" />
             <p className="px-2 py-1 text-center text-[10px] text-slate-300">Prévia da moldura que será aplicada no MP4 Cinema</p>
