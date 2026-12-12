@@ -211,7 +211,7 @@ export async function renderProject(project: Roteiro, format: Formato, cb: any =
 
     const makeArgs = (output: string, withVoice: boolean) => {
       const args = ["-y", "-i", "base.mp4"];
-      if (withVoice && voiceBlob) args.push("-i", "voice.wav");
+      if (withVoice && voiceBlob) args.push("-i", "voice.mp3");
       if (music) args.push("-i", "music.mp3");
       if (withVoice && voiceBlob && music) args.push("-filter_complex", "[1:a]volume=1[v];[2:a]volume=0.12[bg];[v][bg]amix=inputs=2:duration=first[a]", "-map", "0:v", "-map", "[a]");
       else if (withVoice && voiceBlob) args.push("-map", "0:v", "-map", "1:a");
