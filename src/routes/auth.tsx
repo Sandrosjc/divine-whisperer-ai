@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "in" } => (search["mode"] === "in" ? { mode: "in" } : {}),
+  validateSearch: (search: Record<string, unknown>): { mode?: "in"; next?: "recipes" } => ({ ...(search["mode"] === "in" ? { mode: "in" as const } : {}), ...(search["next"] === "recipes" ? { next: "recipes" as const } : {}) }),
   head: () => ({
     meta: [
       { title: "Sign in — Chequetto" },
@@ -37,8 +37,10 @@ function AuthPage() {
   const redirecting = useRef(false);
   useEffect(() => {
     // Preserva o identificador de indicação vindo de um link compartilhado.
-    const referral = new URLSearchParams(window.location.search).get("ref");
+    const params = new URLSearchParams(window.location.search);
+    const referral = params.get("ref");
     if (referral && /^[0-9a-f-]{36}$/i.test(referral)) sessionStorage.setItem("chq-referral", referral);
+    if (params.get("next") === "recipes") sessionStorage.setItem("chq-next", "recipes");
 
     async function continueAfterAuth(sessionFromEvent?: Session | null) {
       if (redirecting.current) return;
@@ -59,7 +61,13 @@ function AuthPage() {
 
       redirecting.current = true;
       if (profile?.onboarded === true && !!profile.full_name?.trim()) {
-        navigate({ to: "/chat", replace: true });
+        const next = sessionStorage.getItem("chq-next");
+        if (next === "recipes") {
+          sessionStorage.removeItem("chq-next");
+          navigate({ to: "/receitas", replace: true });
+        } else {
+          navigate({ to: "/chat", replace: true });
+        }
       } else {
         navigate({ to: "/onboarding", replace: true });
       }
