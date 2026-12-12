@@ -135,7 +135,7 @@ function VideosPage() {
   const [showPackageApproval, setShowPackageApproval] = useState(false);
   const [packageApproved, setPackageApproved] = useState(false);
 
-  useEffect(() => { if (format === "cinema") setSeoChannel(channelStyle); }, [format, channelStyle]);
+  useEffect(() => { if (format === "cinema" && seoChannel !== channelStyle) { setSeoChannel(channelStyle); setPackageApproved(false); } }, [format, channelStyle, seoChannel]);
 
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   const loadCinemaMusic = async (): Promise<Uint8Array | null> => {
@@ -394,7 +394,7 @@ function VideosPage() {
       const zipModuleUrl = "https://esm.sh/fflate@0.8.2";
       const zipModule = await import(/* @vite-ignore */ zipModuleUrl) as { zipSync: (files: Record<string, Uint8Array>, options?: { level?: number }) => Uint8Array; strToU8: (value: string) => Uint8Array };
       const files: Record<string, Uint8Array> = { "video.mp4": new Uint8Array(await videoBlob.arrayBuffer()) };
-      if (voiceUrl) {
+      if (voiceUrl && result?.creative?.acts?.some((act) => Boolean(act.narration?.trim()))) {
         const voiceResponse = await fetch(voiceUrl);
         if (!voiceResponse.ok) throw new Error("Não foi possível ler a locução MP3.");
         const voiceBlob = await voiceResponse.blob();
@@ -662,7 +662,7 @@ function VideosPage() {
               </div>
               <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
-                <a href={renderedUrl || result?.downloadUrl || undefined} download="chequetto-video-chequetto.mp4" target="_blank" rel="noreferrer" aria-disabled={!renderedUrl && !result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${renderedUrl || result?.downloadUrl ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
+                <a href={renderedUrl ? (packageApproved ? renderedUrl : undefined) : result?.downloadUrl || undefined} download="chequetto-video-chequetto.mp4" target="_blank" rel="noreferrer" aria-disabled={renderedUrl ? !packageApproved : !result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${(renderedUrl ? packageApproved : result?.downloadUrl) ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar MP4</a>
                 <button type="button" onClick={copyPrompt} className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]"><Copy size={14} /> Copiar prompt</button>
                 <button type="button" onClick={() => setShowHookAnalysis(true)} disabled={!result?.creative} className="col-span-2 flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d] disabled:cursor-not-allowed disabled:text-slate-500"><ScanSearch size={14} /> Ver raio-X do gancho viral</button>
               </div>
@@ -757,8 +757,8 @@ function VideosPage() {
                       {thumbnailPreviews[language] ? <img src={thumbnailPreviews[language]} alt={"Prévia da Superthumbnail " + languageName} className="aspect-video w-full rounded-lg border border-white/10 object-cover" /> : <div className="grid aspect-video place-items-center rounded-lg border border-white/10 text-xs text-slate-500">Montando thumbnail...</div>}
                       <div className="flex flex-wrap gap-2">{thumbnailFrames.map((frame, index) => <button key={frame.label} type="button" onClick={() => { setSelectedFrames((current) => ({ ...current, [language]: index })); setPackageApproved(false); }} className={`rounded-lg border px-3 py-2 text-xs ${selected === index ? "border-[#d4af37] bg-[#d4af37]/15 text-[#f7d978]" : "border-white/10 text-slate-300"}`}>Quadro {frame.label}{frame.qualityOk ? "" : " · baixa nitidez"}</button>)}</div>
                       <div className="grid gap-2 sm:grid-cols-2">
-                        <label className="text-xs text-slate-300">Texto da thumbnail (2–4 palavras)<input value={pack.thumb_texto} maxLength={60} onChange={(event) => updateSeoPack(language, { thumb_texto: event.target.value.split(/\s+/).slice(0, 4).join(" ") })} className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white" /></label>
-                        <label className="text-xs text-slate-300">Palavra em destaque<input value={pack.thumb_destaque} maxLength={24} onChange={(event) => updateSeoPack(language, { thumb_destaque: event.target.value.split(/\s+/)[0] ?? "" })} className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white" /></label>
+                        <label className="text-xs text-slate-300"><span className="flex items-center justify-between gap-1">Texto da thumbnail (2–4 palavras)<button type="button" onClick={() => void copyPackageField(pack.thumb_texto, "Texto da thumbnail")} className="text-[#f7d978]">Copiar</button></span><input value={pack.thumb_texto} maxLength={60} onChange={(event) => updateSeoPack(language, { thumb_texto: event.target.value.split(/\s+/).slice(0, 4).join(" ") })} className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white" /></label>
+                        <label className="text-xs text-slate-300"><span className="flex items-center justify-between gap-1">Palavra em destaque<button type="button" onClick={() => void copyPackageField(pack.thumb_destaque, "Palavra em destaque")} className="text-[#f7d978]">Copiar</button></span><input value={pack.thumb_destaque} maxLength={24} onChange={(event) => updateSeoPack(language, { thumb_destaque: event.target.value.split(/\s+/)[0] ?? "" })} className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white" /></label>
                       </div>
                       <p className="text-[11px] text-slate-500">A imagem é atualizada automaticamente quando você altera o texto ou troca o quadro.</p>
                       <button type="button" disabled={!packageApproved} onClick={() => void downloadSoloThumbnail(language)} className="rounded-lg border border-white/15 px-3 py-2 text-xs text-slate-300 disabled:cursor-not-allowed disabled:opacity-40"><ImageIcon size={13} className="mr-1 inline" /> Baixar só a thumbnail {language.toUpperCase()}</button>
