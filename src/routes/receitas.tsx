@@ -40,7 +40,19 @@ function RecipesPage() {
   const [signedIn, setSignedIn] = useState(false);
   const [activePlan, setActivePlan] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [checkoutReady, setCheckoutReady] = useState(false);
+  const [checkingCheckout, setCheckingCheckout] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState<"processing" | "canceled" | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void fetch("/api/billing/recipes-status", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() as Promise<{ enabled?: boolean }> : Promise.reject(new Error("status_unavailable")))
+      .then((result) => { if (alive) setCheckoutReady(result.enabled === true); })
+      .catch(() => { if (alive) setCheckoutReady(false); })
+      .finally(() => { if (alive) setCheckingCheckout(false); });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     const payment = new URLSearchParams(window.location.search).get("payment");
@@ -158,8 +170,9 @@ function RecipesPage() {
             <label className="block text-left text-xs text-slate-300">CPF ou CNPJ<input value={cpf} onChange={(e) => setCpf(e.target.value)} inputMode="numeric" autoComplete="off" className="mt-1 h-11 w-full rounded-lg border border-white/15 bg-[#0b1018] px-3 text-sm text-white" placeholder="Somente números ou com pontuação"/></label>
           </div>}
           <div className="mt-6 text-center">
-            {activePlan ? <p className="font-semibold text-[#f7d978]">Sua assinatura Chequetto Receitas está ativa. <a className="underline" href="/chat">Abrir assistente</a></p> : <Button onClick={subscribe} disabled={busy} className="h-12 w-full max-w-md bg-[#d4af37] text-base font-bold text-[#171717] hover:bg-[#f7d978]">{busy ? <><Loader2 className="mr-2 animate-spin" size={18}/>Preparando pagamento...</> : signedIn ? "Assinar e liberar tudo" : "Criar conta para assinar"}</Button>}
+            {activePlan ? <p className="font-semibold text-[#f7d978]">Sua assinatura Chequetto Receitas está ativa. <a className="underline" href="/chat">Abrir assistente</a></p> : <Button onClick={subscribe} disabled={busy || checkingCheckout || !checkoutReady} className="h-12 w-full max-w-md bg-[#d4af37] text-base font-bold text-[#171717] hover:bg-[#f7d978]">{busy || checkingCheckout ? <><Loader2 className="mr-2 animate-spin" size={18}/>{busy ? "Preparando pagamento..." : "Verificando pagamento..."}</> : !checkoutReady ? "Pagamento em homologação" : signedIn ? "Assinar e liberar tudo" : "Criar conta para assinar"}</Button>}
             <p className="mt-3 text-xs text-slate-400">Pagamento recorrente pelo Asaas. Acesso completo liberado após confirmação do pagamento.</p>
+            {!checkingCheckout && !checkoutReady && <p className="mt-2 text-xs text-[#f7d978]">O pagamento está em homologação no Sandbox. O acesso gratuito continua disponível; a contratação será liberada após os testes.</p>}
             <p className="mt-2 text-xs text-slate-500">O plano é exclusivo desta página e não altera os planos gerais do Chequetto.</p>
           </div>
           <div className="mt-5 text-center"><a href="/ebook-receitas" className="text-sm font-semibold text-[#f7d978] underline underline-offset-4">Conheça o super e-book incluído</a></div>
