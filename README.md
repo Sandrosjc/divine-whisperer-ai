@@ -2794,3 +2794,12 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - Cenas estáticas recebem Ken Burns alternado; marca d'água oficial permanece em camada transparente sobre clipes reais.
 - Narração MP3 é concatenada e exportada como AAC 128 kbps / 44,1 kHz.
 - Testes/build/deploy desta alteração: em validação.
+
+
+## Registro de implementação — molduras de canais em `/videos` (2026-12-12)
+
+- Adicionada a seleção de identidade no modo Cinema 16:9: Receitas (padrão), Pássaros Relax e Horta.
+- Pássaros Relax utiliza `public/images/pasaros relex.jpg`; Horta utiliza `public/images/horta.jpg`.
+- A moldura e os cartões de abertura/encerramento acompanham o canal selecionado; a animação promocional específica de receitas permanece exclusiva de Receitas.
+- Mantidos o fluxo de extração TikTok, os endpoints, o processamento vertical e o restante do Cinema existente.
+- Verificação: alteração revisada no código; build automatizado ainda precisa ser confirmado no deployment da Vercel.
