@@ -268,7 +268,7 @@ function VideosPage() {
       if (goal === "creative_remix" && (inputMode === "prompt" || inputMode === "media_prompt")) {
         const firstBrollUrl = payload.broll?.find((clip) => clip.videoUrl)?.videoUrl ?? null;
         setResult({ ...payload, status: "ready", videoUrl: firstBrollUrl, downloadUrl: null,
-          authorship: payload.authorship ? { ...payload.authorship, renderStatus: "projeto criativo preparado com roteiro, locução e cenas B-roll; o MP4 final ainda não foi renderizado" } : undefined });
+          ...(payload.authorship ? { authorship: { ...payload.authorship, renderStatus: "projeto criativo preparado com roteiro, locução e cenas B-roll; o MP4 final ainda não foi renderizado" } } : {}) });
         setProgressStep(processingSteps.length);
       } else if (goal === "creative_remix") {
         if (!payload.extraction?.videoUrl) throw new Error("A extração terminou, mas o provedor não retornou o endereço do arquivo de vídeo.");
@@ -291,7 +291,7 @@ function VideosPage() {
         const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
         const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle: recipeTitle || payload.extraction?.title || "", audioMode, musicBytes: activeMusic, channelStyle });
         setRenderedUrl(rendered);
-        setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "sem cartão de abertura automático" } : undefined });
+        setResult({ ...payload, status: "ready", ...(payload.authorship ? { authorship: { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "sem cartão de abertura automático" } } : {}) });
         setProgressStep(6);
       } else {
         setProgressStep(processingSteps.length);
@@ -931,7 +931,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       if (!ctx) throw new Error("Não foi possível preparar o brilho da frase.");
       ctx.save();
       ctx.translate(145, 72.5);
-      ctx.scale(scales[index], scales[index]);
+      ctx.scale(scales[index]!, scales[index]!);
       ctx.drawImage(image, 930, 550, 390, 190, -85, -41.5, 170, 83);
       ctx.restore();
       const blob = await new Promise<Blob>((resolve, reject) =>
@@ -953,7 +953,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       ctx.strokeStyle = "rgba(212,175,55,.4)"; ctx.lineWidth = 2; ctx.strokeRect(14, 14, 288, 512);
       ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#F7D978";
       ctx.shadowColor = "rgba(247,217,120,.7)"; ctx.shadowBlur = 14; ctx.font = "700 25px Arial"; ctx.fillText("CHEQUETTO", 158, 76);
-      ctx.shadowBlur = 0; ctx.save(); ctx.translate(158, 275); ctx.scale(scales[index], scales[index]);
+      ctx.shadowBlur = 0; ctx.save(); ctx.translate(158, 275); ctx.scale(scales[index]!, scales[index]!);
       {
         const outroTitle = options?.channelStyle === "birds" ? "Gostou dos cantos?" : options?.channelStyle === "garden" ? "Gostou das dicas?" : "Gostou da receita?";
         const outroLine = options?.channelStyle === "birds" ? "Mais natureza e relaxamento" : options?.channelStyle === "garden" ? "Cultive com a Chequetto" : "Aprenda passo a passo";
@@ -1007,8 +1007,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     await ff.writeFile(inputName, inputBytes);
     if (signatureBytes) await ff.writeFile("signature.png", signatureBytes);
     if (frameBytes) await ff.writeFile("cinema-frame.png", frameBytes);
-    for (let index = 0; index < phraseFrames.length; index++) await ff.writeFile("cinema-phrase-" + index + ".png", phraseFrames[index]);
-    for (let index = 0; index < outroFrames.length; index++) await ff.writeFile("cinema-outro-" + index + ".png", outroFrames[index]);
+    for (let index = 0; index < phraseFrames.length; index++) await ff.writeFile("cinema-phrase-" + index + ".png", phraseFrames[index]!);
+    for (let index = 0; index < outroFrames.length; index++) await ff.writeFile("cinema-outro-" + index + ".png", outroFrames[index]!);
 
     // Stable vertical graph: even dimensions, explicit pixel formats,
     // and no per-frame scaling/equalizer filters in FFmpeg WASM.
