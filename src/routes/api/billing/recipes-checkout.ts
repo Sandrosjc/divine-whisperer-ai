@@ -49,7 +49,7 @@ export const Route = createFileRoute("/api/billing/recipes-checkout")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const admin = supabaseAdmin as any;
         const { data: profile, error: profileError } = await admin.from("profiles")
-          .select("id,email,full_name,age,onboarded,asaas_customer_id,plan")
+          .select("id,email,full_name,age,onboarded,asaas_sandbox_customer_id,plan")
           .eq("id", user.id).maybeSingle();
         if (profileError || !profile?.onboarded || profile.age == null || !profile.full_name?.trim()) {
           return json(409, { error: "onboarding_required" });
@@ -83,7 +83,7 @@ export const Route = createFileRoute("/api/billing/recipes-checkout")({
         };
 
         try {
-          let customerId = typeof profile.asaas_customer_id === "string" ? profile.asaas_customer_id : "";
+          let customerId = typeof profile.asaas_sandbox_customer_id === "string" ? profile.asaas_sandbox_customer_id : "";
           if (customerId) {
             const check = await asaasRequest(`/customers/${encodeURIComponent(customerId)}`, "GET");
             if (!check.response.ok && check.response.status !== 404) throw new Error("asaas_customer_lookup_failed");
@@ -102,7 +102,7 @@ export const Route = createFileRoute("/api/billing/recipes-checkout")({
               if (!created.response.ok || typeof created.result["id"] !== "string") throw new Error("asaas_customer_create_failed");
               customerId = created.result["id"];
             }
-            const { error } = await admin.from("profiles").update({ asaas_customer_id: customerId }).eq("id", user.id);
+            const { error } = await admin.from("profiles").update({ asaas_sandbox_customer_id: customerId }).eq("id", user.id);
             if (error) throw new Error("customer_persistence_failed");
           }
 
