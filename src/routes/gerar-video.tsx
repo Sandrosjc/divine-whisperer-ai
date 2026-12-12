@@ -65,6 +65,33 @@ function Gerador() {
     window.setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
+  async function createFallbackFrame(title: string, caption: string, vertical: boolean): Promise<Blob> {
+    const canvas = document.createElement("canvas");
+    canvas.width = vertical ? 720 : 1280; canvas.height = vertical ? 1280 : 720;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas indisponível para criar o quadro visual.");
+    const width = canvas.width, height = canvas.height;
+    const gradient = ctx.createLinearGradient(0, 0, width, height);
+    gradient.addColorStop(0, "#080d14"); gradient.addColorStop(1, "#182536");
+    ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = "#D4AF37"; ctx.lineWidth = Math.max(3, width * 0.006);
+    ctx.strokeRect(width * 0.055, height * 0.055, width * 0.89, height * 0.89);
+    ctx.fillStyle = "#D4AF37"; ctx.fillRect(width * 0.12, height * 0.25, width * 0.12, 5);
+    ctx.textAlign = "center"; ctx.fillStyle = "#F7D978";
+    ctx.font = "bold " + Math.round(width * 0.045) + "px Arial";
+    ctx.fillText("CHEQUETTO AI", width / 2, height * 0.19);
+    const wrap = (value: string, max: number) => { const words = value.trim().split(/\\s+/); const lines: string[] = []; let line = ""; for (const word of words) { const candidate = line ? line + " " + word : word; if (ctx.measureText(candidate).width > max && line) { lines.push(line); line = word; } else line = candidate; } if (line) lines.push(line); return lines.slice(0, 7); };
+    ctx.font = "bold " + Math.round(width * 0.052) + "px Arial"; ctx.fillStyle = "#FFFFFF";
+    const titleLines = wrap(title || "Cena do vídeo", width * 0.76); const lineHeight = width * 0.068;
+    let y = height * 0.43 - ((titleLines.length - 1) * lineHeight) / 2;
+    titleLines.forEach((line) => { ctx.fillText(line, width / 2, y); y += lineHeight; });
+    ctx.font = Math.round(width * 0.028) + "px Arial"; ctx.fillStyle = "#D7DEE8";
+    wrap(caption, width * 0.74).forEach((line, index) => ctx.fillText(line, width / 2, height * 0.68 + index * width * 0.04));
+    ctx.font = "bold " + Math.round(width * 0.022) + "px Arial"; ctx.fillStyle = "#F7D978";
+    ctx.fillText("Created with www.chequetto.online", width / 2, height * 0.91);
+    return await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Falha ao gerar quadro Canvas.")), "image/png"));
+  }
+
   async function generate() {
     if (prompt.trim().length < 10) { setError("Escreva um prompt com pelo menos 10 caracteres."); return; }
     if (referenceTab === "video" && referenceVideo) {
@@ -82,21 +109,29 @@ function Gerador() {
       const scriptData = await scriptResponse.json();
       if (!scriptResponse.ok) throw new Error(scriptData.error || "Falha ao criar roteiro.");
       let next: Roteiro = scriptData;
-      next = { ...next, cenas: next.cenas.map((scene, index) => ({ ...scene, imagemBlob: images[index] })) };
+      next = { ...next, cenas: next.cenas.map((scene, index) => ({ ...scene, imagemBlob: images.length ? images[index % images.length] : undefined })) };
       setScript(next);
       await salvarProjeto({ id: projectId, updatedAt: Date.now(), prompt, duration, format, voice, style, script: next } as any);
       setStatus("Preparando imagens…"); setProgress(15);
       for (let i = 0; i < next.cenas.length; i++) {
         if (next.cenas[i].imagemBlob) continue;
-        const mediaResponse = await fetch("/api/gerador/midia", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: next.cenas[i].descricao_visual, orientation: format }),
-        });
-        const mediaData = await mediaResponse.json();
-        if (!mediaResponse.ok || !mediaData.items?.[0]?.url) throw new Error(mediaData.error || "Não foi possível encontrar imagem para a cena " + (i + 1) + ".");
-        const imageResponse = await fetch(mediaData.items[0].url);
-        if (!imageResponse.ok) throw new Error("Falha ao baixar imagem da cena " + (i + 1) + ".");
-        next.cenas[i] = { ...next.cenas[i], imagemBlob: await imageResponse.blob() };
+        let imageBlob: Blob | null = null;
+        try {
+          const mediaResponse = await fetch("/api/gerador/midia", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: next.cenas[i].descricao_visual, orientation: format }),
+          });
+          const mediaData = await mediaResponse.json().catch(() => ({ items: [] }));
+          const imageUrl = mediaData.items?.[0]?.url;
+          if (mediaResponse.ok && imageUrl) {
+            const imageResponse = await fetch(imageUrl);
+            if (imageResponse.ok) imageBlob = await imageResponse.blob();
+          }
+        } catch (mediaError) {
+          console.warn("[gerar-video] mídia externa indisponível; usando quadro Chequetto.", mediaError);
+        }
+        if (!imageBlob) imageBlob = await createFallbackFrame(next.cenas[i].legenda || next.titulo, next.cenas[i].descricao_visual || next.cenas[i].narracao, format === "vertical");
+        next.cenas[i] = { ...next.cenas[i], imagemBlob: imageBlob };
         setProgress(15 + Math.round(((i + 1) / next.cenas.length) * 25));
       }
       if (voiceMode === "auto") {
