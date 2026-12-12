@@ -47,8 +47,7 @@ export const Route = createFileRoute("/api/videos/music")({
             return fail(502, "O endereço da prévia do Freesound não é válido.");
           }
           const audioResponse = await fetch(previewUrl, {
-            headers: { Authorization: "Token " + key },
-            signal: AbortSignal.timeout(20000),
+            signal: AbortSignal.timeout(15000),
           });
           if (!audioResponse.ok) return fail(502, "Não foi possível baixar a prévia da faixa.");
           const bytes = new Uint8Array(await audioResponse.arrayBuffer());
