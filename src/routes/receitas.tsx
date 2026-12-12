@@ -61,6 +61,7 @@ function RecipesPage() {
       return;
     }
     sessionStorage.setItem("chq-vertical", "recipes");
+    sessionStorage.setItem("chq-next", "recipes");
     window.location.assign("/chat");
   }
 
@@ -129,7 +130,7 @@ function RecipesPage() {
         <div className="mx-auto mt-8 max-w-3xl rounded-2xl border border-[#d4af37]/35 bg-[#d4af37]/[0.06] p-5 text-center">
           <p className="text-sm font-semibold text-[#f7d978]">Experimente gratuitamente com limite diário.</p>
           <p className="mt-1 text-sm text-slate-300">Use a Chequetto sem pagar para conhecer a experiência. Ao atingir o limite gratuito, você poderá voltar no dia seguinte ou escolher a assinatura completa.</p>
-          <Button onClick={startFree} className="mt-4 bg-[#d4af37] font-bold text-[#171717] hover:bg-[#f7d978]">{signedIn ? "Experimentar gratuitamente" : "Criar conta e experimentar grátis"}</Button>
+          <Button onClick={startFree} className="mt-4 bg-[#d4af37] font-bold text-[#171717] hover:bg-[#f7d978]">{activePlan ? "Abrir assistente Receitas" : signedIn ? "Experimentar gratuitamente" : "Criar conta e experimentar grátis"}</Button>
         </div>
 
         <section id="assinar" className="mx-auto mt-12 max-w-3xl rounded-3xl border border-[#d4af37]/45 bg-[#111a26] p-6 shadow-2xl md:p-9">
