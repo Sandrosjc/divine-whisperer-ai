@@ -662,12 +662,31 @@ function VideosPage() {
               </div>
               <button type="button" onClick={requestProcessing} disabled={!canPrepare || isProcessing} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] transition hover:bg-[#e5c65d] disabled:cursor-not-allowed disabled:opacity-40">{isProcessing ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#171717]/30 border-t-[#171717]" /> Preparando projeto...</> : <><Play size={17} fill="currentColor" /> Preparar projeto de vídeo</>}</button>
               <div className="grid grid-cols-2 gap-2">
-                <a href={renderedUrl ? (packageApproved ? renderedUrl : undefined) : result?.downloadUrl || undefined} download="chequetto-video-chequetto.mp4" target="_blank" rel="noreferrer" aria-disabled={renderedUrl ? !packageApproved : !result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${(renderedUrl ? packageApproved : result?.downloadUrl) ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar só o vídeo</a>
+                <a href={renderedUrl || result?.downloadUrl || undefined} download="chequetto-video-chequetto.mp4" target="_blank" rel="noreferrer" aria-disabled={!renderedUrl && !result?.downloadUrl} className={`flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs ${(renderedUrl || result?.downloadUrl) ? "text-slate-200 hover:border-[#d4af37]/50 hover:text-[#e5c65d]" : "pointer-events-none text-slate-500"}`}><ArrowDownToLine size={14} /> Baixar só o vídeo</a>
                 <button type="button" onClick={copyPrompt} className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d]"><Copy size={14} /> Copiar prompt</button>
                 <button type="button" onClick={() => setShowHookAnalysis(true)} disabled={!result?.creative} className="col-span-2 flex min-h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:border-[#d4af37]/50 hover:text-[#e5c65d] disabled:cursor-not-allowed disabled:text-slate-500"><ScanSearch size={14} /> Ver raio-X do gancho viral</button>
               </div>
             </div>
           </div>
+        {renderedUrl && (
+          <section className="space-y-3 rounded-2xl border border-[#d4af37]/30 bg-[#111a24] p-4 sm:p-5">
+            <div><h3 className="flex items-center gap-2 font-semibold text-white"><Package size={18} className="text-[#f7d978]" /> Pacote completo para YouTube</h3><p className="mt-1 text-xs leading-5 text-slate-400">Gere título, descrição, hashtags, tags e Superthumbnail. Revise e edite tudo antes de aprovar o download.</p></div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-xs font-medium text-slate-300">Canal do YouTube
+                <select value={seoChannel} onChange={(event) => { setSeoChannel(event.target.value as typeof seoChannel); setPackageApproved(false); setShowPackageApproval(false); setSeoPacks({}); setThumbnailFrames([]); setThumbnailPreviews({}); }} disabled={isGeneratingPackage || format === "cinema"} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white"><option value="recipes">Receitas</option><option value="birds">Pássaros</option><option value="garden">Horta</option></select>
+              </label>
+              <label className="text-xs font-medium text-slate-300">Título/assunto do vídeo (se necessário)
+                <input value={seoSourceTitle} onChange={(event) => setSeoSourceTitle(event.target.value)} maxLength={300} placeholder="Ex.: Beija-flor em visita ao jardim" disabled={isGeneratingPackage} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white" />
+              </label>
+              <label className="text-xs font-medium text-slate-300">Idioma do pacote
+                <select value={seoLanguage} onChange={(event) => { setSeoLanguage(event.target.value as SeoLanguage); setPackageApproved(false); setShowPackageApproval(false); setSeoPacks({}); setThumbnailFrames([]); setThumbnailPreviews({}); }} disabled={isGeneratingPackage} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white"><option value="both">Ambos (Português + Inglês)</option><option value="pt">Português</option><option value="en">Inglês</option></select>
+              </label>
+              <button type="button" onClick={() => void generateYouTubePackage()} disabled={isGeneratingPackage} className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] hover:bg-[#e5c65d] disabled:opacity-50">{isGeneratingPackage ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/30 border-t-black" /> : <Package size={16} />}{isGeneratingPackage ? "Gerando pacote..." : "GERAR PACOTE COMPLETO"}</button>
+            </div>
+            {packageProgress && <p className="text-xs font-medium text-[#f7d978]" aria-live="polite">{packageProgress}</p>}
+            {packageError && <p role="alert" className="rounded-lg border border-red-400/25 bg-red-400/5 p-3 text-xs text-red-200">{packageError}</p>}
+          </section>
+        )}
         </section>
 
         {(isProcessing || result || processingError) && (
@@ -722,25 +741,6 @@ function VideosPage() {
           </section>
         )}
 
-        {renderedUrl && goal === "creative_remix" && (
-          <section className="space-y-3 rounded-2xl border border-[#d4af37]/30 bg-[#111a24] p-4 sm:p-5">
-            <div><h3 className="flex items-center gap-2 font-semibold text-white"><Package size={18} className="text-[#f7d978]" /> Pacote completo para YouTube</h3><p className="mt-1 text-xs leading-5 text-slate-400">Gere título, descrição, hashtags, tags e Superthumbnail. Revise e edite tudo antes de aprovar o download.</p></div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="text-xs font-medium text-slate-300">Canal do YouTube
-                <select value={seoChannel} onChange={(event) => { setSeoChannel(event.target.value as typeof seoChannel); setPackageApproved(false); setShowPackageApproval(false); setSeoPacks({}); setThumbnailFrames([]); setThumbnailPreviews({}); }} disabled={isGeneratingPackage || format === "cinema"} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white"><option value="recipes">Receitas</option><option value="birds">Pássaros</option><option value="garden">Horta</option></select>
-              </label>
-              <label className="text-xs font-medium text-slate-300">Título/assunto do vídeo (se necessário)
-                <input value={seoSourceTitle} onChange={(event) => setSeoSourceTitle(event.target.value)} maxLength={300} placeholder="Ex.: Beija-flor em visita ao jardim" disabled={isGeneratingPackage} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white" />
-              </label>
-              <label className="text-xs font-medium text-slate-300">Idioma do pacote
-                <select value={seoLanguage} onChange={(event) => { setSeoLanguage(event.target.value as SeoLanguage); setPackageApproved(false); setShowPackageApproval(false); setSeoPacks({}); setThumbnailFrames([]); setThumbnailPreviews({}); }} disabled={isGeneratingPackage} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white"><option value="both">Ambos (Português + Inglês)</option><option value="pt">Português</option><option value="en">Inglês</option></select>
-              </label>
-              <button type="button" onClick={() => void generateYouTubePackage()} disabled={isGeneratingPackage} className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] hover:bg-[#e5c65d] disabled:opacity-50">{isGeneratingPackage ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/30 border-t-black" /> : <Package size={16} />}{isGeneratingPackage ? "Gerando pacote..." : "GERAR PACOTE COMPLETO"}</button>
-            </div>
-            {packageProgress && <p className="text-xs font-medium text-[#f7d978]" aria-live="polite">{packageProgress}</p>}
-            {packageError && <p role="alert" className="rounded-lg border border-red-400/25 bg-red-400/5 p-3 text-xs text-red-200">{packageError}</p>}
-          </section>
-        )}
         {showPackageApproval && Object.keys(seoPacks).length > 0 && (
           <section className="space-y-4 rounded-2xl border border-emerald-400/25 bg-[#111a24] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold text-white">Aprovação do pacote YouTube</h3><p className="mt-1 text-xs text-slate-400">Revise e edite cada campo. O ZIP só será criado quando você clicar em “Aprovar e baixar pacote”.</p></div>{packageApproved && <span className="rounded-full border border-emerald-400/30 px-3 py-1 text-xs text-emerald-300">Pacote aprovado</span>}</div>
@@ -788,7 +788,7 @@ function VideosPage() {
           </div>
         )}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-600">
-          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-12c</span></span>
+          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-12d</span></span>
           <span className="flex items-center gap-1"><Check size={13} className="text-[#d4af37]" /> Seus arquivos locais permanecem no navegador até o envio.</span>
         </footer>
       </div>
@@ -850,7 +850,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   const isCinema = outputFormat === "cinema";
   const sourceDuration = await readVideoDuration(source);
   const introDuration = isCinema && options?.introVideo ? await readVideoDuration(options.introVideo) : 0;
-  const outroDuration = isCinema ? 6 : 0;
+  const outroDuration = isCinema && options?.outroVideo ? await readVideoDuration(options.outroVideo) : 0;
   const totalDuration = sourceDuration + introDuration + outroDuration;
 
   const ffModuleUrl = "https://esm.sh/@ffmpeg/ffmpeg@0.12.10";
@@ -941,36 +941,6 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     return frames;
   };
 
-  const makeCinemaCardFrames = async (kind: "outro") => {
-    const frames: Uint8Array[] = [];
-    const scales = [0.96, 1, 1.04, 1];
-    for (let index = 0; index < scales.length; index++) {
-      const canvas = document.createElement("canvas"); canvas.width = 316; canvas.height = 540;
-      const ctx = canvas.getContext("2d"); if (!ctx) throw new Error("Não foi possível preparar o cartão Cinema.");
-      const gradient = ctx.createLinearGradient(0, 0, 316, 540);
-      gradient.addColorStop(0, "#080b10"); gradient.addColorStop(0.55, "#17140d"); gradient.addColorStop(1, "#05070b");
-      ctx.fillStyle = gradient; ctx.fillRect(0, 0, 316, 540);
-      ctx.strokeStyle = "rgba(212,175,55,.4)"; ctx.lineWidth = 2; ctx.strokeRect(14, 14, 288, 512);
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#F7D978";
-      ctx.shadowColor = "rgba(247,217,120,.7)"; ctx.shadowBlur = 14; ctx.font = "700 25px Arial"; ctx.fillText("CHEQUETTO", 158, 76);
-      ctx.shadowBlur = 0; ctx.save(); ctx.translate(158, 275); ctx.scale(scales[index]!, scales[index]!);
-      {
-        const outroTitle = options?.channelStyle === "birds" ? "Gostou dos cantos?" : options?.channelStyle === "garden" ? "Gostou das dicas?" : "Gostou da receita?";
-        const outroLine = options?.channelStyle === "birds" ? "Mais natureza e relaxamento" : options?.channelStyle === "garden" ? "Cultive com a Chequetto" : "Aprenda passo a passo";
-        const outroUrl = options?.channelStyle === "birds" ? "www.chequetto.online/passaros" : options?.channelStyle === "garden" ? "www.chequetto.online/horta" : "www.chequetto.online/receitas";
-        const outroFollow = options?.channelStyle === "birds" ? "Siga para mais pássaros" : options?.channelStyle === "garden" ? "Siga para mais dicas" : "Siga para mais receitas";
-        ctx.fillStyle = "#FFFFFF"; ctx.font = "700 27px Arial"; ctx.fillText(outroTitle, 0, -54, 280);
-        ctx.shadowColor = "rgba(247,217,120,.95)"; ctx.shadowBlur = 14; ctx.fillStyle = "#F7D978"; ctx.font = "700 23px Arial";
-        ctx.fillText(outroLine, 0, 2, 280); ctx.fillText("com a IA Chequetto", 0, 36, 280);
-        ctx.restore(); ctx.shadowBlur = 0; ctx.fillStyle = "#D4AF37"; ctx.font = "600 15px Arial";
-        ctx.fillText(outroUrl, 158, 446); ctx.fillStyle = "#FFFFFF"; ctx.fillText(outroFollow, 158, 478);
-      }
-      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar cartão.")), "image/png"));
-      frames.push(new Uint8Array(await blob.arrayBuffer()));
-    }
-    return frames;
-  };
-
   const makeOverlay = async () => {
     const canvas = document.createElement("canvas");
     canvas.width = width; canvas.height = height;
@@ -997,18 +967,16 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     const classWorkerURL = new URL("/ffmpeg/worker.js", window.location.origin).href;
     await ff.load({ coreURL, wasmURL, classWorkerURL });
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
-    const [inputBytes, signatureBytes, frameBytes, phraseFrames, outroFrames] = await Promise.all([
+    const [inputBytes, signatureBytes, frameBytes, phraseFrames] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
       makeOverlay(),
       isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
       isCinema && (!options?.channelStyle || options.channelStyle === "recipes") ? makeCinemaPhraseFrames() : Promise.resolve([] as Uint8Array[]),
-      isCinema ? makeCinemaCardFrames("outro") : Promise.resolve([] as Uint8Array[]),
     ]);
     await ff.writeFile(inputName, inputBytes);
     if (signatureBytes) await ff.writeFile("signature.png", signatureBytes);
     if (frameBytes) await ff.writeFile("cinema-frame.png", frameBytes);
     for (let index = 0; index < phraseFrames.length; index++) await ff.writeFile("cinema-phrase-" + index + ".png", phraseFrames[index]!);
-    for (let index = 0; index < outroFrames.length; index++) await ff.writeFile("cinema-outro-" + index + ".png", outroFrames[index]!);
 
     // Stable vertical graph: even dimensions, explicit pixel formats,
     // and no per-frame scaling/equalizer filters in FFmpeg WASM.
@@ -1046,25 +1014,10 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       signatureInput = nextInput++; args.push("-loop", "1", "-framerate", "30", "-i", "signature.png");
       const phraseInputs: number[] = [];
       for (let i = 0; i < phraseFrames.length; i++) { phraseInputs.push(nextInput++); args.push("-i", "cinema-phrase-" + i + ".png"); }
-      const outroCardInputs: number[] = [];
-      for (let i = 0; i < outroFrames.length; i++) { outroCardInputs.push(nextInput++); args.push("-i", "cinema-outro-" + i + ".png"); }
       if (options?.audioMode !== "original_only" && options?.musicBytes?.length) {
         musicInput = nextInput++; await ff.writeFile("music.mp3", options.musicBytes); args.push("-stream_loop", "-1", "-i", "music.mp3");
       }
       const filters: string[] = [];
-      const addCard = (inputs: number[], prefix: string, duration: number) => {
-        filters.push("color=c=#090b10:s=354x540:r=30:d=" + duration + ",format=yuv420p[" + prefix + "bg]");
-        let current = prefix + "bg";
-        inputs.forEach((input, i) => {
-          const label = prefix + "png" + i, output = prefix + "frame" + i;
-          const start = (i * duration / inputs.length).toFixed(3), end = ((i + 1) * duration / inputs.length).toFixed(3);
-          filters.push("[" + input + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[" + label + "]");
-          filters.push("[" + current + "][" + label + "]overlay=x=0:y=0:format=yuv420:enable='between(t," + start + "," + end + ")'[" + output + "]");
-          current = output;
-        });
-        filters.push("[" + current + "]trim=duration=" + duration + ",setpts=PTS-STARTPTS,fps=30,setsar=1,format=yuv420p,fade=t=in:st=0:d=0.6[" + prefix + "v]");
-        filters.push("anullsrc=r=44100:cl=stereo:d=" + duration + ",aformat=sample_rates=44100:channel_layouts=stereo,asetpts=PTS-STARTPTS[" + prefix + "a]");
-      };
       if (introInput >= 0) {
         filters.push("[" + introInput + ":v]fps=30,scale=354:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=354:540,setsar=1,format=yuv420p,trim=duration=" + introDuration + ",setpts=PTS-STARTPTS,fade=t=in:st=0:d=0.6[introv]");
         filters.push("[" + introInput + ":a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + introDuration + ",asetpts=PTS-STARTPTS[introa]");
@@ -1074,13 +1027,17 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       if (outroInput >= 0) {
         filters.push("[" + outroInput + ":v]fps=30,scale=354:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=354:540,setsar=1,format=yuv420p,trim=duration=" + outroDuration + ",setpts=PTS-STARTPTS[outrov]");
         filters.push("[" + outroInput + ":a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + outroDuration + ",asetpts=PTS-STARTPTS[outroa]");
-      } else addCard(outroCardInputs, "outro", outroDuration);
-      const sequence = introInput >= 0
-        ? "[introv][introa][recipev][recipea][outrov][outroa]concat=n=3:v=1:a=1[concatv][concata]"
-        : "[recipev][recipea][outrov][outroa]concat=n=2:v=1:a=1[concatv][concata]";
-      filters.push(sequence);
+      }
+      const sequenceParts: string[] = [];
+      if (introInput >= 0) sequenceParts.push("[introv][introa]");
+      sequenceParts.push("[recipev][recipea]");
+      if (outroInput >= 0) sequenceParts.push("[outrov][outroa]");
+      const hasCustomBookends = introInput >= 0 || outroInput >= 0;
+      if (hasCustomBookends) filters.push(sequenceParts.join("") + "concat=n=" + sequenceParts.length / 2 + ":v=1:a=1[concatv][concata]");
+      const sequenceVideo = hasCustomBookends ? "[concatv]" : "[recipev]";
+      const sequenceAudio = hasCustomBookends ? "[concata]" : "[recipea]";
       filters.push("color=c=black:s=960x540:r=30:d=" + totalDuration + ",format=yuv420p[canvas]");
-      filters.push("[concatv]fps=30,setsar=1,format=yuv420p[scaled];[canvas][scaled]overlay=x=307:y=0:shortest=1:format=yuv420[video]");
+      filters.push(sequenceVideo + "fps=30,setsar=1,format=yuv420p[scaled];[canvas][scaled]overlay=x=307:y=0:shortest=1:format=yuv420[video]");
       filters.push("[" + frameInput + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[frame]");
       filters.push("[video][frame]overlay=x=0:y=0:shortest=1:format=yuv420[framed]");
       filters.push("[" + signatureInput + ":v]format=yuva420p[cinemaSignature];[framed][cinemaSignature]overlay=x=0:y=0:shortest=1:format=yuv420[signed]");
@@ -1094,8 +1051,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       });
       filters.push("[" + phraseCurrent + "]format=yuv420p[outv]");
       const audioGraph = options?.audioMode !== "original_only" && musicInput >= 0
-        ? "[concata]anull[originalaudio];[" + musicInput + ":a]volume=0.07,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + "[musiclow];[originalaudio][musiclow]amix=inputs=2:duration=first:normalize=0,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
-        : "[concata]anull,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]";
+        ? sequenceAudio + "anull[originalaudio];[" + musicInput + ":a]volume=0.07,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + "[musiclow];[originalaudio][musiclow]amix=inputs=2:duration=first:normalize=0,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
+        : sequenceAudio + "anull,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]";
       args.push("-filter_complex_threads", "1", "-filter_complex", filters.join(";") + ";" + audioGraph, "-map", "[outv]", "-map", "[outa]", "-t", totalDuration.toFixed(3),
         "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-crf", "25", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-map_metadata", "-1",
