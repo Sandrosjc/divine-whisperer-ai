@@ -651,7 +651,6 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   };
   // As imagens de overlay ficam em loop; limitar a saída à duração da fonte é obrigatório.
   const isCinema = outputFormat === "cinema";
-  const isCinema = outputFormat === "cinema";
   const sourceDuration = await readVideoDuration(source);
   const introDuration = isCinema ? (options?.introVideo ? await readVideoDuration(options.introVideo) : 4) : 0;
   const outroDuration = isCinema ? (options?.outroVideo ? await readVideoDuration(options.outroVideo) : 6) : 0;
