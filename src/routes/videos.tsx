@@ -631,6 +631,37 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     return new Uint8Array(await blob.arrayBuffer());
   };
 
+  const makeCinemaPhraseFrames = async () => {
+    const image = new Image();
+    image.src = "/images/1797054414180.jpg";
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("Não foi possível carregar a frase da moldura Cinema."));
+    });
+    const frames: Uint8Array[] = [];
+    const scales = [1, 1.03, 1.06, 1.03, 1];
+    for (let index = 0; index < scales.length; index++) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 272;
+      canvas.height = 48;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Não foi possível preparar o brilho da frase.");
+      ctx.save();
+      ctx.translate(136, 24);
+      ctx.scale(scales[index], scales[index]);
+      ctx.filter = "brightness(" + (1 + index * 0.12) + ")";
+      ctx.shadowColor = "rgba(247,217,120," + (0.2 + index * 0.14) + ")";
+      ctx.shadowBlur = 2 + index * 3;
+      // Recorte da frase impressa na própria arte 1344×756; não recria o texto.
+      ctx.drawImage(image, 930, 558, 380, 68, -136, -24, 272, 48);
+      ctx.restore();
+      const blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar o pulso da frase.")), "image/png"));
+      frames.push(new Uint8Array(await blob.arrayBuffer()));
+    }
+    return frames;
+  };
+
   const makeOverlay = async (highlighted = false) => {
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -678,16 +709,18 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     await ff.load({ coreURL, wasmURL, classWorkerURL });
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
     const isCinema = outputFormat === "cinema";
-    const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes] = await Promise.all([
+    const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes, phraseFrames] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
       isCinema ? Promise.resolve(null) : makeOverlay(false),
       isCinema ? Promise.resolve(null) : makeOverlay(true),
       isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
+      isCinema ? makeCinemaPhraseFrames() : Promise.resolve([] as Uint8Array[]),
     ]);
     await ff.writeFile(inputName, inputBytes);
     if (signatureBytes) await ff.writeFile("signature.png", signatureBytes);
     if (signatureHighlightBytes) await ff.writeFile("signature-highlight.png", signatureHighlightBytes);
     if (frameBytes) await ff.writeFile("cinema-frame.png", frameBytes);
+    for (let index = 0; index < phraseFrames.length; index++) await ff.writeFile("cinema-phrase-" + index + ".png", phraseFrames[index]);
 
     // Stable vertical graph: even dimensions, explicit pixel formats,
     // and no per-frame scaling/equalizer filters in FFmpeg WASM.
@@ -704,11 +737,20 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[0:v]fps=30,setpts=PTS-STARTPTS,scale=316:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=316:540,setsar=1,format=yuv420p[video];" +
       "[canvas][video]overlay=x=322:y=0:shortest=1:format=yuv420[base];" +
       "[1:v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[frame];" +
-      "[base][frame]overlay=x=0:y=0:shortest=1:format=yuv420,format=yuv420p[outv]";
+      "[base][frame]overlay=x=0:y=0:shortest=1:format=yuv420[framed];" +
+      phraseFrames.map((_, index) => "[" + (index + 2) + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[phrase" + index + "]").join(";") + ";" +
+      phraseFrames.map((_, index) => {
+        const start = (index * 0.4).toFixed(1);
+        const end = ((index + 1) * 0.4).toFixed(1);
+        const previous = index === 0 ? "framed" : "phraseout" + (index - 1);
+        const next = "phraseout" + index;
+        return "[" + previous + "][phrase" + index + "]overlay=x=664:y=398:shortest=1:enable='between(mod(t\\,2)\\," + start + "\\," + end + ")'" + (index === phraseFrames.length - 1 ? ",fade=t=in:st=0:d=0.6,fade=t=out:st=" + Math.max(0, sourceDuration - 0.8).toFixed(3) + ":d=0.8,format=yuv420p[outv]" : "[" + next + "]");
+      }).join(";");
     const graph = isCinema ? cinemaGraph : verticalGraph;
     const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
     if (isCinema) {
       ffmpegArgs.push("-i", "cinema-frame.png");
+      for (let index = 0; index < phraseFrames.length; index++) ffmpegArgs.push("-i", "cinema-phrase-" + index + ".png");
     } else {
       ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "signature.png",
         "-loop", "1", "-framerate", "30", "-i", "signature-highlight.png");
@@ -722,6 +764,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "-metadata", "publisher=Created with www.chequetto.online",
       "-metadata", "comment=https://www.chequetto.online",
       "-metadata", "artist=Chequetto IA (www.chequetto.online)",
+      "-metadata", "encoder=Chequetto AI", "-metadata", "creation_time=" + new Date().toISOString(),
       "-movflags", "+faststart", "chequetto-assinado.mp4",
     );
     const exit = await ff.exec(ffmpegArgs);
