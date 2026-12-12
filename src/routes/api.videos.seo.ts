@@ -25,11 +25,11 @@ const PackSchema = z.object({
   titulo: z.string().trim().min(1).max(70),
   descricao: z.string().trim().min(1).max(8000),
   hashtags: z.array(z.string().trim().regex(/^#[\p{L}\p{N}_]+$/u)).min(3).max(8),
-  tags: z.array(z.string().trim().min(1).max(100)).max(15),
+  tags: z.array(z.string().trim().min(1).max(100)).min(1).max(15),
   thumb_texto: z.string().trim().min(2).max(60),
   thumb_destaque: z.string().trim().min(1).max(24),
 }).superRefine((pack, context) => {
-  const totalTags = pack.tags.join(",").length;
+  const totalTags = pack.tags.join(", ").length;
   if (totalTags >= 500) context.addIssue({ code: "custom", message: "As tags ultrapassam 500 caracteres.", path: ["tags"] });
   const words = pack.thumb_texto.toLocaleLowerCase().split(/\s+/);
   if (words.length < 2 || words.length > 4) context.addIssue({ code: "custom", message: "O texto da thumbnail deve ter até quatro palavras.", path: ["thumb_texto"] });
@@ -102,7 +102,7 @@ export const Route = createFileRoute("/api/videos/seo")({
           const completion = await poolComplete([
             { role: "system", content: "Você é especialista em SEO editorial para YouTube. Seja preciso, não alucine e responda somente JSON válido." },
             { role: "user", content: prompt },
-          ], 2200, 14000);
+          ], 3000, 14000);
           if (!completion?.text) return fail(503, "O pool de IA não está disponível no momento. Tente novamente em instantes.");
           let raw: unknown;
           try { raw = parseJson(completion.text); }
@@ -116,7 +116,11 @@ export const Route = createFileRoute("/api/videos/seo")({
             const uniqueHashtags = [...new Set(pack.hashtags)];
             const uniqueTags = [...new Set(pack.tags.map((tag) => tag.trim()).filter(Boolean))];
             if (uniqueHashtags.length < 3 || uniqueTags.join(",").length >= 500) return fail(502, "A IA retornou hashtags ou tags fora dos limites permitidos.");
-            result[language] = { ...pack, hashtags: uniqueHashtags, tags: uniqueTags };
+            const description = pack.descricao.trim();
+            const descriptionWithHashtags = uniqueHashtags.every((tag) => description.includes(tag))
+              ? description
+              : description + "\n\n" + uniqueHashtags.join(" ");
+            result[language] = { ...pack, descricao: descriptionWithHashtags, hashtags: uniqueHashtags, tags: uniqueTags };
           }
           return Response.json({ ...result, provider: completion.provider }, { headers: { "Cache-Control": "no-store" } });
         } catch (error) {
