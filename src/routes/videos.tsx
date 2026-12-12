@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowDownToLine,
@@ -23,6 +23,10 @@ import { toast } from "sonner";
 type InputMode = "link" | "file" | "prompt" | "media_prompt";
 type Goal = "privacy" | "remix" | "creative_remix";
 type OutputFormat = "vertical" | "cinema";
+type SeoLanguage = "pt" | "en" | "both";
+type SeoLocale = "pt" | "en";
+type SeoPack = { titulo: string; descricao: string; hashtags: string[]; tags: string[]; thumb_texto: string; thumb_destaque: string };
+type VideoFrame = { label: string; dataUrl: string; score: number; qualityOk: boolean };
 
 type ProcessResult = {
   status: string;
@@ -116,6 +120,16 @@ function VideosPage() {
   const [showHookAnalysis, setShowHookAnalysis] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [seoLanguage, setSeoLanguage] = useState<SeoLanguage>("both");
+  const [isGeneratingPackage, setIsGeneratingPackage] = useState(false);
+  const [packageProgress, setPackageProgress] = useState("");
+  const [packageError, setPackageError] = useState("");
+  const [seoPacks, setSeoPacks] = useState<Partial<Record<SeoLocale, SeoPack>>>({});
+  const [thumbnailFrames, setThumbnailFrames] = useState<VideoFrame[]>([]);
+  const [selectedFrames, setSelectedFrames] = useState<Partial<Record<SeoLocale, number>>>({});
+  const [thumbnailPreviews, setThumbnailPreviews] = useState<Partial<Record<SeoLocale, string>>>({});
+  const [showPackageApproval, setShowPackageApproval] = useState(false);
+  const [packageApproved, setPackageApproved] = useState(false);
 
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   const loadCinemaMusic = async (): Promise<Uint8Array | null> => {
@@ -296,6 +310,120 @@ function VideosPage() {
     } catch {
       toast.error("Não foi possível copiar o roteiro.");
     }
+  };
+
+
+  const updateSeoPack = (language: SeoLocale, patch: Partial<SeoPack>) => {
+    setSeoPacks((current) => current[language] ? { ...current, [language]: { ...current[language]!, ...patch } } : current);
+    setPackageApproved(false);
+  };
+
+  const copyPackageField = async (value: string, label: string) => {
+    try { await navigator.clipboard.writeText(value); toast.success(label + " copiado."); }
+    catch { toast.error("Não foi possível copiar " + label.toLowerCase() + "."); }
+  };
+
+  useEffect(() => {
+    if (!showPackageApproval || !thumbnailFrames.length) return;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      const previews: Partial<Record<SeoLocale, string>> = {};
+      for (const language of ["pt", "en"] as const) {
+        const pack = seoPacks[language];
+        const frame = thumbnailFrames[selectedFrames[language] ?? 0] ?? thumbnailFrames[0];
+        if (!pack || !frame) continue;
+        try { previews[language] = await blobToDataUrl(await createYouTubeThumbnail(frame.dataUrl, pack, channelStyle)); }
+        catch (error) { if (!cancelled) toast.error(error instanceof Error ? error.message : "Falha ao atualizar a thumbnail."); }
+      }
+      if (!cancelled) setThumbnailPreviews(previews);
+    }, 220);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [showPackageApproval, thumbnailFrames, selectedFrames, seoPacks, channelStyle]);
+
+  const generateYouTubePackage = async () => {
+    if (!renderedUrl) { toast.error("Renderize o vídeo antes de gerar o pacote YouTube."); return; }
+    setIsGeneratingPackage(true); setPackageError(""); setPackageApproved(false);
+    setPackageProgress("Gerando título e descrição..."); setShowPackageApproval(false);
+    setSeoPacks({}); setThumbnailFrames([]); setThumbnailPreviews({});
+    try {
+      const durationSeconds = await readVideoUrlDuration(renderedUrl);
+      const response = await fetch("/api/videos/seo", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idioma: seoLanguage, canal: channelStyle,
+          titulo_tiktok: result?.extraction?.title ?? "",
+          titulo_receita: recipeTitle.trim(),
+          atos: (result?.creative?.acts ?? []).map((act) => ({ titulo: act.title ?? "", tempo: act.time ?? "", narracao: act.narration ?? "", visual: act.visuals ?? "" })),
+          duracao: durationSeconds,
+        }),
+      });
+      const payload = await response.json().catch(() => ({})) as Partial<Record<SeoLocale, SeoPack>> & { error?: string };
+      if (!response.ok) throw new Error(payload.error || "Não foi possível gerar os textos de SEO.");
+      const packs: Partial<Record<SeoLocale, SeoPack>> = {};
+      if (seoLanguage !== "en" && payload.pt) packs.pt = payload.pt;
+      if (seoLanguage !== "pt" && payload.en) packs.en = payload.en;
+      if (!Object.keys(packs).length) throw new Error("A IA não retornou os idiomas solicitados. Tente novamente.");
+      setSeoPacks(packs); setPackageProgress("Montando thumbnail...");
+      const frames = await captureYouTubeFrames(renderedUrl);
+      if (!frames.length) throw new Error("Não foi possível capturar quadros do vídeo para a Superthumbnail.");
+      setThumbnailFrames(frames);
+      setSelectedFrames(Object.fromEntries(Object.keys(packs).map((language) => [language, 0])) as Partial<Record<SeoLocale, number>>);
+      setShowPackageApproval(true); setPackageProgress("");
+      toast.success("Pacote YouTube pronto para sua aprovação.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Falha ao gerar o pacote YouTube.";
+      setPackageError(message); setPackageProgress(""); toast.error(message);
+    } finally { setIsGeneratingPackage(false); }
+  };
+
+  const downloadApprovedPackage = async () => {
+    if (!renderedUrl || !Object.keys(seoPacks).length || !thumbnailFrames.length) { toast.error("Gere e revise o pacote antes de aprovar."); return; }
+    setIsGeneratingPackage(true); setPackageError(""); setPackageProgress("Preparando o vídeo e os arquivos aprovados...");
+    try {
+      const videoResponse = await fetch(renderedUrl);
+      if (!videoResponse.ok) throw new Error("Não foi possível ler o MP4 renderizado.");
+      const videoBlob = await videoResponse.blob();
+      if (!videoBlob.size) throw new Error("O vídeo renderizado está vazio.");
+      const zipModuleUrl = "https://esm.sh/fflate@0.8.2";
+      const zipModule = await import(/* @vite-ignore */ zipModuleUrl) as { zipSync: (files: Record<string, Uint8Array>, options?: { level?: number }) => Uint8Array; strToU8: (value: string) => Uint8Array };
+      const files: Record<string, Uint8Array> = { "video.mp4": new Uint8Array(await videoBlob.arrayBuffer()) };
+      if (voiceUrl) {
+        const voiceResponse = await fetch(voiceUrl);
+        if (!voiceResponse.ok) throw new Error("Não foi possível ler a locução MP3.");
+        const voiceBlob = await voiceResponse.blob();
+        if (voiceBlob.size) files["locucao.mp3"] = new Uint8Array(await voiceBlob.arrayBuffer());
+      }
+      for (const language of ["pt", "en"] as const) {
+        const pack = seoPacks[language];
+        const frame = thumbnailFrames[selectedFrames[language] ?? 0] ?? thumbnailFrames[0];
+        if (!pack) continue;
+        if (!frame) throw new Error("Selecione um quadro válido para a thumbnail.");
+        const thumbnail = await createYouTubeThumbnail(frame.dataUrl, pack, channelStyle);
+        if (thumbnail.size >= 2 * 1024 * 1024) throw new Error("A thumbnail " + language.toUpperCase() + " ficou acima de 2 MB. Troque o quadro ou edite o texto.");
+        files["youtube/thumbnail-" + language + ".jpg"] = new Uint8Array(await thumbnail.arrayBuffer());
+        const textFile = ["TÍTULO", pack.titulo, "", "DESCRIÇÃO", pack.descricao, "", "HASHTAGS", pack.hashtags.join(" "), "", "TAGS", pack.tags.join(", ")].join("\n");
+        files["youtube/youtube-" + language + ".txt"] = zipModule.strToU8(textFile);
+      }
+      setPackageProgress("Compactando ZIP...");
+      const zipBytes = zipModule.zipSync(files, { level: 6 });
+      downloadBrowserBlob(new Blob([zipBytes as BlobPart], { type: "application/zip" }), "chequetto-pacote-youtube.zip");
+      setPackageApproved(true); setPackageProgress(""); toast.success("Pacote aprovado e baixado: chequetto-pacote-youtube.zip");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Falha ao montar o ZIP do YouTube.";
+      setPackageError(message); setPackageProgress(""); toast.error(message);
+    } finally { setIsGeneratingPackage(false); }
+  };
+
+  const downloadSoloThumbnail = async (language: SeoLocale) => {
+    if (!packageApproved) { toast.info("Aprove o pacote antes de baixar a thumbnail separadamente."); return; }
+    const pack = seoPacks[language];
+    const frame = thumbnailFrames[selectedFrames[language] ?? 0] ?? thumbnailFrames[0];
+    if (!pack || !frame) return;
+    try {
+      const blob = await createYouTubeThumbnail(frame.dataUrl, pack, channelStyle);
+      if (blob.size >= 2 * 1024 * 1024) throw new Error("A thumbnail ultrapassou 2 MB.");
+      downloadBrowserBlob(blob, "thumbnail-" + language + ".jpg");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Falha ao baixar a thumbnail."); }
   };
 
   return (
@@ -586,6 +714,58 @@ function VideosPage() {
             {!result.sounds?.length && (result.mode === "remix" || result.mode === "creative_remix") && <p className="text-xs text-slate-500">Nenhum efeito sonoro foi retornado. Confira FREESOUND_API_KEY na Vercel.</p>}
           </section>
         )}
+
+        {renderedUrl && goal === "creative_remix" && (
+          <section className="space-y-3 rounded-2xl border border-[#d4af37]/30 bg-[#111a24] p-4 sm:p-5">
+            <div><h3 className="flex items-center gap-2 font-semibold text-white"><Package size={18} className="text-[#f7d978]" /> Pacote completo para YouTube</h3><p className="mt-1 text-xs leading-5 text-slate-400">Gere título, descrição, hashtags, tags e Superthumbnail. Revise e edite tudo antes de aprovar o download.</p></div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <label className="flex-1 text-xs font-medium text-slate-300">Idioma do pacote
+                <select value={seoLanguage} onChange={(event) => setSeoLanguage(event.target.value as SeoLanguage)} disabled={isGeneratingPackage} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white"><option value="both">Ambos (Português + Inglês)</option><option value="pt">Português</option><option value="en">Inglês</option></select>
+              </label>
+              <button type="button" onClick={() => void generateYouTubePackage()} disabled={isGeneratingPackage} className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] hover:bg-[#e5c65d] disabled:opacity-50">{isGeneratingPackage ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/30 border-t-black" /> : <Package size={16} />}{isGeneratingPackage ? "Gerando pacote..." : "GERAR PACOTE COMPLETO"}</button>
+            </div>
+            {packageProgress && <p className="text-xs font-medium text-[#f7d978]" aria-live="polite">{packageProgress}</p>}
+            {packageError && <p role="alert" className="rounded-lg border border-red-400/25 bg-red-400/5 p-3 text-xs text-red-200">{packageError}</p>}
+          </section>
+        )}
+        {showPackageApproval && Object.keys(seoPacks).length > 0 && (
+          <section className="space-y-4 rounded-2xl border border-emerald-400/25 bg-[#111a24] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold text-white">Aprovação do pacote YouTube</h3><p className="mt-1 text-xs text-slate-400">Revise e edite cada campo. O ZIP só será criado quando você clicar em “Aprovar e baixar pacote”.</p></div>{packageApproved && <span className="rounded-full border border-emerald-400/30 px-3 py-1 text-xs text-emerald-300">Pacote aprovado</span>}</div>
+            {(["pt", "en"] as const).map((language) => {
+              const pack = seoPacks[language];
+              if (!pack) return null;
+              const languageName = language === "pt" ? "Português" : "English";
+              const selected = selectedFrames[language] ?? 0;
+              return (
+                <article key={language} className="space-y-4 rounded-xl border border-white/10 bg-[#0b1118] p-3 sm:p-4">
+                  <h4 className="font-semibold text-[#f7d978]">Pacote {languageName}</h4>
+                  <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.9fr)]">
+                    <div className="space-y-3">
+                      {thumbnailPreviews[language] ? <img src={thumbnailPreviews[language]} alt={"Prévia da Superthumbnail " + languageName} className="aspect-video w-full rounded-lg border border-white/10 object-cover" /> : <div className="grid aspect-video place-items-center rounded-lg border border-white/10 text-xs text-slate-500">Montando thumbnail...</div>}
+                      <div className="flex flex-wrap gap-2">{thumbnailFrames.map((frame, index) => <button key={frame.label} type="button" onClick={() => { setSelectedFrames((current) => ({ ...current, [language]: index })); setPackageApproved(false); }} className={`rounded-lg border px-3 py-2 text-xs ${selected === index ? "border-[#d4af37] bg-[#d4af37]/15 text-[#f7d978]" : "border-white/10 text-slate-300"}`}>Quadro {frame.label}{frame.qualityOk ? "" : " · baixa nitidez"}</button>)}</div>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <label className="text-xs text-slate-300">Texto da thumbnail (2–4 palavras)<input value={pack.thumb_texto} maxLength={60} onChange={(event) => updateSeoPack(language, { thumb_texto: event.target.value.split(/\s+/).slice(0, 4).join(" ") })} className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white" /></label>
+                        <label className="text-xs text-slate-300">Palavra em destaque<input value={pack.thumb_destaque} maxLength={24} onChange={(event) => updateSeoPack(language, { thumb_destaque: event.target.value.split(/\s+/)[0] ?? "" })} className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white" /></label>
+                      </div>
+                      <p className="text-[11px] text-slate-500">A imagem é atualizada automaticamente quando você altera o texto ou troca o quadro.</p>
+                      <button type="button" disabled={!packageApproved} onClick={() => void downloadSoloThumbnail(language)} className="rounded-lg border border-white/15 px-3 py-2 text-xs text-slate-300 disabled:cursor-not-allowed disabled:opacity-40"><ImageIcon size={13} className="mr-1 inline" /> Baixar só a thumbnail {language.toUpperCase()}</button>
+                    </div>
+                    <div className="space-y-3">
+                      <div><div className="mb-1 flex items-center justify-between gap-2"><label htmlFor={`seo-title-${language}`} className="text-xs font-medium text-slate-300">Supertítulo</label><button type="button" onClick={() => void copyPackageField(pack.titulo, "Título")} className="text-xs text-[#f7d978]"><Copy size={12} className="mr-1 inline" />Copiar</button></div><input id={`seo-title-${language}`} value={pack.titulo} maxLength={70} onChange={(event) => updateSeoPack(language, { titulo: event.target.value })} className="min-h-10 w-full rounded-lg border border-white/10 bg-[#111a24] px-3 text-sm text-white" /><p className="mt-1 text-right text-[10px] text-slate-500">{pack.titulo.length}/70</p></div>
+                      <div><div className="mb-1 flex items-center justify-between gap-2"><label htmlFor={`seo-description-${language}`} className="text-xs font-medium text-slate-300">Superdescrição</label><button type="button" onClick={() => void copyPackageField(pack.descricao, "Descrição")} className="text-xs text-[#f7d978]"><Copy size={12} className="mr-1 inline" />Copiar</button></div><textarea id={`seo-description-${language}`} value={pack.descricao} rows={8} onChange={(event) => updateSeoPack(language, { descricao: event.target.value })} className="w-full rounded-lg border border-white/10 bg-[#111a24] p-3 text-xs leading-5 text-white" /></div>
+                      <div><div className="mb-1 flex items-center justify-between gap-2"><label htmlFor={`seo-hashtags-${language}`} className="text-xs font-medium text-slate-300">Hashtags</label><button type="button" onClick={() => void copyPackageField(pack.hashtags.join(" "), "Hashtags")} className="text-xs text-[#f7d978]"><Copy size={12} className="mr-1 inline" />Copiar</button></div><textarea id={`seo-hashtags-${language}`} value={pack.hashtags.join(" ")} rows={2} onChange={(event) => updateSeoPack(language, { hashtags: event.target.value.split(/[\s,]+/).filter(Boolean).slice(0, 8).map((tag) => tag.startsWith("#") ? tag : "#" + tag) })} className="w-full rounded-lg border border-white/10 bg-[#111a24] p-3 text-xs text-white" /></div>
+                      <div><div className="mb-1 flex items-center justify-between gap-2"><label htmlFor={`seo-tags-${language}`} className="text-xs font-medium text-slate-300">Tags (separadas por vírgula)</label><button type="button" onClick={() => void copyPackageField(pack.tags.join(", "), "Tags")} className="text-xs text-[#f7d978]"><Copy size={12} className="mr-1 inline" />Copiar</button></div><textarea id={`seo-tags-${language}`} value={pack.tags.join(", ")} rows={3} onChange={(event) => updateSeoPack(language, { tags: event.target.value.split(/[,\n]+/).map((tag) => tag.trim()).filter(Boolean).slice(0, 15) })} className="w-full rounded-lg border border-white/10 bg-[#111a24] p-3 text-xs text-white" /><p className="mt-1 text-right text-[10px] text-slate-500">{pack.tags.join(", ").length}/499 caracteres</p></div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+            {packageProgress && <p className="text-xs font-medium text-[#f7d978]" aria-live="polite">{packageProgress}</p>}
+            {packageError && <p role="alert" className="rounded-lg border border-red-400/25 bg-red-400/5 p-3 text-xs text-red-200">{packageError}</p>}
+            <button type="button" onClick={() => void downloadApprovedPackage()} disabled={isGeneratingPackage || !Object.keys(seoPacks).length} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] hover:bg-[#e5c65d] disabled:opacity-50">{isGeneratingPackage ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/30 border-t-black" /> : <Check size={16} />}{isGeneratingPackage ? (packageProgress || "Preparando pacote...") : packageApproved ? "Baixar pacote novamente" : "Aprovar e baixar pacote"}</button>
+          </section>
+        )}
+
         {showHookAnalysis && result?.creative && (
           <div role="dialog" aria-modal="true" aria-label="Raio-X do gancho viral" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setShowHookAnalysis(false)}>
             <div className="w-full max-w-2xl rounded-2xl border border-[#d4af37]/30 bg-[#111a24] p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
@@ -595,7 +775,7 @@ function VideosPage() {
           </div>
         )}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-600">
-          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-12b</span></span>
+          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-12c</span></span>
           <span className="flex items-center gap-1"><Check size={13} className="text-[#d4af37]" /> Seus arquivos locais permanecem no navegador até o envio.</span>
         </footer>
       </div>
@@ -963,4 +1143,102 @@ function FormatButton({ active, onClick, icon, title, ratio }: { active: boolean
 
 function SummaryLine({ label, value }: { label: string; value: string }) {
   return <div className="flex items-start justify-between gap-3"><span className="text-xs text-slate-500">{label}</span><span className="max-w-[65%] break-words text-right text-xs font-medium text-slate-200">{value}</span></div>;
+}
+
+
+async function readVideoUrlDuration(url: string): Promise<number> {
+  return await new Promise<number>((resolve, reject) => {
+    const video = document.createElement("video");
+    let timeout: number | undefined;
+    const cleanup = () => { if (timeout !== undefined) window.clearTimeout(timeout); video.removeEventListener("loadedmetadata", onLoaded); video.removeEventListener("error", onError); video.removeAttribute("src"); video.load(); };
+    const onLoaded = () => { const duration = video.duration; cleanup(); if (Number.isFinite(duration) && duration > 0) resolve(duration); else reject(new Error("Não foi possível ler a duração do vídeo renderizado.")); };
+    const onError = () => { cleanup(); reject(new Error("O navegador não conseguiu abrir o MP4 renderizado para análise.")); };
+    timeout = window.setTimeout(() => { cleanup(); reject(new Error("A leitura da duração do vídeo excedeu o tempo limite.")); }, 30000);
+    video.preload = "metadata"; video.muted = true; video.addEventListener("loadedmetadata", onLoaded, { once: true }); video.addEventListener("error", onError, { once: true }); video.src = url; video.load();
+  });
+}
+
+async function captureYouTubeFrames(url: string): Promise<VideoFrame[]> {
+  const video = document.createElement("video");
+  video.preload = "auto"; video.muted = true; video.playsInline = true; video.src = url;
+  const waitFor = (eventName: "loadedmetadata" | "seeked" | "loadeddata") => new Promise<void>((resolve, reject) => {
+    const timeout = window.setTimeout(() => { video.removeEventListener(eventName, onReady); reject(new Error("O vídeo demorou para disponibilizar os quadros da thumbnail.")); }, 20000);
+    const onReady = () => { window.clearTimeout(timeout); resolve(); };
+    video.addEventListener(eventName, onReady, { once: true });
+  });
+  try {
+    if (video.readyState < 1) await waitFor("loadedmetadata");
+    const duration = video.duration;
+    if (!Number.isFinite(duration) || duration <= 0) throw new Error("A duração do vídeo não está disponível.");
+    const candidates: VideoFrame[] = [];
+    for (const ratio of [0.2, 0.5, 0.75]) {
+      const seek = waitFor("seeked");
+      video.currentTime = Math.max(0, Math.min(duration - 0.08, duration * ratio));
+      await seek;
+      if (video.readyState < 2) await waitFor("loadeddata");
+      const canvas = document.createElement("canvas"); canvas.width = 1280; canvas.height = 720;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (!context) throw new Error("Não foi possível analisar os quadros do vídeo.");
+      const sw = video.videoWidth, sh = video.videoHeight;
+      if (!sw || !sh) continue;
+      const scale = Math.max(1280 / sw, 720 / sh), cw = 1280 / scale, ch = 720 / scale;
+      context.drawImage(video, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, 1280, 720);
+      const sample = document.createElement("canvas"); sample.width = 160; sample.height = 90;
+      const sampleContext = sample.getContext("2d", { willReadFrequently: true });
+      if (!sampleContext) continue;
+      sampleContext.drawImage(canvas, 0, 0, 160, 90);
+      const pixels = sampleContext.getImageData(0, 0, 160, 90).data, lum = new Float32Array(160 * 90);
+      let brightness = 0;
+      for (let i = 0, p = 0; i < pixels.length; i += 4, p++) { const value = 0.2126 * pixels[i]! + 0.7152 * pixels[i + 1]! + 0.0722 * pixels[i + 2]!; lum[p] = value; brightness += value; }
+      brightness /= lum.length;
+      let total = 0, squared = 0, count = 0;
+      for (let y = 1; y < 89; y++) for (let x = 1; x < 159; x++) { const i = y * 160 + x; const lap = 4 * lum[i]! - lum[i - 1]! - lum[i + 1]! - lum[i - 160]! - lum[i + 160]!; total += lap; squared += lap * lap; count++; }
+      const mean = total / Math.max(1, count), sharpness = squared / Math.max(1, count) - mean * mean;
+      candidates.push({ label: Math.round(ratio * 100) + "%", dataUrl: canvas.toDataURL("image/jpeg", 0.86), score: sharpness, qualityOk: brightness >= 22 && brightness <= 238 && sharpness >= 3.5 });
+    }
+    const preferred = candidates.filter((frame) => frame.qualityOk).sort((a, b) => b.score - a.score);
+    const fallback = candidates.filter((frame) => !frame.qualityOk).sort((a, b) => b.score - a.score);
+    return [...preferred, ...fallback].slice(0, 3);
+  } finally { video.pause(); video.removeAttribute("src"); video.load(); }
+}
+
+async function createYouTubeThumbnail(frameDataUrl: string, pack: SeoPack, channel: "recipes" | "birds" | "garden"): Promise<Blob> {
+  const image = new Image(); image.src = frameDataUrl;
+  await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error("Não foi possível carregar o quadro escolhido para a thumbnail.")); });
+  const canvas = document.createElement("canvas"); canvas.width = 1280; canvas.height = 720;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Não foi possível montar a Superthumbnail.");
+  ctx.filter = "contrast(1.12) saturate(1.18)"; ctx.drawImage(image, 0, 0, 1280, 720); ctx.filter = "none";
+  const gradient = ctx.createLinearGradient(0, 0, 1040, 0);
+  gradient.addColorStop(0, "rgba(0,0,0,.94)"); gradient.addColorStop(0.48, "rgba(0,0,0,.76)"); gradient.addColorStop(0.78, "rgba(0,0,0,.16)"); gradient.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1280, 720);
+  const color = channel === "birds" ? "#5EEAD4" : channel === "garden" ? "#84CC16" : "#F7D978";
+  const words = pack.thumb_texto.trim().split(/\s+/).filter(Boolean).slice(0, 4);
+  if (words.length < 2) throw new Error("O texto da thumbnail precisa ter pelo menos duas palavras.");
+  const lines = words.length > 2 ? [words.slice(0, 2), words.slice(2)] : [words];
+  let fontSize = lines.length > 1 ? 116 : 138;
+  ctx.font = '900 ' + fontSize + 'px Impact, "Arial Black", sans-serif';
+  while (fontSize > 72 && lines.some((line) => line.reduce((sum, word) => sum + ctx.measureText(word).width + 18, -18) > 1050)) { fontSize -= 4; ctx.font = '900 ' + fontSize + 'px Impact, "Arial Black", sans-serif'; }
+  ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.lineJoin = "round"; ctx.lineWidth = 15; ctx.strokeStyle = "rgba(0,0,0,.96)"; ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 8;
+  const lineHeight = fontSize * 1.18, startY = 360 - ((lines.length - 1) * lineHeight) / 2;
+  lines.forEach((line, lineIndex) => { let x = 72; const y = startY + lineIndex * lineHeight; line.forEach((word) => { ctx.strokeText(word, x, y); ctx.fillStyle = word.toLocaleLowerCase() === pack.thumb_destaque.trim().toLocaleLowerCase() ? color : "#FFFFFF"; ctx.fillText(word, x, y); x += ctx.measureText(word).width + fontSize * 0.16; }); });
+  ctx.shadowBlur = 0; ctx.font = "700 24px Arial, sans-serif";
+  const label = "chequetto.online", badgeWidth = ctx.measureText(label).width + 34;
+  ctx.fillStyle = "rgba(0,0,0,.62)"; ctx.beginPath(); ctx.roundRect(1280 - badgeWidth - 34, 658, badgeWidth, 38, 12); ctx.fill();
+  ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.fillText(label, 1280 - badgeWidth / 2 - 34, 677);
+  for (const quality of [0.9, 0.84, 0.78, 0.72, 0.66, 0.6]) {
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+    if (blob && blob.size < 2 * 1024 * 1024) return blob;
+  }
+  throw new Error("Não foi possível comprimir a thumbnail para menos de 2 MB.");
+}
+
+async function blobToDataUrl(blob: Blob): Promise<string> {
+  return await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("Não foi possível preparar a prévia da thumbnail.")); reader.readAsDataURL(blob); });
+}
+
+function downloadBrowserBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob), anchor = document.createElement("a");
+  anchor.href = url; anchor.download = filename; document.body.appendChild(anchor); anchor.click(); anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
