@@ -140,6 +140,26 @@ function RecipesPage() {
           <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-300">Receitas inteligentes, economia doméstica e apoio à gestão de restaurantes e pequenos negócios — tudo com a Chequetto.</p>
         </div>
 
+        <section className="mx-auto mt-10 grid max-w-4xl gap-6 overflow-hidden rounded-3xl border border-[#d4af37]/35 bg-[#111a26] p-4 md:grid-cols-[1.15fr_.85fr] md:p-6">
+          <div>
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#f7d978]"><ChefHat size={17}/> RECEITA EM DESTAQUE</div>
+            <div className="aspect-video overflow-hidden rounded-2xl bg-black">
+              <iframe className="h-full w-full" src="https://www.youtube-nocookie.com/embed/ZA2Lf61cF1M" title="Pizza de frigideira — Chequetto Receitas" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+            </div>
+            <a className="mt-3 inline-flex text-sm font-semibold text-[#f7d978] underline underline-offset-4" href="https://www.youtube.com/watch?v=ZA2Lf61cF1M" target="_blank" rel="noreferrer">Assistir também no YouTube ↗</a>
+          </div>
+          <div className="flex flex-col justify-center">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f7d978]">Do vídeo para a sua cozinha</p>
+            <h2 className="mt-2 text-2xl font-bold leading-tight">Pizza de frigideira: rápida, prática e sem sovar.</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-300">Veja o preparo e peça ao Chef Chequetto para organizar os ingredientes, ajustar as quantidades para o número de pessoas e orientar cada etapa. Se o vídeo não fornecer algum detalhe, o Chef vai pedir a informação em vez de inventar medidas.</p>
+            <Button onClick={() => {
+              sessionStorage.setItem("chq-vertical", "recipes");
+              sessionStorage.setItem("chq-next", "recipes");
+              sessionStorage.setItem("chq-prompt", "Quero preparar a pizza de frigideira deste vídeo: https://www.youtube.com/watch?v=ZA2Lf61cF1M. Ative o modo Chef de Cozinha, ajude com ingredientes, medidas e quantidades para o número de pessoas. Não invente informações que não conseguir confirmar.");
+              window.location.assign("/chat");
+            }} className="mt-5 bg-[#d4af37] font-bold text-[#171717] hover:bg-[#f7d978]">Conversar com o Chef Chequetto</Button>
+          </div>
+        </section>
         <div className="mx-auto mt-10 grid max-w-4xl gap-3 md:grid-cols-2">
           {benefits.map((item) => <div key={item} className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-slate-200"><Check className="mt-0.5 shrink-0 text-[#f7d978]" size={18}/>{item}</div>)}
         </div>
