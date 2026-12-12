@@ -138,6 +138,7 @@ function RecipesPage() {
         </div>
 
         <section id="assinar" className="mx-auto mt-12 max-w-3xl rounded-3xl border border-[#d4af37]/45 bg-[#111a26] p-6 shadow-2xl md:p-9">
+          {paymentStatus && <div role="status" className="mb-5 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/10 p-4 text-center text-sm text-[#f7d978]">{paymentStatus === "processing" ? "Pagamento encaminhado. Estamos aguardando a confirmação do Asaas; seu acesso será liberado automaticamente após a confirmação." : "O pagamento foi cancelado. Nenhuma assinatura foi ativada. Você pode escolher um plano novamente quando quiser."} {paymentStatus === "processing" && <button type="button" onClick={() => window.location.reload()} className="ml-2 underline underline-offset-4">Verificar acesso</button>}</div>}
           <div className="text-center">
             <div className="inline-flex items-center gap-2 rounded-full bg-[#d4af37]/15 px-3 py-1 text-xs font-semibold text-[#f7d978]"><Sparkles size={14}/>ACESSO COMPLETO</div>
             <h2 className="mt-4 text-3xl font-bold">Não fique só nas receitas. Tenha tudo em suas mãos.</h2>
