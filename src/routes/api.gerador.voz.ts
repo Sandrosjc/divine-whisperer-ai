@@ -1,18 +1,76 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-const Body=z.object({text:z.string().trim().min(1).max(1800),voice:z.string().default("Kore"),style:z.enum(["calmo","animado","professor","chef","narrador"]).default("narrador")});
-function wav(pcm:Uint8Array){const h=new ArrayBuffer(44);const v=new DataView(h);const put=(o:number,s:string)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};put(0,"RIFF");v.setUint32(4,36+pcm.length,true);put(8,"WAVE");put(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);put(36,"data");v.setUint32(40,pcm.length,true);return new Uint8Array([...new Uint8Array(h),...pcm]);}
-export const Route=createFileRoute("/api/gerador/voz")({server:{handlers:{POST:async({request})=>{
- const p=Body.safeParse(await request.json().catch(()=>null));if(!p.success)return Response.json({error:"Texto inválido."},{status:400});
- const keys=Object.keys(process.env).filter(k=>/^GEMINI_API_\d+$/.test(k)).sort((a,b)=>Number(a.split("_").pop())-Number(b.split("_").pop())).map(k=>process.env[k]).filter((x):x is string=>!!x);
- if(!keys.length)return Response.json({error:"Nenhuma chave GEMINI_API_1..8 configurada."},{status:503});
- let last=0;
- for(const key of keys){try{
-  const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:`Fale em português brasileiro, estilo ${p.data.style}. Texto: ${p.data.text}`}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:p.data.voice}}}}}),signal:AbortSignal.timeout(45000)});
-  if(!res.ok){last=res.status;if(res.status===429||res.status===401||res.status===403)continue;continue;}
-  const j=await res.json() as any;const encoded=j.candidates?.[0]?.content?.parts?.find((x:any)=>x.inlineData?.data)?.inlineData?.data;
-  if(!encoded)throw new Error("Gemini não retornou áudio PCM.");const binary=atob(encoded);const pcm=Uint8Array.from(binary,c=>c.charCodeAt(0));const output=wav(pcm);
-  return new Response(output,{headers:{"Content-Type":"audio/wav","Content-Disposition":'attachment; filename="cena.wav"',"Cache-Control":"no-store"}});
- }catch(e){console.error("[gerador/voz]",e);}}
- return Response.json({error:last===429?"Cota de voz esgotada. Continue mais tarde.":"Não foi possível gerar a voz com as chaves Gemini disponíveis.",quota:last===429},{status:last===429?429:502});
-}}}});
+
+const Body = z.object({
+  text: z.string().trim().min(1).max(1800),
+  voice: z.string().default("Kore"),
+  style: z.enum(["calmo", "animado", "professor", "chef", "narrador"]).default("narrador"),
+});
+
+function ssml(text: string, style: string) {
+  const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const rate = style === "animado" ? "+8%" : style === "calmo" ? "-8%" : "0%";
+  return `<speak version="1.0" xml:lang="pt-BR"><voice xml:lang="pt-BR" name="pt-BR-AntonioNeural"><prosody rate="${rate}">${escaped}</prosody></voice></speak>`;
+}
+
+async function azureSpeech(text: string, style: string) {
+  const key = process.env.AZURE_SPEECH_KEY;
+  const region = process.env.AZURE_SPEECH_REGION;
+  if (!key || !region) return null;
+  const response = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: "POST",
+    headers: {
+      "Ocp-Apim-Subscription-Key": key,
+      "Content-Type": "application/ssml+xml",
+      "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+      "User-Agent": "ChequettoAI",
+    },
+    body: ssml(text, style),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) throw new Error("Azure Speech HTTP " + response.status);
+  const audio = await response.arrayBuffer();
+  if (audio.byteLength < 100) throw new Error("Azure Speech retornou áudio vazio.");
+  return new Response(audio, { headers: { "Content-Type": "audio/mpeg", "Content-Disposition": 'attachment; filename="cena.mp3"', "Cache-Control": "no-store" } });
+}
+
+async function googleTranslateSpeech(text: string) {
+  const chunks = text.match(/.{1,180}(?:\s|$)/g) ?? [text];
+  const audioParts: Uint8Array[] = [];
+  for (const chunk of chunks) {
+    const url = new URL("https://translate.google.com/translate_tts");
+    url.searchParams.set("ie", "UTF-8");
+    url.searchParams.set("client", "tw-ob");
+    url.searchParams.set("tl", "pt-BR");
+    url.searchParams.set("q", chunk.trim());
+    const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new Error("Google Translate TTS HTTP " + response.status);
+    const part = new Uint8Array(await response.arrayBuffer());
+    if (part.byteLength < 100) throw new Error("Google Translate retornou áudio vazio.");
+    audioParts.push(part);
+  }
+  const size = audioParts.reduce((total, part) => total + part.length, 0);
+  const joined = new Uint8Array(size);
+  let offset = 0;
+  for (const part of audioParts) { joined.set(part, offset); offset += part.length; }
+  return new Response(joined, { headers: { "Content-Type": "audio/mpeg", "Content-Disposition": 'attachment; filename="cena.mp3"', "Cache-Control": "no-store" } });
+}
+
+export const Route = createFileRoute("/api/gerador/voz")({
+  server: { handlers: { POST: async ({ request }) => {
+    const parsed = Body.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return Response.json({ error: "Texto inválido." }, { status: 400 });
+    try {
+      const azure = await azureSpeech(parsed.data.text, parsed.data.style);
+      if (azure) return azure;
+    } catch (error) {
+      console.warn("[gerador/voz] Azure indisponível; usando fallback:", error);
+    }
+    try {
+      return await googleTranslateSpeech(parsed.data.text);
+    } catch (error) {
+      console.error("[gerador/voz] Fallback de voz indisponível:", error);
+      return Response.json({ error: "Não foi possível gerar o áudio. Tente novamente." }, { status: 502 });
+    }
+  } } },
+});
