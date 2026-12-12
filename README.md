@@ -2897,3 +2897,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - O e-book protegido fica em `/ebook-receitas`; o conteúdo é entregue por `/api/receitas/ebook` somente após autenticação e verificação server-side de `plan=recipes_plus`.
 - O endpoint `/api/billing/recipes-status` informa somente se as credenciais Sandbox estão configuradas; enquanto não estiverem, a página desativa a contratação e mantém o acesso gratuito disponível. O endpoint `/api/billing/recipes-checkout` usa exclusivamente credenciais **Asaas Sandbox** (`ASAAS_SANDBOX_API_KEY` e `ASAAS_SANDBOX_WEBHOOK_TOKEN`). O webhook aceita os dois tokens, mantendo a credencial de produção independente. O ID do cliente Sandbox fica em `profiles.asaas_sandbox_customer_id`, separado de `asaas_customer_id` de produção.
 - **Não habilitar cobrança real:** o checkout Receitas permanece indisponível até cadastrar e homologar credenciais Sandbox e testar eventos. A mudança para cobrança em produção exige aprovação explícita do responsável, credenciais próprias e nova validação.
+
+
+## Integração da receita em destaque e modo automático Chef — 12/12/2026
+
+- A página pública `/receitas` incorpora o vídeo fornecido pelo responsável: https://www.youtube.com/watch?v=ZA2Lf61cF1M.
+- A seção apresenta a pizza de frigideira e um CTA que abre o chat com o link do vídeo e ativa a jornada Receitas.
+- A API do chat identifica termos culinários e ativa instruções básicas de Chef de Cozinha para qualquer plano, inclusive Grátis, sem exigir seleção de especialidade ou contratação. As cotas e permissões normais de cada plano permanecem em vigor.
+- O Chef deve calcular porções com base em dados confirmados e pedir transcrição/ingredientes quando não conseguir acessar o vídeo; não pode inventar medidas ou etapas.
+- A página mantém os ciclos e preços já aprovados: R$ 29,90 mensal, R$ 69,90 trimestral e R$ 228,00 anual.
+- A contratação segue Sandbox-only, conforme os registros de homologação anteriores; nenhuma cobrança de produção foi ativada.
+- Testes/build e deploy de produção desta alteração: pendentes de execução e confirmação.
