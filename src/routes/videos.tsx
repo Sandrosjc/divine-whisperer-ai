@@ -8,7 +8,9 @@ import {
   Copy,
   FileVideo,
   Film,
+  Image as ImageIcon,
   Link2,
+  Package,
   MessageSquareText,
   Play,
   ScanSearch,
@@ -121,6 +123,8 @@ function VideosPage() {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [seoLanguage, setSeoLanguage] = useState<SeoLanguage>("both");
+  const [seoChannel, setSeoChannel] = useState<"recipes" | "birds" | "garden">("recipes");
+  const [seoSourceTitle, setSeoSourceTitle] = useState("");
   const [isGeneratingPackage, setIsGeneratingPackage] = useState(false);
   const [packageProgress, setPackageProgress] = useState("");
   const [packageError, setPackageError] = useState("");
@@ -130,6 +134,8 @@ function VideosPage() {
   const [thumbnailPreviews, setThumbnailPreviews] = useState<Partial<Record<SeoLocale, string>>>({});
   const [showPackageApproval, setShowPackageApproval] = useState(false);
   const [packageApproved, setPackageApproved] = useState(false);
+
+  useEffect(() => { if (format === "cinema") setSeoChannel(channelStyle); }, [format, channelStyle]);
 
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   const loadCinemaMusic = async (): Promise<Uint8Array | null> => {
@@ -332,13 +338,13 @@ function VideosPage() {
         const pack = seoPacks[language];
         const frame = thumbnailFrames[selectedFrames[language] ?? 0] ?? thumbnailFrames[0];
         if (!pack || !frame) continue;
-        try { previews[language] = await blobToDataUrl(await createYouTubeThumbnail(frame.dataUrl, pack, channelStyle)); }
+        try { previews[language] = await blobToDataUrl(await createYouTubeThumbnail(frame.dataUrl, pack, seoChannel)); }
         catch (error) { if (!cancelled) toast.error(error instanceof Error ? error.message : "Falha ao atualizar a thumbnail."); }
       }
       if (!cancelled) setThumbnailPreviews(previews);
     }, 220);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [showPackageApproval, thumbnailFrames, selectedFrames, seoPacks, channelStyle]);
+  }, [showPackageApproval, thumbnailFrames, selectedFrames, seoPacks, seoChannel]);
 
   const generateYouTubePackage = async () => {
     if (!renderedUrl) { toast.error("Renderize o vídeo antes de gerar o pacote YouTube."); return; }
@@ -350,7 +356,8 @@ function VideosPage() {
       const response = await fetch("/api/videos/seo", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          idioma: seoLanguage, canal: channelStyle,
+          idioma: seoLanguage, canal: seoChannel,
+          titulo_video: seoSourceTitle.trim(),
           titulo_tiktok: result?.extraction?.title ?? "",
           titulo_receita: recipeTitle.trim(),
           atos: (result?.creative?.acts ?? []).map((act) => ({ titulo: act.title ?? "", tempo: act.time ?? "", narracao: act.narration ?? "", visual: act.visuals ?? "" })),
@@ -398,7 +405,7 @@ function VideosPage() {
         const frame = thumbnailFrames[selectedFrames[language] ?? 0] ?? thumbnailFrames[0];
         if (!pack) continue;
         if (!frame) throw new Error("Selecione um quadro válido para a thumbnail.");
-        const thumbnail = await createYouTubeThumbnail(frame.dataUrl, pack, channelStyle);
+        const thumbnail = await createYouTubeThumbnail(frame.dataUrl, pack, seoChannel);
         if (thumbnail.size >= 2 * 1024 * 1024) throw new Error("A thumbnail " + language.toUpperCase() + " ficou acima de 2 MB. Troque o quadro ou edite o texto.");
         files["youtube/thumbnail-" + language + ".jpg"] = new Uint8Array(await thumbnail.arrayBuffer());
         const textFile = ["TÍTULO", pack.titulo, "", "DESCRIÇÃO", pack.descricao, "", "HASHTAGS", pack.hashtags.join(" "), "", "TAGS", pack.tags.join(", ")].join("\n");
@@ -420,7 +427,7 @@ function VideosPage() {
     const frame = thumbnailFrames[selectedFrames[language] ?? 0] ?? thumbnailFrames[0];
     if (!pack || !frame) return;
     try {
-      const blob = await createYouTubeThumbnail(frame.dataUrl, pack, channelStyle);
+      const blob = await createYouTubeThumbnail(frame.dataUrl, pack, seoChannel);
       if (blob.size >= 2 * 1024 * 1024) throw new Error("A thumbnail ultrapassou 2 MB.");
       downloadBrowserBlob(blob, "thumbnail-" + language + ".jpg");
     } catch (error) { toast.error(error instanceof Error ? error.message : "Falha ao baixar a thumbnail."); }
@@ -718,8 +725,14 @@ function VideosPage() {
         {renderedUrl && goal === "creative_remix" && (
           <section className="space-y-3 rounded-2xl border border-[#d4af37]/30 bg-[#111a24] p-4 sm:p-5">
             <div><h3 className="flex items-center gap-2 font-semibold text-white"><Package size={18} className="text-[#f7d978]" /> Pacote completo para YouTube</h3><p className="mt-1 text-xs leading-5 text-slate-400">Gere título, descrição, hashtags, tags e Superthumbnail. Revise e edite tudo antes de aprovar o download.</p></div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <label className="flex-1 text-xs font-medium text-slate-300">Idioma do pacote
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-xs font-medium text-slate-300">Canal do YouTube
+                <select value={seoChannel} onChange={(event) => { setSeoChannel(event.target.value as typeof seoChannel); setPackageApproved(false); }} disabled={isGeneratingPackage} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white"><option value="recipes">Receitas</option><option value="birds">Pássaros</option><option value="garden">Horta</option></select>
+              </label>
+              <label className="text-xs font-medium text-slate-300">Título/assunto do vídeo (se necessário)
+                <input value={seoSourceTitle} onChange={(event) => setSeoSourceTitle(event.target.value)} maxLength={300} placeholder="Ex.: Beija-flor em visita ao jardim" disabled={isGeneratingPackage} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white" />
+              </label>
+              <label className="text-xs font-medium text-slate-300">Idioma do pacote
                 <select value={seoLanguage} onChange={(event) => setSeoLanguage(event.target.value as SeoLanguage)} disabled={isGeneratingPackage} className="mt-1 min-h-11 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white"><option value="both">Ambos (Português + Inglês)</option><option value="pt">Português</option><option value="en">Inglês</option></select>
               </label>
               <button type="button" onClick={() => void generateYouTubePackage()} disabled={isGeneratingPackage} className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#171717] hover:bg-[#e5c65d] disabled:opacity-50">{isGeneratingPackage ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/30 border-t-black" /> : <Package size={16} />}{isGeneratingPackage ? "Gerando pacote..." : "GERAR PACOTE COMPLETO"}</button>
