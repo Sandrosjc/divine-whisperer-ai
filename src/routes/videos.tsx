@@ -1033,7 +1033,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       sequenceParts.push("[recipev][recipea]");
       if (outroInput >= 0) sequenceParts.push("[outrov][outroa]");
       const hasCustomBookends = introInput >= 0 || outroInput >= 0;
-      if (hasCustomBookends) filters.push(sequenceParts.join("") + "concat=n=" + sequenceParts.length / 2 + ":v=1:a=1[concatv][concata]");
+      if (hasCustomBookends) filters.push(sequenceParts.join("") + "concat=n=" + (sequenceParts.length / 2) + ":v=1:a=1[concatv][concata]");
       const sequenceVideo = hasCustomBookends ? "[concatv]" : "[recipev]";
       const sequenceAudio = hasCustomBookends ? "[concata]" : "[recipea]";
       filters.push("color=c=black:s=960x540:r=30:d=" + totalDuration + ",format=yuv420p[canvas]");
