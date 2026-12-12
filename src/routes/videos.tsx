@@ -890,7 +890,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
           const label = prefix + "png" + i, output = prefix + "frame" + i;
           const start = (i * duration / inputs.length).toFixed(3), end = ((i + 1) * duration / inputs.length).toFixed(3);
           filters.push("[" + input + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[" + label + "]");
-          filters.push("[" + current + "][" + label + "]overlay=x=0:y=0:enable='between(t," + start + "," + end + ")'[" + output + "]");
+          filters.push("[" + current + "][" + label + "]overlay=x=0:y=0:format=yuv420:enable='between(t," + start + "," + end + ")'[" + output + "]");
           current = output;
         });
         filters.push("[" + current + "]trim=duration=" + duration + ",setpts=PTS-STARTPTS,fps=30,setsar=1,format=yuv420p,fade=t=in:st=0:d=0.6[" + prefix + "v]");
@@ -908,15 +908,15 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       } else addCard(outroCardInputs, "outro", outroDuration);
       filters.push("[introv][introa][recipev][recipea][outrov][outroa]concat=n=3:v=1:a=1[concatv][concata]");
       filters.push("color=c=black:s=960x540:r=30:d=" + totalDuration + ",format=yuv420p[canvas]");
-      filters.push("[concatv]fps=30,setsar=1,format=yuv420p[scaled];[canvas][scaled]overlay=x=322:y=0:shortest=1[video]");
+      filters.push("[concatv]fps=30,setsar=1,format=yuv420p[scaled];[canvas][scaled]overlay=x=322:y=0:shortest=1:format=yuv420[video]");
       filters.push("[" + frameInput + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[frame]");
-      filters.push("[video][frame]overlay=x=0:y=0:shortest=1[framed]");
+      filters.push("[video][frame]overlay=x=0:y=0:shortest=1:format=yuv420[framed]");
       phraseInputs.forEach((input, i) => filters.push("[" + input + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[phrase" + i + "]"));
       let phraseCurrent = "framed";
       phraseInputs.forEach((input, i) => {
         const start = (i * 0.4).toFixed(1), end = ((i + 1) * 0.4).toFixed(1);
         const output = i === phraseInputs.length - 1 ? "faded" : "phrasepass" + i;
-        filters.push("[" + phraseCurrent + "][phrase" + i + "]overlay=x=664:y=398:shortest=1:enable='between(mod(t\\,2)\\," + start + "\\," + end + ")'[" + output + "]");
+        filters.push("[" + phraseCurrent + "][phrase" + i + "]overlay=x=664:y=398:shortest=1:format=yuv420:enable='between(mod(t\\,2)\\," + start + "\\," + end + ")'[" + output + "]");
         phraseCurrent = output;
       });
       filters.push("[" + phraseCurrent + "]fade=t=in:st=0:d=0.6,fade=t=out:st=" + Math.max(0,totalDuration-0.8).toFixed(3) + ":d=0.8,format=yuv420p[outv]");
