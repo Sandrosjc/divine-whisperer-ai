@@ -144,7 +144,7 @@ export async function renderProject(project: Roteiro, format: Formato, cb: any =
     for (let index = 0; index < project.cenas.length; index++) {
       const duration = project.cenas[index].duracao_seg;
       await exec(["-y", "-loop", "1", "-i", "frame" + index + ".png", "-t", String(duration),
-        "-vf", `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=30,format=yuv420p,fade=t=in:st=0:d=.3,fade=t=out:st=${Math.max(0, duration - .4)}:d=.4`,
+        "-vf", `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=30,format=yuv420p,fade=t=in:st=0:d=0.3,fade=t=out:st=${Math.max(0, duration - 0.4).toFixed(2)}:d=0.4`,
         "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", clips[index]], .18 + index / project.cenas.length * .34, .34 / project.cenas.length, "Renderizando cena " + (index + 1));
       await engine.deleteFile("frame" + index + ".png");
     }
@@ -183,9 +183,9 @@ export async function renderProject(project: Roteiro, format: Formato, cb: any =
       const args = ["-y", "-i", "base.mp4"];
       if (withVoice && voiceBlob) args.push("-i", "voice.wav");
       if (music) args.push("-i", "music.mp3");
-      if (withVoice && voiceBlob && music) args.push("-filter_complex", "[1:a]volume=1[v];[2:a]volume=.12[bg];[v][bg]amix=inputs=2:duration=first[a]", "-map", "0:v", "-map", "[a]");
+      if (withVoice && voiceBlob && music) args.push("-filter_complex", "[1:a]volume=1[v];[2:a]volume=0.12[bg];[v][bg]amix=inputs=2:duration=first[a]", "-map", "0:v", "-map", "[a]");
       else if (withVoice && voiceBlob) args.push("-map", "0:v", "-map", "1:a");
-      else if (music) args.push("-filter_complex", "[1:a]volume=.12[a]", "-map", "0:v", "-map", "[a]");
+      else if (music) args.push("-filter_complex", "[1:a]volume=0.12[a]", "-map", "0:v", "-map", "[a]");
       else args.push("-map", "0:v", "-an");
       args.push("-c:v", "copy", "-c:a", "aac", "-shortest", output);
       return args;
