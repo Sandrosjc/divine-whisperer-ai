@@ -444,14 +444,15 @@ function VideosPage() {
                 <FormatButton active={format === "cinema"} onClick={() => setFormat("cinema")} icon={<span className="inline-block h-4 w-6 rounded-sm border-2 border-current" />} title="Cinema / Filme" ratio="16:9" />
               </div>
               {format === "cinema" && <>
-        <div className="mt-4 rounded-xl border border-white/10 bg-[#0b1118] p-3">
-          <p className="mb-2 text-xs font-semibold text-slate-300">Identidade do canal / moldura</p>
+        <div className="mt-4 rounded-xl border-2 border-[#d4af37]/50 bg-[#0b1118] p-4">
+          <p className="mb-1 text-sm font-bold text-[#f7d978]">ESCOLHA A MOLDURA DO CANAL</p>
+          <p className="mb-3 text-xs text-slate-400">Vire a chave para selecionar qual identidade será usada neste Cinema 16:9.</p>
           <div className="grid grid-cols-3 gap-2">
-            <button type="button" onClick={() => setChannelStyle("recipes")} className={`rounded-lg border px-2 py-2 text-xs font-semibold transition ${channelStyle === "recipes" ? "border-[#d4af37] bg-[#d4af37]/10 text-[#f7d978]" : "border-white/10 text-slate-400 hover:border-white/30"}`}>Receitas</button>
-            <button type="button" onClick={() => setChannelStyle("birds")} className={`rounded-lg border px-2 py-2 text-xs font-semibold transition ${channelStyle === "birds" ? "border-[#d4af37] bg-[#d4af37]/10 text-[#f7d978]" : "border-white/10 text-slate-400 hover:border-white/30"}`}>Pássaros Relax</button>
-            <button type="button" onClick={() => setChannelStyle("garden")} className={`rounded-lg border px-2 py-2 text-xs font-semibold transition ${channelStyle === "garden" ? "border-[#d4af37] bg-[#d4af37]/10 text-[#f7d978]" : "border-white/10 text-slate-400 hover:border-white/30"}`}>Horta</button>
+            <button type="button" aria-pressed={channelStyle === "recipes"} onClick={() => setChannelStyle("recipes")} className={`min-h-14 rounded-xl border-2 px-2 py-2 text-xs font-bold transition ${channelStyle === "recipes" ? "border-[#d4af37] bg-[#d4af37]/20 text-[#f7d978] shadow-[0_0_12px_rgba(212,175,55,0.18)]" : "border-white/15 bg-white/[0.03] text-slate-300"}`}>🍕<br/>RECEITAS</button>
+            <button type="button" aria-pressed={channelStyle === "birds"} onClick={() => setChannelStyle("birds")} className={`min-h-14 rounded-xl border-2 px-2 py-2 text-xs font-bold transition ${channelStyle === "birds" ? "border-[#d4af37] bg-[#d4af37]/20 text-[#f7d978] shadow-[0_0_12px_rgba(212,175,55,0.18)]" : "border-white/15 bg-white/[0.03] text-slate-300"}`}>🐦<br/>PÁSSAROS</button>
+            <button type="button" aria-pressed={channelStyle === "garden"} onClick={() => setChannelStyle("garden")} className={`min-h-14 rounded-xl border-2 px-2 py-2 text-xs font-bold transition ${channelStyle === "garden" ? "border-[#d4af37] bg-[#d4af37]/20 text-[#f7d978] shadow-[0_0_12px_rgba(212,175,55,0.18)]" : "border-white/15 bg-white/[0.03] text-slate-300"}`}>🌱<br/>HORTA</button>
           </div>
-          <p className="mt-2 text-[11px] leading-4 text-slate-500">A moldura escolhida é aplicada ao vídeo Cinema 16:9. Receitas mantém a moldura e os cartões atuais.</p>
+          <p className="mt-3 text-center text-xs font-semibold text-[#f7d978]">MOLDURA ATIVA: {channelStyle === "birds" ? "PÁSSAROS RELAX" : channelStyle === "garden" ? "HORTA" : "RECEITAS"}</p>
         </div>
         <div className="mt-3 rounded-lg bg-[#0b1118] p-3 text-xs leading-5 text-slate-400">Cinema 16:9 com janela central, entrada de 4 s e saída de 6 s.</div>
         <div className="mt-3 space-y-3">
