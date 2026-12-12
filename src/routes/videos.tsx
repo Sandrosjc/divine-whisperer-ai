@@ -612,7 +612,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   const height = outputFormat === "vertical" ? 960 : 540;
   const makeCinemaFrameOverlay = async () => {
     const image = new Image();
-    image.src = "/images/Gemini_Generated_Image_14h0zv14h0zv14h0.jpeg";
+    image.src = "/images/1797054414180.jpg";
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve();
       image.onerror = () => reject(new Error("Não foi possível carregar a moldura Chequetto. Confira se a imagem está disponível em /public/images."));
@@ -622,44 +622,12 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     canvas.height = 540;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Não foi possível preparar a moldura Cinema.");
-    // A arte original mede 1344×768. Ajuste proporcional ao quadro 16:9,
-    // recortando poucos pixels verticais e abrindo somente a janela central.
-    const frameHeight = 960 * 768 / 1344;
-    ctx.drawImage(image, 0, (540 - frameHeight) / 2, 960, frameHeight);
-    // Janela central preta da arte original: x≈430..926 px na imagem-fonte.
-    // O vídeo 16:9 é encaixado abaixo, centralizado e sem crop/deformação.
-    ctx.clearRect(307, 0, 354, 540);
+    // Moldura 1344×756 em 960×540, preservada inteira e sem recorte.
+    ctx.drawImage(image, 0, 0, 960, 540);
+    // Abertura central exclusiva para o vídeo 316×540.
+    ctx.clearRect(322, 0, 316, 540);
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar a moldura transparente.")), "image/png"));
-    return new Uint8Array(await blob.arrayBuffer());
-  };
-
-  const makeCinemaPromoOverlay = async () => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 270;
-    canvas.height = 58;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Não foi possível preparar o destaque da IA Chequetto.");
-    ctx.shadowColor = "rgba(247, 217, 120, 0.9)";
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = "rgba(5, 8, 14, 0.97)";
-    ctx.strokeStyle = "rgba(212, 175, 55, 0.95)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(2, 2, 266, 54, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.shadowBlur = 8;
-    ctx.fillStyle = "#FFFFFF";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = "600 12px Arial";
-    ctx.fillText("Faça suas receitas com a IA Chequetto,", 135, 21, 254);
-    ctx.fillStyle = "#F7D978";
-    ctx.font = "700 12px Arial";
-    ctx.fillText("ela te acompanha passo a passo.", 135, 40, 254);
-    const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Falha ao gerar o destaque da frase promocional.")), "image/png"));
     return new Uint8Array(await blob.arrayBuffer());
   };
 
@@ -710,18 +678,16 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     await ff.load({ coreURL, wasmURL, classWorkerURL });
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
     const isCinema = outputFormat === "cinema";
-    const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes, promoBytes] = await Promise.all([
+    const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
       isCinema ? Promise.resolve(null) : makeOverlay(false),
       isCinema ? Promise.resolve(null) : makeOverlay(true),
       isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
-      isCinema ? makeCinemaPromoOverlay() : Promise.resolve(null),
     ]);
     await ff.writeFile(inputName, inputBytes);
     if (signatureBytes) await ff.writeFile("signature.png", signatureBytes);
     if (signatureHighlightBytes) await ff.writeFile("signature-highlight.png", signatureHighlightBytes);
     if (frameBytes) await ff.writeFile("cinema-frame.png", frameBytes);
-    if (promoBytes) await ff.writeFile("cinema-promo.png", promoBytes);
 
     // Stable vertical graph: even dimensions, explicit pixel formats,
     // and no per-frame scaling/equalizer filters in FFmpeg WASM.
@@ -734,21 +700,15 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       "[1:v]format=yuva420p[sigNormal];[base][sigNormal]overlay=x=0:y=0:shortest=1:format=yuv420[s1];" +
       "[2:v]format=yuva420p[sigDestaque];[s1][sigDestaque]overlay=x=0:y=0:shortest=1:format=yuv420:enable='lt(mod(t\\,3)\\,1.5)',format=yuv420p[outv]";
     const cinemaGraph =
-      // A composição inteira usa 960×540. O vídeo é uma camada 354×540
-      // posicionada dentro da janela; a moldura nunca pode definir o tamanho da saída.
-      // Todas as entradas começam em PTS zero e trabalham a 30 fps no FFmpeg WASM.
       "color=c=black:s=960x540:r=30:d=" + sourceDuration.toFixed(6) + ",format=yuv420p[canvas];" +
-      // Normalize the source and every transparent PNG before overlay. Avoid format=auto:
-      // FFmpeg WASM can negotiate different intermediate pixel formats across overlay pads.
-      "[0:v]setpts=PTS-STARTPTS,fps=30,scale=354:540:force_original_aspect_ratio=increase,crop=354:540,setsar=1,format=yuv420p[video];" +
-      "[canvas][video]overlay=x=307:y=0:shortest=1:format=yuv420[base];" +
-      "[1:v]setpts=PTS-STARTPTS,format=yuva420p[frame];[base][frame]overlay=x=0:y=0:shortest=1:format=yuv420[framed];" +
-      "[2:v]setpts=PTS-STARTPTS,format=yuva420p[promo];[framed][promo]overlay=x=665:y=303:shortest=1:format=yuv420,format=yuv420p[outv]";
+      "[0:v]fps=30,setpts=PTS-STARTPTS,scale=316:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=316:540,setsar=1,format=yuv420p[video];" +
+      "[canvas][video]overlay=x=322:y=0:shortest=1:format=yuv420[base];" +
+      "[1:v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[frame];" +
+      "[base][frame]overlay=x=0:y=0:shortest=1:format=yuv420,format=yuv420p[outv]";
     const graph = isCinema ? cinemaGraph : verticalGraph;
     const ffmpegArgs = ["-hide_banner", "-y", "-i", inputName];
     if (isCinema) {
-      ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "cinema-frame.png",
-        "-loop", "1", "-framerate", "30", "-i", "cinema-promo.png");
+      ffmpegArgs.push("-i", "cinema-frame.png");
     } else {
       ffmpegArgs.push("-loop", "1", "-framerate", "30", "-i", "signature.png",
         "-loop", "1", "-framerate", "30", "-i", "signature-highlight.png");
