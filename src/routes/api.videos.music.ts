@@ -43,7 +43,7 @@ export const Route = createFileRoute("/api/videos/music")({
           const preview = track.previews?.["preview-hq-mp3"];
           if (!preview) return fail(502, "A faixa escolhida não possui prévia MP3 de alta qualidade.");
           const previewUrl = new URL(preview);
-          if (previewUrl.protocol !== "https:" || !/(^|\\.)freesound\\.org$/i.test(previewUrl.hostname)) {
+          if (previewUrl.protocol !== "https:" || !/(^|\.)freesound\.org$/i.test(previewUrl.hostname)) {
             return fail(502, "O endereço da prévia do Freesound não é válido.");
           }
           const audioResponse = await fetch(previewUrl, {
