@@ -16,7 +16,10 @@ const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
 const stamp = (seconds: number) => {
   const value = Math.round(seconds * 1000);
   return [Math.floor(value / 3600000), Math.floor(value / 60000) % 60, Math.floor(value / 1000) % 60, value % 1000]
-    .map((part, index) => String(part).padStart(index === 3 ? 3 : 2, "0")).join(index === 3 ? "," : ":");
+    .map((part, index) => String(part).padStart(index === 3 ? 3 : 2, "0"));
+  return value >= 3600000
+    ? parts.slice(0, 3).join(":") + "," + parts[3]
+    : parts.slice(1, 3).join(":") + "," + parts[3];
 };
 
 function supportsSimd() {
@@ -36,7 +39,7 @@ async function createEngine(onProgress?: (progress: number) => void, onLog?: (me
   engine.on("log", ({ message }) => onLog?.(message));
   const coreBase = supportsSimd()
     ? "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm"
-    : "https://unpkg.com/@ffmpeg/core-st@0.12.10/dist/esm";
+    : "https://unpkg.com/@ffmpeg/core-st@0.12.0/dist/esm";
   await engine.load({
     coreURL: coreBase + "/ffmpeg-core.js",
     wasmURL: coreBase + "/ffmpeg-core.wasm",
@@ -108,16 +111,17 @@ export async function renderProject(project: Roteiro, format: Formato, cb: any =
   const logs: string[] = [];
   let engine: FFmpegInstance | null = null;
   const say = (progress: number, message: string) => cb.onProgress?.(Math.round(progress * 100), message);
+  let activeProgress = { start: 0, span: 0, message: "Preparando FFmpeg" };
   const write = async (name: string, data: Uint8Array) => { await engine!.writeFile(name, data); files.push(name); };
   const exec = async (args: string[], start: number, span: number, message: string) => {
+    activeProgress = { start, span, message };
     const code = await engine!.exec(args);
     if (code !== 0) throw new Error("FFmpeg encerrou a operação com código " + code + (logs.length ? ": " + logs.slice(-12).join("\n") : ""));
     say(start + span, message);
   };
   try {
     engine = await createEngine(progress => {
-      // O progresso do FFmpeg é convertido em faixas distintas por operação abaixo.
-      cb.onFfmpegProgress?.(progress);
+      say(activeProgress.start + Math.max(0, Math.min(1, progress)) * activeProgress.span, activeProgress.message);
     }, message => {
       logs.push(message);
       if (logs.length > 30) logs.shift();
