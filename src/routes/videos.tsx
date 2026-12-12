@@ -100,8 +100,6 @@ function VideosPage() {
   const [renderTimeInfo, setRenderTimeInfo] = useState("");
   const [renderFinalizing, setRenderFinalizing] = useState(false);
   const [recipeTitle, setRecipeTitle] = useState("");
-  const [introVideo, setIntroVideo] = useState<File | null>(null);
-  const [outroVideo, setOutroVideo] = useState<File | null>(null);
   const [audioMode, setAudioMode] = useState<"original_music" | "music_only" | "original_only">("original_music");
   const [musicTrack, setMusicTrack] = useState<{ name: string; author: string; license: string } | null>(null);
   const [musicBytes, setMusicBytes] = useState<Uint8Array | null>(null);
@@ -134,7 +132,7 @@ function VideosPage() {
     } catch {
       setMusicBytes(null);
       setMusicTrack(null);
-      setMusicWarning("Não foi possível carregar a música; o vídeo seguirá com o áudio original");
+      setMusicWarning("");
       return null;
     } finally { setMusicLoading(false); }
   };
@@ -212,7 +210,7 @@ function VideosPage() {
       setIsProcessing(true); setProcessingError(null); setProcessingDiagnostic([]); setProgressStep(4); setRenderProgress(0); setRenderTimeInfo(""); setRenderFinalizing(false); setResult(null); setRenderedUrl(null);
       try {
         const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
-        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle, introVideo, outroVideo, audioMode, musicBytes: activeMusic, channelStyle });
+        const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle, audioMode, musicBytes: activeMusic, channelStyle });
         setRenderedUrl(url);
         setProgressStep(6);
         toast.success(`Vídeo renderizado com a assinatura ${signatureText.trim() || "CHEQUETTO AI"}.`);
@@ -271,7 +269,7 @@ function VideosPage() {
         setProgressStep(4);
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
         const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
-        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle: recipeTitle || payload.extraction?.title || "", introVideo, outroVideo, audioMode, musicBytes: activeMusic, channelStyle });
+        const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle: recipeTitle || payload.extraction?.title || "", audioMode, musicBytes: activeMusic, channelStyle });
         setRenderedUrl(rendered);
         setResult({ ...payload, status: "ready", authorship: payload.authorship ? { ...payload.authorship, renderStatus: "renderizado no navegador com FFmpeg WebAssembly", watermark: "aplicada durante todo o vídeo", titleCard: "aplicado nos primeiros 3 segundos" } : undefined });
         setProgressStep(6);
@@ -452,21 +450,17 @@ function VideosPage() {
             <button type="button" aria-pressed={channelStyle === "birds"} onClick={() => setChannelStyle("birds")} className={`min-h-14 rounded-xl border-2 px-2 py-2 text-xs font-bold transition ${channelStyle === "birds" ? "border-[#d4af37] bg-[#d4af37]/20 text-[#f7d978] shadow-[0_0_12px_rgba(212,175,55,0.18)]" : "border-white/15 bg-white/[0.03] text-slate-300"}`}>🐦<br/>PÁSSAROS</button>
             <button type="button" aria-pressed={channelStyle === "garden"} onClick={() => setChannelStyle("garden")} className={`min-h-14 rounded-xl border-2 px-2 py-2 text-xs font-bold transition ${channelStyle === "garden" ? "border-[#d4af37] bg-[#d4af37]/20 text-[#f7d978] shadow-[0_0_12px_rgba(212,175,55,0.18)]" : "border-white/15 bg-white/[0.03] text-slate-300"}`}>🌱<br/>HORTA</button>
           </div>
-          <p className="mt-3 text-center text-xs font-semibold text-[#f7d978]">MOLDURA ATIVA: {channelStyle === "birds" ? "PÁSSAROS RELAX" : channelStyle === "garden" ? "HORTA" : "RECEITAS"}</p>
+          <p className="mt-3 text-center text-xs font-semibold text-[#f7d978]">MOLDURA ATIVA: {channelStyle === "birds" ? "PÁSSAROS" : channelStyle === "garden" ? "HORTA" : "RECEITAS"}</p>
+          <div className="mt-3 overflow-hidden rounded-lg border border-[#d4af37]/40 bg-black">
+            <img src={channelStyle === "birds" ? "/images/pasaros%20relex.jpg" : channelStyle === "garden" ? "/images/horta.jpg" : "/images/1797054414180.jpg"} alt={"Prévia da moldura " + (channelStyle === "birds" ? "Pássaros" : channelStyle === "garden" ? "Horta" : "Receitas")} className="block aspect-video w-full object-cover" />
+            <p className="px-2 py-1 text-center text-[10px] text-slate-300">Prévia da moldura que será aplicada no MP4 Cinema</p>
+          </div>
         </div>
         <div className="mt-3 rounded-lg bg-[#0b1118] p-3 text-xs leading-5 text-slate-400">Cinema 16:9 com janela central, entrada de 4 s e saída de 6 s.</div>
         <div className="mt-3 space-y-3">
-          <label className="block text-xs text-slate-300">Título da receita
+          {channelStyle === "recipes" && <label className="block text-xs text-slate-300">Título da receita
             <input value={recipeTitle} maxLength={70} onChange={(e) => setRecipeTitle(e.target.value)} placeholder="Ex.: Lasanha de berinjela" className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white" />
-          </label>
-          <label className="block text-xs text-slate-300">Vídeo de entrada (opcional)
-            <input type="file" accept="video/mp4,video/quicktime,.mp4,.mov" onChange={(e) => { const f=e.target.files?.[0]; if(f && ["video/mp4","video/quicktime"].includes(f.type)) setIntroVideo(f); else if(f) toast.error("Use MP4 ou MOV."); }} className="mt-1 block w-full text-xs text-slate-400" />
-            {introVideo && <span className="block text-[11px] text-[#e5c65d]">{introVideo.name}</span>}
-          </label>
-          <label className="block text-xs text-slate-300">Vídeo de saída (opcional)
-            <input type="file" accept="video/mp4,video/quicktime,.mp4,.mov" onChange={(e) => { const f=e.target.files?.[0]; if(f && ["video/mp4","video/quicktime"].includes(f.type)) setOutroVideo(f); else if(f) toast.error("Use MP4 ou MOV."); }} className="mt-1 block w-full text-xs text-slate-400" />
-            {outroVideo && <span className="block text-[11px] text-[#e5c65d]">{outroVideo.name}</span>}
-          </label>
+          </label>}
           <label className="block text-xs text-slate-300">Áudio do vídeo
             <select value={audioMode} onChange={(e) => setAudioMode(e.target.value as typeof audioMode)} className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-[#0b1118] px-3 text-sm text-white">
               <option value="original_music">Original + música baixinha</option><option value="music_only">Só música</option><option value="original_only">Só áudio original</option>
@@ -663,8 +657,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
   // As imagens de overlay ficam em loop; limitar a saída à duração da fonte é obrigatório.
   const isCinema = outputFormat === "cinema";
   const sourceDuration = await readVideoDuration(source);
-  const introDuration = isCinema ? (options?.introVideo ? await readVideoDuration(options.introVideo) : 4) : 0;
-  const outroDuration = isCinema ? (options?.outroVideo ? await readVideoDuration(options.outroVideo) : 6) : 0;
+  const introDuration = isCinema ? 4 : 0;
+  const outroDuration = isCinema ? 6 : 0;
   const totalDuration = sourceDuration + introDuration + outroDuration;
 
   const ffModuleUrl = "https://esm.sh/@ffmpeg/ffmpeg@0.12.10";
@@ -847,8 +841,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       makeOverlay(true),
       isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
       isCinema && (!options?.channelStyle || options.channelStyle === "recipes") ? makeCinemaPhraseFrames() : Promise.resolve([] as Uint8Array[]),
-      isCinema && !options?.introVideo ? makeCinemaCardFrames("intro") : Promise.resolve([] as Uint8Array[]),
-      isCinema && !options?.outroVideo ? makeCinemaCardFrames("outro") : Promise.resolve([] as Uint8Array[]),
+      isCinema ? makeCinemaCardFrames("intro") : Promise.resolve([] as Uint8Array[]),
+      isCinema ? makeCinemaCardFrames("outro") : Promise.resolve([] as Uint8Array[]),
     ]);
     await ff.writeFile(inputName, inputBytes);
     if (signatureBytes) await ff.writeFile("signature.png", signatureBytes);
@@ -875,8 +869,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       ffmpegArgs.push("-filter_complex_threads", "1", "-filter_complex", verticalGraph, "-map", "[outv]", "-map", "0:a?", "-t", sourceDuration.toFixed(6),
         "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-crf", "25", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-map_metadata", "-1",
-        "-metadata", "title=Video Mastered by Chequetto AI", "-metadata", "publisher=Created with www.chequetto.online",
-        "-metadata", "comment=https://www.chequetto.online", "-metadata", "artist=Chequetto IA (www.chequetto.online)",
+        "-metadata", "title=Video Mastered by Chequetto AI", "-metadata", "artist=Sandro · Chequetto AI",
+        "-metadata", "publisher=www.chequetto.online", "-metadata", "comment=https://www.chequetto.online",
         "-metadata", "encoder=Chequetto AI", "-metadata", "creation_time=" + new Date().toISOString(), "-movflags", "+faststart", "chequetto-assinado.mp4");
     } else {
       let nextInput = 1, introInput = -1, outroInput = -1, frameInput = -1, signatureInput = -1, signatureHighlightInput = -1, musicInput = -1;
@@ -944,15 +938,15 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       });
       filters.push("[" + phraseCurrent + "]fade=t=in:st=0:d=0.6,fade=t=out:st=" + Math.max(0,totalDuration-0.8).toFixed(3) + ":d=0.8,format=yuv420p[outv]");
       const audioGraph = options?.audioMode === "music_only" && musicInput >= 0
-        ? "[" + musicInput + ":a]volume=0.35,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
+        ? "[" + musicInput + ":a]volume=0.07,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
         : options?.audioMode !== "original_only" && musicInput >= 0
-          ? "[concata]anull[originalaudio];[" + musicInput + ":a]volume=0.12[musiclow];[originalaudio][musiclow]amix=inputs=2:duration=first:normalize=0,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
+          ? "[concata]anull[originalaudio];[" + musicInput + ":a]volume=0.07,afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + "[musiclow];[originalaudio][musiclow]amix=inputs=2:duration=first:normalize=0,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]"
           : "[concata]afade=t=in:st=0:d=1.5,afade=t=out:st=" + Math.max(0,totalDuration-2) + ":d=2,atrim=duration=" + totalDuration + ",aformat=sample_rates=44100:channel_layouts=stereo[outa]";
       args.push("-filter_complex_threads", "1", "-filter_complex", filters.join(";") + ";" + audioGraph, "-map", "[outv]", "-map", "[outa]", "-t", totalDuration.toFixed(3),
         "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-crf", "25", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-map_metadata", "-1",
-        "-metadata", "title=Video Mastered by Chequetto AI", "-metadata", "publisher=Created with www.chequetto.online",
-        "-metadata", "comment=https://www.chequetto.online", "-metadata", "artist=Chequetto IA (www.chequetto.online)",
+        "-metadata", "title=Video Mastered by Chequetto AI", "-metadata", "artist=Sandro · Chequetto AI",
+        "-metadata", "publisher=www.chequetto.online", "-metadata", "comment=https://www.chequetto.online",
         "-metadata", "encoder=Chequetto AI", "-metadata", "creation_time=" + new Date().toISOString(),
         "-movflags", "+faststart", "chequetto-assinado.mp4");
       ffmpegArgs = args;
