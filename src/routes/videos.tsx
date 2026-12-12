@@ -440,14 +440,8 @@ function VideosPage() {
             <div className="rounded-2xl border border-white/10 bg-[#111a24] p-4 sm:p-5">
               <h3 className="mb-4 font-semibold text-white">3. Formato de saída</h3>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" aria-pressed={format === "vertical"} onClick={() => setFormat("vertical")} className={`flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border transition ${format === "vertical" ? "border-[#d4af37]/70 bg-[#d4af37]/10 text-[#e5c65d]" : "border-white/10 bg-[#0b1118] text-slate-400 hover:border-white/25"}`}>
-                  <span className="inline-block h-5 w-3 rounded-sm border-2 border-current" />
-                  <span className="text-xs font-semibold">Short Vertical</span><span className="text-[11px] opacity-70">9:16</span>
-                </button>
-                <button type="button" aria-pressed={format === "cinema"} onClick={() => setFormat("cinema")} className={`flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border transition ${format === "cinema" ? "border-[#d4af37] bg-[#d4af37]/20 text-[#f7d978] ring-2 ring-[#d4af37]/30" : "border-white/10 bg-[#0b1118] text-slate-400 hover:border-white/25"}`}>
-                  <span className="inline-block h-4 w-6 rounded-sm border-2 border-current" />
-                  <span className="text-xs font-semibold">Cinema / Filme</span><span className="text-[11px] opacity-70">16:9</span>
-                </button>
+                <FormatButton active={format === "vertical"} onClick={() => setFormat("vertical")} icon={<span className="inline-block h-5 w-3 rounded-sm border-2 border-current" />} title="Short Vertical" ratio="9:16" />
+                <FormatButton active={format === "cinema"} onClick={() => setFormat("cinema")} icon={<span className="inline-block h-4 w-6 rounded-sm border-2 border-current" />} title="Cinema / Filme" ratio="16:9" />
               </div>
               {format === "cinema" && <>
         <div className="mt-4 rounded-xl border-2 border-[#d4af37]/50 bg-[#0b1118] p-4">
@@ -719,10 +713,10 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     canvas.height = 540;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Não foi possível preparar a moldura Cinema.");
-    // Moldura 1344×756 em 960×540, preservada inteira e sem recorte.
+    // Moldura oficial em canvas 960×540, preservada inteira e sem recorte.
     ctx.drawImage(image, 0, 0, 960, 540);
-    // Abertura central exclusiva para o vídeo 316×540.
-    ctx.clearRect(322, 0, 316, 540);
+    // Abertura central oficial: 354×540, na posição x=307.
+    ctx.clearRect(307, 0, 354, 540);
     // O texto promocional é redesenhado em uma camada própria para pulsar
     // sem duplicação e sempre dentro do painel direito (fora do vídeo central).
     ctx.clearRect(668, 392, 292, 145);
@@ -849,8 +843,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     const inputName = source.name.toLowerCase().endsWith(".mov") ? "input.mov" : "input.mp4";
     const [inputBytes, signatureBytes, signatureHighlightBytes, frameBytes, phraseFrames, introFrames, outroFrames] = await Promise.all([
       source.arrayBuffer().then((value) => new Uint8Array(value)),
-      isCinema ? Promise.resolve(null) : makeOverlay(false),
-      isCinema ? Promise.resolve(null) : makeOverlay(true),
+      makeOverlay(false),
+      makeOverlay(true),
       isCinema ? makeCinemaFrameOverlay() : Promise.resolve(null),
       isCinema && (!options?.channelStyle || options.channelStyle === "recipes") ? makeCinemaPhraseFrames() : Promise.resolve([] as Uint8Array[]),
       isCinema && !options?.introVideo ? makeCinemaCardFrames("intro") : Promise.resolve([] as Uint8Array[]),
@@ -885,7 +879,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
         "-metadata", "comment=https://www.chequetto.online", "-metadata", "artist=Chequetto IA (www.chequetto.online)",
         "-metadata", "encoder=Chequetto AI", "-metadata", "creation_time=" + new Date().toISOString(), "-movflags", "+faststart", "chequetto-assinado.mp4");
     } else {
-      let nextInput = 1, introInput = -1, outroInput = -1, frameInput = -1, musicInput = -1;
+      let nextInput = 1, introInput = -1, outroInput = -1, frameInput = -1, signatureInput = -1, signatureHighlightInput = -1, musicInput = -1;
       const args = ["-hide_banner", "-y", "-i", inputName];
       if (options?.introVideo) {
         introInput = nextInput++;
@@ -898,6 +892,8 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
         await ff.writeFile(name, new Uint8Array(await options.outroVideo.arrayBuffer())); args.push("-i", name);
       }
       frameInput = nextInput++; args.push("-i", "cinema-frame.png");
+      signatureInput = nextInput++; args.push("-loop", "1", "-framerate", "30", "-i", "signature.png");
+      signatureHighlightInput = nextInput++; args.push("-loop", "1", "-framerate", "30", "-i", "signature-highlight.png");
       const phraseInputs: number[] = [];
       for (let i = 0; i < phraseFrames.length; i++) { phraseInputs.push(nextInput++); args.push("-i", "cinema-phrase-" + i + ".png"); }
       const introCardInputs: number[] = [];
@@ -909,7 +905,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       }
       const filters: string[] = [];
       const addCard = (inputs: number[], prefix: string, duration: number) => {
-        filters.push("color=c=#090b10:s=316x540:r=30:d=" + duration + ",format=yuv420p[" + prefix + "bg]");
+        filters.push("color=c=#090b10:s=354x540:r=30:d=" + duration + ",format=yuv420p[" + prefix + "bg]");
         let current = prefix + "bg";
         inputs.forEach((input, i) => {
           const label = prefix + "png" + i, output = prefix + "frame" + i;
@@ -922,22 +918,24 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
         filters.push("anullsrc=r=44100:cl=stereo:d=" + duration + ",aformat=sample_rates=44100:channel_layouts=stereo,asetpts=PTS-STARTPTS[" + prefix + "a]");
       };
       if (introInput >= 0) {
-        filters.push("[" + introInput + ":v]fps=30,scale=316:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=316:540,setsar=1,format=yuv420p,trim=duration=" + introDuration + ",setpts=PTS-STARTPTS,fade=t=in:st=0:d=0.6[introv]");
+        filters.push("[" + introInput + ":v]fps=30,scale=354:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=354:540,setsar=1,format=yuv420p,trim=duration=" + introDuration + ",setpts=PTS-STARTPTS,fade=t=in:st=0:d=0.6[introv]");
         filters.push("[" + introInput + ":a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + introDuration + ",asetpts=PTS-STARTPTS[introa]");
       } else addCard(introCardInputs, "intro", introDuration);
-      filters.push("[0:v]fps=30,scale=316:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=316:540,setsar=1,format=yuv420p,trim=duration=" + sourceDuration + ",setpts=PTS-STARTPTS[recipev]");
+      filters.push("[0:v]fps=30,scale=354:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=354:540,setsar=1,format=yuv420p,trim=duration=" + sourceDuration + ",setpts=PTS-STARTPTS[recipev]");
       filters.push("[0:a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + sourceDuration + ",asetpts=PTS-STARTPTS[recipea]");
       if (outroInput >= 0) {
-        filters.push("[" + outroInput + ":v]fps=30,scale=316:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=316:540,setsar=1,format=yuv420p,trim=duration=" + outroDuration + ",setpts=PTS-STARTPTS[outrov]");
+        filters.push("[" + outroInput + ":v]fps=30,scale=354:540:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=354:540,setsar=1,format=yuv420p,trim=duration=" + outroDuration + ",setpts=PTS-STARTPTS[outrov]");
         filters.push("[" + outroInput + ":a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=duration=" + outroDuration + ",asetpts=PTS-STARTPTS[outroa]");
       } else addCard(outroCardInputs, "outro", outroDuration);
       filters.push("[introv][introa][recipev][recipea][outrov][outroa]concat=n=3:v=1:a=1[concatv][concata]");
       filters.push("color=c=black:s=960x540:r=30:d=" + totalDuration + ",format=yuv420p[canvas]");
-      filters.push("[concatv]fps=30,setsar=1,format=yuv420p[scaled];[canvas][scaled]overlay=x=322:y=0:shortest=1:format=yuv420[video]");
+      filters.push("[concatv]fps=30,setsar=1,format=yuv420p[scaled];[canvas][scaled]overlay=x=307:y=0:shortest=1:format=yuv420[video]");
       filters.push("[" + frameInput + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[frame]");
       filters.push("[video][frame]overlay=x=0:y=0:shortest=1:format=yuv420[framed]");
+      filters.push("[" + signatureInput + ":v]format=yuva420p[cinemaSignature];[framed][cinemaSignature]overlay=x=0:y=0:shortest=1:format=yuv420[signed]");
+      filters.push("[" + signatureHighlightInput + ":v]format=yuva420p[cinemaSignatureHighlight];[signed][cinemaSignatureHighlight]overlay=x=0:y=0:shortest=1:format=yuv420:enable='lt(mod(t\\,3)\\,1.5)'[signedHighlight]");
       phraseInputs.forEach((input, i) => filters.push("[" + input + ":v]format=yuva420p,loop=loop=-1:size=1:start=0,setpts=N/30/TB[phrase" + i + "]"));
-      let phraseCurrent = "framed";
+      let phraseCurrent = "signedHighlight";
       phraseInputs.forEach((input, i) => {
         const start = (i * 0.3).toFixed(1), end = ((i + 1) * 0.3).toFixed(1);
         const output = i === phraseInputs.length - 1 ? "faded" : "phrasepass" + i;
