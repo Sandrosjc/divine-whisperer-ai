@@ -208,7 +208,7 @@ function VideosPage() {
     }
     if (inputMode === "file") {
       if (goal !== "creative_remix" || !file) { toast.info("O modo por arquivo está disponível na Remodelagem criativa com assinatura."); return; }
-      setIsProcessing(true); setProcessingError(null); setProcessingDiagnostic([]); setProgressStep(4); setRenderProgress(0); setResult(null); setRenderedUrl(null);
+      setIsProcessing(true); setProcessingError(null); setProcessingDiagnostic([]); setProgressStep(4); setRenderProgress(0); setRenderTimeInfo(""); setRenderFinalizing(false); setResult(null); setRenderedUrl(null);
       try {
         const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
         const url = await renderOriginalVideo(file, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle, introVideo, outroVideo, audioMode, musicBytes: activeMusic });
@@ -674,7 +674,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
     if (ffmpegLogs.length > 30) ffmpegLogs.shift();
     onDiagnostic?.([...ffmpegLogs]);
     if (isCinema) {
-      const match = message.match(/time=(\\d{2}):(\\d{2}):(\\d{2}(?:\\.\\d+)?)/);
+      const match = message.match(/time=(\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)/);
       if (match) {
         const current = Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
         const elapsed = (performance.now() - renderStartedAt) / 1000;
@@ -759,7 +759,7 @@ async function renderOriginalVideo(source: File, outputFormat: OutputFormat, cre
       ctx.shadowBlur = 0; ctx.save(); ctx.translate(158, 275); ctx.scale(scales[index], scales[index]);
       if (kind === "intro") {
         ctx.fillStyle = "#FFFFFF"; ctx.font = "700 30px Arial";
-        const words = (options?.recipeTitle || "Uma receita especial").trim().split(/\\s+/);
+        const words = (options?.recipeTitle || "Uma receita especial").trim().split(/\s+/);
         const lines: string[] = []; let line = "";
         for (const word of words) { const candidate = line ? line + " " + word : word; if (ctx.measureText(candidate).width > 270 && line) { lines.push(line); line = word; } else line = candidate; }
         if (line) lines.push(line);
