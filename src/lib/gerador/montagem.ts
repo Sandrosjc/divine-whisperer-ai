@@ -1,20 +1,242 @@
 // @ts-nocheck
 import type { Formato, Roteiro } from "./tipos";
-type Reply={id:number;ok?:boolean;stage?:string;progress?:number;error?:string;code?:number;data?:Uint8Array};
-let seq=0;
-function call(w:Worker,command:string,payload:any={},progress?:(n:number)=>void):Promise<any>{const id=++seq;return new Promise((resolve,reject)=>{const fn=(e:MessageEvent)=>{const d=e.data as Reply;if(d.id!==id)return;if(d.stage==="progress"){progress?.(d.progress||0);return;}if(d.stage==="log")return;w.removeEventListener("message",fn);d.ok?resolve(d):reject(new Error(d.error||"FFmpeg falhou: "+d.code));};w.addEventListener("message",fn);w.postMessage({id,command,...payload});});}
-const bytes=async(b:Blob)=>new Uint8Array(await b.arrayBuffer());
-const stamp=(s:number)=>{const n=Math.round(s*1000);return [Math.floor(n/3600000),Math.floor(n/60000)%60,Math.floor(n/1000)%60,n%1000].map((v,i)=>String(v).padStart(i===3?3:2,"0")).join(i===3?",":":");};
-async function frame(image:Blob,text:string,w:number,h:number){const u=URL.createObjectURL(image);try{const im=new Image();im.src=u;await im.decode();const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");if(!x)throw Error("Canvas indisponível");const k=Math.max(w/im.width,h/im.height),iw=im.width*k,ih=im.height*k;x.drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih);if(text.trim()){const fs=Math.max(24,Math.round(w*.034));x.font="bold "+fs+"px Arial";x.textAlign="center";const words=text.trim().split(/\s+/),lines=[];let line="";for(const word of words){const n=line?line+" "+word:word;if(x.measureText(n).width>w*.86&&line){lines.push(line);line=word;}else line=n;}if(line)lines.push(line);const lh=fs*1.2,y=h*.78-(lines.length-1)*lh/2;x.fillStyle="rgba(0,0,0,.5)";x.fillRect(w*.04,y-fs*.8,w*.92,lines.length*lh+fs*.5);x.fillStyle="white";lines.forEach((v,i)=>x.fillText(v,w/2,y+i*lh));}const bandH = Math.max(58, Math.round(h * 0.075));
-x.fillStyle = "rgba(8,13,20,.88)";
-x.fillRect(0, h - bandH, w, bandH);
-x.textAlign = "center";
-x.font = "bold " + Math.max(16, Math.round(w * .021)) + "px Arial";
-x.fillStyle = "#F7D978";
-x.fillText("Created with www.chequetto.online", w / 2, h - bandH * .56);
-x.font = "bold " + Math.max(14, Math.round(w * .018)) + "px Arial";
-x.fillStyle = "#FFFFFF";
-x.fillText("CHEQUETTO AI", w / 2, h - bandH * .19);
-return await new Promise<Blob>((r,j)=>c.toBlob(b=>b?r(b):j(Error("PNG falhou")),"image/png"));}finally{URL.revokeObjectURL(u);}}
-export async function renderProject(project:Roteiro,format:Formato,cb:any={}){const w=new Worker("/ffmpeg/gerador-worker.js",{type:"module"});const say=(p:number,s:string)=>cb.onProgress?.(Math.round(p*100),s);const files=[],clips=[],voices=[];const width=format==="vertical"?720:1280,height=format==="vertical"?1280:720;try{for(let i=0;i<project.cenas.length;i++){const c=project.cenas[i];const source=c.imagemBlob instanceof Blob?c.imagemBlob:c.imagem?await fetch(c.imagem).then(r=>r.blob()):null;if(!source)throw Error("Imagem ausente na cena "+(i+1));files.push({name:"frame"+i+".png",data:await bytes(await frame(source,c.legenda||c.narracao,width,height))});clips.push("clip"+i+".mp4");if(c.audio instanceof Blob){files.push({name:"voice"+i+".wav",data:await bytes(c.audio)});voices.push("voice"+i+".wav");}say((i+1)/project.cenas.length*.18,"Preparando cena "+(i+1));}await call(w,"write",{files});for(let i=0;i<project.cenas.length;i++){const d=project.cenas[i].duracao_seg;await call(w,"exec",{args:["-y","-loop","1","-i","frame"+i+".png","-t",String(d),"-vf",`scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=30,format=yuv420p,fade=t=in:st=0:d=.3,fade=t=out:st=${Math.max(0,d-.4)}:d=.4`,"-an","-c:v","libx264","-preset","ultrafast","-crf","24",clips[i]]},p=>say(.18+p*.34,"Renderizando cena "+(i+1)));await call(w,"delete",{files:["frame"+i+".png"]});}const concat=clips.map(x=>"file '"+x+"'").join("\n");await call(w,"write",{files:[{name:"clips.txt",data:new TextEncoder().encode(concat)}]});await call(w,"exec",{args:["-y","-f","concat","-safe","0","-i","clips.txt","-c","copy","base.mp4"]},p=>say(.52+p*.08,"Unindo cenas"));const base=await call(w,"read",{name:"base.mp4"});let voiceBlob=null;if(voices.length===project.cenas.length){const list=voices.map(x=>"file '"+x+"'").join("\n");await call(w,"write",{files:[{name:"voices.txt",data:new TextEncoder().encode(list)}]});await call(w,"exec",{args:["-y","-f","concat","-safe","0","-i","voices.txt","-c","copy","voice.wav"]});const v=await call(w,"read",{name:"voice.wav"});voiceBlob=new Blob([v.data],{type:"audio/wav"});}let music=false;try{const r=await fetch("/api/videos/music",{cache:"no-store"});if(r.ok){const type=r.headers.get("content-type")||"";const b=await r.arrayBuffer();if(b.byteLength>1024&&(type.includes("audio/")||type.includes("octet-stream"))){await call(w,"write",{files:[{name:"music.mp3",data:new Uint8Array(b)}]});music=true;}}}catch{}const makeArgs=(out:string,withVoice:boolean)=>{const a=["-y","-i","base.mp4"];if(withVoice&&voiceBlob)a.push("-i","voice.wav");if(music)a.push("-i","music.mp3");if(withVoice&&voiceBlob&&music)a.push("-filter_complex","[1:a]volume=1[v];[2:a]volume=.12[bg];[v][bg]amix=inputs=2:duration=first[a]","-map","0:v","-map","[a]");else if(withVoice&&voiceBlob)a.push("-map","0:v","-map","1:a");else if(music)a.push("-filter_complex","[1:a]volume=.12[a]","-map","0:v","-map","[a]");else a.push("-map","0:v","-an");a.push("-c:v","copy","-c:a","aac","-shortest",out);return a;};if(voiceBlob)await call(w,"exec",{args:makeArgs("narrated.mp4",true)},p=>say(.62+p*.15,"Finalizando narração"));await call(w,"exec",{args:makeArgs("no-voice.mp4",false)},p=>say(.78+p*.15,"Finalizando vídeo sem voz"));const no=await call(w,"read",{name:"no-voice.mp4"});let narrated=null;if(voiceBlob){const n=await call(w,"read",{name:"narrated.mp4"});narrated=new Blob([n.data],{type:"video/mp4"});}const srt=project.cenas.reduce((out,c,i)=>{const st=project.cenas.slice(0,i).reduce((n,x)=>n+x.duracao_seg,0);return out+`${i+1}\n${stamp(st)} --> ${stamp(st+c.duracao_seg)}\n${c.legenda||c.narracao}\n\n`;}, "");say(1,"Exportações concluídas");return {silent:new Blob([base.data],{type:"video/mp4"}),narrated,noVoice:new Blob([no.data],{type:"video/mp4"}),voice:voiceBlob,srt:new Blob([srt],{type:"text/plain"}),script:new Blob([project.cenas.map((c,i)=>`Cena ${i+1} — ${c.duracao_seg}s\n${c.narracao}\nVisual: ${c.descricao_visual}`).join("\n\n")],{type:"text/plain"}),json:new Blob([JSON.stringify(project,null,2)],{type:"application/json"})};}finally{w.terminate();}}
-export async function replaceNarration(video:Blob,audio:Blob,cb:any={}){const w=new Worker("/ffmpeg/gerador-worker.js",{type:"module"});try{await call(w,"write",{files:[{name:"input.mp4",data:await bytes(video)},{name:"voice.audio",data:await bytes(audio)}]});await call(w,"exec",{args:["-y","-i","input.mp4","-i","voice.audio","-map","0:v","-map","1:a","-c:v","copy","-c:a","aac","-shortest","remix.mp4"]},p=>cb.onProgress?.(Math.round(p*100),"Aplicando narração"));const r=await call(w,"read",{name:"remix.mp4"});return new Blob([r.data],{type:"video/mp4"});}finally{w.terminate();}}
+
+type FFmpegInstance = {
+  on(event: "progress", callback: (event: { progress: number }) => void): void;
+  on(event: "log", callback: (event: { message: string }) => void): void;
+  load(options: { coreURL: string; wasmURL: string; classWorkerURL: string }): Promise<boolean>;
+  writeFile(name: string, data: Uint8Array): Promise<void>;
+  exec(args: string[]): Promise<number>;
+  readFile(name: string): Promise<Uint8Array>;
+  deleteFile(name: string): Promise<void>;
+  terminate(): void;
+};
+
+const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
+const stamp = (seconds: number) => {
+  const value = Math.round(seconds * 1000);
+  return [Math.floor(value / 3600000), Math.floor(value / 60000) % 60, Math.floor(value / 1000) % 60, value % 1000]
+    .map((part, index) => String(part).padStart(index === 3 ? 3 : 2, "0")).join(index === 3 ? "," : ":");
+};
+
+function supportsSimd() {
+  try {
+    return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
+  } catch {
+    return false;
+  }
+}
+
+async function createEngine(onProgress?: (progress: number) => void, onLog?: (message: string) => void): Promise<FFmpegInstance> {
+  // @ffmpeg/ffmpeg 0.12.10 usa um class worker explicitamente servido pela mesma origem.
+  const moduleUrl = "https://esm.sh/@ffmpeg/ffmpeg@0.12.10";
+  const module = await import(/* @vite-ignore */ moduleUrl) as { FFmpeg: new () => FFmpegInstance };
+  const engine = new module.FFmpeg();
+  engine.on("progress", ({ progress }) => onProgress?.(progress));
+  engine.on("log", ({ message }) => onLog?.(message));
+  const coreBase = supportsSimd()
+    ? "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm"
+    : "https://unpkg.com/@ffmpeg/core-st@0.12.10/dist/esm";
+  await engine.load({
+    coreURL: coreBase + "/ffmpeg-core.js",
+    wasmURL: coreBase + "/ffmpeg-core.wasm",
+    classWorkerURL: new URL("/ffmpeg/worker.js", window.location.origin).href,
+  });
+  return engine;
+}
+
+async function frame(image: Blob, text: string, width: number, height: number) {
+  const url = URL.createObjectURL(image);
+  try {
+    const imageElement = new Image();
+    imageElement.src = url;
+    await imageElement.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas indisponível");
+    const scale = Math.max(width / imageElement.width, height / imageElement.height);
+    const imageWidth = imageElement.width * scale;
+    const imageHeight = imageElement.height * scale;
+    context.drawImage(imageElement, (width - imageWidth) / 2, (height - imageHeight) / 2, imageWidth, imageHeight);
+    if (text.trim()) {
+      const fontSize = Math.max(24, Math.round(width * .034));
+      context.font = "bold " + fontSize + "px Arial";
+      context.textAlign = "center";
+      const lines: string[] = [];
+      let line = "";
+      for (const word of text.trim().split(/\s+/)) {
+        const candidate = line ? line + " " + word : word;
+        if (context.measureText(candidate).width > width * .86 && line) {
+          lines.push(line);
+          line = word;
+        } else line = candidate;
+      }
+      if (line) lines.push(line);
+      const lineHeight = fontSize * 1.2;
+      const y = height * .78 - (lines.length - 1) * lineHeight / 2;
+      context.fillStyle = "rgba(0,0,0,.5)";
+      context.fillRect(width * .04, y - fontSize * .8, width * .92, lines.length * lineHeight + fontSize * .5);
+      context.fillStyle = "white";
+      lines.forEach((value, index) => context.fillText(value, width / 2, y + index * lineHeight));
+    }
+    // Assinatura oficial preservada em todos os quadros renderizados.
+    const bandHeight = Math.max(58, Math.round(height * .075));
+    context.fillStyle = "rgba(8,13,20,.88)";
+    context.fillRect(0, height - bandHeight, width, bandHeight);
+    context.textAlign = "center";
+    context.font = "bold " + Math.max(16, Math.round(width * .021)) + "px Arial";
+    context.fillStyle = "#F7D978";
+    context.fillText("Created with www.chequetto.online", width / 2, height - bandHeight * .56);
+    context.font = "bold " + Math.max(14, Math.round(width * .018)) + "px Arial";
+    context.fillStyle = "#FFFFFF";
+    context.fillText("CHEQUETTO AI", width / 2, height - bandHeight * .19);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG falhou")), "image/png"));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function renderProject(project: Roteiro, format: Formato, cb: any = {}) {
+  const files: string[] = [];
+  const clips: string[] = [];
+  const voices: string[] = [];
+  const width = format === "vertical" ? 720 : 1280;
+  const height = format === "vertical" ? 1280 : 720;
+  const logs: string[] = [];
+  let engine: FFmpegInstance | null = null;
+  const say = (progress: number, message: string) => cb.onProgress?.(Math.round(progress * 100), message);
+  const write = async (name: string, data: Uint8Array) => { await engine!.writeFile(name, data); files.push(name); };
+  const exec = async (args: string[], start: number, span: number, message: string) => {
+    const code = await engine!.exec(args);
+    if (code !== 0) throw new Error("FFmpeg encerrou a operação com código " + code + (logs.length ? ": " + logs.slice(-12).join("\n") : ""));
+    say(start + span, message);
+  };
+  try {
+    engine = await createEngine(progress => {
+      // O progresso do FFmpeg é convertido em faixas distintas por operação abaixo.
+      cb.onFfmpegProgress?.(progress);
+    }, message => {
+      logs.push(message);
+      if (logs.length > 30) logs.shift();
+      cb.onLog?.(message);
+    });
+    for (let index = 0; index < project.cenas.length; index++) {
+      const scene = project.cenas[index];
+      const source = scene.imagemBlob instanceof Blob ? scene.imagemBlob : scene.imagem ? await fetch(scene.imagem).then(response => {
+        if (!response.ok) throw new Error("Não foi possível carregar a imagem da cena " + (index + 1));
+        return response.blob();
+      }) : null;
+      if (!source) throw new Error("Imagem ausente na cena " + (index + 1));
+      await write("frame" + index + ".png", await bytes(await frame(source, scene.legenda || scene.narracao, width, height)));
+      clips.push("clip" + index + ".mp4");
+      if (scene.audio instanceof Blob) {
+        await write("voice" + index + ".wav", await bytes(scene.audio));
+        voices.push("voice" + index + ".wav");
+      }
+      say((index + 1) / project.cenas.length * .18, "Preparando cena " + (index + 1));
+    }
+
+    for (let index = 0; index < project.cenas.length; index++) {
+      const duration = project.cenas[index].duracao_seg;
+      await exec(["-y", "-loop", "1", "-i", "frame" + index + ".png", "-t", String(duration),
+        "-vf", `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=30,format=yuv420p,fade=t=in:st=0:d=.3,fade=t=out:st=${Math.max(0, duration - .4)}:d=.4`,
+        "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", clips[index]], .18 + (index + 1) / project.cenas.length * .34, "Renderizando cena " + (index + 1));
+      await engine.deleteFile("frame" + index + ".png");
+    }
+
+    const concat = clips.map(name => "file '" + name + "'").join("\n");
+    await write("clips.txt", new TextEncoder().encode(concat));
+    await exec(["-y", "-f", "concat", "-safe", "0", "-i", "clips.txt", "-c", "copy", "base.mp4"], .60, .08, "Unindo cenas");
+    const base = await engine.readFile("base.mp4");
+
+    let voiceBlob: Blob | null = null;
+    if (voices.length === project.cenas.length && voices.length > 0) {
+      const list = voices.map(name => "file '" + name + "'").join("\n");
+      await write("voices.txt", new TextEncoder().encode(list));
+      await exec(["-y", "-f", "concat", "-safe", "0", "-i", "voices.txt", "-c", "copy", "voice.wav"], .62, .03, "Unindo narração");
+      const voice = await engine.readFile("voice.wav");
+      voiceBlob = new Blob([voice], { type: "audio/wav" });
+    }
+
+    // A trilha de fundo é opcional: indisponibilidade nunca interrompe a montagem.
+    let music = false;
+    try {
+      const response = await fetch("/api/videos/music", { cache: "no-store" });
+      if (response.ok) {
+        const contentType = response.headers.get("content-type") || "";
+        const data = await response.arrayBuffer();
+        if (data.byteLength > 1024 && (contentType.includes("audio/") || contentType.includes("octet-stream"))) {
+          await write("music.mp3", new Uint8Array(data));
+          music = true;
+        }
+      }
+    } catch {
+      music = false;
+    }
+
+    const makeArgs = (output: string, withVoice: boolean) => {
+      const args = ["-y", "-i", "base.mp4"];
+      if (withVoice && voiceBlob) args.push("-i", "voice.wav");
+      if (music) args.push("-i", "music.mp3");
+      if (withVoice && voiceBlob && music) args.push("-filter_complex", "[1:a]volume=1[v];[2:a]volume=.12[bg];[v][bg]amix=inputs=2:duration=first[a]", "-map", "0:v", "-map", "[a]");
+      else if (withVoice && voiceBlob) args.push("-map", "0:v", "-map", "1:a");
+      else if (music) args.push("-filter_complex", "[1:a]volume=.12[a]", "-map", "0:v", "-map", "[a]");
+      else args.push("-map", "0:v", "-an");
+      args.push("-c:v", "copy", "-c:a", "aac", "-shortest", output);
+      return args;
+    };
+
+    if (voiceBlob) await exec(makeArgs("narrated.mp4", true), .65, .15, "Finalizando vídeo com narração e trilha");
+    await exec(makeArgs("no-voice.mp4", false), .80, .14, "Finalizando vídeo sem voz");
+    const noVoice = await engine.readFile("no-voice.mp4");
+    let narrated: Blob | null = null;
+    if (voiceBlob) narrated = new Blob([await engine.readFile("narrated.mp4")], { type: "video/mp4" });
+
+    const srt = project.cenas.reduce((output, scene, index) => {
+      const start = project.cenas.slice(0, index).reduce((total, item) => total + item.duracao_seg, 0);
+      return output + `${index + 1}\n${stamp(start)} --> ${stamp(start + scene.duracao_seg)}\n${scene.legenda || scene.narracao}\n\n`;
+    }, "");
+    const script = project.cenas.map((scene, index) => `Cena ${index + 1} — ${scene.duracao_seg}s\n${scene.narracao}\nVisual: ${scene.descricao_visual}`).join("\n\n");
+    say(1, "Exportações concluídas");
+    return {
+      silent: new Blob([base], { type: "video/mp4" }),
+      narrated,
+      noVoice: new Blob([noVoice], { type: "video/mp4" }),
+      voice: voiceBlob,
+      srt: new Blob([srt], { type: "text/plain" }),
+      script: new Blob([script], { type: "text/plain" }),
+      json: new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }),
+    };
+  } finally {
+    if (engine) {
+      for (const name of files) {
+        try { await engine.deleteFile(name); } catch { /* arquivo já removido */ }
+      }
+      engine.terminate();
+    }
+  }
+}
+
+export async function replaceNarration(video: Blob, audio: Blob, cb: any = {}) {
+  let engine: FFmpegInstance | null = null;
+  try {
+    engine = await createEngine(progress => cb.onProgress?.(Math.round(progress * 100), "Aplicando narração"));
+    await engine.writeFile("input.mp4", await bytes(video));
+    await engine.writeFile("voice.audio", await bytes(audio));
+    const code = await engine.exec(["-y", "-i", "input.mp4", "-i", "voice.audio", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-shortest", "remix.mp4"]);
+    if (code !== 0) throw new Error("Não foi possível aplicar a narração ao vídeo.");
+    const result = await engine.readFile("remix.mp4");
+    cb.onProgress?.(100, "Narração aplicada");
+    return new Blob([result], { type: "video/mp4" });
+  } finally {
+    if (engine) {
+      for (const name of ["input.mp4", "voice.audio", "remix.mp4"]) {
+        try { await engine.deleteFile(name); } catch { /* arquivo temporário */ }
+      }
+      engine.terminate();
+    }
+  }
+}
