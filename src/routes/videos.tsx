@@ -98,6 +98,7 @@ function VideosPage() {
   const [sourceUrl, setSourceUrl] = useState("");
   const [prompt, setPrompt] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [thumbnailSourceFile, setThumbnailSourceFile] = useState<File | null>(null);
   const [mediaPromptFile, setMediaPromptFile] = useState<File | null>(null);
   const mediaPromptInputRef = useRef<HTMLInputElement>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -172,6 +173,7 @@ function VideosPage() {
       return;
     }
     setFile(nextFile);
+    setThumbnailSourceFile(nextFile);
   };
 
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -288,6 +290,7 @@ function VideosPage() {
         if (sourceBlob.size > 150 * 1024 * 1024) throw new Error("O vídeo excede 150 MB e não pode ser renderizado no navegador.");
         setProgressStep(4);
         const sourceFile = new File([sourceBlob], "video-extraido.mp4", { type: mediaType.startsWith("video/") ? mediaType : "video/mp4" });
+        setThumbnailSourceFile(sourceFile);
         const activeMusic = format === "cinema" && audioMode !== "original_only" ? (musicBytes || await loadCinemaMusic()) : null;
         const rendered = await renderOriginalVideo(sourceFile, format, true, signaturePosition, signatureText, (percent, info, finalizing) => { setRenderProgress(percent); if (info) setRenderTimeInfo(info); setRenderFinalizing(Boolean(finalizing)); }, (lines) => setProcessingDiagnostic(lines), { recipeTitle: recipeTitle || payload.extraction?.title || "", audioMode, musicBytes: activeMusic, channelStyle });
         setRenderedUrl(rendered);
@@ -357,10 +360,15 @@ function VideosPage() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           idioma: seoLanguage, canal: seoChannel,
-          titulo_video: seoSourceTitle.trim(),
-          titulo_tiktok: result?.extraction?.title ?? "",
-          titulo_receita: recipeTitle.trim(),
-          atos: (result?.creative?.acts ?? []).map((act) => ({ titulo: act.title ?? "", tempo: act.time ?? "", narracao: act.narration ?? "", visual: act.visuals ?? "" })),
+          titulo_video: seoSourceTitle.trim().slice(0, 300),
+          titulo_tiktok: (result?.extraction?.title ?? "").slice(0, 300),
+          titulo_receita: recipeTitle.trim().slice(0, 200),
+          atos: (result?.creative?.acts ?? []).map((act) => ({
+            titulo: (act.title ?? "").slice(0, 300),
+            tempo: (act.time ?? "").slice(0, 100),
+            narracao: (act.narration ?? "").slice(0, 5000),
+            visual: (act.visuals ?? "").slice(0, 2000),
+          })),
           duracao: durationSeconds,
         }),
       });
@@ -371,7 +379,8 @@ function VideosPage() {
       if (seoLanguage !== "pt" && payload.en) packs.en = payload.en;
       if (!Object.keys(packs).length) throw new Error("A IA não retornou os idiomas solicitados. Tente novamente.");
       setSeoPacks(packs); setPackageProgress("Montando thumbnail...");
-      const frames = await captureYouTubeFrames(renderedUrl);
+      if (!thumbnailSourceFile) throw new Error("O arquivo original do vídeo não está disponível para criar a Superthumbnail.");
+      const frames = await captureYouTubeFrames(thumbnailSourceFile);
       if (!frames.length) throw new Error("Não foi possível capturar quadros do vídeo para a Superthumbnail.");
       setThumbnailFrames(frames);
       setSelectedFrames(Object.fromEntries(Object.keys(packs).map((language) => [language, 0])) as Partial<Record<SeoLocale, number>>);
@@ -788,7 +797,7 @@ function VideosPage() {
           </div>
         )}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-600">
-          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-12d</span></span>
+          <span>Chequetto AI · Super Modelador de Vídeos <span className="ml-1 text-[10px] text-slate-500">v-2026-12-12e</span></span>
           <span className="flex items-center gap-1"><Check size={13} className="text-[#d4af37]" /> Seus arquivos locais permanecem no navegador até o envio.</span>
         </footer>
       </div>
@@ -1128,48 +1137,74 @@ async function readVideoUrlDuration(url: string): Promise<number> {
   });
 }
 
-async function captureYouTubeFrames(url: string): Promise<VideoFrame[]> {
+async function captureYouTubeFrames(sourceFile: File): Promise<VideoFrame[]> {
+  const sourceUrl = URL.createObjectURL(sourceFile);
   const video = document.createElement("video");
-  video.preload = "auto"; video.muted = true; video.playsInline = true; video.src = url;
+  video.preload = "auto"; video.muted = true; video.playsInline = true; video.src = sourceUrl;
   const waitFor = (eventName: "loadedmetadata" | "seeked" | "loadeddata") => new Promise<void>((resolve, reject) => {
-    const timeout = window.setTimeout(() => { video.removeEventListener(eventName, onReady); reject(new Error("O vídeo demorou para disponibilizar os quadros da thumbnail.")); }, 20000);
+    const timeout = window.setTimeout(() => { video.removeEventListener(eventName, onReady); reject(new Error("O vídeo original demorou para disponibilizar os quadros da thumbnail.")); }, 20000);
     const onReady = () => { window.clearTimeout(timeout); resolve(); };
     video.addEventListener(eventName, onReady, { once: true });
   });
   try {
     if (video.readyState < 1) await waitFor("loadedmetadata");
     const duration = video.duration;
-    if (!Number.isFinite(duration) || duration <= 0) throw new Error("A duração do vídeo não está disponível.");
+    if (!Number.isFinite(duration) || duration <= 0) throw new Error("A duração do vídeo original não está disponível.");
     const candidates: VideoFrame[] = [];
-    for (const ratio of [0.2, 0.5, 0.75]) {
+    const ratios = Array.from({ length: 8 }, (_, index) => 0.15 + index * 0.1);
+    for (const ratio of ratios) {
       const seek = waitFor("seeked");
       video.currentTime = Math.max(0, Math.min(duration - 0.08, duration * ratio));
       await seek;
       if (video.readyState < 2) await waitFor("loadeddata");
       const canvas = document.createElement("canvas"); canvas.width = 1280; canvas.height = 720;
       const context = canvas.getContext("2d", { willReadFrequently: true });
-      if (!context) throw new Error("Não foi possível analisar os quadros do vídeo.");
+      if (!context) throw new Error("Não foi possível analisar os quadros do vídeo original.");
       const sw = video.videoWidth, sh = video.videoHeight;
       if (!sw || !sh) continue;
-      const scale = Math.max(1280 / sw, 720 / sh), cw = 1280 / scale, ch = 720 / scale;
-      context.drawImage(video, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, 1280, 720);
+      const ratioSource = sw / sh;
+      if (ratioSource > 1.25) {
+        const scale = Math.max(1280 / sw, 720 / sh), cw = 1280 / scale, ch = 720 / scale;
+        context.drawImage(video, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, 1280, 720);
+      } else {
+        context.save();
+        context.filter = "blur(30px) brightness(.62) saturate(1.2)";
+        const bgScale = Math.max(1280 / sw, 720 / sh), bgW = sw * bgScale, bgH = sh * bgScale;
+        context.drawImage(video, (1280 - bgW) / 2, (720 - bgH) / 2, bgW, bgH);
+        context.restore();
+        const targetX = 690, targetW = 590, scale = 720 / sh, sourceW = targetW / scale;
+        const sourceX = Math.max(0, Math.min(sw - sourceW, (sw - sourceW) / 2));
+        context.save();
+        context.filter = "contrast(1.1) saturate(1.18)";
+        context.drawImage(video, sourceX, 0, Math.min(sourceW, sw), sh, targetX, 0, targetW, 720);
+        context.restore();
+      }
       const sample = document.createElement("canvas"); sample.width = 160; sample.height = 90;
       const sampleContext = sample.getContext("2d", { willReadFrequently: true });
       if (!sampleContext) continue;
       sampleContext.drawImage(canvas, 0, 0, 160, 90);
       const pixels = sampleContext.getImageData(0, 0, 160, 90).data, lum = new Float32Array(160 * 90);
-      let brightness = 0;
-      for (let i = 0, p = 0; i < pixels.length; i += 4, p++) { const value = 0.2126 * pixels[i]! + 0.7152 * pixels[i + 1]! + 0.0722 * pixels[i + 2]!; lum[p] = value; brightness += value; }
-      brightness /= lum.length;
+      let brightness = 0, saturation = 0;
+      for (let i = 0, p = 0; i < pixels.length; i += 4, p++) {
+        const red = pixels[i]!, green = pixels[i + 1]!, blue = pixels[i + 2]!;
+        const value = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+        lum[p] = value; brightness += value;
+        saturation += Math.max(red, green, blue) - Math.min(red, green, blue);
+      }
+      brightness /= lum.length; saturation /= lum.length;
       let total = 0, squared = 0, count = 0;
-      for (let y = 1; y < 89; y++) for (let x = 1; x < 159; x++) { const i = y * 160 + x; const lap = 4 * lum[i]! - lum[i - 1]! - lum[i + 1]! - lum[i - 160]! - lum[i + 160]!; total += lap; squared += lap * lap; count++; }
+      for (let y = 1; y < 89; y++) for (let x = 1; x < 159; x++) {
+        const i = y * 160 + x, lap = 4 * lum[i]! - lum[i - 1]! - lum[i + 1]! - lum[i - 160]! - lum[i + 160]!;
+        total += lap; squared += lap * lap; count++;
+      }
       const mean = total / Math.max(1, count), sharpness = squared / Math.max(1, count) - mean * mean;
-      candidates.push({ label: Math.round(ratio * 100) + "%", dataUrl: canvas.toDataURL("image/jpeg", 0.86), score: sharpness, qualityOk: brightness >= 22 && brightness <= 238 && sharpness >= 3.5 });
+      const score = sharpness + saturation * 0.22 - Math.abs(brightness - 128) * 0.12;
+      candidates.push({ label: Math.round(ratio * 100) + "%", dataUrl: canvas.toDataURL("image/jpeg", 0.88), score, qualityOk: brightness >= 28 && brightness <= 232 && sharpness >= 3.5 });
     }
     const preferred = candidates.filter((frame) => frame.qualityOk).sort((a, b) => b.score - a.score);
     const fallback = candidates.filter((frame) => !frame.qualityOk).sort((a, b) => b.score - a.score);
     return [...preferred, ...fallback].slice(0, 3);
-  } finally { video.pause(); video.removeAttribute("src"); video.load(); }
+  } finally { video.pause(); video.removeAttribute("src"); video.load(); URL.revokeObjectURL(sourceUrl); }
 }
 
 async function createYouTubeThumbnail(frameDataUrl: string, pack: SeoPack, channel: "recipes" | "birds" | "garden"): Promise<Blob> {
