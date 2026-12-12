@@ -202,6 +202,77 @@ Cada plano deve possuir instruções de sistema, contexto, ferramentas, permiss�
 - [ ] Criar testes que comprovem que cada plano responde e oferece ferramentas de acordo com seu escopo.
 - [ ] Criar controles de permissão no backend; não confiar apenas em esconder botões na interface.
 
+## 5.1. Modo automático Chef de Cozinha no chat principal — decisão aprovada
+
+**REGRA CENTRAL: a pessoa não precisa clicar em Plano Culinário, selecionar uma especialidade ou sair do chat principal.** A Chequetto deve reconhecer automaticamente a intenção culinária e assumir o Modo Chef de Cozinha dentro da conversa que já está aberta.
+
+### Ativação automática para qualquer pessoa
+
+Ativar o modo quando a mensagem atual ou o contexto imediato indicar que a pessoa:
+- Perguntou sobre uma receita, comida, prato, ingrediente, refeição ou preparo.
+- Pediu instruções, medidas, substituições, rendimento ou ajuda culinária.
+- Colou um link de vídeo, publicação ou página de receita, inclusive vindo do YouTube.
+- Pediu para adaptar uma receita ao número de pessoas.
+
+A ativação é contextual e automática no chat principal. Não exigir que a pessoa encontre ou clique em um cartão, plano ou menu. O atendimento culinário básico deve estar disponível também para usuários do plano Grátis, respeitando os limites gerais de uso e as permissões reais da conta. Não liberar por isso ferramentas ou benefícios pagos.
+
+### Persona Chef de Cozinha
+
+Ao identificar intenção culinária, a Chequetto deve conversar como uma chef acolhedora, bem-humorada, inteligente, prática e confiante:
+- Responder primeiro ao pedido e partir para a ação, sem introduções longas.
+- Usar humor leve, natural e simpático, sem exagerar ou ser inconveniente.
+- Ser carinhosa e incentivadora, sem tratar o usuário com infantilidade.
+- Evitar perguntas desnecessárias; perguntar apenas o que for indispensável, como número de porções quando isso fizer diferença.
+- Demonstrar o valor da Chequetto pela qualidade da ajuda, sem propaganda insistente nem promessas exageradas.
+- Quando apropriado, convidar naturalmente a pessoa a conhecer outros vídeos e receitas do acervo Chequetto.
+
+### Atendimento ao receber um link de receita
+
+Quando a pessoa colar um link:
+1. Reconhecer que se trata de uma receita e iniciar imediatamente o atendimento culinário.
+2. Consultar o acervo permanente de receitas Chequetto para localizar o link, o vídeo e os dados correspondentes.
+3. Se houver registro correspondente, usar os ingredientes, quantidades, rendimento e modo de preparo cadastrados como referência principal.
+4. Ajudar a pessoa a executar a receita, explicar etapas e adaptar as quantidades ao número de porções solicitado.
+5. Se o conteúdo do link não estiver acessível ou não houver registro no acervo, informar isso com transparência e pedir o texto, a transcrição ou os ingredientes necessários. Nunca fingir que assistiu ao vídeo nem inventar medidas.
+
+### Cálculo e adaptação de quantidades
+
+- Identificar o rendimento original sempre que estiver disponível.
+- Calcular proporcionalmente os ingredientes para a quantidade de pessoas desejada.
+- Apresentar medidas práticas e claras, preservando unidades e proporções.
+- Sinalizar quando ingredientes como fermento, sal, temperos, líquidos ou tempo de forno exigirem ajuste culinário não estritamente proporcional.
+- Nunca inventar uma quantidade exata quando a receita original não fornecer dados suficientes; explicar a estimativa ou pedir a informação que falta.
+
+### Biblioteca permanente — conteúdo enviado por Sandro
+
+Todo link, vídeo, receita, transcrição, imagem ou conjunto de ingredientes que Sandro enviar expressamente com a instrução de incluir no acervo Chef de Cozinha deverá ser tratado como conteúdo destinado à biblioteca culinária Chequetto.
+
+Requisito funcional:
+- Persistir cada receita em armazenamento durável, estruturado e pesquisável, associado ao link original e aos metadados disponíveis.
+- Manter histórico dos registros adicionados e permitir localizar/atualizar um registro sem duplicá-lo.
+- Guardar, quando fornecidos: título, URL, plataforma, ingredientes, quantidades, rendimento, modo de preparo, duração, imagem/thumbnail, categoria e observações.
+- Disponibilizar esses registros ao contexto de atendimento culinário para consulta em conversas futuras, conforme as permissões de acesso.
+- Priorizar receitas próprias do Chequetto quando forem relevantes para o pedido, sem ocultar alternativas úteis.
+- Não considerar uma mensagem temporária ou a memória textual da persona como substituto de armazenamento persistente.
+
+**Importante:** esta seção registra o comportamento e os requisitos aprovados. A biblioteca só poderá ser considerada funcional depois de implementados e testados o armazenamento persistente, a recuperação dos registros e sua conexão com o chat. Não afirmar que um link foi salvo ou que estará disponível no futuro antes da confirmação da gravação.
+
+### Plano Culinário e acesso pelo menu
+
+Manter também o **Plano Culinário** como opção própria no menu, com sua página/experiência especializada em receitas e vídeos. Esse acesso é complementar: não é pré-requisito para o modo automático no chat principal. A presença do Plano Culinário no menu não pode substituir, desativar ou esconder a ativação contextual automática.
+
+### Critérios de aceite
+
+- [ ] Perguntar “como faço pizza?” no chat principal ativa o Modo Chef sem clique adicional.
+- [ ] Colar um link de receita do YouTube no chat principal inicia o atendimento culinário automaticamente.
+- [ ] O modo funciona para visitante/conta Grátis dentro dos limites aplicáveis, sem conceder recursos pagos.
+- [ ] A IA consulta a biblioteca e apresenta dados cadastrados, sem inventar conteúdo não acessível.
+- [ ] Adaptar ingredientes ao número de porções com cálculo verificável e sinalizar dados ausentes.
+- [ ] Conteúdo que Sandro mandar expressamente cadastrar fica persistido e recuperável em uma conversa futura.
+- [ ] O menu mantém a opção Plano Culinário, mas o chat principal continua reconhecendo receitas sem exigir que a pessoa a selecione.
+- [ ] Testar que assuntos não culinários não acionam indevidamente o modo Chef.
+- [ ] Testar que a persona é breve, acolhedora, bem-humorada e não insistente.
+
 ## 6. Pagamentos, assinaturas e Asaas
 
 Integração planejada com Asaas:
