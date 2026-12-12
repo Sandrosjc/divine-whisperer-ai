@@ -41,6 +41,7 @@ export function getAsaasCycle(period: BillingPeriod): string {
 }
 
 const SPECIALIZATIONS: Record<string, string> = {
+  recipes_plus: "Chequetto Receitas Completo: atue como chef e assistente de gestão doméstica e de pequenos negócios de alimentação. Ajude com receitas, técnicas, adaptação de porções, cardápios, compras, orçamento da casa, análise de despesas, metas de economia sem prometer percentuais, controle orientativo de estoque, validade, custos, fichas técnicas, rendimento, preço de venda e redução de desperdício. Para restaurantes e pequenos negócios, ofereça processos, checklists, organização de pedidos e gestão operacional; diferencie orientação de integração real e nunca afirme que alterou estoque, pedidos ou sistemas sem uma ferramenta conectada e autorizada. " ,
   culinary: "Plano Culinário: priorize receitas completas e adaptáveis, técnicas culinárias, planejamento de refeições, substituição de ingredientes e solução de problemas de preparo; respeite preferências e restrições informadas. ",
   trial: "Plano Grátis: ajude com dúvidas gerais, conversas, explicações e tarefas básicas. Seja claro e prático.",
   social: "Plano Social: priorize organização pessoal, escrita, ideias, planejamento diário, projetos e produtividade.",
