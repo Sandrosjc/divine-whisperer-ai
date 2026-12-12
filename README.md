@@ -2773,3 +2773,14 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - [x] Alteração restrita à composição Cinema e à regra de separação da assinatura; o processamento Vertical/Short permanece preservado.
 - Commit do código: `7f88ab9e4da7f5f536bb65016a3c1360853086c8`.
 - [ ] Confirmar CI/build e deployment Vercel deste commit; renderizar um MP4 real para validar a pulsação e o enquadramento no dispositivo.
+
+
+## Registro técnico — FFmpeg WASM same-origin (12/12/2026)
+
+- [x] `src/lib/gerador/montagem.ts`: o gerador original passou a instanciar `@ffmpeg/ffmpeg` `0.12.10` diretamente na aplicação, sem criar o worker legado `gerador-worker.js` para as operações principais.
+- [x] `classWorkerURL` aponta para `/ffmpeg/worker.js` na origem atual; o core e o WASM usam a seleção SIMD/non-SIMD compatível com os caminhos estáveis do projeto.
+- [x] Escrita, execução, leitura e remoção de arquivos temporários executadas diretamente pela instância FFmpeg; progresso reportado por `cb.onProgress`.
+- [x] `public/ffmpeg/gerador-worker.js` mantido apenas como fallback, também configurado com class worker same-origin.
+- [x] Preservados a assinatura visual oficial, a mistura da narração com a trilha opcional de `/api/videos/music` e os arquivos de exportação (vídeo narrado, vídeo sem voz, áudio, SRT e roteiro).
+- [x] GitHub Actions no commit `19bcff2085d344e2bb56e851ee995a98acd3c1e8`: `bun run test` — 4 arquivos / 16 testes aprovados, 0 falhas; `bun run build` — sucesso.
+- [ ] Teste funcional de renderização em Safari/iOS e confirmação do deployment de produção: pendente de validação prática.
