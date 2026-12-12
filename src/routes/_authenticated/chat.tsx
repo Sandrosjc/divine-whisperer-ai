@@ -60,6 +60,7 @@ function Chat() {
   const [busy, setBusy] = useState(false);
   const [voice, setVoice] = useState(false);
   const [limitNotice, setLimitNotice] = useState<"free" | "paid" | null>(null);
+  const [isRecipesJourney, setIsRecipesJourney] = useState(false);
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -78,6 +79,7 @@ function Chat() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgs]);
   useEffect(() => {
+    setIsRecipesJourney(sessionStorage.getItem("chq-vertical") === "recipes");
     const draft = sessionStorage.getItem("chq-prompt");
     if (draft) { setInput(draft); sessionStorage.removeItem("chq-prompt"); }
   }, []);
@@ -251,8 +253,8 @@ function Chat() {
                 Desenvolva seus projetos sem esquecimento, com memória contínua e respostas completas.
               </span>
             </div>
-            <Link to="/plans" className="font-medium text-gold transition hover:underline">
-              Conhecer planos completos →
+            <Link to={isRecipesJourney ? "/receitas" : "/plans"} className="font-medium text-gold transition hover:underline">
+              {isRecipesJourney ? "Conhecer Chequetto Receitas →" : "Conhecer planos completos →"}
             </Link>
           </div>
         </div>
@@ -281,12 +283,14 @@ function Chat() {
       {limitNotice && (
         <div className="mx-auto max-w-3xl border-t border-gold/30 bg-card/60 p-5 text-center text-sm rounded-lg my-2">
           <p className="mb-3 text-muted-foreground">
-            {limitNotice === "paid"
-              ? "Você aproveitou bastante o Chequetto hoje! 💛 Atingimos o limite do seu plano por hoje. Estamos cuidando de tudo com carinho para oferecer uma experiência cada vez melhor. Sua cota será renovada amanhã. Obrigado por confiar no Chequetto! 💛"
-              : "Você chegou ao limite de mensagens gratuitas de hoje! 😊 Que tal conhecer nossos planos e descobrir tudo o que o Chequetto pode fazer por você? Amanhã você poderá voltar a conversar gratuitamente. Será sempre um prazer receber você por aqui! 💛"}
+            {isRecipesJourney
+              ? "Seu limite diário de experimentação foi alcançado. Amanhã você pode voltar gratuitamente ou liberar a experiência completa de Receitas: cozinha, casa, economia e gestão de pequenos negócios em uma só assinatura."
+              : limitNotice === "paid"
+                ? "Você aproveitou bastante o Chequetto hoje! 💛 Atingimos o limite do seu plano por hoje. Estamos cuidando de tudo com carinho para oferecer uma experiência cada vez melhor. Sua cota será renovada amanhã. Obrigado por confiar no Chequetto! 💛"
+                : "Você chegou ao limite de mensagens gratuitas de hoje! 😊 Que tal conhecer nossos planos e descobrir tudo o que o Chequetto pode fazer por você? Amanhã você poderá voltar a conversar gratuitamente. Será sempre um prazer receber você por aqui! 💛"}
           </p>
           <Button asChild className="border-[#0F172A] bg-[#0F172A] font-medium text-white hover:bg-[#1E293B]">
-            <Link to="/plans">Conhecer planos completos →</Link>
+            <Link to={isRecipesJourney ? "/receitas#assinar" : "/plans"}>{isRecipesJourney ? "Assinar Chequetto Receitas →" : "Conhecer planos completos →"}</Link>
           </Button>
         </div>
       )}

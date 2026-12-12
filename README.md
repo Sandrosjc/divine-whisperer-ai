@@ -2884,3 +2884,16 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - Mantidas as três opções de moldura (Receitas, Pássaros e Horta) e a passagem de `channelStyle` nos fluxos de arquivo e link.
 - Commit de código: `6adb593031cc77467fad42c0a943ecf3ffca610a`.
 - Validação de build, deploy Vercel e renderização real MP4/MOV: pendente de confirmação; não declarar concluído até verificar.
+
+
+## Produto exclusivo Chequetto Receitas — 12/12/2026
+
+- A rota pública `/receitas` apresenta uma assinatura independente, exclusiva da experiência de Receitas; ela não integra nem altera a tabela/cartões dos planos gerais.
+- Preços exclusivos: mensal **R$ 29,90**; trimestral **R$ 69,90** (R$ 23,30/mês); anual **R$ 228,00** (R$ 19,00/mês). Os valores são totais por ciclo.
+- A oferta reúne receitas e planejamento de cozinha, administração doméstica, orientação para economia, apoio a restaurantes e pequenos negócios, gestão orientativa de estoque/custos/compras, aplicativo de apoio à cozinha e e-book exclusivo.
+- A comunicação de economia de 30%–60% é uma meta possível em despesas selecionadas, nunca uma garantia de resultado.
+- A jornada de cadastro preserva a origem `next=recipes`: autenticação e onboarding retornam à página Receitas. O teste gratuito usa as cotas gerais já aprovadas (5 mensagens/dia como visitante; cadastro concede 10 adicionais no primeiro dia; depois 15/dia). Ao esgotar a cota no percurso Receitas, a chamada para ação leva a `/receitas#assinar`.
+- O produto usa o identificador interno `recipes_plus`, separado do plano geral `culinary`; recebe 150 mensagens/dia após confirmação de pagamento. A especialização inclui apoio doméstico, culinário e operacional, sem alegar integrações de estoque/pedidos inexistentes.
+- O e-book protegido fica em `/ebook-receitas`; o conteúdo é entregue por `/api/receitas/ebook` somente após autenticação e verificação server-side de `plan=recipes_plus`.
+- O endpoint `/api/billing/recipes-status` informa somente se as credenciais Sandbox estão configuradas; enquanto não estiverem, a página desativa a contratação e mantém o acesso gratuito disponível. O endpoint `/api/billing/recipes-checkout` usa exclusivamente credenciais **Asaas Sandbox** (`ASAAS_SANDBOX_API_KEY` e `ASAAS_SANDBOX_WEBHOOK_TOKEN`). O webhook aceita os dois tokens, mantendo a credencial de produção independente. O ID do cliente Sandbox fica em `profiles.asaas_sandbox_customer_id`, separado de `asaas_customer_id` de produção.
+- **Não habilitar cobrança real:** o checkout Receitas permanece indisponível até cadastrar e homologar credenciais Sandbox e testar eventos. A mudança para cobrança em produção exige aprovação explícita do responsável, credenciais próprias e nova validação.

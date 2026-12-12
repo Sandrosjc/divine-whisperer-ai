@@ -40,7 +40,7 @@ export const Route = createFileRoute("/api/chat")({
 
         // Limites por plano: o grátis tem 15 mensagens/dia; os limites pagos
         // preservam os valores existentes. A RPC contabiliza atomicamente no UTC.
-        const caps: Record<string, number> = { trial: DAY_LIMIT, free: DAY_LIMIT, social: 50, student: 70, family: 100, smart_home: 150, professionals: 200, business: 500 };
+        const caps: Record<string, number> = { trial: DAY_LIMIT, free: DAY_LIMIT, social: 50, student: 70, family: 100, smart_home: 150, recipes_plus: 150, professionals: 200, business: 500 };
         const quotaLimit = profile.plan === "lifetime" ? 500 : (caps[profile.plan ?? "trial"] ?? DAY_LIMIT);
         const quota = await rpc<Array<{ allowed: boolean; used: number; plan: string }>>(
           "consume_chat_message",

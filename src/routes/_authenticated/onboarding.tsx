@@ -64,7 +64,9 @@ function Onboarding() {
         .maybeSingle();
       if (!active) return;
       if (profile?.onboarded === true) {
-        navigate({ to: "/chat", replace: true });
+        const next = sessionStorage.getItem("chq-next");
+        if (next === "recipes") { sessionStorage.removeItem("chq-next"); navigate({ to: "/receitas", replace: true }); }
+        else navigate({ to: "/chat", replace: true });
         return;
       }
 
@@ -133,7 +135,9 @@ function Onboarding() {
       <article className="prose-chq mt-8 border-y py-6"><ReactMarkdown>{greeting}</ReactMarkdown></article>
       <Button size="lg" className="mt-8 gap-3" disabled={paymentBusy} onClick={async () => {
         if (!hasPendingCheckout) {
-          navigate({ to: "/chat", replace: true });
+          const next = sessionStorage.getItem("chq-next");
+          if (next === "recipes") { sessionStorage.removeItem("chq-next"); navigate({ to: "/receitas", replace: true }); }
+          else navigate({ to: "/chat", replace: true });
           return;
         }
         setPaymentBusy(true);
