@@ -578,3 +578,15 @@
 .chq-master-workspace>main>div.mx-auto.grid>section .text-muted-foreground{color:#4b6568!important}
 .chq-master-workspace>main>div.mx-auto.grid>section .bg-card{background:#fff!important}
 @media(max-width:700px){.chq-master-brand-art{width:34px;height:34px;flex-basis:34px;background-size:1650px 930px;background-position:-31px -27px}.chq-master-workspace>main>div.mx-auto.grid>section{min-height:calc(100dvh - 98px)!important;padding:18px 14px 14px!important}}
+
+/* A home mantém apenas o chat no workspace; os menus são os do Master Shell. */
+.chq-master-workspace>main>div.mx-auto.grid>section>header{display:none!important}
+.chq-master-workspace>main>div.mx-auto.grid>section>[aria-label="Pilares Chequetto"],
+.chq-master-workspace>main>div.mx-auto.grid>section>[aria-label="Jornal Chequetto"],
+.chq-master-workspace>main>div.mx-auto.grid>section>div.mt-4.rounded-xl{display:none!important}
+.chq-master-workspace>main>div.mx-auto.grid>section>div.flex.flex-1.flex-col.py-6{padding-top:12px!important}
+.chq-master-workspace>main>div.mx-auto.grid>section div:has(>img[src="/favicon.svg"]){width:145px;height:155px;display:block;border:0!important;border-radius:0!important;padding:0!important;background:transparent url("/images/chequetto-home.jpeg") no-repeat -710px -150px!important;background-size:1650px 930px!important;box-shadow:none!important}
+.chq-master-workspace>main>div.mx-auto.grid>section div:has(>img[src="/favicon.svg"]) img{display:none!important}
+.chq-master-workspace>main>div.mx-auto.grid>section .text-gold{color:#167e7b!important}
+.chq-master-workspace>main>div.mx-auto.grid>section .bg-\\[\\#0F172A\\]{background:#167e7b!important}
+@media(max-width:700px){.chq-master-workspace>main>div.mx-auto.grid>section div:has(>img[src="/favicon.svg"]){transform:scale(.82);transform-origin:center;margin-bottom:-10px}}
