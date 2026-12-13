@@ -11,7 +11,6 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { History, Image as ImageIcon, Menu, MessageSquarePlus, PanelRight, Search, UserRound, Volume2, VolumeX } from "lucide-react";
-import { Logo } from "@/components/Logo";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
