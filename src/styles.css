@@ -565,3 +565,16 @@
 .chq-master-scrim{display:none}
 @media(max-width:1000px){.chq-master-grid{grid-template-columns:190px minmax(0,1fr)}.chq-master-right{display:none}}
 @media(max-width:700px){.chq-master-header{height:56px;flex-basis:56px;padding:0 12px}.chq-master-brand{font-size:13px}.chq-master-brand img{width:32px;height:32px}.chq-master-header-actions{gap:5px}.chq-master-auth-link{padding:6px 9px;font-size:11px;min-height:32px}.chq-master-icon-button,.chq-master-profile{height:32px;min-width:32px;width:32px}.chq-master-mobilebar{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#f9fdfd;border-bottom:1px solid var(--chq-line);color:#21444a;font-size:12px;font-weight:800;letter-spacing:.05em}.chq-master-mobilebar button{width:34px;height:34px;display:grid;place-items:center;border:0;background:transparent;color:var(--chq-teal)}.chq-master-grid{display:block;min-height:calc(100dvh - 98px)}.chq-master-workspace{min-height:calc(100dvh - 98px)}.chq-master-left,.chq-master-right{display:block;position:fixed;z-index:70;top:98px;bottom:0;width:min(285px,86vw);overflow:auto;box-shadow:0 12px 36px #102e3026;transition:transform .2s ease}.chq-master-left{left:0;transform:translateX(-105%)}.chq-master-right{right:0;transform:translateX(105%)}.chq-master-left.is-open,.chq-master-right.is-open{transform:translateX(0)}.chq-master-scrim{display:block;position:fixed;inset:98px 0 0;background:#102c304d;border:0;z-index:65}.chq-master-scrim-right{z-index:65}.chq-master-header-actions .chq-master-icon-button{display:none}}
+
+
+/* Ajuste fiel à referência visual enviada por Sandro */
+.chq-master-brand-art{display:block;width:42px;height:42px;flex:0 0 42px;background-image:url("/images/chequetto-home.jpeg");background-repeat:no-repeat;background-size:1650px 930px;background-position:-27px -23px}
+.chq-master-workspace{background:#fff}
+.chq-master-workspace>main{min-height:calc(100dvh - 64px)!important;background:#fff!important}
+.chq-master-workspace>main>div.mx-auto.grid{display:block!important;min-height:inherit!important;max-width:none!important;background:#fff!important;color:#162629!important}
+.chq-master-workspace>main>div.mx-auto.grid>aside{display:none!important}
+.chq-master-workspace>main>div.mx-auto.grid>section{min-height:calc(100dvh - 64px)!important;max-width:900px;margin:0 auto;background:#fff!important;color:#162629!important;padding:28px clamp(16px,4vw,48px) 22px!important}
+.chq-master-workspace>main>div.mx-auto.grid>section>header{background:#fff!important;border-color:#c5e2df!important}
+.chq-master-workspace>main>div.mx-auto.grid>section .text-muted-foreground{color:#4b6568!important}
+.chq-master-workspace>main>div.mx-auto.grid>section .bg-card{background:#fff!important}
+@media(max-width:700px){.chq-master-brand-art{width:34px;height:34px;flex-basis:34px;background-size:1650px 930px;background-position:-31px -27px}.chq-master-workspace>main>div.mx-auto.grid>section{min-height:calc(100dvh - 98px)!important;padding:18px 14px 14px!important}}
