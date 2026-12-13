@@ -176,7 +176,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
     <div className="chq-master">
       <header className="chq-master-header">
         <Link to="/" className="chq-master-brand" aria-label="Chequetto AI — Início">
-          <Logo size={38} />
+          <span className="chq-master-brand-art" role="img" aria-label="Símbolo oficial Chequetto" />
           <span>CHEQUETTO <b>AI</b></span>
         </Link>
         <div className="chq-master-header-actions">
