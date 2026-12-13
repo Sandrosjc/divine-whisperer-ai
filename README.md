@@ -2918,3 +2918,16 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - **Arquivo alterado:** `src/routes/receitas.tsx`.
 - **Commit da implementação:** `49abb3e6b9c79230388433d5311af3f498fead1c`.
 - **Validação pendente:** aguardar build/deploy da Vercel e testar a rota pública e o envio real de mensagens antes de declarar a correção concluída.
+
+
+## Identidade visual global — Master Shell Chequetto AI (13/12/2026)
+
+- Decisão: identidade visual global em três áreas (funcionalidades à esquerda, conteúdo/Outlet ao centro e lista de planos à direita), com cabeçalho universal e gavetas laterais em telas móveis.
+- Paleta da referência Chequetto: fundo azul-esverdeado muito claro, superfícies brancas, texto azul-petróleo escuro, bordas suaves e acentos turquesa; sem elementos médicos na marca global.
+- Cabeçalho: logotipo Chequetto, acesso Entrar/Criar conta e perfil; o controle de áudio é apenas um controle visual de estado até existir preferência/saída de voz global.
+- Acesso a funcionalidades: Nova conversa, Histórico, Pesquisa e Imagem.
+- Lista lateral: Grátis, Social, Estudante, Família, Casa Inteligente, Profissões, Medicina Pro, Empresa, Horta em Casa, Receitas e Culinário. Culinário é preservado conforme o catálogo oficial de oito planos do README; não é removido.
+- Rotas confirmadas: autenticação central em `/auth`; histórico em `/dashboard`; chat em `/chat`; Medicina Pro em `/medicina`; planos gerais em `/planos/*`; Receitas em `/receitas`. O acesso Horta em Casa abre o chat principal com um pedido inicial de ajuda para horta, pois ainda não há rota independente de Horta no route tree conferido.
+- A área central mantém o conteúdo das rotas existentes via `<Outlet />`; metadados e schemas de cada rota permanecem nos próprios arquivos.
+- Referência original `public/images/Ppagena  chequetto.jpeg` preservada; cópia de conveniência `public/images/chequetto-home.jpeg`.
+- Implementação registrada em `src/routes/__root.tsx` e `src/styles.css`. Validação automatizada e deploy devem ser confirmados nos resultados do CI/Vercel antes de declarar a etapa operacional.

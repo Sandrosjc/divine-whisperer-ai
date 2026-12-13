@@ -9,7 +9,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { History, Image as ImageIcon, Menu, MessageSquarePlus, PanelRight, Search, UserRound, Volume2, VolumeX } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -126,6 +128,105 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+
+const MASTER_PLANS = [
+  { label: "Grátis", to: "/planos/gratis" },
+  { label: "Social", to: "/planos/social" },
+  { label: "Estudante", to: "/planos/estudante" },
+  { label: "Família", to: "/planos/familia" },
+  { label: "Casa Inteligente", to: "/planos/casa-inteligente" },
+  { label: "Profissões", to: "/planos/profissoes" },
+  { label: "Medicina Pro", to: "/medicina" },
+  { label: "Empresa", to: "/planos/empresa" },
+  { label: "Horta em Casa", to: "/?news_topic=Quero%20ajuda%20com%20minha%20Horta%20em%20Casa" },
+  { label: "Receitas", to: "/receitas" },
+  { label: "Culinário", to: "/planos/culinario" },
+];
+
+function ChequettoMasterShell({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const [leftOpen, setLeftOpen] = useState(false);
+  const [rightOpen, setRightOpen] = useState(false);
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (alive) setSignedIn(Boolean(data.session && !data.session.user.is_anonymous));
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSignedIn(Boolean(session && !session.user.is_anonymous));
+    });
+    return () => { alive = false; data.subscription.unsubscribe(); };
+  }, []);
+
+  const isActive = (to: string) => to === "/" ? location.pathname === "/" : location.pathname === to || location.pathname.startsWith(to + "/");
+  const isUtilityRoute = location.pathname.startsWith("/admin") || location.pathname.startsWith("/api/");
+  if (isUtilityRoute) return <>{children}</>;
+
+  const sidebarLinks = [
+    { label: "Nova conversa", to: "/", icon: MessageSquarePlus },
+    { label: "Histórico", to: "/dashboard", icon: History },
+    { label: "Pesquisa", to: "/chat?mode=search", icon: Search },
+    { label: "Imagem", to: "/videos", icon: ImageIcon },
+  ];
+
+  return (
+    <div className="chq-master">
+      <header className="chq-master-header">
+        <Link to="/" className="chq-master-brand" aria-label="Chequetto AI — Início">
+          <Logo size={38} />
+          <span>CHEQUETTO <b>AI</b></span>
+        </Link>
+        <div className="chq-master-header-actions">
+          <button className={`chq-master-icon-button ${audioEnabled ? "is-active" : ""}`} type="button" aria-label={audioEnabled ? "Desativar áudio" : "Ativar áudio"} aria-pressed={audioEnabled} onClick={() => setAudioEnabled(v => !v)}>
+            {audioEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
+          </button>
+          <Link className="chq-master-auth-link" to="/auth">Entrar</Link>
+          <Link className="chq-master-auth-link is-primary" to="/auth" search={{ mode: "up" } as never}>Criar conta</Link>
+          <Link className="chq-master-profile" to={signedIn ? "/settings" : "/auth"} aria-label="Perfil do usuário"><UserRound size={18} /></Link>
+        </div>
+      </header>
+
+      <div className="chq-master-mobilebar">
+        <button type="button" onClick={() => setLeftOpen(true)} aria-label="Abrir funcionalidades"><Menu size={20} /></button>
+        <span>CHEQUETTO AI</span>
+        <button type="button" onClick={() => setRightOpen(true)} aria-label="Abrir planos"><PanelRight size={20} /></button>
+      </div>
+
+      <div className="chq-master-grid">
+        {leftOpen && <button className="chq-master-scrim" aria-label="Fechar menu" onClick={() => setLeftOpen(false)} />}
+        <aside className={`chq-master-left ${leftOpen ? "is-open" : ""}`}>
+          <div className="chq-master-section-label">FUNCIONALIDADES</div>
+          <nav aria-label="Funcionalidades">
+            {sidebarLinks.map(item => {
+              const Icon = item.icon;
+              return <Link key={item.label} to={item.to as never} onClick={() => setLeftOpen(false)} className={`chq-master-nav-item ${isActive(item.to) ? "is-active" : ""}`}>
+                <Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>
+              </Link>;
+            })}
+          </nav>
+          <div className="chq-master-left-foot">Sua inteligência artificial, em um só lugar.</div>
+        </aside>
+
+        <main className="chq-master-workspace" id="main-content">{children}</main>
+
+        {rightOpen && <button className="chq-master-scrim chq-master-scrim-right" aria-label="Fechar planos" onClick={() => setRightOpen(false)} />}
+        <aside className={`chq-master-right ${rightOpen ? "is-open" : ""}`}>
+          <div className="chq-master-section-label">PLANOS</div>
+          <nav aria-label="Planos Chequetto">
+            {MASTER_PLANS.map(plan => <Link key={plan.label} to={plan.to as never} onClick={() => setRightOpen(false)} className={`chq-master-plan ${isActive(plan.to) ? "is-active" : ""}`}>
+              <span className="chq-master-plan-dot" /><span>{plan.label}</span>
+            </Link>)}
+          </nav>
+        </aside>
+      </div>
+      <button className="chq-master-audio-status" type="button" aria-live="polite" hidden={!audioEnabled} onClick={() => setAudioEnabled(false)}>Áudio ativado · Desativar</button>
+    </div>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
@@ -148,7 +249,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <I18nProvider>
-        <Outlet />
+        <ChequettoMasterShell><Outlet /></ChequettoMasterShell>
         <WhatsAppFloatingButton />
         <Toaster />
       </I18nProvider>
