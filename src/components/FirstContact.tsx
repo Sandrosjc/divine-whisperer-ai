@@ -16,12 +16,12 @@ import type { NewsLang, EditorialItem } from "@/lib/news.server";
 
 type Msg = { role: "me" | "chq"; text: string };
 const LOCK_CARD: Record<Lang, { message: string; button: string; alternative: string }> = {
-  pt: { message: "Crie sua conta gratuita para salvar seu histórico.", alternative: "Ou navegue sem salvar seu histórico.", button: "Criar conta gratuita" },
-  en: { message: "Create a free account to save your conversation history.", alternative: "Or browse without saving your history.", button: "Create free account" },
-  es: { message: "Crea tu cuenta gratuita para guardar tu historial.", alternative: "O navega sin guardar tu historial.", button: "Crear cuenta gratuita" },
-  fr: { message: "Créez un compte gratuit pour enregistrer votre historique.", alternative: "Ou continuez sans enregistrer votre historique.", button: "Créer un compte gratuit" },
-  de: { message: "Erstellen Sie ein kostenloses Konto, um Ihren Verlauf zu speichern.", alternative: "Oder nutzen Sie Chequetto ohne gespeicherten Verlauf.", button: "Kostenloses Konto erstellen" },
-  it: { message: "Crea un account gratuito per salvare la cronologia.", alternative: "Oppure continua senza salvare la cronologia.", button: "Crea un account gratuito" },
+  pt: { message: "Faça seu cadastro para guardar seu histórico.", alternative: "", button: "Criar conta gratuita" },
+  en: { message: "Sign up to save your conversation history.", alternative: "", button: "Create free account" },
+  es: { message: "Regístrate para guardar tu historial.", alternative: "", button: "Crear cuenta gratuita" },
+  fr: { message: "Inscrivez-vous pour enregistrer votre historique.", alternative: "", button: "Créer un compte gratuit" },
+  de: { message: "Registrieren Sie sich, um Ihren Verlauf zu speichern.", alternative: "", button: "Kostenloses Konto erstellen" },
+  it: { message: "Registrati per salvare la cronologia.", alternative: "", button: "Crea un account gratuito" },
 };
 
 const PLAN_LINKS = [
@@ -119,8 +119,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const [busy, setBusy] = useState(false);
   const [locked, setLocked] = useState(false);
   const [quotaUnavailable, setQuotaUnavailable] = useState(false);
-  const [quotaUsed, setQuotaUsed] = useState<number | null>(null);
-  const [quotaLimit, setQuotaLimit] = useState(5);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [ready, setReady] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -324,8 +322,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     const next = [...msgs, { role: "me" as const, text }];
     setMsgs(next);
     const result = await ask(name, ageN, next);
-    if (typeof result.used === "number") setQuotaUsed(result.used);
-    if (typeof result.limit === "number") setQuotaLimit(result.limit);
     if (result.text) setMsgs(m => [...m, { role: "chq", text: result.text }]);
     if (result.locked) setLocked(true);
     if (result.unavailable) setQuotaUnavailable(true);
@@ -475,16 +471,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             <Link to="/noticias" search={{ lang: newsLang }} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold hover:underline">{newsText[2]} <ChevronRight size={14} /></Link>
           </section>
 
-          {(draft.trim().length > 0 || msgs.length > 0 || locked) && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#c5e2df] bg-white px-4 py-3 text-[#23454b] shadow-sm">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">Crie sua conta gratuita para salvar seu histórico.</p>
-                <p className="mt-1 text-xs text-[#668083]">Você pode continuar navegando sem salvar as conversas.</p>
-                {quotaUsed !== null && <p className="mt-1 text-xs font-medium text-[#1d7a78]">Mensagens gratuitas usadas hoje: {Math.min(quotaUsed, quotaLimit)} de {quotaLimit}.</p>}
-              </div>
-              <Link to="/auth" search={{ mode: "up" } as never} className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#1d7a78] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#176765]">Criar conta gratuita</Link>
-            </div>
-          )}
           <div className="flex flex-1 flex-col py-6">
             {msgs.length === 0 && (
               <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
@@ -492,7 +478,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
                 <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.3em] text-black dark:text-gold">Seu assistente inteligente</p>
                 <h1 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Chequetto AI</h1>
                 <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{lang === "pt" ? "Olá! Como posso ajudar você hoje?" : lang === "es" ? "¡Hola! ¿Cómo puedo ayudarte hoy?" : "Hello! How can I help you today?"}</p>
-                <Link to="/auth" search={{ mode: "in" }} className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs text-gold transition hover:bg-gold/10"><LogIn size={14} /> Já tem uma conta? Entrar</Link>
 
               </div>
             )}
@@ -506,7 +491,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
               </> : <>
                 <p className="text-sm font-medium text-gold">{LOCK_CARD[lang].message}</p>
                 <Button asChild className="mt-3 w-full"><Link to="/auth">{LOCK_CARD[lang].button}</Link></Button>
-                <p className="mt-2 text-center text-xs text-muted-foreground">{LOCK_CARD[lang].alternative}</p>
               </>}
             </section>}
             <div ref={end} />
