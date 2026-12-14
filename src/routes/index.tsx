@@ -10,6 +10,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Chequetto — Inteligência Artificial Brasileira para Negócios, Empresas e Estudos" },
       { property: "og:description", content: "A IA brasileira para apoiar empresas, estudantes e profissionais, automatizar tarefas e planejar soluções sob medida." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
       { property: "og:url", content: "https://www.chequetto.online/" },
       { property: "og:site_name", content: "Chequetto" },
       { property: "og:locale", content: "pt_BR" },
