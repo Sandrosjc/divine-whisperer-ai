@@ -34,7 +34,7 @@ export const Route = createFileRoute("/api/chat")({
         };
         let profile = await readProfile();
         if (!profile) return json(404, "Profile missing");
-        if (!profile.onboarded || !profile.full_name?.trim() || profile.age === null || profile.age === undefined) {
+        if (!profile.onboarded || !profile.full_name?.trim()) {
           return json(409, "ONBOARDING_REQUIRED");
         }
 
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/api/chat")({
         );
         const result = quota?.[0];
         if (result?.plan === "suspended") return json(403, "Your account is suspended.");
-        if (!result?.allowed) return json(402, "DAILY_LIMIT");
+        if (!result?.allowed) return new Response(JSON.stringify({ error: "DAILY_LIMIT", used: result.used, limit: quotaLimit, plan: result.plan }), { status: 402, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
         const cap = caps[result.plan] ?? (result.plan === "lifetime" ? -1 : DAY_LIMIT);
         const remaining = cap < 0 ? -1 : Math.max(0, cap - result.used);
         const creditRows = await selectRows<Array<{ balance: number }>>(`referral_credits?user_id=eq.${userId}&select=balance`, token).catch(() => []);
