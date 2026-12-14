@@ -512,7 +512,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             </div>
             {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
             {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
-            <p className="mt-2 text-center text-[10px] text-muted-foreground">Arquivos de até 25 MB. Textos são lidos no envio; imagens, PDFs e vídeos aparecem identificados, mas ainda não têm leitura automática nesta versão.</p>
           </form>
           <footer className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 border-t border-border pt-2 text-[10px] text-muted-foreground" aria-label="Links institucionais">
             {[["Sobre", "/sobre"], ["Como funciona", "/faq"], ["Planos", "/plans"], ["Medicina Pro", "/medicina"], ["Receitas", "/receitas"], ["Blog", "/blog"], ["Perguntas frequentes", "/faq"], ["Privacidade", "/privacidade"], ["Termos", "/termos"], ["Contato", "/contato"], ["Mapa do site", "/mapa-do-site"]].map(([label, href]) => <a key={href + label} href={href} className="hover:underline">{label}</a>)}
