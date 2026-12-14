@@ -8,7 +8,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
-import { CosmicBurst } from "@/components/CosmicBurst";
 import { ShareActions } from "@/components/ShareActions";
 import { dailyPill, pickLang, soulText, type Lang } from "@/lib/soul-engine";
 import { useI18n } from "@/lib/i18n";
@@ -117,7 +116,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const voiceBaseRef = useRef("");
   const voiceFinalRef = useRef("");
   const [ageN] = useState(0);
-  const [burst, setBurst] = useState(false);
   const [busy, setBusy] = useState(false);
   const [locked, setLocked] = useState(false);
   const [quotaUnavailable, setQuotaUnavailable] = useState(false);
@@ -321,7 +319,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     text = text.slice(0, 4800);
     const next = [...msgs, { role: "me" as const, text }];
     setMsgs(next);
-    if (!msgs.some(m => m.role === "me")) setBurst(true);
     const result = await ask(name, ageN, next);
     if (result.text) setMsgs(m => [...m, { role: "chq", text: result.text }]);
     if (result.locked) setLocked(true);
@@ -358,7 +355,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      {burst && <CosmicBurst name="Chequetto" onDone={() => setBurst(false)} />}
       <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 bg-[#081321] text-slate-100 lg:grid-cols-[232px_minmax(0,1fr)_238px]">
         <aside className="border-b border-slate-800 bg-[#0d1b2d] px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
           <div className="flex items-center justify-between">
