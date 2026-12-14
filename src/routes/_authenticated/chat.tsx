@@ -3,13 +3,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Send } from "lucide-react";
+import { Mic, MicOff, Send, Settings, Volume2, VolumeX, LayoutDashboard, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getHistory, getMe } from "@/lib/app.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Logo } from "@/components/Logo";
 import { ShareActions } from "@/components/ShareActions";
+import { LanguageSelect } from "@/components/LanguageSelect";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -29,6 +30,25 @@ export const Route = createFileRoute("/_authenticated/chat")({
 
 type Msg = { id: string; role: string; content: string };
 
+function speak(text: string, lang: string) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/[\p{Extended_Pictographic}\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, "").replace(/[#*_\x60>\[\]()~-]/g, "").trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = lang;
+  u.rate = 0.95;
+  u.pitch = 0.95;
+  const voices = window.speechSynthesis.getVoices();
+  const ptBrVoices = voices.filter((v) => v.lang.toLowerCase() === "pt-br");
+  const preferredPtBr = ptBrVoices.find((v) => /neural|natural|antonio|google/i.test(v.name));
+  const exactLang = voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase());
+  const languageVoice = voices.find((v) => v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+  const preferred = lang.toLowerCase().startsWith("pt") ? preferredPtBr : undefined;
+  const v = preferred ?? exactLang ?? languageVoice ?? ptBrVoices[0];
+  if (v) u.voice = v;
+  window.speechSynthesis.speak(u);
+}
+
 function Chat() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -38,8 +58,14 @@ function Chat() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [voice, setVoice] = useState(false);
   const [limitNotice, setLimitNotice] = useState<"free" | "paid" | null>(null);
   const [isRecipesJourney, setIsRecipesJourney] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
 
@@ -60,6 +86,11 @@ function Chat() {
   useEffect(() => {
     taRef.current?.focus();
   }, [busy]);
+  useEffect(() => () => {
+    try { recorderRef.current?.stop(); } catch { /* gravação já encerrada */ }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+  }, []);
+
   async function send(text: string) {
     const message = text.trim();
     if (!message || busy) return;
@@ -95,11 +126,98 @@ function Chat() {
         full += dec.decode(value, { stream: true });
         setMsgs((m) => m.map((x) => (x.id === aid ? { ...x, content: full } : x)));
       }
+      if (voice && full) speak(full, lang);
       qc.invalidateQueries({ queryKey: ["me"] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Network error");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function toggleMic() {
+    if (transcribing) return;
+    const activeRecorder = recorderRef.current;
+    if (activeRecorder?.state === "recording") {
+      activeRecorder.stop();
+      setListening(false);
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      toast.error("Este navegador não permite gravar áudio. Atualize o navegador ou use Chrome, Edge ou Safari recentes.");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      audioChunksRef.current = [];
+
+      const supportedTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      const mimeType = supportedTypes.find((type) => MediaRecorder.isTypeSupported(type));
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      recorderRef.current = recorder;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+      recorder.onerror = () => {
+        toast.error("O navegador teve um problema ao gravar o áudio. Tente novamente.");
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        if (streamRef.current === stream) streamRef.current = null;
+        if (recorderRef.current === recorder) recorderRef.current = null;
+
+        const audio = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        audioChunksRef.current = [];
+        if (audio.size < 1000) {
+          toast.error("Não recebemos áudio suficiente. Fale por alguns segundos e tente novamente.");
+          return;
+        }
+
+        setTranscribing(true);
+        try {
+          const { data } = await supabase.auth.getSession();
+          if (!data.session?.access_token) throw new Error("Sua sessão expirou. Entre novamente para transcrever.");
+          const form = new FormData();
+          form.append("audio", audio, audio.type.includes("mp4") ? "voice.mp4" : audio.type.includes("ogg") ? "voice.ogg" : "voice.webm");
+          form.append("language", /^pt(?:-|$)/i.test(lang) ? "pt" : lang.slice(0, 2));
+          const response = await fetch("/api/transcribe", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${data.session.access_token}` },
+            body: form,
+          });
+          const payload = await response.json().catch(() => ({})) as { text?: string; error?: string };
+          if (!response.ok || !payload.text?.trim()) {
+            throw new Error(payload.error || "Não foi possível transcrever o áudio. Tente novamente.");
+          }
+          const transcript = payload.text.trim();
+          setInput((previous) => previous.trim() ? `${previous.trim()} ${transcript}` : transcript);
+          toast.success("Voz transcrita. Confira o texto antes de enviar.");
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : "Falha ao enviar o áudio para transcrição.");
+        } finally {
+          setTranscribing(false);
+        }
+      };
+
+      recorder.start(1000);
+      setListening(true);
+    } catch (error) {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      const name = error instanceof Error ? error.name : "";
+      const message = name === "NotAllowedError" || name === "PermissionDeniedError"
+        ? "Acesso ao microfone bloqueado. Autorize o microfone nas permissões do site."
+        : name === "NotFoundError"
+          ? "Nenhum microfone foi encontrado no dispositivo."
+          : name === "NotReadableError"
+            ? "O microfone está ocupado por outro aplicativo. Feche-o e tente novamente."
+            : "Não foi possível iniciar a gravação. Verifique as permissões do microfone.";
+      toast.error(message);
+      setListening(false);
     }
   }
 
@@ -109,6 +227,21 @@ function Chat() {
 
   return (
     <div className="chq-chat flex h-screen flex-col">
+      <header className="flex items-center justify-between border-b px-4 py-3">
+        <div className="flex items-center gap-2">
+          <Logo size={30} />
+          <span className="font-display text-xl font-semibold">Chequetto</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <LanguageSelect />
+          <Button variant="ghost" size="icon" aria-label={voice ? t("voiceOn") : t("voiceOff")} onClick={() => { setVoice(!voice); window.speechSynthesis?.cancel(); }}>
+            {voice ? <Volume2 className="h-4 w-4 text-gold" /> : <VolumeX className="h-4 w-4" />}
+          </Button>
+          <Button variant="ghost" size="icon" asChild aria-label={t("dashboard")}><Link to="/dashboard"><LayoutDashboard className="h-4 w-4" /></Link></Button>
+          <Button variant="ghost" size="icon" asChild aria-label={t("settings")}><Link to="/settings"><Settings className="h-4 w-4" /></Link></Button>
+        </div>
+      </header>
+
       {isFreePlan && (
         <div className="border-b border-gold/20 bg-gold/5 px-4 py-2.5">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 text-xs">
@@ -177,6 +310,9 @@ function Chat() {
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             className="max-h-40 min-h-12 resize-none border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
           />
+          <Button type="button" variant="ghost" size="icon" onClick={toggleMic} disabled={transcribing} aria-label={transcribing ? "Transcrevendo áudio" : listening ? "Parar gravação de voz" : "Iniciar gravação de voz"} title={transcribing ? "Transcrevendo áudio" : listening ? "Parar gravação de voz" : "Iniciar gravação de voz"} className={`h-12 w-12 min-h-12 min-w-12 ${listening ? "bg-red-600 text-white hover:bg-red-700 hover:text-white" : "text-muted-foreground"}`}>
+            {transcribing ? <LoaderCircle className="h-4 w-4 animate-spin" /> : listening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+          </Button>
           <Button type="submit" size="icon" className="h-12 w-12 min-h-12 min-w-12" disabled={busy || !input.trim() || !!limitNotice} aria-label={t("send")}><Send className="h-4 w-4" /></Button>
         </div>
       </form>
