@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 const SITE = "https://www.chequetto.online";
 
 type ShareMessage = { role: string; content: string };
@@ -8,7 +6,7 @@ function conversationText(messages: ShareMessage[]) {
   return messages
     .filter((message) => message.content?.trim())
     .map((message) => `${message.role === "user" ? "Você" : "Chequetto"}:\\n${message.content.trim()}`)
-    .join("\\n\\n");
+    .join("\n\n");
 }
 
 function BrandMark({ brand }: { brand: string }) {
@@ -24,7 +22,7 @@ export function ShareActions({ messages }: { messages: ShareMessage[] }) {
   const conversation = conversationText(messages);
   if (!conversation) return null;
 
-  const body = `${conversation}\\n\\n— Compartilhado pela Chequetto: ${SITE}`;
+  const body = `${conversation}\n\n— Compartilhado pela Chequetto: ${SITE}`;
   const subject = "Nossa conversa com a Chequetto";
   const encodedBody = encodeURIComponent(body);
   const encodedUrl = encodeURIComponent(SITE);
