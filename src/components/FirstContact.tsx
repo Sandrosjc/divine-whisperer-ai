@@ -309,12 +309,12 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     const file = selectedFile;
     if (!text && !file) return;
     if (file) {
-      const textLike = /\\.(txt|md|csv|json|xml)$/i.test(file.name) || file.type.startsWith("text/");
+      const textLike = /\.(txt|md|csv|json|xml)$/i.test(file.name) || file.type.startsWith("text/");
       if (textLike && file.size <= 2 * 1024 * 1024) {
         const extracted = await file.text().catch(() => "");
-        text = [text, "Conteúdo do arquivo " + file.name + ":\\n" + extracted.slice(0, 3000)].filter(Boolean).join("\\n\\n");
+        text = [text, "Conteúdo do arquivo " + file.name + ":\n" + extracted.slice(0, 3000)].filter(Boolean).join("\n\n");
       } else {
-        text = [text, "Arquivo selecionado: " + file.name + " (" + (file.type || "tipo não identificado") + ", " + (file.size / 1024 / 1024).toFixed(1) + " MB). O conteúdo binário não é transmitido por esta versão do chat; peça ao usuário uma descrição ou um link acessível."].filter(Boolean).join("\\n\\n");
+        text = [text, "Arquivo selecionado: " + file.name + " (" + (file.type || "tipo não identificado") + ", " + (file.size / 1024 / 1024).toFixed(1) + " MB). O conteúdo binário não é transmitido por esta versão do chat; peça ao usuário uma descrição ou um link acessível."].filter(Boolean).join("\n\n");
       }
     }
     setDraft(""); setSelectedFile(null); setFileError("");
