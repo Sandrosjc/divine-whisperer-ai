@@ -20,9 +20,9 @@ function BrandMark({ brand }: { brand: string }) {
 
 export function ShareActions({ messages }: { messages: ShareMessage[] }) {
   const conversation = conversationText(messages);
-  if (!conversation) return null;
 
-  const body = `${conversation}\n\n— Compartilhado pela Chequetto: ${SITE}`;
+
+  const body = `${conversation || "Conheça a Chequetto"}\n\n— Compartilhado pela Chequetto: ${SITE}`;
   const subject = "Nossa conversa com a Chequetto";
   const encodedBody = encodeURIComponent(body);
   const encodedUrl = encodeURIComponent(SITE);
