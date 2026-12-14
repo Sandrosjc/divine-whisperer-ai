@@ -10,7 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { History, Image as ImageIcon, Menu, MessageSquarePlus, Search, UserRound, Volume2, VolumeX } from "lucide-react";
+import { History, Image as ImageIcon, Menu, MessageSquarePlus, Search, Settings, UserRound, Volume2, VolumeX } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -158,6 +158,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
     { label: "Histórico", to: "/dashboard", icon: History },
     { label: "Pesquisa", to: "/chat?mode=search", icon: Search },
     { label: "Imagem", to: "/videos", icon: ImageIcon },
+    { label: "Configurações", to: "/settings", icon: Settings },
   ];
 
   return (
@@ -194,7 +195,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
               </Link>;
             })}
           </nav>
-          <div className="chq-master-left-foot">Sua inteligência artificial, em um só lugar.</div>
+          <div className="chq-master-left-foot">Inteligência. Simplicidade. Resultado.</div>
         </aside>
 
         <main className="chq-master-workspace" id="main-content">{children}</main>
