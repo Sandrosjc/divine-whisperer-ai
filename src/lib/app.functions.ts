@@ -56,102 +56,34 @@ export const completeOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => onboardingSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const ai = await import("@/lib/ai.server");
-    // O trigger on_auth_user_created normalmente cria o perfil. Em contas antigas,
-    // sessões anônimas ou projetos onde o trigger ainda não foi aplicado, porém,
-    // a linha pode estar ausente. Garanta-a sem sobrescrever perfil/plano existente.
-    const profileEmail = typeof context.claims.email === "string" ? context.claims.email : null;
-    const { error: ensureProfileError } = await context.supabase
-      .from("profiles")
-      .upsert(
-        { id: context.userId, email: profileEmail, plan: "trial" },
-        { onConflict: "id", ignoreDuplicates: true },
-      );
-    if (ensureProfileError) {
-      console.error("Could not ensure onboarding profile", ensureProfileError);
-      throw new Error("Não foi possível preparar seu perfil. Seus dados continuam preenchidos; tente novamente.");
-    }
-
-    const appClient = context.supabase as SupabaseClient<AppDatabase>;
-    const { data: existing, error: existingError } = await appClient
-      .from("profiles")
-      .select("onboarded, full_name, age, welcome_message, plan")
-      .eq("id", context.userId)
-      .maybeSingle();
-    if (existingError || !existing) {
-      console.error("Could not load onboarding profile", existingError);
-      throw new Error("Não foi possível carregar seu perfil. Seus dados continuam preenchidos; tente novamente.");
-    }
-    if (existing.onboarded && existing.full_name?.trim()) {
-      return { greeting: existing.welcome_message ?? `Welcome back, ${existing.full_name}.` };
-    }
-
-    let engine: Awaited<ReturnType<typeof ai.resolveEngine>>;
-    try {
-      engine = await ai.resolveEngine(context.userId, existing.plan ?? "trial");
-    } catch {
-      engine = { kind: "lovable" };
-    }
-    const first = data.fullName.split(" ")[0];
-    const fallback = `# Bem-vindo, ${first}! ✨\n\nEu sou a Chequetto, criada pelo Sandro. Estou aqui para ajudar com conhecimento, estudos, organização e projetos, com uma conversa acolhedora e madura. Por onde começamos?`;
-    let greeting = fallback;
-    try {
-      const { CHEQUETTO_IDENTITY } = await import("@/lib/chequetto-persona");
-      const out = await Promise.race([
-        ai.completeText(
-          engine,
-          `${CHEQUETTO_IDENTITY}\nYou are meeting this person for the first time. Write in the language with code "${data.language}". Be warm, welcoming and concise (about 80-120 words), with a mature, cultured, gentle tone. Never mention adolescent games (such as Dota 2), gaming culture, childish examples, cartoons, toys, or childlike jokes in this greeting. The person shared the name ${first}; use this detail respectfully and only when natural. Do not infer personality, health, beliefs or life circumstances from age, and do not invent personal facts.`,
-          `Welcome ${first} to Chequetto. Introduce yourself, explain that you can help with everyday questions, learning, organization and projects, and invite the person to start with whatever they need.`,
-        ),
-        new Promise<string>((r) => setTimeout(() => r(""), 12000)),
-      ]);
-      if (out?.trim()) greeting = out;
-    } catch (e) {
-      console.error("greeting failed, using fallback", e);
-    }
-
-    const { error: saveError } = await appClient.rpc("complete_user_onboarding", {
-      _full_name: data.fullName,
-      _age: data.age ?? null,
-      _language: data.language,
-      _welcome_message: greeting,
-      _guest_messages: data.guestMessages ?? [],
-    });
-    if (saveError) {
-      // A RPC pode falhar por divergência de migration/assinatura. Não deixe a
-      // pessoa parecer cadastrada sem garantir os campos exigidos pelo checkout.
-      console.error("complete_user_onboarding failed; applying profile fallback", saveError);
-    }
-
-    // Confirma os dados essenciais diretamente com service role. O checkout
-    // consulta esta mesma linha em profiles e exige onboarded, full_name e age.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const adminClient = supabaseAdmin as SupabaseClient<AppDatabase>;
-    const { data: savedProfile, error: profileSaveError } = await adminClient
-      .from("profiles")
-      .update({
-        full_name: data.fullName.trim(),
-        age: data.age ?? null,
-        language: data.language,
-        welcome_message: greeting,
-        onboarded: true,
-      })
-      .eq("id", context.userId)
-      .select("id, full_name, age, onboarded")
-      .maybeSingle();
-
-    if (profileSaveError || !savedProfile ||
-        !savedProfile.onboarded ||
-        !savedProfile.full_name?.trim()) {
-      console.error("Could not confirm completed onboarding profile", profileSaveError);
-      throw new Error("O servidor não conseguiu confirmar seu cadastro. Seus dados foram mantidos; tente novamente.");
+    const profileEmail = typeof context.claims.email === "string" ? context.claims.email : null;
+    const { error: ensureError } = await adminClient.from("profiles").upsert(
+      { id: context.userId, email: profileEmail, plan: "trial" },
+      { onConflict: "id", ignoreDuplicates: true },
+    );
+    if (ensureError) throw new Error("Não foi possível preparar seu perfil.");
+    const { error: profileError } = await adminClient.from("profiles").update({
+      full_name: data.fullName.trim(),
+      language: data.language,
+      onboarded: true,
+    }).eq("id", context.userId);
+    if (profileError) throw new Error("Não foi possível salvar seu perfil.");
+    if (data.guestMessages?.length) {
+      const rows = data.guestMessages.map((m) => ({
+        user_id: context.userId,
+        role: m.role,
+        content: m.content,
+      }));
+      const { error: historyError } = await adminClient.from("chat_messages").insert(rows);
+      if (historyError) console.warn("Guest conversation transfer failed", historyError);
     }
-
     if (data.referralId && data.referralId !== context.userId) {
-      const { error: referralError } = await appClient.rpc("register_referral_pending", { _referrer: data.referralId });
+      const { error: referralError } = await context.supabase.rpc("register_referral_pending", { _referrer: data.referralId });
       if (referralError) console.warn("Referral registration pending failed", referralError.message);
     }
-    return { greeting };
+    return { greeting: "" };
   });
 
 export const setLanguage = createServerFn({ method: "POST" })
