@@ -2934,7 +2934,7 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 
 ## Ajustes da página principal, planos e SEO — 14/12/2026
 
-**Status: implementado no branch de revisão; validação de preview/produção em andamento.**
+**Status: implementado no branch de revisão; testes/build GitHub Actions aprovados e preview Vercel em READY. Produção ainda não publicada.**
 
 - [x] Conferida a imagem original `public/images/Ppagena  chequetto.jpeg` antes das alterações; mantida como referência visual do shell principal.
 - [x] Ajustada a altura útil do workspace para o chat caber na tela desktop e mobile, sem rolagem externa desnecessária.
@@ -2976,4 +2976,4 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - `public/sitemap.xml`
 - `public/robots.txt`
 
-**Validação registrada:** no commit `713865a926f2704c14e6bdc0ca076c521ff422cd`, `bun install --frozen-lockfile`, `bun run test`, `bun run build` e o type-check adicional do Super Modelador/endpoint SEO passaram. O preview Vercel desse commit chegou a `READY`; commits posteriores de sitemap/robots exigem nova confirmação do preview. A validação do Jornal ainda estava em andamento neste registro. Nenhuma publicação de produção foi declarada.
+**Validação registrada no commit de código `e6c8ddd9f70d2837930b5932bd0f09280df50fb4`:** `bun install --frozen-lockfile`, `bun run test`, `bun run build` e o type-check adicional do Super Modelador/endpoint SEO passaram; validação do Jornal e de processamento de vídeo também passaram. O preview Vercel chegou a `READY` em `https://chequetto-dovxyw63p-sandrosjc.vercel.app`. A leitura HTTP pública do preview não pôde ser confirmada nesta sessão; os arquivos `public/sitemap.xml` e `public/robots.txt` estão presentes e foram incluídos no build. Nenhuma publicação de produção foi declarada.
