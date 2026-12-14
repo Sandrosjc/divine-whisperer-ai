@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { BILLING_PERIODS, PLAN_CATALOG, formatBRL, getBillingDiscount, getBillingMonths, getBillingPrice, type BillingPeriod } from "@/lib/plan-catalog";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { FirstContact } from "@/components/FirstContact";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
@@ -12,11 +13,13 @@ export const Route = createFileRoute("/plans")({
       { title: "Planos e Preços de IA — Chequetto | A Mais Acessível do Brasil" },
       { name: "description", content: "Conheça todos os planos da Chequetto: Grátis, Estudante, Família, Profissionais Liberais e Empresas. Inteligência artificial potente com planos justos e transparentes." },
       { property: "og:title", content: "Planos e Preços Chequetto AI" },
+      { property: "og:description", content: "Conheça os planos e converse com a Chequetto AI." },
+      { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
       { property: "og:url", content: "https://www.chequetto.online/plans" },
     ],
     links: [{ rel: "canonical", href: "https://www.chequetto.online/plans" }],
   }),
-  component: Plans,
+  component: () => <FirstContact />,
 });
 
 const PLAN_DETAILS: Record<string, { headline: string; intro: string; sections: { title: string; items: string[] }[] }> = {
