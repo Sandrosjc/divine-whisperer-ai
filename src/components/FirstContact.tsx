@@ -480,7 +480,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
 
               </div>
             )}
-            {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto mb-4 max-w-[88%] rounded-2xl rounded-br-md border border-gold/15 bg-secondary px-4 py-3 text-base leading-relaxed" : "prose-chq mb-5 max-w-[94%] text-base leading-relaxed"}>{m.text}{m.role === "chq" && <ShareActions text={m.text} />}</div>)}
+            {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto mb-4 max-w-[88%] rounded-2xl rounded-br-md border border-gold/15 bg-secondary px-4 py-3 text-base leading-relaxed" : "prose-chq mb-5 max-w-[94%] text-base leading-relaxed"}>{m.text}</div>)}
             {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
             {busy && <div className="flex gap-1 py-3 text-gold" aria-label="Chequetto está pensando"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
             {locked && <section className="rounded-xl border border-gold/40 bg-card p-4" role="status" aria-live="polite">
@@ -495,6 +495,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             </section>}
             <div ref={end} />
           </div>
+          <ShareActions messages={msgs.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text }))} />
 
           <form onSubmit={send} className="sticky bottom-0 mt-auto -mx-2 rounded-full bg-black px-3 pb-3 pt-2 backdrop-blur">
             {selectedFile && <div className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-gold/30 bg-card px-3 py-2 text-xs"><span className="min-w-0 truncate">📎 {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => setSelectedFile(null)} aria-label="Remover anexo" className="shrink-0 rounded p-1 hover:bg-secondary"><X size={15}/></button></div>}
