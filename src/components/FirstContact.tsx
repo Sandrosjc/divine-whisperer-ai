@@ -275,7 +275,8 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
         const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ message: latest, language: newsLang }) });
         if (res.status === 402) return { text: "", locked: true, planLimit: true };
         if (!res.ok) return { text: "", locked: true, unavailable: true };
-        const remaining = Number(res.headers.get("X-Chequetto-Remaining"));
+        const remainingHeader = res.headers.get("X-Chequetto-Remaining");
+        const remaining = remainingHeader === null ? Number.NaN : Number(remainingHeader);
         const answer = await res.text();
         return { text: answer, locked: Number.isFinite(remaining) && remaining === 0, planLimit: Number.isFinite(remaining) && remaining === 0 };
       }
