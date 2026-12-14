@@ -10,7 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { History, Image as ImageIcon, Menu, MessageSquarePlus, PanelRight, Search, UserRound, Volume2, VolumeX } from "lucide-react";
+import { History, Image as ImageIcon, Menu, MessageSquarePlus, Search, UserRound, Volume2, VolumeX } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -131,24 +131,9 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 
-const MASTER_PLANS = [
-  { label: "Grátis", to: "/planos/gratis" },
-  { label: "Social", to: "/planos/social" },
-  { label: "Estudante", to: "/planos/estudante" },
-  { label: "Família", to: "/planos/familia" },
-  { label: "Casa Inteligente", to: "/planos/casa-inteligente" },
-  { label: "Profissões", to: "/planos/profissoes" },
-  { label: "Medicina Pro", to: "/medicina" },
-  { label: "Empresa", to: "/planos/empresa" },
-  { label: "Horta em Casa", to: "/?news_topic=Quero%20ajuda%20com%20minha%20Horta%20em%20Casa" },
-  { label: "Receitas", to: "/receitas" },
-  { label: "Culinário", to: "/planos/culinario" },
-];
-
 function ChequettoMasterShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [leftOpen, setLeftOpen] = useState(false);
-  const [rightOpen, setRightOpen] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
 
@@ -180,7 +165,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
       <header className="chq-master-header">
         <Link to="/" className="chq-master-brand" aria-label="Chequetto AI — Início">
           <span className="chq-master-brand-art" role="img" aria-label="Símbolo oficial Chequetto" />
-          <span>CHEQUETTO <b>AI</b></span>
+          <span>IA <b>CHEQUETTO</b></span>
         </Link>
         <div className="chq-master-header-actions">
           <button className={`chq-master-icon-button ${audioEnabled ? "is-active" : ""}`} type="button" aria-label={audioEnabled ? "Desativar áudio" : "Ativar áudio"} aria-pressed={audioEnabled} onClick={() => setAudioEnabled(v => !v)}>
@@ -194,8 +179,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
 
       <div className="chq-master-mobilebar">
         <button type="button" onClick={() => setLeftOpen(true)} aria-label="Abrir funcionalidades"><Menu size={20} /></button>
-        <span>CHEQUETTO AI</span>
-        <button type="button" onClick={() => setRightOpen(true)} aria-label="Abrir planos"><PanelRight size={20} /></button>
+        <span>IA CHEQUETTO</span>
       </div>
 
       <div className="chq-master-grid">
@@ -215,15 +199,6 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
 
         <main className="chq-master-workspace" id="main-content">{children}</main>
 
-        {rightOpen && <button className="chq-master-scrim chq-master-scrim-right" aria-label="Fechar planos" onClick={() => setRightOpen(false)} />}
-        <aside className={`chq-master-right ${rightOpen ? "is-open" : ""}`}>
-          <div className="chq-master-section-label">PLANOS</div>
-          <nav aria-label="Planos Chequetto">
-            {MASTER_PLANS.map(plan => <Link key={plan.label} to={plan.to as never} onClick={() => setRightOpen(false)} className={`chq-master-plan ${isActive(plan.to) ? "is-active" : ""}`}>
-              <span className="chq-master-plan-dot" /><span>{plan.label}</span>
-            </Link>)}
-          </nav>
-        </aside>
       </div>
     </div>
   );
