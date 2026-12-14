@@ -24,6 +24,26 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+function authErrorMessage(message: string) {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("weak") || normalized.includes("password") && (normalized.includes("short") || normalized.includes("strength"))) {
+    return "Senha fraca. Use uma senha mais forte, com pelo menos 6 caracteres.";
+  }
+  if (normalized.includes("already registered") || normalized.includes("user already") || normalized.includes("already been registered")) {
+    return "Esse e-mail já tem conta. Entre ou reenvie a confirmação.";
+  }
+  if (normalized.includes("invalid login credentials") || normalized.includes("invalid credentials")) {
+    return "E-mail ou senha incorretos. Confira os dados e tente novamente.";
+  }
+  if (normalized.includes("email not confirmed")) {
+    return "Seu e-mail ainda não foi confirmado. Reenvie o link de confirmação.";
+  }
+  if (normalized.includes("rate limit") || normalized.includes("too many") || normalized.includes("over_email_send_rate_limit")) {
+    return "Limite de envio de e-mails excedido. Aguarde alguns minutos e tente novamente.";
+  }
+  return "Não foi possível concluir. Confira os dados e tente novamente.";
+}
+
 function AuthPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -32,6 +52,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [canResend, setCanResend] = useState(false);
   useEffect(() => { setMode(search.mode ?? "up"); }, [search.mode]);
 
   const redirecting = useRef(false);
@@ -80,27 +101,69 @@ function AuthPage() {
     return () => data.subscription.unsubscribe();
   }, [navigate]);
 
+  async function resendConfirmation() {
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail) {
+      toast.error("Digite seu e-mail para reenviar a confirmação.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: normalizedEmail,
+      options: { emailRedirectTo: window.location.origin + "/auth" },
+    });
+    setBusy(false);
+    if (error) {
+      console.error("[auth] confirmation resend failed", error);
+      toast.error(authErrorMessage(error.message));
+      return;
+    }
+    toast.success("Solicitação enviada. Verifique sua caixa de entrada e também o spam / lixo eletrônico.");
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
+    setCanResend(false);
+    const normalizedEmail = email.trim();
     const res =
       mode === "up"
-        ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + "/auth" + window.location.search, data: { referral_id: sessionStorage.getItem("chq-referral") || null } } })
-        : await supabase.auth.signInWithPassword({ email, password });
+        ? await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: window.location.origin + "/auth", data: { referral_id: sessionStorage.getItem("chq-referral") || null } } })
+        : await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
     setBusy(false);
     if (res.error) {
-      toast.error(res.error.message);
+      const unconfirmed = res.error.message.toLowerCase().includes("email not confirmed");
+      if (unconfirmed) setCanResend(true);
+      console.error("[auth] email authentication failed", res.error);
+      toast.error(unconfirmed ? "Seu e-mail ainda não foi confirmado. Use o botão para reenviar o link." : authErrorMessage(res.error.message));
       return;
     }
-    if (mode === "up" && !res.data.session) toast.success(t("checkEmail"));
+    if (mode === "up" && res.data.user?.identities?.length === 0) {
+      setCanResend(true);
+      toast.error("Esse e-mail já tem conta. Entre ou reenvie a confirmação.");
+      return;
+    }
+    if (mode === "up" && !res.data.session) {
+      setCanResend(true);
+      toast.success("Enviamos um link de confirmação para seu e-mail. Veja também a caixa de spam / lixo eletrônico.");
+    }
   }
 
   async function google() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + window.location.pathname + window.location.search },
+      options: { redirectTo: window.location.origin + "/auth" },
     });
-    if (error) toast.error(error.message);
+    if (error) {
+      console.error("[auth] Google OAuth unavailable", error);
+      const message = error.message.toLowerCase();
+      if (message.includes("missing oauth secret") || message.includes("provider is not enabled")) {
+        toast.error("Login com Google indisponível no momento. Use e-mail e senha.");
+      } else {
+        toast.error("Não foi possível iniciar o login com Google. Tente novamente mais tarde.");
+      }
+    }
   }
 
   return (
@@ -123,7 +186,12 @@ function AuthPage() {
           </div>
           <Button type="submit" className="w-full" disabled={busy}>{mode === "up" ? t("signUp") : t("signIn")}</Button>
         </form>
-        <Button variant="link" className="mt-4 w-full whitespace-normal text-center text-sm text-muted-foreground hover:text-gold" onClick={() => setMode(mode === "up" ? "in" : "up")}>
+        {canResend && (
+          <Button variant="outline" className="mt-3 w-full whitespace-normal text-center" onClick={resendConfirmation} disabled={busy}>
+            Reenviar e-mail de confirmação
+          </Button>
+        )}
+        <Button variant="link" className="mt-4 w-full whitespace-normal text-center text-sm text-muted-foreground hover:text-gold" onClick={() => { setMode(mode === "up" ? "in" : "up"); setCanResend(false); }}>
           {mode === "up" ? t("haveAccount") : t("noAccount")}
         </Button>
       </div>
