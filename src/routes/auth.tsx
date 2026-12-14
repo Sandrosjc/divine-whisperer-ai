@@ -68,29 +68,15 @@ function AuthPage() {
       const session = sessionFromEvent ?? (await supabase.auth.getSession()).data.session;
       if (!session) return;
 
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("onboarded,full_name")
-        .eq("id", session.user.id)
-        .maybeSingle();
-
-      if (profileError) {
-        console.error("[auth] could not verify profile after authentication", profileError.message);
-        toast.error("Não foi possível carregar seu perfil. Tente novamente.");
-        return;
-      }
-
+      // Cadastro e confirmação de e-mail não dependem mais do onboarding antigo.
+      // Após autenticar, o destino padrão é sempre o chat.
       redirecting.current = true;
-      if (profile?.onboarded === true && !!profile.full_name?.trim()) {
-        const next = sessionStorage.getItem("chq-next");
-        if (next === "recipes") {
-          sessionStorage.removeItem("chq-next");
-          navigate({ to: "/receitas", replace: true });
-        } else {
-          navigate({ to: "/chat", replace: true });
-        }
+      const next = sessionStorage.getItem("chq-next");
+      if (next === "recipes") {
+        sessionStorage.removeItem("chq-next");
+        navigate({ to: "/receitas", replace: true });
       } else {
-        navigate({ to: "/onboarding", replace: true });
+        navigate({ to: "/chat", replace: true });
       }
     }
 
