@@ -2934,7 +2934,7 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 
 ## Ajustes da página principal, planos e SEO — 14/12/2026
 
-**Status: implementado no branch de revisão; testes/build GitHub Actions aprovados e preview Vercel em READY. Produção ainda não publicada.**
+**Status: integrado à main e deployment de produção Vercel em READY no domínio Chequetto.**
 
 - [x] Conferida a imagem original `public/images/Ppagena  chequetto.jpeg` antes das alterações; mantida como referência visual do shell principal.
 - [x] Ajustada a altura útil do workspace para o chat caber na tela desktop e mobile, sem rolagem externa desnecessária.
@@ -2976,4 +2976,4 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - `public/sitemap.xml`
 - `public/robots.txt`
 
-**Validação registrada no commit de código `e6c8ddd9f70d2837930b5932bd0f09280df50fb4`:** `bun install --frozen-lockfile`, `bun run test`, `bun run build` e o type-check adicional do Super Modelador/endpoint SEO passaram; validação do Jornal e de processamento de vídeo também passaram. O preview Vercel chegou a `READY` em `https://chequetto-dovxyw63p-sandrosjc.vercel.app`. A leitura HTTP pública do preview não pôde ser confirmada nesta sessão; os arquivos `public/sitemap.xml` e `public/robots.txt` estão presentes e foram incluídos no build. Nenhuma publicação de produção foi declarada.
+**Validação registrada:** `bun install --frozen-lockfile`, `bun run test`, `bun run build`, type-check adicional do Super Modelador/endpoint SEO, validação do Jornal e validação de processamento de vídeo passaram no commit de código `e6c8ddd9f70d2837930b5932bd0f09280df50fb4`. O PR #25 foi integrado à `main` pelo commit `87ecb48f92b0ec9810a2d8d2030258389afbf93f`. A implantação de produção Vercel desse commit chegou a `READY`; o domínio `www.chequetto.online` está verificado no projeto e `chequetto.online` redireciona para ele. `public/sitemap.xml` e `public/robots.txt` estão incluídos no build; a requisição HTTP externa direta não pôde ser confirmada nesta sessão. A leitura de conteúdo binário de anexos continua pendente, conforme anotado acima.
