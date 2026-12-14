@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlanDetailPage } from "../plans";
+import { FirstContact } from "@/components/FirstContact";
 
 export const Route = createFileRoute("/planos/familia")({
   head: () => ({ meta: [{ title: "Plano Família | Chequetto AI" }] }),
-  component: () => <PlanDetailPage planId="family" />,
+  component: () => <FirstContact />,
 });
