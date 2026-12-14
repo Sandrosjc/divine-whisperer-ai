@@ -689,3 +689,48 @@
     border-radius: 13px;
   }
 }
+
+/* Identidade visual Chequetto — padronização global das páginas do site.
+   Mantém conteúdo e funcionalidades; remove superfícies pretas/escurecidas do tema geral. */
+:root,
+:root.dark {
+  color-scheme: light !important;
+  --background: #f5fbfb !important;
+  --foreground: #23454b !important;
+  --card: #ffffff !important;
+  --card-foreground: #23454b !important;
+  --popover: #ffffff !important;
+  --popover-foreground: #23454b !important;
+  --primary: #1d7a78 !important;
+  --primary-foreground: #ffffff !important;
+  --secondary: #e7f4f3 !important;
+  --secondary-foreground: #23454b !important;
+  --muted: #edf6f5 !important;
+  --muted-foreground: #668083 !important;
+  --accent: #e7f4f3 !important;
+  --accent-foreground: #23454b !important;
+  --border: #c5e2df !important;
+  --input: #c5e2df !important;
+  --ring: #1d7a78 !important;
+}
+html, body {
+  background: #f5fbfb;
+  color: #23454b;
+}
+html.dark, html.dark body {
+  color-scheme: light !important;
+  background: #f5fbfb !important;
+  color: #23454b !important;
+}
+/* Classes utilitárias escuras deixam de criar blocos pretos no layout geral. */
+.bg-black, .bg-gray-950, .bg-gray-900, .bg-slate-950, .bg-slate-900,
+.dark .bg-black, .dark .bg-gray-950, .dark .bg-gray-900,
+.dark .bg-slate-950, .dark .bg-slate-900 {
+  background-color: #e7f4f3 !important;
+}
+.border-black, .border-gray-950, .border-gray-900, .border-slate-950, .border-slate-900 {
+  border-color: #c5e2df !important;
+}
+.text-black, .text-gray-950, .text-slate-950 {
+  color: #23454b !important;
+}
