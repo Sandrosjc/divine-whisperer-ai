@@ -2931,3 +2931,49 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - A área central mantém o conteúdo das rotas existentes via `<Outlet />`; metadados e schemas de cada rota permanecem nos próprios arquivos.
 - Referência original `public/images/Ppagena  chequetto.jpeg` preservada; cópia de conveniência `public/images/chequetto-home.jpeg`.
 - Implementação registrada em `src/routes/__root.tsx` e `src/styles.css`. Validação automatizada e deploy devem ser confirmados nos resultados do CI/Vercel antes de declarar a etapa operacional.
+
+## Ajustes da página principal, planos e SEO — 14/12/2026
+
+**Status: implementado no branch de revisão; validação de preview/produção em andamento.**
+
+- [x] Conferida a imagem original `public/images/Ppagena  chequetto.jpeg` antes das alterações; mantida como referência visual do shell principal.
+- [x] Ajustada a altura útil do workspace para o chat caber na tela desktop e mobile, sem rolagem externa desnecessária.
+- [x] Removida do shell global a faixa de status flutuante e retirado o script externo global que podia injetar uma barra sobre a página.
+- [x] Adicionado botão de clipe, seleção de arquivos, nome/tamanho antes do envio e limite de 25 MB com aviso de excesso.
+- [x] Arquivos textuais simples (TXT, MD, CSV, JSON e XML) têm o conteúdo lido no navegador e incluído na mensagem, limitado a 3.000 caracteres.
+- [ ] **Limitação dos anexos binários:** imagens, PDFs, documentos binários e vídeos ainda não são enviados ao backend nem interpretados pela IA. O chat só registra nome, tipo e tamanho desses anexos. Não anunciar leitura/análise desses formatos até implementar upload seguro e processamento real.
+- [x] As rotas `/planos/casa-inteligente`, `/planos/culinario`, `/planos/empresa`, `/planos/estudante`, `/planos/familia`, `/planos/gratis`, `/planos/profissoes` e `/planos/social`, além de `/plans`, passaram a renderizar `FirstContact`.
+- [x] `/medicina` e `/receitas` foram excluídas do shell global para preservar seus layouts próprios.
+- [x] Criadas páginas institucionais `/sobre`, `/privacidade`, `/termos`, `/contato` e `/mapa-do-site`, com o componente compartilhado `StandardInfoPage`.
+- [x] Incluídos no rodapé principal os links institucionais solicitados.
+- [x] Atualizados `public/sitemap.xml` e `public/robots.txt` para incluir as páginas públicas e apontar para o sitemap.
+- [x] Adicionada imagem Open Graph padrão e metadados próprios nas páginas institucionais, página principal, planos, Medicina Pro e Receitas.
+- [ ] Verificar visualmente no navegador o chat em dispositivos reais e confirmar a remoção da faixa após publicação.
+- [ ] Confirmar que `/sitemap.xml` e `/robots.txt` respondem publicamente no domínio de produção.
+
+**Arquivos alterados nesta etapa:**
+- `src/components/FirstContact.tsx`
+- `src/components/StandardInfoPage.tsx`
+- `src/routes/__root.tsx`
+- `src/routes/index.tsx`
+- `src/routes/plans.tsx`
+- `src/routes/medicina.tsx`
+- `src/routes/receitas.tsx`
+- `src/routes/planos/casa-inteligente.tsx`
+- `src/routes/planos/culinario.tsx`
+- `src/routes/planos/empresa.tsx`
+- `src/routes/planos/estudante.tsx`
+- `src/routes/planos/familia.tsx`
+- `src/routes/planos/gratis.tsx`
+- `src/routes/planos/profissoes.tsx`
+- `src/routes/planos/social.tsx`
+- `src/routes/sobre.tsx`
+- `src/routes/privacidade.tsx`
+- `src/routes/termos.tsx`
+- `src/routes/contato.tsx`
+- `src/routes/mapa-do-site.tsx`
+- `src/styles.css`
+- `public/sitemap.xml`
+- `public/robots.txt`
+
+**Validação registrada:** no commit `713865a926f2704c14e6bdc0ca076c521ff422cd`, `bun install --frozen-lockfile`, `bun run test`, `bun run build` e o type-check adicional do Super Modelador/endpoint SEO passaram. O preview Vercel desse commit chegou a `READY`; commits posteriores de sitemap/robots exigem nova confirmação do preview. A validação do Jornal ainda estava em andamento neste registro. Nenhuma publicação de produção foi declarada.
