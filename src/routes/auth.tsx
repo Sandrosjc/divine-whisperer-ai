@@ -68,6 +68,7 @@ function AuthPage() {
       if (redirecting.current) return;
       const session = sessionFromEvent ?? (await supabase.auth.getSession()).data.session;
       if (!session) return;
+      redirecting.current = true;
 
       const guestRaw = sessionStorage.getItem("chq-guest-transcript");
       if (guestRaw) {
@@ -77,7 +78,7 @@ function AuthPage() {
           if (rows.length) {
             const { error: historyError } = await supabase.from("chat_messages").insert(rows);
             if (historyError) console.warn("[auth] guest transcript transfer failed", historyError);
-            else sessionStorage.removeItem("chq-guest-transcript");
+            // Keep a one-time copy for the chat screen to restore visibly after redirect.
           }
         } catch (error) { console.warn("[auth] invalid guest transcript", error); }
       }
@@ -88,7 +89,6 @@ function AuthPage() {
       }
       // Cadastro e confirmação de e-mail não dependem mais do onboarding antigo.
       // Após autenticar, o destino padrão é sempre o chat.
-      redirecting.current = true;
       const next = sessionStorage.getItem("chq-next");
       if (next === "recipes") {
         sessionStorage.removeItem("chq-next");
