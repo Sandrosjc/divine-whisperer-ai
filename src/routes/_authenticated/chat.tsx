@@ -271,7 +271,7 @@ function Chat() {
               <div key={m.id} className="flex gap-3">
                 <div className="mt-1 shrink-0"><Logo size={26} /></div>
                 <div className="prose-chq min-w-0 flex-1">
-                  {m.content ? <><ReactMarkdown>{m.content}</ReactMarkdown>{!busy && <ShareActions text={m.content} />}</> : <p className="animate-pulse text-muted-foreground">{t("thinking")}</p>}
+                  {m.content ? <ReactMarkdown>{m.content}</ReactMarkdown> : <p className="animate-pulse text-muted-foreground">{t("thinking")}</p>}
                 </div>
               </div>
             ),
@@ -297,6 +297,7 @@ function Chat() {
         </div>
       )}
       <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="border-t p-3">
+        <ShareActions messages={msgs} />
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border bg-card p-2 focus-within:ring-1 focus-within:ring-ring">
           <Textarea
             ref={taRef}
