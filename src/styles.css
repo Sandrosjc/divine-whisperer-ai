@@ -742,3 +742,20 @@ html.dark, html.dark body {
   border-radius: 9999px !important;
   backdrop-filter: none !important;
 }
+
+
+/* Remove a faixa azul lateral: o chat ocupa toda a largura restante no desktop. */
+.chq-master,
+.chq-master-grid,
+.chq-master-workspace,
+.chq-master-workspace>main,
+.chq-master-workspace>main>div.mx-auto.grid,
+.chq-master-workspace>main>div.mx-auto.grid>section {
+  background: #fff !important;
+}
+.chq-master-workspace>main>div.mx-auto.grid>section {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
