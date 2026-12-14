@@ -49,6 +49,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const [mode, setMode] = useState<"in" | "up">(search.mode ?? "up");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -68,6 +69,23 @@ function AuthPage() {
       const session = sessionFromEvent ?? (await supabase.auth.getSession()).data.session;
       if (!session) return;
 
+      const guestRaw = sessionStorage.getItem("chq-guest-transcript");
+      if (guestRaw) {
+        try {
+          const transcript = JSON.parse(guestRaw) as { role?: string; text?: string }[];
+          const rows = transcript.flatMap((m) => typeof m.text === "string" && m.text.trim() ? [{ user_id: session.user.id, role: m.role === "me" ? "user" : "assistant", content: m.text.slice(0, 6000) }] : []);
+          if (rows.length) {
+            const { error: historyError } = await supabase.from("chat_messages").insert(rows);
+            if (historyError) console.warn("[auth] guest transcript transfer failed", historyError);
+            else sessionStorage.removeItem("chq-guest-transcript");
+          }
+        } catch (error) { console.warn("[auth] invalid guest transcript", error); }
+      }
+      const userName = String(session.user.user_metadata?.full_name ?? session.user.user_metadata?.name ?? "").trim();
+      if (userName) {
+        const { error: profileError } = await supabase.from("profiles").upsert({ id: session.user.id, email: session.user.email ?? null, full_name: userName, onboarded: true }, { onConflict: "id" });
+        if (profileError) console.warn("[auth] profile name sync failed", profileError);
+      }
       // Cadastro e confirmação de e-mail não dependem mais do onboarding antigo.
       // Após autenticar, o destino padrão é sempre o chat.
       redirecting.current = true;
@@ -113,9 +131,10 @@ function AuthPage() {
     setBusy(true);
     setCanResend(false);
     const normalizedEmail = email.trim();
+    if (mode === "up" && fullName.trim().length < 2) { setBusy(false); toast.error("Informe seu nome."); return; }
     const res =
       mode === "up"
-        ? await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: window.location.origin + "/auth", data: { referral_id: sessionStorage.getItem("chq-referral") || null } } })
+        ? await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: window.location.origin + "/auth", data: { full_name: fullName.trim(), name: fullName.trim(), referral_id: sessionStorage.getItem("chq-referral") || null } } })
         : await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
     setBusy(false);
     if (res.error) {
@@ -162,6 +181,10 @@ function AuthPage() {
         <Button variant="outline" className="w-full border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:text-slate-900" onClick={google}>{t("google")}</Button>
         <div className="my-5 h-px bg-slate-200" />
         <form onSubmit={submit} className="space-y-4">
+          {mode === "up" && <div className="space-y-1.5">
+            <Label htmlFor="full-name" className="text-slate-700">Seu nome</Label>
+            <Input id="full-name" type="text" autoComplete="name" required minLength={2} maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} className="border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-teal-700" />
+          </div>}
           <div className="space-y-1.5">
             <Label htmlFor="email" className="text-slate-700">{t("email")}</Label>
             <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-teal-700" />
