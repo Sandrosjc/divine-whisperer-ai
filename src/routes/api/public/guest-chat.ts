@@ -6,7 +6,6 @@ const GUEST_LIMIT = 5;
 
 const Body = z.object({
   name: z.string().trim().max(40).optional().default(""),
-  age: z.number().int().min(0).max(120).optional(),
   lang: z.enum(["en", "pt", "es", "fr", "de", "it"]),
   messages: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(6000) }))
@@ -73,7 +72,6 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         const parsed = Body.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return json(400, { error: "invalid" });
         const { name, lang, messages } = parsed.data;
-        const age = parsed.data.age && parsed.data.age >= 5 ? parsed.data.age : undefined; // 0 = idade não informada
 
         // Funil de degustação: exatamente 5 mensagens por visitante ao dia.
         const quota = await consumeQuota(await fingerprint(request));
@@ -85,7 +83,7 @@ export const Route = createFileRoute("/api/public/guest-chat")({
 
         const { CHEQUETTO_IDENTITY } = await import("@/lib/chequetto-persona");
         const first = messages.filter((m) => m.role === "user").length <= 1;
-        const system = `${CHEQUETTO_IDENTITY}\nSpeak in ${LANG[lang]} unless the user writes in another language. ${name ? `The person is ${name}${age ? `, ${age} years old` : ""}.` : "You do not know the person's name yet."} Be concise (max 120 words).${first ? " First moment: introduce yourself as Chequetto with a short, warm, funny welcome (max 60 words), react to what they wrote and gently ask their name if unknown." : ""}`;
+        const system = `${CHEQUETTO_IDENTITY}\nSpeak in ${LANG[lang]} unless the user writes in another language. ${name ? `The person is ${name}.` : "You do not know the person's name yet."} Be concise (max 120 words).${first ? " First moment: introduce yourself as Chequetto with a short, warm, funny welcome (max 60 words), react to what they wrote and gently ask their name if unknown." : ""}`;
         const history = messages.length
           ? messages
           : [{ role: "user" as const, content: name ? `Hi, I'm ${name}.` : "Hi." }];
