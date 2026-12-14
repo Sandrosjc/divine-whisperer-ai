@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const onboardingSchema = z.object({
   fullName: z.string().trim().min(2, "Informe como gostaria de ser chamado.").max(120),
-  age: z.number().int().min(5, "Informe uma idade válida.").max(120, "Informe uma idade válida."),
+  age: z.number().int().min(5).max(120).optional(),
   language: z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/).max(20),
   referralId: z.string().uuid().optional(),
   guestMessages: z.array(z.object({
