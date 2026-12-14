@@ -36,9 +36,9 @@ export function ShareActions({ messages }: { messages: ShareMessage[] }) {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl items-center justify-center gap-2 px-1 pb-2 pt-1" aria-label="Compartilhar conversa">
+    <div className="relative z-20 mx-auto flex min-h-10 w-full max-w-3xl shrink-0 items-center justify-center gap-3 rounded-full bg-white px-2 py-1.5" aria-label="Compartilhar conversa">
       {links.map(({ label, href, color }) => (
-        <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Compartilhar pelo ${label}`} title={label} className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors active:scale-95 ${color}`}>
+        <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Compartilhar pelo ${label}`} title={label} className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors active:scale-95 ${color}`}>
           <BrandMark brand={label} />
         </a>
       ))}
