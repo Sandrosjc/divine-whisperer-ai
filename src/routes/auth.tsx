@@ -153,7 +153,7 @@ function AuthPage() {
   async function google() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + window.location.pathname + window.location.search },
+      options: { redirectTo: window.location.origin + "/auth" },
     });
     if (error) {
       console.error("[auth] Google OAuth unavailable", error);
