@@ -27,6 +27,8 @@ export const Route = createFileRoute("/receitas")({
       { title: "Chequetto Receitas — Cozinha, Casa e Negócios em uma IA" },
       { name: "description", content: "Receitas, administração da casa, economia doméstica e apoio a restaurantes e pequenos negócios em uma só assistente inteligente." },
       { property: "og:title", content: "Chequetto Receitas" },
+      { property: "og:description", content: "Receitas, cozinha, casa e apoio a pequenos negócios com inteligência artificial." },
+      { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
       { property: "og:url", content: "https://www.chequetto.online/receitas" },
     ],
     links: [{ rel: "canonical", href: "https://www.chequetto.online/receitas" }],
