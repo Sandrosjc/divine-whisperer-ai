@@ -19,6 +19,20 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run test
       - run: bun run build
+      - name: Reject Lovable Supabase URL in client bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' bundles < <(find . -type f -path '*/assets/*.js' ! -path './node_modules/*' ! -path './.git/*' ! -path './.vercel/cache/*' -print0)
+          if (( ${#bundles[@]} == 0 )); then
+            echo "ERRO: nenhum bundle JavaScript de produção foi encontrado."
+            exit 1
+          fi
+          if grep -nHi 'lovable\\.cloud' "${bundles[@]}"; then
+            echo "ERRO: o bundle contém uma URL do Supabase Lovable."
+            exit 1
+          fi
+          echo "OK: nenhum bundle contém lovable.cloud."
       - name: Type-check Super Modelador and YouTube SEO endpoint
         run: |
           set +e
