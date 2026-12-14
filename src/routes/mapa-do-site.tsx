@@ -1,0 +1,20 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { StandardInfoPage } from "@/components/StandardInfoPage";
+const LINKS = [
+  ["Página principal", "/"], ["Como funciona / FAQ", "/faq"], ["Planos", "/plans"],
+  ["Plano Grátis", "/planos/gratis"], ["Plano Social", "/planos/social"], ["Plano Estudante", "/planos/estudante"],
+  ["Plano Família", "/planos/familia"], ["Casa Inteligente", "/planos/casa-inteligente"], ["Profissões", "/planos/profissoes"],
+  ["Empresa", "/planos/empresa"], ["Culinário", "/planos/culinario"], ["Medicina Pro", "/medicina"],
+  ["Receitas", "/receitas"], ["Vídeos", "/videos"], ["Blog", "/blog"], ["Jornal", "/jornal/brasil"],
+  ["Sobre", "/sobre"], ["Privacidade", "/privacidade"], ["Termos", "/termos"], ["Contato", "/contato"],
+];
+export const Route = createFileRoute("/mapa-do-site")({
+  head: () => ({ meta: [
+    { title: "Mapa do Site — Chequetto AI" },
+    { name: "description", content: "Encontre as principais páginas, planos, conteúdos e serviços públicos da Chequetto AI." },
+    { property: "og:title", content: "Mapa do Site — Chequetto" },
+    { property: "og:description", content: "Acesse as páginas públicas da Chequetto." },
+    { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
+  ] }),
+  component: () => <StandardInfoPage title="Mapa do site"><ul className="grid gap-2 sm:grid-cols-2">{LINKS.map(([label, href]) => <li key={href}><Link className="text-foreground underline underline-offset-4" to={href as never}>{label}</Link></li>)}</ul></StandardInfoPage>,
+});

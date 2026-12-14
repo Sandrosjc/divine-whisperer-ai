@@ -9,6 +9,7 @@ export const Route = createFileRoute("/medicina")({
     { property: "og:title", content: "Chequetto Medicina Pro" },
     { property: "og:description", content: "Medicina IA, produção médica, ferramentas e aprendizado em um só lugar." },
     { property: "og:type", content: "website" },
+    { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
     { name: "twitter:card", content: "summary" },
   ] }),
 });

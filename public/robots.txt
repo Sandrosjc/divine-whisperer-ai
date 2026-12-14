@@ -12,5 +12,15 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /chat
+Disallow: /auth
+Disallow: /reset-password
+Disallow: /onboarding
+Disallow: /sanctum
+Disallow: /ebook-receitas
 
 Sitemap: https://www.chequetto.online/sitemap.xml

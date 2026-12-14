@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowUp, BookOpen, BriefcaseBusiness, Building2, ChevronDown, ChevronRight, Clock3, GraduationCap,
   Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles,
-  Sun, Users, X, MessageCircle, Globe, Cpu, HeartPulse, Mic, MicOff, Newspaper, Film,
+  Sun, Users, X, MessageCircle, Globe, Cpu, HeartPulse, Mic, MicOff, Newspaper, Film, Paperclip,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -107,6 +107,9 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const [headlines, setHeadlines] = useState<EditorialItem[]>([]);
   const name = "";
   const [draft, setDraft] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [recording, setRecording] = useState(false);
   const [voiceError, setVoiceError] = useState("");
   const recognitionRef = useRef<any>(null);
@@ -289,11 +292,33 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     return { text: "", locked: true, unavailable: true };
   }
 
+  function selectAttachment(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = "";
+    setFileError("");
+    if (!file) return;
+    const maxBytes = 25 * 1024 * 1024;
+    if (file.size > maxBytes) { setSelectedFile(null); setFileError("O arquivo ultrapassa o limite de 25 MB."); return; }
+    setSelectedFile(file);
+  }
+
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    const text = draft.trim().slice(0, 2000);
-    if (!text || busy || locked) return;
-    setDraft("");
+    if (busy || locked) return;
+    let text = draft.trim().slice(0, 2000);
+    const file = selectedFile;
+    if (!text && !file) return;
+    if (file) {
+      const textLike = /\.(txt|md|csv|json|xml)$/i.test(file.name) || file.type.startsWith("text/");
+      if (textLike && file.size <= 2 * 1024 * 1024) {
+        const extracted = await file.text().catch(() => "");
+        text = [text, "Conteúdo do arquivo " + file.name + ":\n" + extracted.slice(0, 3000)].filter(Boolean).join("\n\n");
+      } else {
+        text = [text, "Arquivo selecionado: " + file.name + " (" + (file.type || "tipo não identificado") + ", " + (file.size / 1024 / 1024).toFixed(1) + " MB). O conteúdo binário não é transmitido por esta versão do chat; peça ao usuário uma descrição ou um link acessível."].filter(Boolean).join("\n\n");
+      }
+    }
+    setDraft(""); setSelectedFile(null); setFileError("");
+    text = text.slice(0, 4800);
     const next = [...msgs, { role: "me" as const, text }];
     setMsgs(next);
     if (!msgs.some(m => m.role === "me")) setBurst(true);
@@ -306,6 +331,8 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   function newChat() {
     setMsgs([]);
     setDraft("");
+    setSelectedFile(null);
+    setFileError("");
     setLocked(false);
     setQuotaUnavailable(false);
     setSearchTerm("");
@@ -473,16 +500,22 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             <div ref={end} />
           </div>
 
-          <form onSubmit={send} className="sticky bottom-0 mt-auto bg-background/95 pb-5 pt-2 backdrop-blur">
+          <form onSubmit={send} className="sticky bottom-0 mt-auto bg-background/95 pb-3 pt-2 backdrop-blur">
+            {selectedFile && <div className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-gold/30 bg-card px-3 py-2 text-xs"><span className="min-w-0 truncate">📎 {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => setSelectedFile(null)} aria-label="Remover anexo" className="shrink-0 rounded p-1 hover:bg-secondary"><X size={15}/></button></div>}
+            {fileError && <p role="alert" className="mb-2 text-xs text-destructive">{fileError}</p>}
             <div className="flex gap-2 rounded-2xl border border-gold/25 bg-card p-2 shadow-sm focus-within:border-gold/60">
+              <input ref={fileInputRef} type="file" className="hidden" onChange={selectAttachment} accept="image/*,video/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx" />
+              <Button type="button" size="icon" variant="ghost" onClick={() => fileInputRef.current?.click()} aria-label="Anexar arquivo ou vídeo" title="Anexar arquivo ou vídeo" disabled={locked || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl"><Paperclip size={19}/></Button>
               <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="h-12 min-h-12 border-0 bg-transparent text-base shadow-none focus-visible:ring-0" />
               <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
-              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || !draft.trim() || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl bg-[#0F172A] text-white hover:bg-[#1E293B]"><ArrowUp size={19} /></Button>
+              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || (!draft.trim() && !selectedFile) || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl bg-[#0F172A] text-white hover:bg-[#1E293B]"><ArrowUp size={19} /></Button>
             </div>
             {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
             {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
-            <p className="mt-2 text-center text-[10px] text-muted-foreground">Crie sua conta gratuita para salvar e continuar nossas conversas com calma.</p>
           </form>
+          <footer className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 border-t border-border pt-2 text-[10px] text-muted-foreground" aria-label="Links institucionais">
+            {[["Sobre", "/sobre"], ["Como funciona", "/faq"], ["Planos", "/plans"], ["Medicina Pro", "/medicina"], ["Receitas", "/receitas"], ["Blog", "/blog"], ["Perguntas frequentes", "/faq"], ["Privacidade", "/privacidade"], ["Termos", "/termos"], ["Contato", "/contato"], ["Mapa do site", "/mapa-do-site"]].map(([label, href]) => <a key={href + label} href={href} className="hover:underline">{label}</a>)}
+          </footer>
         </section>
 
         <aside className="border-t border-slate-800 bg-[#0d1b2d] px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-4 lg:py-6">
