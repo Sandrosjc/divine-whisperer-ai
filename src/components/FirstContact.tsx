@@ -274,7 +274,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     return term ? msgs.filter((m) => m.text.toLocaleLowerCase().includes(term)) : msgs;
   }, [msgs, searchTerm]);
 
-  async function ask(_n: string, _a: number, history: Msg[]): Promise<{ text: string; locked: boolean; unavailable?: boolean; planLimit?: boolean }> {
+  async function ask(history: Msg[]): Promise<{ text: string; locked: boolean; unavailable?: boolean; planLimit?: boolean }> {
     setBusy(true);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -328,7 +328,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     const next = [...msgs, { role: "me" as const, text }];
     setMsgs(next);
     try { sessionStorage.setItem("chq-guest-transcript", JSON.stringify(next)); } catch { /* storage quota */ }
-    const result = await ask("", 0, next);
+    const result = await ask(next);
     const completed = result.text ? [...next, { role: "chq" as const, text: result.text }] : next;
     setMsgs(completed);
     try { sessionStorage.setItem("chq-guest-transcript", JSON.stringify(completed)); } catch { /* storage quota */ }
