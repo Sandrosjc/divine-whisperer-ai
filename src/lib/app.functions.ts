@@ -82,7 +82,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       console.error("Could not load onboarding profile", existingError);
       throw new Error("Não foi possível carregar seu perfil. Seus dados continuam preenchidos; tente novamente.");
     }
-    if (existing.onboarded && existing.full_name?.trim() && existing.age !== null && existing.age !== undefined) {
+    if (existing.onboarded && existing.full_name?.trim()) {
       return { greeting: existing.welcome_message ?? `Welcome back, ${existing.full_name}.` };
     }
 
@@ -100,7 +100,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       const out = await Promise.race([
         ai.completeText(
           engine,
-          `${CHEQUETTO_IDENTITY}\nYou are meeting this person for the first time. Write in the language with code "${data.language}". Be warm, welcoming and concise (about 80-120 words), with a mature, cultured, gentle tone. Never mention adolescent games (such as Dota 2), gaming culture, childish examples, cartoons, toys, or childlike jokes in this greeting. The person shared the name ${first} and age ${data.age}; use these details respectfully and only when natural. Do not infer personality, health, beliefs or life circumstances from age, and do not invent personal facts.`,
+          `${CHEQUETTO_IDENTITY}\nYou are meeting this person for the first time. Write in the language with code "${data.language}". Be warm, welcoming and concise (about 80-120 words), with a mature, cultured, gentle tone. Never mention adolescent games (such as Dota 2), gaming culture, childish examples, cartoons, toys, or childlike jokes in this greeting. The person shared the name ${first}; use this detail respectfully and only when natural. Do not infer personality, health, beliefs or life circumstances from age, and do not invent personal facts.`,
           `Welcome ${first} to Chequetto. Introduce yourself, explain that you can help with everyday questions, learning, organization and projects, and invite the person to start with whatever they need.`,
         ),
         new Promise<string>((r) => setTimeout(() => r(""), 12000)),
@@ -112,7 +112,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
 
     const { error: saveError } = await appClient.rpc("complete_user_onboarding", {
       _full_name: data.fullName,
-      _age: data.age,
+      _age: data.age ?? null,
       _language: data.language,
       _welcome_message: greeting,
       _guest_messages: data.guestMessages ?? [],
@@ -131,7 +131,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       .from("profiles")
       .update({
         full_name: data.fullName.trim(),
-        age: data.age,
+        age: data.age ?? null,
         language: data.language,
         welcome_message: greeting,
         onboarded: true,
@@ -142,8 +142,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
 
     if (profileSaveError || !savedProfile ||
         !savedProfile.onboarded ||
-        !savedProfile.full_name?.trim() ||
-        savedProfile.age === null || savedProfile.age === undefined) {
+        !savedProfile.full_name?.trim()) {
       console.error("Could not confirm completed onboarding profile", profileSaveError);
       throw new Error("O servidor não conseguiu confirmar seu cadastro. Seus dados foram mantidos; tente novamente.");
     }
