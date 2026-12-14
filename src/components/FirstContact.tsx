@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/Logo";
 import { ShareActions } from "@/components/ShareActions";
+import { supabase } from "@/integrations/supabase/client";
 import { dailyPill, pickLang, soulText, type Lang } from "@/lib/soul-engine";
 import { useI18n } from "@/lib/i18n";
 import { readEditorialNews } from "@/lib/news.functions";
@@ -119,6 +120,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const [busy, setBusy] = useState(false);
   const [locked, setLocked] = useState(false);
   const [quotaUnavailable, setQuotaUnavailable] = useState(false);
+  const [planLimit, setPlanLimit] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [ready, setReady] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -151,6 +153,11 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     document.documentElement.lang = requestedEdition;
     setReady(true);
   }, [setAppLanguage, edition]);
+
+  useEffect(() => {
+    if (!ready) return;
+    try { const saved = sessionStorage.getItem("chq-guest-transcript"); if (saved) { const parsed = JSON.parse(saved) as Msg[]; if (Array.isArray(parsed)) setMsgs(parsed.filter(m => (m.role === "me" || m.role === "chq") && typeof m.text === "string").slice(-24)); } } catch { sessionStorage.removeItem("chq-guest-transcript"); }
+  }, [ready]);
 
   useEffect(() => {
     if (!ready) return;
@@ -269,27 +276,26 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     return term ? msgs.filter((m) => m.text.toLocaleLowerCase().includes(term)) : msgs;
   }, [msgs, searchTerm]);
 
-  async function ask(n: string, a: number, history: Msg[]): Promise<{ text: string; locked: boolean; unavailable?: boolean; used?: number; limit?: number }> {
+  async function ask(_n: string, _a: number, history: Msg[]): Promise<{ text: string; locked: boolean; unavailable?: boolean; planLimit?: boolean }> {
     setBusy(true);
     try {
-      const res = await fetch("/api/public/guest-chat", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: n, age: a, lang: newsLang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }),
-      });
+      const { data: sessionData } = await supabase.auth.getSession();
+      const session = sessionData.session;
+      if (session) {
+        const latest = [...history].reverse().find(m => m.role === "me")?.text ?? "";
+        const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ message: latest, language: newsLang }) });
+        if (res.status === 402) return { text: "", locked: true, planLimit: true };
+        if (!res.ok) return { text: "", locked: true, unavailable: true };
+        return { text: await res.text(), locked: false };
+      }
+      const res = await fetch("/api/public/guest-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang: newsLang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }) });
       const j = await res.json().catch(() => ({}));
-      if (res.status === 402) return { text: "", locked: true, used: Number(j.used ?? j.limit ?? 5), limit: Number(j.limit ?? 5) };
+      if (res.status === 402) return { text: "", locked: true };
       if (!res.ok) return { text: "", locked: true, unavailable: true };
-      const used = typeof j.used === "number" ? j.used : undefined;
-      const limit = typeof j.limit === "number" ? j.limit : 5;
-      const exhausted = j.limitReached === true || (typeof j.remaining === "number" && j.remaining <= 0) || (typeof used === "number" && used >= limit);
-      if (exhausted) return { text: typeof j.text === "string" ? j.text : "", locked: true, used, limit };
-      if (j.text) return { text: j.text as string, locked: false, used, limit };
-    } catch {
-      return { text: "", locked: true, unavailable: true };
-    } finally {
-      setBusy(false);
-    }
-    return { text: "", locked: true, unavailable: true };
+      const reached = j.limitReached === true || (typeof j.remaining === "number" && j.remaining <= 0);
+      return { text: typeof j.text === "string" ? j.text : "", locked: reached };
+    } catch { return { text: "", locked: true, unavailable: true }; }
+    finally { setBusy(false); }
   }
 
   function selectAttachment(event: React.ChangeEvent<HTMLInputElement>) {
@@ -321,8 +327,12 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     text = text.slice(0, 4800);
     const next = [...msgs, { role: "me" as const, text }];
     setMsgs(next);
+    try { sessionStorage.setItem("chq-guest-transcript", JSON.stringify(next)); } catch { /* storage quota */ }
     const result = await ask(name, ageN, next);
-    if (result.text) setMsgs(m => [...m, { role: "chq", text: result.text }]);
+    const completed = result.text ? [...next, { role: "chq" as const, text: result.text }] : next;
+    setMsgs(completed);
+    try { sessionStorage.setItem("chq-guest-transcript", JSON.stringify(completed)); } catch { /* storage quota */ }
+    if (result.planLimit) setPlanLimit(true);
     if (result.locked) setLocked(true);
     if (result.unavailable) setQuotaUnavailable(true);
   }
@@ -334,6 +344,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     setFileError("");
     setLocked(false);
     setQuotaUnavailable(false);
+    setPlanLimit(false);
     setSearchTerm("");
     setSearchOpen(false);
     inputRef.current?.focus();
@@ -357,7 +368,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 bg-[#081321] text-slate-100 lg:grid-cols-[232px_minmax(0,1fr)_238px]">
+      <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 bg-background text-foreground lg:grid-cols-[232px_minmax(0,1fr)_238px]">
         <aside className="border-b border-slate-800 bg-[#0d1b2d] px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
           <div className="flex items-center justify-between">
             <a href="/" className="flex items-center gap-2.5" aria-label="Chequetto início">
@@ -407,7 +418,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
           </div>
         </aside>
 
-        <section className="flex min-h-[78vh] min-w-0 flex-col bg-[#081321] px-4 sm:px-6 lg:min-h-screen lg:px-8">
+        <section className="flex min-h-[78vh] min-w-0 flex-col bg-background px-4 sm:px-6 lg:min-h-screen lg:px-8">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-4">
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-black dark:text-gold">Inteligência artificial brasileira</p>
@@ -485,19 +496,22 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
             {busy && <div className="flex gap-1 py-3 text-gold" aria-label="Chequetto está pensando"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
             {locked && <section className="rounded-xl border border-gold/40 bg-card p-4" role="status" aria-live="polite">
-              {quotaUnavailable ? <>
+              {planLimit ? <>
+                <p className="text-sm font-medium">Você usou suas 15 mensagens de hoje. Assine um plano pra continuar agora ou volte amanhã.</p>
+                <div className="mt-3 flex flex-wrap gap-2"><Button asChild><a href="/plans">Ver planos</a></Button><Button type="button" variant="outline" onClick={() => setLocked(true)}>Volto amanhã</Button></div>
+              </> : quotaUnavailable ? <>
                 <p className="text-sm font-medium text-gold">{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. El chat se pausó para proteger tu límite. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Chat is paused to protect your limit. Please try again shortly."}</p>
                 <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => window.location.reload()}>{lang === "pt" ? "Tentar novamente" : lang === "es" ? "Reintentar" : "Try again"}</Button>
               </> : <>
-                <p className="text-sm font-medium text-gold">{LOCK_CARD[lang].message}</p>
-                <Button asChild className="mt-3 w-full"><Link to="/auth">{LOCK_CARD[lang].button}</Link></Button>
+                <p className="text-sm font-medium text-gold">Gostou? Crie sua conta grátis pra continuar.</p>
+                <div className="mt-3 flex flex-wrap gap-2"><Button asChild><Link to="/auth">Criar conta</Link></Button><Button asChild variant="outline"><Link to="/auth" search={{ mode: "in" }}>Entrar</Link></Button></div>
               </>}
             </section>}
             <div ref={end} />
           </div>
           <ShareActions messages={msgs.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text }))} />
 
-          <form onSubmit={send} className="sticky bottom-0 mt-auto -mx-2 rounded-full bg-black px-3 pb-3 pt-2 backdrop-blur">
+          <form onSubmit={send} className="sticky bottom-0 mt-auto -mx-2 rounded-full bg-background px-3 pb-3 pt-2">
             {selectedFile && <div className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-gold/30 bg-card px-3 py-2 text-xs"><span className="min-w-0 truncate">📎 {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => setSelectedFile(null)} aria-label="Remover anexo" className="shrink-0 rounded p-1 hover:bg-secondary"><X size={15}/></button></div>}
             {fileError && <p role="alert" className="mb-2 text-xs text-destructive">{fileError}</p>}
             <div className="flex gap-2 rounded-2xl border border-gold/25 bg-card p-2 shadow-sm focus-within:border-gold/60">
