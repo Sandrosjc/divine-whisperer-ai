@@ -226,7 +226,7 @@ function Chat() {
   const isFreePlan = plan === "trial" || plan === "free";
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="chq-chat flex h-screen flex-col">
       <header className="flex items-center justify-between border-b px-4 py-3">
         <div className="flex items-center gap-2">
           <Logo size={30} />
