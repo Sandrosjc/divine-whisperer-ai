@@ -87,6 +87,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Chequetto — Your AI partner for life" },
       { name: "description", content: "Chequetto is a wise, empathetic AI companion that speaks your language." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
+      { name: "twitter:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -162,7 +164,8 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
 
   const isActive = (to: string) => to === "/" ? location.pathname === "/" : location.pathname === to || location.pathname.startsWith(to + "/");
   const isUtilityRoute = location.pathname.startsWith("/admin") || location.pathname.startsWith("/api/");
-  if (isUtilityRoute) return <>{children}</>;
+  const isOwnLayoutRoute = location.pathname.startsWith("/medicina") || location.pathname === "/receitas";
+  if (isUtilityRoute || isOwnLayoutRoute) return <>{children}</>;
 
   const sidebarLinks = [
     { label: "Nova conversa", to: "/", icon: MessageSquarePlus },
@@ -221,7 +224,6 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
           </nav>
         </aside>
       </div>
-      <button className="chq-master-audio-status" type="button" aria-live="polite" hidden={!audioEnabled} onClick={() => setAudioEnabled(false)}>Áudio ativado · Desativar</button>
     </div>
   );
 }
@@ -249,7 +251,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <I18nProvider>
         <ChequettoMasterShell><Outlet /></ChequettoMasterShell>
-        <WhatsAppFloatingButton />
+        {!location.pathname.startsWith("/medicina") && location.pathname !== "/receitas" && <WhatsAppFloatingButton />}
         <Toaster />
       </I18nProvider>
     </QueryClientProvider>
