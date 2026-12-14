@@ -734,3 +734,6 @@ html.dark, html.dark body {
 .text-black, .text-gray-950, .text-slate-950 {
   color: #23454b !important;
 }
+
+/* Chat composer: no dark strip or backdrop behind the input. */
+.chq-master-workspace form.sticky { background: #f5fbfb !important; backdrop-filter: none !important; }
