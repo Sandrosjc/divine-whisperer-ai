@@ -503,7 +503,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
           </div>
           <ShareActions messages={msgs.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text }))} />
 
-          <form onSubmit={send} className="sticky bottom-0 mt-auto -mx-2 rounded-full bg-background px-3 pb-3 pt-2">
+          <form onSubmit={send} className="sticky bottom-0 mt-auto -mx-2 rounded-full !border-2 !border-black !bg-background px-3 pb-3 pt-2">
             {selectedFile && <div className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-gold/30 bg-card px-3 py-2 text-xs"><span className="min-w-0 truncate">📎 {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => setSelectedFile(null)} aria-label="Remover anexo" className="shrink-0 rounded p-1 hover:bg-secondary"><X size={15}/></button></div>}
             {fileError && <p role="alert" className="mb-2 text-xs text-destructive">{fileError}</p>}
             <div className="flex gap-2 rounded-2xl border border-gold/25 bg-card p-2 shadow-sm focus-within:border-gold/60">
