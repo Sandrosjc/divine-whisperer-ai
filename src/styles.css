@@ -690,57 +690,28 @@
   }
 }
 
-/* Chat Chequetto: cores vivas, nitidez e contraste. */
+
+
+/* Chat original Chequetto: branco limpo e contorno preto definido. */
 .chq-chat {
-  background: radial-gradient(ellipse at 50% 0%, #e0f4f1 0%, #f7fcfb 48%, #edf8f6 100%) !important;
-  border: 1.5px solid #9bcfc8 !important;
-  box-shadow: 0 10px 32px rgba(16, 92, 87, .14), inset 0 1px 0 #ffffff !important;
-}
-.chq-chat > header {
-  background: linear-gradient(105deg, #0e6868 0%, #168783 58%, #20a09a 100%) !important;
-  color: #ffffff !important;
-  border-bottom: 0 !important;
-  box-shadow: 0 3px 12px rgba(10, 80, 78, .18);
-}
-.chq-chat > header .font-display,
-.chq-chat > header button,
-.chq-chat > header button svg { color: #ffffff !important; }
-.chq-chat > header button:hover { background: rgba(255,255,255,.16) !important; }
-.chq-chat > .flex-1.overflow-y-auto {
-  background: linear-gradient(180deg, rgba(255,255,255,.48), rgba(231,247,244,.7)) !important;
-}
-.chq-chat .bg-slate-100 {
-  background: linear-gradient(135deg, #d7f0eb, #c6e8e2) !important;
-  border: 1px solid #9bd2c8 !important;
-  color: #123f40 !important;
-  box-shadow: 0 4px 12px rgba(15, 96, 88, .10) !important;
-}
-.chq-chat .prose-chq {
-  color: #173d40 !important;
-  background: #ffffff !important;
-  border: 1px solid #d1e9e5;
-  border-radius: 4px 16px 16px 16px;
-  padding: 12px 16px;
-  box-shadow: 0 4px 14px rgba(15, 80, 76, .07);
+  background: #fff !important;
+  color: #23454b !important;
+  border: 2px solid #111 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
 }
 .chq-chat > form {
-  background: linear-gradient(180deg, #f7fcfb, #e9f6f3) !important;
-  border-top: 1px solid #b6dcd5 !important;
+  background: #fff !important;
+  border-top: 1px solid #111 !important;
 }
 .chq-chat > form > div {
-  background: #ffffff !important;
-  border: 1.5px solid #83c4b9 !important;
-  box-shadow: 0 5px 18px rgba(14, 104, 96, .12) !important;
+  background: #fff !important;
+  border: 1px solid #111 !important;
+  box-shadow: none !important;
 }
-.chq-chat > form button[type="submit"] {
-  background: linear-gradient(135deg, #0e7773, #20a098) !important;
-  color: #ffffff !important;
-  box-shadow: 0 3px 9px rgba(14, 104, 96, .24);
-}
-.chq-chat > form button[type="submit"]:hover { filter: brightness(1.08); }
-.chq-chat textarea { color: #173d40 !important; opacity: 1 !important; }
-.chq-chat textarea::placeholder { color: #718f8c !important; opacity: 1 !important; }
-.chq-chat, .chq-chat * { filter: none; }
+.chq-chat textarea { color: #23454b !important; opacity: 1 !important; }
+.chq-chat textarea::placeholder { color: #668083 !important; opacity: 1 !important; }
+.chq-chat .prose-chq { color: #23454b !important; background: #fff !important; }
 @media (max-width: 700px) {
-  .chq-chat .prose-chq { padding: 10px 12px; }
+  .chq-chat { border-radius: 12px !important; }
 }
