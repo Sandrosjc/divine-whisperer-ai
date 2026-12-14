@@ -759,3 +759,16 @@ html.dark, html.dark body {
   margin-left: 0 !important;
   margin-right: 0 !important;
 }
+
+
+/* Oculta a barra visual de rolagem à direita, mantendo a rolagem funcional. */
+.chq-master-workspace,
+.chq-master-workspace * {
+  scrollbar-width: none !important;
+}
+.chq-master-workspace::-webkit-scrollbar,
+.chq-master-workspace *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
