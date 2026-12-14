@@ -16,15 +16,6 @@ import { readEditorialNews } from "@/lib/news.functions";
 import type { NewsLang, EditorialItem } from "@/lib/news.server";
 
 type Msg = { role: "me" | "chq"; text: string };
-const LOCK_CARD: Record<Lang, { message: string; button: string; alternative: string }> = {
-  pt: { message: "Faça seu cadastro para guardar seu histórico.", alternative: "", button: "Criar conta gratuita" },
-  en: { message: "Sign up to save your conversation history.", alternative: "", button: "Create free account" },
-  es: { message: "Regístrate para guardar tu historial.", alternative: "", button: "Crear cuenta gratuita" },
-  fr: { message: "Inscrivez-vous pour enregistrer votre historique.", alternative: "", button: "Créer un compte gratuit" },
-  de: { message: "Registrieren Sie sich, um Ihren Verlauf zu speichern.", alternative: "", button: "Kostenloses Konto erstellen" },
-  it: { message: "Registrati per salvare la cronologia.", alternative: "", button: "Crea un account gratuito" },
-};
-
 const PLAN_LINKS = [
   { name: "Grátis", href: "/planos/gratis" },
   { name: "Social", href: "/planos/social" },
@@ -154,7 +145,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
 
   useEffect(() => {
     if (!ready) return;
-    try { const saved = sessionStorage.getItem("chq-guest-transcript"); if (saved) { const parsed = JSON.parse(saved) as Msg[]; if (Array.isArray(parsed)) setMsgs(parsed.filter(m => (m.role === "me" || m.role === "chq") && typeof m.text === "string").slice(-24)); } } catch { sessionStorage.removeItem("chq-guest-transcript"); }
+    try { const saved = sessionStorage.getItem("chq-guest-transcript"); if (saved) { const parsed = JSON.parse(saved) as Msg[]; if (Array.isArray(parsed)) setMsgs(parsed.filter(m => (m.role === "me" || m.role === "chq") && typeof m.text === "string").slice(-24)); sessionStorage.removeItem("chq-guest-transcript"); } } catch { sessionStorage.removeItem("chq-guest-transcript"); }
   }, [ready]);
 
   useEffect(() => {
@@ -465,7 +456,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
                 </button>
               ))}
               <Link to="/videos" className="group flex min-h-[94px] items-center gap-3 rounded-xl border border-gold/40 bg-gold/5 p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#102747] text-[#e8c96b]"><Film size={21} /></span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-[#1d7a78]"><Film size={21} /></span>
                 <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-sm font-semibold text-foreground">Modelador de Vídeos <span className="rounded-full border border-gold/30 bg-gold/10 px-1.5 py-0.5 text-[9px] font-semibold text-gold">NOVO</span></span><span className="mt-1 block text-xs leading-5 text-muted-foreground">Super Modelador de Vídeos</span></span>
                 <ChevronRight size={16} className="shrink-0 text-gold transition group-hover:translate-x-0.5" />
               </Link>
@@ -519,7 +510,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
               <Button type="button" size="icon" variant="ghost" onClick={() => fileInputRef.current?.click()} aria-label="Anexar arquivo ou vídeo" title="Anexar arquivo ou vídeo" disabled={locked || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl"><Paperclip size={19}/></Button>
               <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="h-12 min-h-12 border-0 bg-transparent text-base shadow-none focus-visible:ring-0" />
               <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
-              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || (!draft.trim() && !selectedFile) || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl bg-[#0F172A] text-white hover:bg-[#1E293B]"><ArrowUp size={19} /></Button>
+              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || (!draft.trim() && !selectedFile) || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl bg-[#1d7a78] text-white hover:bg-[#116d6b]"><ArrowUp size={19} /></Button>
             </div>
             {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
             {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
