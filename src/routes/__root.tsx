@@ -171,14 +171,9 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
           <button className={`chq-master-icon-button ${audioEnabled ? "is-active" : ""}`} type="button" aria-label={audioEnabled ? "Desativar áudio" : "Ativar áudio"} aria-pressed={audioEnabled} onClick={() => setAudioEnabled(v => !v)}>
             {audioEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
           </button>
-          {signedIn ? (
-            <Link className="chq-master-profile" to="/settings" aria-label="Perfil do usuário"><UserRound size={18} /></Link>
-          ) : (
-            <>
-              <Link className="chq-master-auth-link" to="/auth">Entrar</Link>
-              <Link className="chq-master-auth-link is-primary" to="/auth" search={{ mode: "up" } as never}>Criar conta</Link>
-            </>
-          )}
+          <Link className="chq-master-auth-link" to="/auth">Entrar</Link>
+          <Link className="chq-master-auth-link is-primary" to="/auth" search={{ mode: "up" } as never}>Criar conta</Link>
+          {signedIn && <Link className="chq-master-profile" to="/settings" aria-label="Perfil do usuário"><UserRound size={18} /></Link>}
         </div>
       </header>
 
