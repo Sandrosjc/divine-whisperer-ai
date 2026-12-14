@@ -549,24 +549,24 @@
 .chq-master-auth-link.is-primary{background:var(--chq-teal);border-color:var(--chq-teal);color:#fff!important}
 .chq-master-profile{width:36px;text-decoration:none!important}
 .chq-master-mobilebar{display:none}
-.chq-master-grid{display:grid;grid-template-columns:216px minmax(0,1fr) 224px;flex:1;min-height:calc(100dvh - 64px)}
-.chq-master-left,.chq-master-right{background:var(--chq-side);padding:20px 12px;border-color:var(--chq-line);min-width:0}
+.chq-master-grid{display:grid;grid-template-columns:216px minmax(0,1fr);flex:1;min-height:calc(100dvh - 64px)}
+.chq-master-left{background:var(--chq-side);padding:20px 12px;border-color:var(--chq-line);min-width:0}
 .chq-master-left{border-right:1px solid var(--chq-line);display:flex;flex-direction:column}
 .chq-master-right{border-left:1px solid var(--chq-line)}
 .chq-master-section-label{font-size:11px;letter-spacing:.09em;font-weight:800;color:var(--chq-muted);padding:0 10px 12px}
-.chq-master-left nav,.chq-master-right nav{display:grid;gap:5px}
-.chq-master-nav-item,.chq-master-plan{min-height:42px;display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid transparent;border-radius:9px;text-decoration:none!important;color:#23454b!important;font-size:13px;font-weight:600;transition:background .15s,border-color .15s}
+.chq-master-left nav{display:grid;gap:5px}
+.chq-master-nav-item{min-height:42px;display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid transparent;border-radius:9px;text-decoration:none!important;color:#23454b!important;font-size:13px;font-weight:600;transition:background .15s,border-color .15s}
 .chq-master-nav-item svg{color:var(--chq-teal);flex:0 0 auto}
-.chq-master-nav-item:hover,.chq-master-plan:hover{background:#fff;border-color:var(--chq-line)}
-.chq-master-nav-item.is-active,.chq-master-plan.is-active{background:var(--chq-soft);border-color:#a9d6d2;color:#124f50!important}
+.chq-master-nav-item:hover{background:#fff;border-color:var(--chq-line)}
+.chq-master-nav-item.is-active{background:var(--chq-soft);border-color:#a9d6d2;color:#124f50!important}
 .chq-master-left-foot{margin-top:auto;padding:18px 10px 2px;color:#668083;font-size:11px;line-height:1.5}
 .chq-master-plan{min-height:39px;gap:10px;background:rgba(255,255,255,.64);border-color:#d7e9e7}
 .chq-master-plan-dot{width:7px;height:7px;border-radius:50%;background:#77b9b4;flex:0 0 auto}
-.chq-master-workspace{min-width:0;min-height:calc(100dvh - 64px);overflow:auto;background:var(--chq-bg)}
+.chq-master-workspace{min-width:0;min-height:calc(100dvh - 64px);overflow:auto;background:var(--chq-bg);width:100%;max-width:100%}
 .chq-master-audio-status{position:fixed;right:18px;bottom:18px;border:1px solid var(--chq-line);border-radius:999px;background:#fff;padding:8px 13px;color:var(--chq-teal-strong);font-size:12px;box-shadow:0 5px 20px #163c3b14;z-index:60}
 .chq-master-scrim{display:none}
-@media(max-width:1000px){.chq-master-grid{grid-template-columns:190px minmax(0,1fr)}.chq-master-right{display:none}}
-@media(max-width:700px){.chq-master-header{height:56px;flex-basis:56px;padding:0 12px}.chq-master-brand{font-size:13px}.chq-master-brand img{width:32px;height:32px}.chq-master-header-actions{gap:5px}.chq-master-auth-link{padding:6px 9px;font-size:11px;min-height:32px}.chq-master-icon-button,.chq-master-profile{height:32px;min-width:32px;width:32px}.chq-master-mobilebar{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#f9fdfd;border-bottom:1px solid var(--chq-line);color:#21444a;font-size:12px;font-weight:800;letter-spacing:.05em}.chq-master-mobilebar button{width:34px;height:34px;display:grid;place-items:center;border:0;background:transparent;color:var(--chq-teal)}.chq-master-grid{display:block;min-height:calc(100dvh - 98px)}.chq-master-workspace{min-height:calc(100dvh - 98px)}.chq-master-left,.chq-master-right{display:block;position:fixed;z-index:70;top:98px;bottom:0;width:min(285px,86vw);overflow:auto;box-shadow:0 12px 36px #102e3026;transition:transform .2s ease}.chq-master-left{left:0;transform:translateX(-105%)}.chq-master-right{right:0;transform:translateX(105%)}.chq-master-left.is-open,.chq-master-right.is-open{transform:translateX(0)}.chq-master-scrim{display:block;position:fixed;inset:98px 0 0;background:#102c304d;border:0;z-index:65}.chq-master-scrim-right{z-index:65}.chq-master-header-actions .chq-master-icon-button{display:none}}
+@media(max-width:1000px){.chq-master-grid{grid-template-columns:190px minmax(0,1fr)}}
+@media(max-width:700px){.chq-master-header{height:56px;flex-basis:56px;padding:0 12px}.chq-master-brand{font-size:13px}.chq-master-brand img{width:32px;height:32px}.chq-master-header-actions{gap:5px}.chq-master-auth-link{padding:6px 9px;font-size:11px;min-height:32px}.chq-master-icon-button,.chq-master-profile{height:32px;min-width:32px;width:32px}.chq-master-mobilebar{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#f9fdfd;border-bottom:1px solid var(--chq-line);color:#21444a;font-size:12px;font-weight:800;letter-spacing:.05em}.chq-master-mobilebar button{width:34px;height:34px;display:grid;place-items:center;border:0;background:transparent;color:var(--chq-teal)}.chq-master-grid{display:block;min-height:calc(100dvh - 98px)}.chq-master-workspace{min-height:calc(100dvh - 98px)}.chq-master-left{display:block;position:fixed;z-index:70;top:98px;bottom:0;width:min(285px,86vw);overflow:auto;box-shadow:0 12px 36px #102e3026;transition:transform .2s ease}.chq-master-left{left:0;transform:translateX(-105%)}.chq-master-left.is-open{transform:translateX(0)}.chq-master-scrim{display:block;position:fixed;inset:98px 0 0;background:#102c304d;border:0;z-index:65}.chq-master-header-actions .chq-master-icon-button{display:none}}
 
 
 /* Ajuste fiel à referência visual enviada por Sandro */
@@ -737,3 +737,8 @@ html.dark, html.dark body {
 
 /* Chat composer: no dark strip or backdrop behind the input. */
 .chq-master-workspace form.sticky { background: #f5fbfb !important; backdrop-filter: none !important; }
+
+
+/* IA Chequetto: sem painel lateral direito, chat central e links existentes preservados. */
+.chq-master-workspace>main>div.mx-auto.grid>section{max-width:768px!important;width:100%;margin-inline:auto!important}
+@media(max-width:700px){.chq-master-grid{grid-template-columns:minmax(0,1fr)}.chq-master-workspace{width:100%}}
