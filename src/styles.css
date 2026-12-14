@@ -549,8 +549,8 @@
 .chq-master-auth-link.is-primary{background:var(--chq-teal);border-color:var(--chq-teal);color:#fff!important}
 .chq-master-profile{width:36px;text-decoration:none!important}
 .chq-master-mobilebar{display:none}
-.chq-master-grid{display:grid;grid-template-columns:216px minmax(0,1fr) 224px;flex:1;min-height:calc(100dvh - 64px)}
-.chq-master-left,.chq-master-right{background:var(--chq-side);padding:20px 12px;border-color:var(--chq-line);min-width:0}
+.chq-master-grid{display:grid;grid-template-columns:216px minmax(0,1fr);flex:1;min-height:calc(100dvh - 64px)}
+.chq-master-left,.chq-master-right{background:#fff;padding:20px 12px;border-color:var(--chq-line);min-width:0}
 .chq-master-left{border-right:1px solid var(--chq-line);display:flex;flex-direction:column}
 .chq-master-right{border-left:1px solid var(--chq-line)}
 .chq-master-section-label{font-size:11px;letter-spacing:.09em;font-weight:800;color:var(--chq-muted);padding:0 10px 12px}
