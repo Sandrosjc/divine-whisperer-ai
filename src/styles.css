@@ -804,3 +804,13 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   width: 0 !important;
   height: 0 !important;
 }
+
+
+/* Somente a largura do campo de mensagem: padrão compacto, centralizado. */
+.chq-master-workspace>main>div.mx-auto.grid>section form.sticky {
+  width: calc(100% - 32px) !important;
+  max-width: 720px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
