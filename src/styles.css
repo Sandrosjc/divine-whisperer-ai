@@ -645,3 +645,47 @@
     font-size: 9px;
   }
 }
+
+
+/* Chat: preserve the light, framed Chequetto workspace even when the site theme is dark. */
+.chq-chat {
+  --background: #f5fbfb;
+  --foreground: #23454b;
+  --card: #ffffff;
+  --card-foreground: #23454b;
+  --popover: #ffffff;
+  --popover-foreground: #23454b;
+  --primary: #1d7a78;
+  --primary-foreground: #ffffff;
+  --secondary: #e7f4f3;
+  --secondary-foreground: #23454b;
+  --muted: #edf6f5;
+  --muted-foreground: #668083;
+  --accent: #e7f4f3;
+  --accent-foreground: #23454b;
+  --border: #c5e2df;
+  --input: #c5e2df;
+  --ring: #1d7a78;
+  color-scheme: light;
+  color: #23454b;
+  background: #f5fbfb;
+  border: 1px solid #c5e2df;
+  border-radius: 16px;
+  box-shadow: 0 5px 22px rgba(22, 60, 59, .08);
+  margin: 12px;
+  height: calc(100dvh - 88px);
+  overflow: hidden;
+}
+.chq-chat > header { background: #ffffff; border-color: #c5e2df; }
+.chq-chat > form { background: #ffffff; border-color: #c5e2df; }
+.chq-chat .bg-card { background-color: #ffffff; }
+.chq-chat .text-foreground { color: #23454b; }
+.chq-chat .text-muted-foreground { color: #668083; }
+.chq-chat .prose-chq { color: #23454b; }
+@media (max-width: 700px) {
+  .chq-chat {
+    margin: 8px;
+    height: calc(100dvh - 122px);
+    border-radius: 13px;
+  }
+}
