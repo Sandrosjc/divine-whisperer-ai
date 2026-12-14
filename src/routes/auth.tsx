@@ -26,7 +26,7 @@ export const Route = createFileRoute("/auth")({
 
 function authErrorMessage(message: string) {
   const normalized = message.toLowerCase();
-  if (normalized.includes("weak") || normalized.includes("password") && (normalized.includes("short") || normalized.includes("strength"))) {
+  if (normalized.includes("weak") || normalized.includes("weak_password") || normalized.includes("password") && (normalized.includes("short") || normalized.includes("strength") || normalized.includes("at least"))) {
     return "Senha fraca. Use uma senha mais forte, com pelo menos 6 caracteres.";
   }
   if (normalized.includes("already registered") || normalized.includes("user already") || normalized.includes("already been registered")) {
