@@ -84,8 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Chequetto — Your AI partner for life" },
-      { name: "description", content: "Chequetto is a wise, empathetic AI companion that speaks your language." },
+      { title: "Chequetto AI — Inteligência Artificial Brasileira" },
+      { name: "description", content: "Converse com a Chequetto, inteligência artificial brasileira para aprender, criar, organizar e resolver tarefas do dia a dia." },
+      { property: "og:title", content: "Chequetto AI — Inteligência Artificial Brasileira" },
+      { property: "og:description", content: "Uma assistente inteligente, acolhedora e prática para pessoas, estudantes, profissionais e empresas." },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
       { name: "twitter:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
