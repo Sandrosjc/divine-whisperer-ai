@@ -174,7 +174,10 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
           {signedIn ? (
             <Link className="chq-master-profile" to="/settings" aria-label="Perfil do usuário"><UserRound size={18} /></Link>
           ) : (
-            <Link className="chq-master-auth-link" to="/auth">Entrar</Link>
+            <>
+              <Link className="chq-master-auth-link" to="/auth">Entrar</Link>
+              <Link className="chq-master-auth-link is-primary" to="/auth" search={{ mode: "up" } as never}>Criar conta</Link>
+            </>
           )}
         </div>
       </header>
