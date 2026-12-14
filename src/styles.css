@@ -735,5 +735,10 @@ html.dark, html.dark body {
   color: #23454b !important;
 }
 
-/* Chat composer: no dark strip or backdrop behind the input. */
-.chq-master-workspace form.sticky { background: #f5fbfb !important; backdrop-filter: none !important; }
+/* Contorno escuro original do campo de conversa. */
+.chq-master-workspace form.sticky {
+  background: #f5fbfb !important;
+  border: 2px solid #111 !important;
+  border-radius: 9999px !important;
+  backdrop-filter: none !important;
+}
