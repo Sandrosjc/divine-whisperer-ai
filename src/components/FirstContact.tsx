@@ -105,7 +105,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const [lang, setLang] = useState<Lang>("pt");
   const [newsLang, setNewsLang] = useState<NewsLang>("pt");
   const [headlines, setHeadlines] = useState<EditorialItem[]>([]);
-  const name = "";
   const [draft, setDraft] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState("");
@@ -116,7 +115,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const shouldRecordRef = useRef(false);
   const voiceBaseRef = useRef("");
   const voiceFinalRef = useRef("");
-  const [ageN] = useState(0);
   const [busy, setBusy] = useState(false);
   const [locked, setLocked] = useState(false);
   const [quotaUnavailable, setQuotaUnavailable] = useState(false);
@@ -286,7 +284,9 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
         const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ message: latest, language: newsLang }) });
         if (res.status === 402) return { text: "", locked: true, planLimit: true };
         if (!res.ok) return { text: "", locked: true, unavailable: true };
-        return { text: await res.text(), locked: false };
+        const remaining = Number(res.headers.get("X-Chequetto-Remaining"));
+        const answer = await res.text();
+        return { text: answer, locked: Number.isFinite(remaining) && remaining === 0, planLimit: Number.isFinite(remaining) && remaining === 0 };
       }
       const res = await fetch("/api/public/guest-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang: newsLang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }) });
       const j = await res.json().catch(() => ({}));
@@ -328,7 +328,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     const next = [...msgs, { role: "me" as const, text }];
     setMsgs(next);
     try { sessionStorage.setItem("chq-guest-transcript", JSON.stringify(next)); } catch { /* storage quota */ }
-    const result = await ask(name, ageN, next);
+    const result = await ask("", 0, next);
     const completed = result.text ? [...next, { role: "chq" as const, text: result.text }] : next;
     setMsgs(completed);
     try { sessionStorage.setItem("chq-guest-transcript", JSON.stringify(completed)); } catch { /* storage quota */ }
@@ -369,7 +369,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 bg-background text-foreground lg:grid-cols-[232px_minmax(0,1fr)_238px]">
-        <aside className="border-b border-slate-800 bg-[#0d1b2d] px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
+        <aside className="border-b border-border bg-background px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
           <div className="flex items-center justify-between">
             <a href="/" className="flex items-center gap-2.5" aria-label="Chequetto início">
               <Logo size={38} />
@@ -377,7 +377,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             </a>
             <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-gold">AI</span>
           </div>
-          <Button onClick={newChat} className="mt-7 w-full justify-start gap-2 bg-[#0F172A] text-white hover:bg-[#1E293B]">
+          <Button onClick={newChat} className="mt-7 w-full justify-start gap-2 bg-[#1d7a78] text-white hover:bg-[#116d6b]">
             <Sparkles size={16} /> Novo chat
           </Button>
           <div className="mt-5 space-y-1">
@@ -458,8 +458,8 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {PILLAR_COPY[newsLang].map(({ label, description, prompt, icon: Icon, featured }) => (
-                <button key={label} type="button" onClick={() => startSpecialty(prompt)} className={`group flex min-h-[94px] items-center gap-3 rounded-xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${featured ? "border-gold/60 bg-gradient-to-br from-[#102747] to-[#0b1729] text-white shadow-md sm:col-span-2 xl:col-span-1" : "border-border bg-card hover:bg-secondary/70"}`}>
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${featured ? "bg-gold text-[#0b1729]" : "bg-[#102747] text-[#e8c96b]"}`}><Icon size={21} /></span>
+                <button key={label} type="button" onClick={() => startSpecialty(prompt)} className={`group flex min-h-[94px] items-center gap-3 rounded-xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${featured ? "border-gold/60 bg-gradient-to-br from-[#ffffff] to-[#e7f4f3] text-white shadow-md sm:col-span-2 xl:col-span-1" : "border-border bg-card hover:bg-secondary/70"}`}>
+                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${featured ? "bg-gold text-[#0b1729]" : "bg-secondary text-[#e8c96b]"}`}><Icon size={21} /></span>
                   <span className="min-w-0"><span className={`block text-sm font-semibold ${featured ? "text-white" : "text-foreground"}`}>{label}</span><span className={`mt-1 block text-xs leading-5 ${featured ? "text-slate-200" : "text-muted-foreground"}`}>{description}</span></span>
                   <ChevronRight size={16} className={`ms-auto shrink-0 transition group-hover:translate-x-0.5 ${featured ? "text-gold" : "text-muted-foreground"}`} />
                 </button>
@@ -498,7 +498,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             {locked && <section className="rounded-xl border border-gold/40 bg-card p-4" role="status" aria-live="polite">
               {planLimit ? <>
                 <p className="text-sm font-medium">Você usou suas 15 mensagens de hoje. Assine um plano pra continuar agora ou volte amanhã.</p>
-                <div className="mt-3 flex flex-wrap gap-2"><Button asChild><a href="/plans">Ver planos</a></Button><Button type="button" variant="outline" onClick={() => setLocked(true)}>Volto amanhã</Button></div>
+                <div className="mt-3 flex flex-wrap gap-2"><Button asChild><a href="/plans">Ver planos</a></Button><Button type="button" variant="outline" onClick={() => { setLocked(false); setPlanLimit(false); }}>Volto amanhã</Button></div>
               </> : quotaUnavailable ? <>
                 <p className="text-sm font-medium text-gold">{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. El chat se pausó para proteger tu límite. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Chat is paused to protect your limit. Please try again shortly."}</p>
                 <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => window.location.reload()}>{lang === "pt" ? "Tentar novamente" : lang === "es" ? "Reintentar" : "Try again"}</Button>
@@ -529,7 +529,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
           </footer>
         </section>
 
-        <aside className="border-t border-slate-800 bg-[#0d1b2d] px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-4 lg:py-6">
+        <aside className="border-t border-border bg-background px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-4 lg:py-6">
           <div className="flex items-center justify-between">
             <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black dark:text-gold">Escolha sua experiência</p><h2 className="mt-1 font-display text-2xl font-semibold">Planos / Modelos</h2></div>
             <button type="button" onClick={() => setMobilePlansOpen(v => !v)} className="rounded-lg border border-border p-2 lg:hidden" aria-label="Mostrar ou ocultar planos">{mobilePlansOpen ? <X size={16} /> : <Menu size={16} />}</button>
