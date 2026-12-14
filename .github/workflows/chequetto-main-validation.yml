@@ -28,7 +28,7 @@ jobs:
             echo "ERRO: nenhum bundle JavaScript de produção foi encontrado."
             exit 1
           fi
-          if grep -nHi 'lovable\\.cloud' "${bundles[@]}"; then
+          if grep -nHi 'lovable\.cloud' "${bundles[@]}"; then
             echo "ERRO: o bundle contém uma URL do Supabase Lovable."
             exit 1
           fi
