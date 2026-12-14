@@ -119,6 +119,8 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const [busy, setBusy] = useState(false);
   const [locked, setLocked] = useState(false);
   const [quotaUnavailable, setQuotaUnavailable] = useState(false);
+  const [quotaUsed, setQuotaUsed] = useState<number | null>(null);
+  const [quotaLimit, setQuotaLimit] = useState(5);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [ready, setReady] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -269,7 +271,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     return term ? msgs.filter((m) => m.text.toLocaleLowerCase().includes(term)) : msgs;
   }, [msgs, searchTerm]);
 
-  async function ask(n: string, a: number, history: Msg[]): Promise<{ text: string; locked: boolean; unavailable?: boolean }> {
+  async function ask(n: string, a: number, history: Msg[]): Promise<{ text: string; locked: boolean; unavailable?: boolean; used?: number; limit?: number }> {
     setBusy(true);
     try {
       const res = await fetch("/api/public/guest-chat", {
@@ -277,11 +279,13 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
         body: JSON.stringify({ name: n, age: a, lang: newsLang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }),
       });
       const j = await res.json().catch(() => ({}));
-      if (res.status === 402) return { text: "", locked: true };
+      if (res.status === 402) return { text: "", locked: true, used: Number(j.used ?? j.limit ?? 5), limit: Number(j.limit ?? 5) };
       if (!res.ok) return { text: "", locked: true, unavailable: true };
-      const exhausted = j.limitReached === true || (typeof j.remaining === "number" && j.remaining <= 0) || (typeof j.used === "number" && typeof j.limit === "number" && j.used >= j.limit);
-      if (exhausted) return { text: typeof j.text === "string" ? j.text : "", locked: true };
-      if (j.text) return { text: j.text as string, locked: false };
+      const used = typeof j.used === "number" ? j.used : undefined;
+      const limit = typeof j.limit === "number" ? j.limit : 5;
+      const exhausted = j.limitReached === true || (typeof j.remaining === "number" && j.remaining <= 0) || (typeof used === "number" && used >= limit);
+      if (exhausted) return { text: typeof j.text === "string" ? j.text : "", locked: true, used, limit };
+      if (j.text) return { text: j.text as string, locked: false, used, limit };
     } catch {
       return { text: "", locked: true, unavailable: true };
     } finally {
@@ -320,6 +324,8 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     const next = [...msgs, { role: "me" as const, text }];
     setMsgs(next);
     const result = await ask(name, ageN, next);
+    if (typeof result.used === "number") setQuotaUsed(result.used);
+    if (typeof result.limit === "number") setQuotaLimit(result.limit);
     if (result.text) setMsgs(m => [...m, { role: "chq", text: result.text }]);
     if (result.locked) setLocked(true);
     if (result.unavailable) setQuotaUnavailable(true);
@@ -469,6 +475,16 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             <Link to="/noticias" search={{ lang: newsLang }} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold hover:underline">{newsText[2]} <ChevronRight size={14} /></Link>
           </section>
 
+          {(draft.trim().length > 0 || msgs.length > 0 || locked) && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#c5e2df] bg-white px-4 py-3 text-[#23454b] shadow-sm">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">Crie sua conta gratuita para salvar seu histórico.</p>
+                <p className="mt-1 text-xs text-[#668083]">Você pode continuar navegando sem salvar as conversas.</p>
+                {quotaUsed !== null && <p className="mt-1 text-xs font-medium text-[#1d7a78]">Mensagens gratuitas usadas hoje: {Math.min(quotaUsed, quotaLimit)} de {quotaLimit}.</p>}
+              </div>
+              <Link to="/auth" search={{ mode: "up" } as never} className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#1d7a78] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#176765]">Criar conta gratuita</Link>
+            </div>
+          )}
           <div className="flex flex-1 flex-col py-6">
             {msgs.length === 0 && (
               <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
