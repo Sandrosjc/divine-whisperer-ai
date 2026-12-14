@@ -167,24 +167,24 @@ function AuthPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-2xl border bg-card p-8 shadow-glow">
-        <Link to="/" className="mb-6 flex flex-col items-center gap-2">
+    <main className="flex min-h-screen items-center justify-center bg-white px-4 py-8 text-slate-900">
+      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 text-slate-900 shadow-lg">
+        <Link to="/" className="mb-6 flex flex-col items-center gap-2 text-slate-900">
           <Logo size={48} />
-          <span className="font-display text-3xl font-semibold">Chequetto</span>
+          <span className="font-display text-3xl font-semibold text-slate-900">Chequetto</span>
         </Link>
-        <Button variant="outline" className="w-full" onClick={google}>{t("google")}</Button>
-        <div className="my-5 h-px bg-border" />
+        <Button variant="outline" className="w-full border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:text-slate-900" onClick={google}>{t("google")}</Button>
+        <div className="my-5 h-px bg-slate-200" />
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="email">{t("email")}</Label>
-            <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Label htmlFor="email" className="text-slate-700">{t("email")}</Label>
+            <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-teal-700" />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="pw">{t("password")}</Label>
-            <Input id="pw" type="password" autoComplete={mode === "in" ? "current-password" : "new-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Label htmlFor="pw" className="text-slate-700">{t("password")}</Label>
+            <Input id="pw" type="password" autoComplete={mode === "in" ? "current-password" : "new-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-teal-700" />
           </div>
-          <Button type="submit" className="w-full" disabled={busy}>{mode === "up" ? t("signUp") : t("signIn")}</Button>
+          <Button type="submit" className="w-full bg-teal-700 text-white hover:bg-teal-800" disabled={busy}>{mode === "up" ? t("signUp") : t("signIn")}</Button>
         </form>
         {canResend && (
           <Button variant="outline" className="mt-3 w-full whitespace-normal text-center" onClick={resendConfirmation} disabled={busy}>
