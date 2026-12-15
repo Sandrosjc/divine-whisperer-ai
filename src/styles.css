@@ -1903,3 +1903,67 @@ body:has(.vendor-image-page){position:static!important;inset:auto!important}
   .vendor-image-page__chat-runtime>main>div>section>form.sticky{left:2%!important;bottom:1.0%!important;width:96%!important}
   .vendor-image-page__chat-runtime>main>div>section>form.sticky input:not([type=file]){height:48px!important;min-height:48px!important;font-size:13px!important}
 }
+
+
+/* Correção da homepage: preservar rolagem no notebook e restaurar os controles reais do chat */
+.vendor-image-page__hotspot{z-index:20!important;pointer-events:auto!important}
+.vendor-image-page__chat-runtime{z-index:10!important;pointer-events:none!important}
+.vendor-image-page__chat-runtime>main,
+.vendor-image-page__chat-runtime>main>div,
+.vendor-image-page__chat-runtime>main>div>section{pointer-events:none!important}
+.vendor-image-page__chat-runtime>main>div>section>form.sticky{
+  z-index:30!important;
+  pointer-events:auto!important;
+  bottom:2.5%!important;
+  padding:6px!important;
+  border:1px solid #c5e2df!important;
+  border-radius:18px!important;
+  background:#fff!important;
+  box-shadow:0 3px 14px #12343a22!important;
+}
+.vendor-image-page__chat-runtime>main>div>section>form.sticky>div{
+  display:flex!important;align-items:center!important;gap:6px!important;
+  padding:4px!important;border:1px solid #d7e8e6!important;
+  border-radius:14px!important;background:#fff!important;
+}
+.vendor-image-page__chat-runtime>main>div>section>form.sticky input:not([type=file]){
+  flex:1 1 auto!important;width:100%!important;min-width:0!important;
+  height:44px!important;min-height:44px!important;padding:0 10px!important;
+  border:0!important;border-radius:10px!important;background:#fff!important;
+  color:#17383d!important;font-size:14px!important;box-shadow:none!important;
+}
+.vendor-image-page__chat-runtime>main>div>section>form.sticky input:not([type=file])::placeholder{
+  color:#71858a!important;opacity:1!important
+}
+.vendor-image-page__chat-runtime>main>div>section>form.sticky button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 40px!important;width:40px!important;min-width:40px!important;
+  height:40px!important;min-height:40px!important;padding:0!important;
+  border:1px solid #d5e6e4!important;border-radius:11px!important;
+  background:#edf6f5!important;color:#176d70!important;
+  opacity:1!important;box-shadow:none!important;cursor:pointer!important;
+}
+.vendor-image-page__chat-runtime>main>div>section>form.sticky button svg{
+  display:block!important;width:19px!important;height:19px!important;
+  opacity:1!important;visibility:visible!important;color:currentColor!important
+}
+.vendor-image-page__chat-runtime>main>div>section>form.sticky button[type=submit]{
+  background:#1d7a78!important;border-color:#1d7a78!important;color:#fff!important
+}
+.vendor-image-page__chat-runtime>main>div>section>form.sticky button:disabled{
+  opacity:.45!important;cursor:not-allowed!important
+}
+@media(max-width:768px){
+  .vendor-image-page__chat-runtime>main>div>section>form.sticky{
+    left:1%!important;bottom:1%!important;width:98%!important;
+    padding:4px!important;border-radius:15px!important
+  }
+  .vendor-image-page__chat-runtime>main>div>section>form.sticky>div{gap:4px!important;padding:3px!important}
+  .vendor-image-page__chat-runtime>main>div>section>form.sticky input:not([type=file]){
+    height:42px!important;min-height:42px!important;font-size:13px!important
+  }
+  .vendor-image-page__chat-runtime>main>div>section>form.sticky button{
+    flex-basis:36px!important;width:36px!important;min-width:36px!important;
+    height:36px!important;min-height:36px!important
+  }
+}
