@@ -516,9 +516,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
             {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
           </form>
-          <footer className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 border-t border-border pt-2 text-[10px] text-muted-foreground" aria-label="Links institucionais">
-            {[["Sobre", "/sobre"], ["Como funciona", "/faq"], ["Planos", "/plans"], ["Medicina Pro", "/medicina"], ["Receitas", "/receitas"], ["Blog", "/blog"], ["Perguntas frequentes", "/faq"], ["Privacidade", "/privacidade"], ["Termos", "/termos"], ["Contato", "/contato"], ["Mapa do site", "/mapa-do-site"]].map(([label, href]) => <a key={href + label} href={href} className="hover:underline">{label}</a>)}
-          </footer>
         </section>
 
         <aside className="border-t border-border bg-background px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-4 lg:py-6">
@@ -540,11 +537,6 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             <p className="mt-1.5 text-[11px] leading-5 text-neutral-700 dark:text-muted-foreground">Quer indicar o Chequetto? Conheça o programa e fale com nossa equipe.</p>
             <a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-black hover:underline dark:text-gold"><MessageCircle size={14} /> Falar com a equipe</a>
           </div>
-          <nav aria-label="Conteúdo e ajuda" className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
-            <a href="/faq" className="transition hover:text-gold">FAQ / Dúvidas</a>
-            <a href="/blog" className="transition hover:text-gold">Blog &amp; Artigos</a>
-            <Link to="/noticias" search={{ lang: newsLang }} className="transition hover:text-foreground">{newsText[0]}</Link>
-          </nav>
           <p className="mt-4 text-center text-[10px] leading-4 text-muted-foreground">Uma experiência inteligente, acolhedora e em constante evolução.</p>
         </aside>
       </div>
