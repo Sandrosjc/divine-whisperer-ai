@@ -45,7 +45,7 @@ function Dashboard() {
 
   if (me.isError) return (
     <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 bg-[#f5fbfb] px-5 text-[#23454b]">
-      <p className="text-sm text-slate-200">Não foi possível carregar seu histórico.</p>
+      <p className="text-sm text-[#526a6d]">Não foi possível carregar seu histórico.</p>
       <Button onClick={() => { void me.refetch(); void history.refetch(); }}>Tentar novamente</Button>
     </main>
   );
@@ -91,7 +91,7 @@ function Dashboard() {
         ) : messages.length > 0 ? (
           <section className="space-y-3" aria-label="Conversas anteriores">
             {messages.map(message => {
-              const title = message.content.trim().replace(/\\s+/g, " ").slice(0, 84);
+              const title = message.content.trim().replace(/\s+/g, " ").slice(0, 84);
               return (
               <article key={message.id} className="group flex flex-col gap-4 rounded-xl border border-[#c5e2df] bg-white p-5 shadow-sm transition-colors hover:border-[#167e7b]/50 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
