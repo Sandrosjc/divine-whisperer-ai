@@ -1171,3 +1171,52 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 @media (max-width: 1100px) {
   .chq-attendant-whatsapp-hotspot { display: none !important; }
 }
+
+
+/* Restaura o acesso aos links institucionais no fim da página, sem cortar o rodapé. */
+.chq-master-workspace > main > div.mx-auto.grid > section > footer[aria-label="Links institucionais"] {
+  position: relative !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  width: 100% !important;
+  min-height: 34px !important;
+  height: auto !important;
+  overflow: visible !important;
+  padding: 10px 8px 18px !important;
+  margin-bottom: 16px !important;
+  line-height: 1.6 !important;
+  z-index: 2 !important;
+}
+@media (min-width: 1101px) {
+  .chq-master-workspace > main > div.mx-auto.grid > section {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: thin !important;
+    padding-bottom: 150px !important;
+  }
+  .chq-master-workspace > main > div.mx-auto.grid > section::-webkit-scrollbar {
+    display: block !important;
+    width: 6px !important;
+  }
+}
+@media (max-width: 1100px) {
+  .chq-master,
+  .chq-master-grid,
+  .chq-master-workspace,
+  .chq-master-workspace > main,
+  .chq-master-workspace > main > div.mx-auto.grid {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .chq-master-workspace > main > div.mx-auto.grid > section {
+    height: auto !important;
+    min-height: calc(100dvh - 98px) !important;
+    overflow: visible !important;
+    padding-bottom: 24px !important;
+  }
+  .chq-master-workspace > main > div.mx-auto.grid > section form.sticky {
+    position: sticky !important;
+    bottom: 0 !important;
+  }
+}
