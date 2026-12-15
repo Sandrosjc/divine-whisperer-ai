@@ -134,90 +134,90 @@ function ImagesStudio() {
   };
 
   return (
-    <main className="min-h-[calc(100dvh-64px)] bg-[#080d14] px-4 py-8 text-slate-100 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+    <main className="h-[calc(100dvh-64px)] min-h-[calc(100dvh-64px)] max-h-[calc(100dvh-64px)] overflow-hidden bg-[#080d14] px-3 py-3 text-white sm:px-5">
+      <div className="mx-auto flex h-full max-w-[1440px] flex-col overflow-hidden">
+        <header className="mb-3 shrink-0">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.28em] text-[#d4af37]"><Sparkles size={14} /> Chequetto Creative Studio</div>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Criador de Imagens</h1>
-            <p className="mt-2 max-w-2xl text-sm text-slate-400">Transforme sua ideia em uma imagem original. Sem consumir tokens de conversa.</p>
+            <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#d4af37]">CHEQUETTO CREATIVE STUDIO</div>
+            <h1 className="text-2xl font-semibold tracking-tight">Criar Imagem</h1>
+            
           </div>
-          <div className="rounded-full border border-[#d4af37]/30 bg-[#d4af37]/[0.07] px-4 py-2 text-xs text-[#e8cb72]">Estúdio de criação · IA</div>
+          
         </header>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
-          <section className="space-y-6 rounded-2xl border border-white/10 bg-[#0b1118] p-5 shadow-2xl shadow-black/20 sm:p-7">
+        <div className="grid min-h-0 flex-1 gap-4 overflow-hidden lg:grid-cols-[minmax(340px,0.82fr)_minmax(0,1.18fr)]">
+          <section className="flex min-h-0 flex-col gap-3 overflow-hidden rounded-2xl bg-[#0b1118] p-4">
             <div>
-              <h2 className="mb-3 text-sm font-semibold text-slate-200">1. Como deseja criar?</h2>
-              <div className="grid grid-cols-2 gap-2 rounded-xl bg-black/30 p-1">
-                <button type="button" onClick={() => setMode("prompt")} className={`flex items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm transition ${mode === "prompt" ? "bg-[#d4af37] font-semibold text-[#111]" : "text-slate-400 hover:text-white"}`}><WandSparkles size={16} /> Modo Prompt</button>
+              <h2 className="mb-2 text-xs font-semibold text-slate-300">Como deseja criar?</h2>
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-black/25 p-1">
+                <button type="button" onClick={() => setMode("prompt")} className={`flex items-center justify-center gap-2 rounded-md px-2 py-2 text-xs transition ${mode === "prompt" ? "bg-[#d4af37] font-semibold text-[#111]" : "text-slate-400 hover:text-white"}`}><WandSparkles size={16} /> Modo Prompt</button>
                 <button type="button" onClick={() => setMode("reference")} className={`flex items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm transition ${mode === "reference" ? "bg-[#d4af37] font-semibold text-[#111]" : "text-slate-400 hover:text-white"}`}><ImagePlus size={16} /> Imagem de Referência</button>
               </div>
             </div>
 
             {mode === "prompt" ? (
               <div>
-                <label htmlFor="image-prompt" className="mb-2 block text-sm font-medium text-slate-200">Descreva sua criação</label>
-                <textarea id="image-prompt" value={prompt} onChange={event => setPrompt(event.target.value)} rows={6} maxLength={1800} placeholder="Descreva a imagem que deseja criar em detalhes..." className="w-full resize-y rounded-xl border border-white/10 bg-[#080d14] px-4 py-4 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-[#d4af37]/70 focus:ring-2 focus:ring-[#d4af37]/10" />
+                <label htmlFor="image-prompt" className="mb-1 block text-xs font-medium text-slate-300">Descreva sua criação</label>
+                <textarea id="image-prompt" value={prompt} onChange={event => setPrompt(event.target.value)} rows={3} maxLength={1800} placeholder="Descreva o que deseja criar..." className="w-full resize-none rounded-lg border border-white/10 bg-[#080d14] px-3 py-2 text-sm leading-5 text-white outline-none placeholder:text-slate-500 focus:border-[#d4af37]/70" />
               </div>
             ) : (
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-slate-200">Imagem base e orientação de transformação</label>
-                <button type="button" onClick={() => inputRef.current?.click()} className="flex min-h-44 w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#d4af37]/40 bg-black/20 p-4 text-center hover:bg-white/[0.03]">
-                  {referencePreview ? <img src={referencePreview} alt="Imagem de referência" className="max-h-56 max-w-full rounded-lg object-contain" /> : <><Upload className="mb-3 text-[#d4af37]" size={28} /><span className="text-sm font-medium">Enviar imagem de referência</span><span className="mt-1 text-xs text-slate-500">PNG, JPG ou WEBP · até 3 MB</span></>}
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-slate-300">Imagem de referência</label>
+                <button type="button" onClick={() => inputRef.current?.click()} className="flex min-h-20 w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-dashed border-[#d4af37]/35 bg-black/20 p-2 text-center hover:bg-white/[0.03]">
+                  {referencePreview ? <img src={referencePreview} alt="Imagem de referência" className="max-h-24 max-w-full rounded-lg object-contain" /> : <><Upload className="mb-3 text-[#d4af37]" size={28} /><span className="text-sm font-medium">Enviar imagem de referência</span><span className="mt-1 text-xs text-slate-500">PNG, JPG ou WEBP · até 3 MB</span></>}
                 </button>
                 <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={chooseReference} />
                 {reference && <button type="button" onClick={() => { setReference(null); setReferencePreview(""); }} className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"><X size={13} /> Remover imagem</button>}
-                <textarea value={prompt} onChange={event => setPrompt(event.target.value)} rows={3} maxLength={1800} placeholder="Como deseja modificar a imagem? Ex.: preserve o objeto principal e transforme o cenário em um jardim cinematográfico..." className="w-full rounded-xl border border-white/10 bg-[#080d14] px-4 py-3 text-sm leading-6 text-white outline-none placeholder:text-slate-600 focus:border-[#d4af37]/70" />
+                <textarea value={prompt} onChange={event => setPrompt(event.target.value)} rows={3} maxLength={1800} placeholder="Descreva o que deseja criar ou modificar..." className="w-full resize-none rounded-lg border border-white/10 bg-[#080d14] px-3 py-2 text-sm leading-5 text-white outline-none placeholder:text-slate-500 focus:border-[#d4af37]/70" />
               </div>
             )}
 
             <div>
-              <h2 className="mb-3 text-sm font-semibold text-slate-200">2. Escolha o estilo</h2>
-              <div className="flex flex-wrap gap-2">
-                {styles.map(item => <button key={item} type="button" onClick={() => { setStyle(item); setCustomStyle(""); }} className={`rounded-full border px-3 py-2 text-xs transition ${style === item && !customStyle ? "border-[#d4af37] bg-[#d4af37]/15 text-[#f0d782]" : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/25 hover:text-white"}`}>{item}</button>)}
+              <h2 className="mb-2 text-xs font-semibold text-slate-300">Estilo</h2>
+              <div className="grid grid-cols-3 gap-1.5">
+                {styles.map(item => <button key={item} type="button" onClick={() => { setStyle(item); setCustomStyle(""); }} className={`rounded-full border px-2 py-1.5 text-[11px] transition ${style === item && !customStyle ? "border-[#d4af37] bg-[#d4af37]/15 text-[#f0d782]" : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/25 hover:text-white"}`}>{item}</button>)}
               </div>
-              <input value={customStyle} onChange={event => setCustomStyle(event.target.value)} placeholder="Ajuste opcional de estilo ou acabamento..." className="mt-3 w-full rounded-lg border border-white/10 bg-[#080d14] px-3 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-[#d4af37]/60" />
+              
             </div>
 
             <div>
-              <h2 className="mb-3 text-sm font-semibold text-slate-200">3. Formato da imagem</h2>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {(Object.keys(dimensions) as Aspect[]).map(key => <button key={key} type="button" onClick={() => setAspect(key)} className={`rounded-xl border p-3 text-left transition ${aspect === key ? "border-[#d4af37]/70 bg-[#d4af37]/10" : "border-white/10 bg-white/[0.02] hover:border-white/20"}`}>
+              <h2 className="mb-2 text-xs font-semibold text-slate-300">Proporção</h2>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(Object.keys(dimensions) as Aspect[]).map(key => <button key={key} type="button" onClick={() => setAspect(key)} className={`rounded-lg border px-2 py-2 text-center transition ${aspect === key ? "border-[#d4af37]/70 bg-[#d4af37]/10" : "border-white/10 bg-white/[0.02] hover:border-white/20"}`}>
                   <span className="block text-sm font-semibold text-slate-200">{dimensions[key].label} <span className="text-[#d4af37]">{dimensions[key].ratio}</span></span>
-                  <span className="mt-1 block text-[11px] text-slate-500">{dimensions[key].width} × {dimensions[key].height}</span>
-                  <span className="mt-1 block text-[10px] text-slate-600">{dimensions[key].use}</span>
+                  
+                  
                 </button>)}
               </div>
             </div>
 
-            <button type="button" disabled={loading || prompt.trim().length < 4} onClick={() => void generate()} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#f0d782] px-5 py-4 text-sm font-bold text-[#111] shadow-lg shadow-[#d4af37]/10 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" disabled={loading || prompt.trim().length < 4} onClick={() => void generate()} className="mt-auto flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#d4af37] px-4 py-3 text-sm font-bold text-[#111] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">
               {loading ? <><LoaderCircle className="animate-spin" size={18} /> Criando imagem...</> : <><Sparkles size={18} /> GERAR IMAGEM</>}
             </button>
-            <p className="text-center text-[11px] text-slate-600">Geração independente do chat · não utiliza tokens de texto da conversa</p>
+            
           </section>
 
-          <section className="min-h-[480px] rounded-2xl border border-white/10 bg-[#0b1118] p-5 shadow-2xl shadow-black/20 sm:p-7">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div><h2 className="text-lg font-semibold">Sua criação</h2><p className="mt-1 text-xs text-slate-500">Prévia em alta resolução</p></div>
+          <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl bg-[#0b1118] p-4">
+            <div className="mb-3 flex shrink-0 items-center justify-between gap-3">
+              <div><h2 className="text-base font-semibold">Sua imagem</h2><p className="text-xs text-slate-500">Prévia em alta resolução</p></div>
               {result && <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-[10px] text-emerald-300"><Check className="mr-1 inline" size={12} /> Pronta</span>}
             </div>
-            <div className="flex min-h-[340px] items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#080d14] p-3">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl bg-[#080d14] p-2">
               {loading ? <div className="w-full space-y-4">
-                <div className="aspect-square w-full animate-pulse rounded-lg bg-gradient-to-br from-white/[0.04] via-white/[0.10] to-white/[0.04]" />
+                <div className="aspect-square max-h-full w-full animate-pulse rounded-lg bg-gradient-to-br from-white/[0.04] via-[#d4af37]/[0.12] to-white/[0.04]" />
                 <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full w-2/3 animate-pulse rounded-full bg-[#d4af37]" /></div>
                 <p className="text-center text-xs text-[#d4af37]">{status}</p>
-              </div> : result ? <img src={result} alt="Imagem criada pela Chequetto AI" className="max-h-[620px] w-full rounded-lg object-contain" /> : <div className="max-w-xs text-center"><div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#d4af37]/20 bg-[#d4af37]/[0.06]"><ImagePlus className="text-[#d4af37]" size={28} /></div><p className="text-sm font-medium text-slate-300">Sua próxima ideia começa aqui</p><p className="mt-2 text-xs leading-5 text-slate-500">Configure o estilo, descreva sua imagem e clique em Gerar Imagem.</p></div>}
+              </div> : result ? <img src={result} alt="Imagem criada pela Chequetto AI" className="max-h-full max-w-full rounded-lg object-contain" /> : <div className="max-w-xs text-center"><div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#d4af37]/20 bg-[#d4af37]/[0.06]"><ImagePlus className="text-[#d4af37]" size={28} /></div><p className="text-sm font-medium text-slate-300">Sua próxima ideia começa aqui</p><p className="mt-2 text-xs leading-5 text-slate-500">Configure o estilo, descreva sua imagem e clique em Gerar Imagem.</p></div>}
             </div>
             {status && !loading && <p className="mt-3 text-center text-xs text-slate-400">{status}</p>}
-            {result && <div className="mt-4 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => void download()} className="flex items-center justify-center gap-2 rounded-lg bg-[#d4af37] px-3 py-3 text-sm font-semibold text-[#111] hover:brightness-110"><ArrowDownToLine size={16} /> Baixar imagem</button>
+            {result && <div className="mt-3 grid shrink-0 grid-cols-2 gap-2">
+              <button type="button" onClick={() => void download()} className="flex items-center justify-center gap-2 rounded-lg bg-[#d4af37] px-3 py-3 text-sm font-semibold text-[#111] hover:brightness-110"><ArrowDownToLine size={16} /> Baixar</button>
               <button type="button" onClick={() => void copyLink()} className="flex items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-3 text-sm text-slate-200 hover:bg-white/[0.05]"><Copy size={16} /> Copiar link</button>
               <button type="button" onClick={() => void generate(true)} disabled={loading} className="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-[#d4af37]/35 px-3 py-3 text-sm text-[#e8cb72] hover:bg-[#d4af37]/[0.07]"><RefreshCw size={15} /> Criar variação</button>
             </div>}
           </section>
         </div>
-        <footer className="mt-6 flex items-center justify-center gap-2 text-[11px] text-slate-600"><Sparkles size={12} className="text-[#d4af37]" /> Chequetto AI · Criatividade sem limites</footer>
+        
       </div>
     </main>
   );
