@@ -1828,6 +1828,7 @@ body:has(.vendor-image-page) {
   cursor: pointer;
 }
 .home-chat__popup {
+  box-sizing: border-box;
   position: fixed;
   z-index: 1000;
   right: 18px;
@@ -1980,7 +1981,7 @@ body:has(.vendor-image-page) {
     right: 8px;
     bottom: 8px;
     width: calc(100vw - 16px);
-    height: min(68dvh, 520px);
+    height: min(78dvh, 620px);
     border-radius: 15px;
   }
   .home-chat__head { min-height: 52px; }
@@ -1991,6 +1992,7 @@ body:has(.vendor-image-page) {
 
 /* Campo de escrita visível dentro da janela do chat */
 .home-chat__popup .home-chat__field {
+  box-sizing: border-box;
   position: relative;
   inset: auto;
   z-index: 2;
@@ -2008,6 +2010,7 @@ body:has(.vendor-image-page) {
   line-height: 1.2;
 }
 .home-chat__popup .home-chat__field textarea {
+  box-sizing: border-box;
   flex: 1 1 auto;
   width: 100%;
   height: 44px;
