@@ -198,7 +198,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
               </Link>;
             })}
           </nav>
-          <div className="chq-master-section-label" style={{ marginTop: "24px" }}>INSTITUCIONAL</div>
+          <div className="chq-master-section-label chq-master-institutional-title" style={{ marginTop: "24px" }}>INSTITUCIONAL</div>
           <nav aria-label="Links institucionais" className="chq-master-institutional-nav">
             {[
               ["Sobre", "/sobre"],
