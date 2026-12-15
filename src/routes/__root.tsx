@@ -274,7 +274,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <I18nProvider>
         <ChequettoMasterShell><Outlet /></ChequettoMasterShell>
-        {!location.pathname.startsWith("/medicina") && location.pathname !== "/receitas" && <WhatsAppFloatingButton />}
+        {!location.pathname.startsWith("/medicina") && location.pathname !== "/receitas" && location.pathname !== "/" && <WhatsAppFloatingButton />}
         <Toaster />
       </I18nProvider>
     </QueryClientProvider>
