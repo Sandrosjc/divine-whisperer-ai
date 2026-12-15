@@ -36,6 +36,19 @@ export function VendorLanding() {
           target="_blank" rel="noopener noreferrer" aria-label="Seja nosso representante e afiliado"
           style={{ left: "86.8%", top: "81.0%", width: "10.0%", height: "6.0%" }} />
 
+        <div
+          className="vendor-explainer-reserved"
+          role="link"
+          aria-disabled="true"
+          aria-label="Vídeo explicativo do Chequetto — link será configurado"
+          title="Link do vídeo explicativo reservado para configuração"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
+          </svg>
+          <span><strong>ASSISTA AO VÍDEO EXPLICATIVO</strong><small>Conheça como a Chequetto funciona</small></span>
+        </div>
+
         <button type="button"
           className="vendor-image-page__hotspot vendor-image-page__chat-hotspot"
           onClick={() => setChatOpen(true)}
