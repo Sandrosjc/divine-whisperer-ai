@@ -1676,3 +1676,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 /* Dashboard oficial: usar a imagem original integralmente */
 .vendor-image-page{width:100%;min-height:100dvh;margin:0;padding:0;background:#fff;display:block;overflow-x:hidden}
 .vendor-image-page__image{display:block;width:100%;height:auto;max-width:none;object-fit:contain;margin:0;padding:0}
+
+.vendor-image-page__canvas{position:relative;width:100%;max-width:none;margin:0;padding:0;line-height:0}
+.vendor-image-page__hotspot{position:absolute;display:block;z-index:2;background:transparent;border:0;border-radius:8px;text-decoration:none;cursor:pointer;line-height:normal}
+.vendor-image-page__hotspot:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
+.vendor-image-page__chat-hotspot{border-radius:28px}
