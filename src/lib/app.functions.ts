@@ -52,6 +52,13 @@ export const getHistory = createServerFn({ method: "GET" })
     return (data ?? []).reverse();
   });
 
+export const clearHistory = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await context.supabase.from("chat_messages").delete().eq("user_id", context.userId);
+    return { success: true };
+  });
+
 export const completeOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => onboardingSchema.parse(d))
