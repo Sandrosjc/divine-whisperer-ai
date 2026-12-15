@@ -836,3 +836,109 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 @media (max-width: 1100px) {
   .chq-attendant-panel { display: none !important; }
 }
+
+
+/* Dimensões da atendente e prévia visual do chat comercial. Sem logotipo duplicado e sem API. */
+@media (min-width: 1101px) {
+  .chq-attendant-panel {
+    justify-content: flex-start !important;
+    padding: 8px 14px 20px 2px !important;
+    min-height: calc(100dvh - 64px);
+    box-sizing: border-box;
+  }
+  .chq-attendant-content {
+    width: 100%;
+    max-width: 370px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .chq-attendant-panel img {
+    width: 100%;
+    max-width: 370px;
+    max-height: min(58vh, 610px);
+    height: auto;
+    object-fit: contain;
+    object-position: left top;
+    border-radius: 16px;
+  }
+  .chq-sales-chat {
+    width: 100%;
+    min-height: 270px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    border: 1px solid #b9dcd8;
+    border-radius: 18px;
+    background: #f5fbfb;
+    box-shadow: 0 8px 26px rgba(20, 78, 82, .11);
+    color: #23454b;
+    box-sizing: border-box;
+  }
+  .chq-sales-chat-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 17px;
+  }
+  .chq-sales-chat-heading strong {
+    display: block;
+    font-size: 18px;
+    line-height: 1.35;
+    color: #155e63;
+  }
+  .chq-sales-chat-heading small {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
+    color: #668083;
+  }
+  .chq-sales-online {
+    width: 11px;
+    height: 11px;
+    flex: 0 0 11px;
+    border-radius: 50%;
+    background: #16a36a;
+    box-shadow: 0 0 0 4px #16a36a20;
+  }
+  .chq-sales-chat-message {
+    padding: 15px 16px;
+    border: 1px solid #d2e8e5;
+    border-radius: 15px 15px 15px 4px;
+    background: #fff;
+    color: #23454b;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .chq-sales-chat-composer {
+    min-height: 54px;
+    margin-top: auto;
+    padding: 7px 8px 7px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 1px solid #b9dcd8;
+    border-radius: 999px;
+    background: #fff;
+    color: #819496;
+    font-size: 14px;
+  }
+  .chq-sales-chat-send {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #1d7a78;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+  }
+}
+@media (min-width: 1800px) {
+  .chq-attendant-content { max-width: 390px; }
+  .chq-attendant-panel img { max-width: 390px; }
+}
