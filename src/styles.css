@@ -1819,3 +1819,43 @@ body:has(.vendor-image-page) { position: fixed; inset: 0; }
   .vendor-explainer-reserved strong { font-size: 5px; }
   .vendor-explainer-reserved small { display: none; }
 }
+
+
+/* Homepage com dashboards originais responsivos e chat real incorporado */
+.vendor-homepage{min-height:100dvh;width:100%;overflow-x:hidden;background:#f5fbfb;color:#17383d}
+.vendor-homepage__header{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(14px,3vw,40px);background:#fff;border-bottom:1px solid #c5e2df}
+.vendor-homepage__brand{color:#176d70;font-size:clamp(16px,2vw,22px);font-weight:900;letter-spacing:.06em;text-decoration:none}
+.vendor-homepage__header nav{display:flex;align-items:center;gap:9px}
+.vendor-homepage__header nav a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 16px;border:1px solid #c5e2df;border-radius:24px;color:#17585a;font-size:13px;font-weight:700;text-decoration:none}
+.vendor-homepage__header nav a.vendor-homepage__signup{background:#1d7a78;border-color:#1d7a78;color:#fff}
+.vendor-homepage__content{width:100%;max-width:1500px;margin:0 auto;padding:0 16px 36px}
+.vendor-homepage__visual{width:100%;margin:0 auto;line-height:0}
+.vendor-homepage__visual picture,.vendor-homepage__visual img{display:block;width:100%;height:auto;max-width:none}
+.vendor-homepage__visual img{object-fit:contain}
+.vendor-homepage__actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 0}
+.vendor-homepage__action{display:flex;min-width:0;min-height:66px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 12px;border:1px solid #c5e2df;border-radius:12px;background:#fff;color:#17494d;text-align:center;text-decoration:none;font:inherit;cursor:pointer}
+.vendor-homepage__action strong{font-size:clamp(10px,1vw,13px);line-height:1.25}
+.vendor-homepage__action span{font-size:11px;line-height:1.3}
+.vendor-homepage__action--video{background:#c92720;color:#fff;border-color:#c92720}
+.vendor-homepage__action--quote{background:#f3d98f;border-color:#d9b65a}
+.vendor-homepage__action--whatsapp{background:#168b55;border-color:#168b55;color:#fff}
+.vendor-homepage__action--representative{background:#174c55;border-color:#174c55;color:#fff}
+.vendor-homepage__chat{margin:10px auto 0;max-width:1120px;overflow:hidden;border:1px solid #c5e2df;border-radius:18px;background:#fff;box-shadow:0 8px 28px #17474d12}
+.vendor-homepage__chat-heading{padding:20px 22px 10px;text-align:center}
+.vendor-homepage__chat-heading h1{margin:0;color:#174c55;font-size:clamp(20px,2.5vw,28px);font-weight:800}
+.vendor-homepage__chat-heading p{margin:7px 0 0;color:#52676a;font-size:14px}
+.vendor-homepage__chat-app{width:100%;min-width:0;overflow:hidden}
+.vendor-homepage__chat-app>main{width:100%;min-height:0!important;height:auto!important}
+.vendor-homepage__chat-app>main>div{display:block!important;width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;margin:0!important;overflow:visible!important}
+.vendor-homepage__chat-app>main>div>aside{display:none!important}
+.vendor-homepage__chat-app>main>div>section{width:100%!important;min-width:0!important;min-height:640px!important;padding:0 16px 16px!important}
+.vendor-homepage__chat-app>main>div>section>header{flex-wrap:wrap}
+.vendor-homepage__chat-app>main>div>section>div.flex.flex-1.flex-col.py-6{min-height:280px}
+.vendor-homepage__chat-app>main>div>section form.sticky{position:sticky!important;bottom:8px!important;width:100%!important;max-width:none!important;margin:12px 0 0!important}
+.vendor-homepage__modal-backdrop{position:fixed;z-index:20000;inset:0;display:grid;place-items:center;padding:20px;background:#102b30aa}
+.vendor-homepage__modal{position:relative;width:min(100%,420px);padding:28px 24px;border-radius:16px;background:#fff;color:#17383d;text-align:center;box-shadow:0 18px 60px #0004}
+.vendor-homepage__modal h2{margin:0 0 10px;font-size:21px;font-weight:800}
+.vendor-homepage__modal p{margin:0;color:#52676a}
+.vendor-homepage__modal-close{position:absolute;top:7px;right:12px;border:0;background:transparent;color:#174c55;font-size:28px;cursor:pointer}
+@media(max-width:900px){.vendor-homepage__actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.vendor-homepage__header{min-height:54px;padding:8px 12px}.vendor-homepage__header nav{gap:6px}.vendor-homepage__header nav a{min-height:34px;padding:6px 11px;font-size:11px}.vendor-homepage__content{padding:0 0 24px}.vendor-homepage__actions{grid-template-columns:1fr;padding:12px 12px;gap:8px}.vendor-homepage__action{min-height:56px}.vendor-homepage__chat{margin:8px 8px 0;border-radius:12px}.vendor-homepage__chat-heading{padding:16px 12px 8px}.vendor-homepage__chat-heading p{font-size:12px}.vendor-homepage__chat-app>main>div>section{min-height:600px!important;padding:0 9px 12px!important}.vendor-homepage__chat-app>main>div>section form.sticky{margin-left:0!important;margin-right:0!important}}
