@@ -161,7 +161,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
     { label: "Nova conversa", to: "/", icon: MessageSquarePlus },
     { label: "Histórico", to: "/dashboard", icon: History },
     { label: "Pesquisa", to: "/chat?mode=search", icon: Search },
-    { label: "Imagem", to: "/videos", icon: ImageIcon },
+    { label: "Imagem", to: "/imagens", icon: ImageIcon },
     { label: "Configurações", to: "/settings", icon: Settings },
   ];
 
