@@ -124,7 +124,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     const saved = localStorage.getItem("chq-lang");
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     const geo = /Sao_Paulo|Fortaleza|Recife|Bahia|Manaus|Belem|Cuiaba|Lisbon|Luanda|Maputo/.test(tz) ? "pt" : /Madrid|Mexico|Bogota|Lima|Santiago|Buenos_Aires|Caracas|Montevideo|Asuncion|La_Paz|Guayaquil/.test(tz) ? "es" : undefined;
-    const detected = saved === "pt" || saved === "es" || saved === "en" || saved === "fr" || saved === "de" || saved === "it" ? saved : pickLang(geo);
+    const detected = saved === "pt" || saved === "es" || saved === "en" || saved === "fr" || saved === "de" || saved === "it" ? saved : "pt";
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("news_lang");
     const requestedEdition: NewsLang = edition ?? (requested === "en" || requested === "pt" || requested === "es" || requested === "fr" || requested === "de" || requested === "it" ? requested : detected);
@@ -478,13 +478,13 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             {msgs.length === 0 && (
               <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
                 <div className="rounded-[28px] border border-gold/25 bg-card p-5 shadow-glow"><Logo size={76} /></div>
-                <p className="mt-7 text-[10px] font-bold uppercase tracking-[0.3em] text-black dark:text-gold">Seu assistente inteligente</p>
-                <h1 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">Chequetto AI</h1>
-                <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{lang === "pt" ? "Olá! Como posso ajudar você hoje?" : lang === "es" ? "¡Hola! ¿Cómo puedo ayudarte hoy?" : "Hello! How can I help you today?"}</p>
+                <p className="mt-7 text-xs font-bold uppercase tracking-[0.35em] text-black dark:text-gold">Seu assistente inteligente</p>
+                <h1 className="mt-2 font-display text-5xl font-semibold sm:text-6xl">Chequetto AI</h1>
+                <p className="mt-3 max-w-md text-lg font-medium leading-relaxed text-muted-foreground sm:text-xl">{lang === "pt" ? "Olá! Como posso ajudar você hoje?" : lang === "es" ? "¡Hola! ¿Cómo puedo ayudarte hoy?" : "Hello! How can I help you today?"}</p>
 
               </div>
             )}
-            {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto mb-4 max-w-[88%] rounded-2xl rounded-br-md border border-gold/15 bg-secondary px-4 py-3 text-base leading-relaxed" : "prose-chq mb-5 max-w-[94%] text-base leading-relaxed"}>{m.text}</div>)}
+            {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto mb-4 max-w-[88%] rounded-2xl rounded-br-md border border-gold/15 bg-secondary px-4 py-3 text-lg leading-relaxed sm:text-xl" : "prose-chq mb-5 max-w-[94%] text-lg leading-relaxed sm:text-xl"}>{m.text}</div>)}
             {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
             {busy && <div className="flex gap-1 py-3 text-gold" aria-label="Chequetto está pensando"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
             {locked && <section className="rounded-xl border border-gold/40 bg-card p-4" role="status" aria-live="polite">
@@ -508,10 +508,10 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
             {fileError && <p role="alert" className="mb-2 text-xs text-destructive">{fileError}</p>}
             <div className="flex gap-2 rounded-2xl border border-gold/25 bg-card p-2 shadow-sm focus-within:border-gold/60">
               <input ref={fileInputRef} type="file" className="hidden" onChange={selectAttachment} accept="image/*,video/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx" />
-              <Button type="button" size="icon" variant="ghost" onClick={() => fileInputRef.current?.click()} aria-label="Anexar arquivo ou vídeo" title="Anexar arquivo ou vídeo" disabled={locked || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl"><Paperclip size={19}/></Button>
-              <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder={t.say} disabled={locked || busy} className="h-12 min-h-12 border-0 bg-transparent text-base shadow-none focus-visible:ring-0" />
-              <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
-              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || (!draft.trim() && !selectedFile) || busy} className="h-12 w-12 min-h-12 min-w-12 shrink-0 rounded-xl bg-[#1d7a78] text-white hover:bg-[#116d6b]"><ArrowUp size={19} /></Button>
+              <Button type="button" size="icon" variant="ghost" onClick={() => fileInputRef.current?.click()} aria-label="Anexar arquivo ou vídeo" title="Anexar arquivo ou vídeo" disabled={locked || busy} className="h-14 w-14 min-h-14 min-w-14 shrink-0 rounded-xl"><Paperclip size={20}/></Button>
+              <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder="Digite sua mensagem para a Chequetto..." disabled={locked || busy} className="h-14 min-h-14 border-0 bg-transparent text-lg shadow-none focus-visible:ring-0" />
+              <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-14 w-14 min-h-14 min-w-14 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={20} /> : <Mic size={20} />}</Button>
+              <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || (!draft.trim() && !selectedFile) || busy} className="h-14 w-14 min-h-14 min-w-14 shrink-0 rounded-xl bg-[#1d7a78] text-white hover:bg-[#116d6b]"><ArrowUp size={20} /></Button>
             </div>
             {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
             {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}

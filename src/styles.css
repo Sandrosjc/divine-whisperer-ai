@@ -806,25 +806,32 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 }
 
 
-/* Coluna direita: somente a imagem da atendente na página principal. */
+/* Coluna direita ampliada: imagem oficial da atendente. */
 @media (min-width: 1101px) {
-  .chq-master-grid { grid-template-columns: 216px minmax(0, 1fr) 280px; }
+  .chq-master-grid { grid-template-columns: 216px minmax(0, 1fr) 360px; }
   .chq-attendant-panel {
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding: 24px 16px;
+    align-self: start;
+    position: sticky;
+    top: 64px;
+    padding: 16px 12px;
     border-left: 1px solid var(--chq-line);
     background: #fff;
   }
   .chq-attendant-panel img {
     display: block;
     width: 100%;
-    max-width: 248px;
+    max-width: 350px;
     height: auto;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
     object-fit: contain;
-    border-radius: 16px;
   }
+}
+@media (min-width: 1800px) {
+  .chq-master-grid { grid-template-columns: 216px minmax(0, 1fr) 380px; }
 }
 @media (max-width: 1100px) {
   .chq-attendant-panel { display: none !important; }
