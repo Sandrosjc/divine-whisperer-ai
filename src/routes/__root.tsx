@@ -203,11 +203,8 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
             {[
               ["Sobre", "/sobre"],
               ["Como funciona", "/faq"],
-              ["Planos", "/plans"],
               ["Perguntas frequentes", "/faq"],
               ["Termos", "/termos"],
-              ["Contato", "/contato"],
-              ["Mapa do site", "/mapa-do-site"],
             ].map(([label, href]) => (
               <a key={label} href={href} onClick={() => setLeftOpen(false)}>{label}</a>
             ))}
