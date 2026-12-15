@@ -212,6 +212,16 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
               <a key={label} href={href} onClick={() => setLeftOpen(false)}>{label}</a>
             ))}
           </nav>
+          <a
+            className="chq-master-affiliate-link"
+            href="https://wa.me/5528999038527?text=Ol%C3%A1%21%20Quero%20participar%20do%20programa%20de%20afiliados%20Chequetto."
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setLeftOpen(false)}
+          >
+            <span className="chq-master-affiliate-title">SEJA UM AFILIADO</span>
+            <span className="chq-master-affiliate-caption">Indique a Chequetto e fale com nossa equipe</span>
+          </a>
           <div className="chq-master-left-foot" style={{ marginTop: "26px", padding: "13px 12px", border: "1px solid #b9d9d8", borderRadius: "11px", background: "linear-gradient(135deg, #f0f8f8 0%, #e5f2f1 100%)", boxShadow: "0 3px 12px rgba(20, 78, 82, 0.08)" }}>
             <div style={{ color: "#155e63", fontSize: "13px", fontWeight: 900, letterSpacing: "0.13em", lineHeight: 1.25 }}>CHEQUETTO AI</div>
             <div className="mt-2 flex items-center gap-2" style={{ color: "#16805c", fontSize: "11px", fontWeight: 800, letterSpacing: "0.04em" }}>
