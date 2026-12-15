@@ -594,15 +594,22 @@
 @media(max-width:700px){.chq-master-workspace>main>div.mx-auto.grid>section div:has(>img[src="/favicon.svg"]){transform:scale(.82);transform-origin:center;margin-bottom:-10px}}
 
 
-/* Chat principal: ocupar a altura útil sem rolagem da página externa. */
+/* Rolagem natural em páginas longas; somente o chat usa painel interno. */
 .chq-master-grid { min-height: 0; }
-.chq-master-workspace { min-height: 0; overflow: hidden; }
-.chq-master-workspace>main {
+.chq-master-workspace {
+  min-width: 0;
+  min-height: calc(100dvh - 64px);
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 40px;
+}
+.chq-master-workspace:has(.chq-chat) { min-height: 0; overflow: hidden !important; padding-bottom: 0; }
+.chq-master-workspace:has(.chq-chat)>main {
   height: calc(100dvh - 64px) !important;
   min-height: calc(100dvh - 64px) !important;
   overflow: hidden !important;
 }
-.chq-master-workspace>main>div.mx-auto.grid>section {
+.chq-master-workspace:has(.chq-chat)>main>div.mx-auto.grid>section {
   display: flex !important;
   flex-direction: column !important;
   height: calc(100dvh - 64px) !important;
@@ -610,40 +617,23 @@
   overflow: hidden !important;
   padding: 12px clamp(16px, 4vw, 48px) 8px !important;
 }
-.chq-master-workspace>main>div.mx-auto.grid>section>div.flex.flex-1.flex-col.py-6 {
+.chq-master-workspace:has(.chq-chat)>main>div.mx-auto.grid>section>div.flex.flex-1.flex-col.py-6 {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   padding: 0 !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
 }
-.chq-master-workspace>main>div.mx-auto.grid>section>footer {
-  flex: 0 0 auto;
-}
-.chq-master-workspace>main>div.mx-auto.grid>section form {
-  flex: 0 0 auto;
-  padding-bottom: 8px !important;
-}
-.chq-master-workspace>main>div.mx-auto.grid>section form>div {
-  min-height: 64px;
-}
+.chq-master-workspace:has(.chq-chat)>main>div.mx-auto.grid>section>footer { flex: 0 0 auto; }
+.chq-master-workspace:has(.chq-chat)>main>div.mx-auto.grid>section form { flex: 0 0 auto; padding-bottom: 8px !important; }
+.chq-master-workspace:has(.chq-chat)>main>div.mx-auto.grid>section form>div { min-height: 64px; }
 @media(max-width:700px) {
-  .chq-master-workspace>main {
-    height: calc(100dvh - 98px) !important;
-    min-height: calc(100dvh - 98px) !important;
-  }
-  .chq-master-workspace>main>div.mx-auto.grid>section {
-    height: calc(100dvh - 98px) !important;
-    min-height: 0 !important;
-    padding: 8px 12px 6px !important;
-  }
-  .chq-master-workspace>main>div.mx-auto.grid>section>div.flex.flex-1.flex-col.py-6 {
-    padding: 0 !important;
-  }
-  .chq-master-workspace>main>div.mx-auto.grid>section>footer {
-    gap: 4px 10px;
-    font-size: 9px;
-  }
+  .chq-master-workspace:has(.chq-chat)>main { height: calc(100dvh - 98px) !important; min-height: calc(100dvh - 98px) !important; }
+  .chq-master-workspace:has(.chq-chat)>main>div.mx-auto.grid>section { height: calc(100dvh - 98px) !important; min-height: 0 !important; padding: 8px 12px 6px !important; }
+  .chq-master-workspace:has(.chq-chat)>main>div.mx-auto.grid>section>div.flex.flex-1.flex-col.py-6 { padding: 0 !important; }
+  .chq-master-workspace:has(.chq-chat)>main>div.mx-auto.grid>section>footer { gap: 4px 10px; font-size: 9px; }
+  .chq-master-workspace { min-height: calc(100dvh - 98px); padding-bottom: 40px; }
+  .chq-master-workspace:has(.chq-chat) { padding-bottom: 0; }
 }
 
 

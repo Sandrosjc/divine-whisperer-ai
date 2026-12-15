@@ -10,6 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { History, Image as ImageIcon, Menu, MessageSquarePlus, Search, Settings, UserRound, Volume2, VolumeX } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/lib/i18n";
@@ -136,15 +137,18 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
   const [leftOpen, setLeftOpen] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState("");
 
   useEffect(() => {
     let alive = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (alive) setSignedIn(Boolean(data.session && !data.session.user.is_anonymous));
-    });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSignedIn(Boolean(session && !session.user.is_anonymous));
-    });
+    const applySession = (session: Session | null) => {
+      const user = session?.user;
+      if (!alive) return;
+      setSignedIn(Boolean(user && !user.is_anonymous));
+      setAvatarUrl(typeof user?.user_metadata?.avatar_url === "string" ? user.user_metadata.avatar_url : "");
+    };
+    void supabase.auth.getSession().then(({ data }) => applySession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => applySession(session));
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, []);
 
@@ -174,7 +178,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
           </button>
           <Link className="chq-master-auth-link" to="/auth">Entrar</Link>
           <Link className="chq-master-auth-link is-primary" to="/auth" search={{ mode: "up" } as never}>Criar conta</Link>
-          {signedIn && <Link className="chq-master-profile" to="/settings" aria-label="Perfil do usuário"><UserRound size={18} /></Link>}
+          {signedIn && <Link className="chq-master-profile" to="/settings" aria-label="Perfil do usuário">{avatarUrl ? <img src={avatarUrl} alt="Perfil" className="h-full w-full rounded-full object-cover" /> : <UserRound size={18} />}</Link>}
         </div>
       </header>
 

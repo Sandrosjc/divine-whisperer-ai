@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 function SettingsPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ["me"], queryFn: useServerFn(getMe) });
   const saveLang = useServerFn(setLanguage);
@@ -44,11 +45,17 @@ function SettingsPage() {
   async function saveName() {
     setSaving(true);
     try {
-      const { error } = await supabase.from("profiles").update({ full_name: name.trim() }).eq("id", (await supabase.auth.getUser()).data.user!.id);
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError || !userData.user) throw userError ?? new Error("Faça login novamente.");
+      const full_name = name.trim();
+      const { error } = await supabase.from("profiles").update({ full_name }).eq("id", userData.user.id);
       if (error) throw error;
-      await supabase.auth.updateUser({ data: { full_name: name.trim() } });
+      const { error: authError } = await supabase.auth.updateUser({ data: { full_name } });
+      if (authError) throw authError;
       await me.refetch();
-      toast.success("Nome atualizado.");
+      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      await router.invalidate();
+      toast.success("Perfil salvo com sucesso.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível atualizar o nome.");
     } finally { setSaving(false); }
@@ -67,10 +74,19 @@ function SettingsPage() {
       if (uploadError) throw uploadError;
       const { data } = supabase.storage.from("profile-photos").getPublicUrl(path);
       const avatarUrl = data.publicUrl + "?v=" + Date.now();
+      const { error: timestampError } = await supabase.from("profiles")
+        .update({ updated_at: new Date().toISOString() })
+        .eq("id", userData.user.id);
+      if (timestampError) throw timestampError;
+      // avatar_url pode não existir no schema; o metadata também mantém a URL.
+      await supabase.from("profiles").update({ avatar_url: avatarUrl } as never).eq("id", userData.user.id);
       const { error: updateError } = await supabase.auth.updateUser({ data: { avatar_url: avatarUrl } });
       if (updateError) throw updateError;
       setPhoto(avatarUrl);
-      toast.success("Foto do perfil atualizada.");
+      await me.refetch();
+      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      await router.invalidate();
+      toast.success("Perfil salvo com sucesso.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível enviar a foto.");
     } finally { setSaving(false); }
@@ -97,7 +113,7 @@ function SettingsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-4 py-10">
+    <main className="settings-page mx-auto max-w-2xl space-y-6 px-4 py-10 pb-10">
       <Link to="/chat" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-gold">
         <ArrowLeft className="h-4 w-4" />{t("back")}
       </Link>
@@ -116,7 +132,7 @@ function SettingsPage() {
           </div>
         </div>
         <label className="mb-1 block text-sm font-medium">Nome</label>
-        <div className="flex gap-2"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" maxLength={80} /><Button disabled={saving || !name.trim()} onClick={saveName}>Salvar</Button></div>
+        <div className="flex flex-col gap-2 sm:flex-row"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" maxLength={80} /><Button disabled={saving || !name.trim()} onClick={saveName}>Salvar</Button></div>
         <p className="mt-4 text-sm text-muted-foreground">E-mail</p>
         <p className="mt-1 break-all font-medium">{me.data?.profile?.email ?? "Carregando..."}</p>
       </section>
@@ -132,10 +148,10 @@ function SettingsPage() {
       <section className="rounded-xl border p-5">
         <div className="mb-3 flex items-center gap-2"><LockKeyhole className="h-5 w-5" /><h2 className="text-lg font-semibold">Segurança</h2></div>
         <label className="mb-1 block text-sm font-medium">Alterar senha</label>
-        <div className="flex gap-2"><Input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nova senha (mínimo 8 caracteres)" /><Button disabled={saving || password.length < 8} onClick={changePassword}>Atualizar</Button></div>
+        <div className="flex flex-col gap-2 sm:flex-row"><Input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nova senha (mínimo 8 caracteres)" /><Button disabled={saving || password.length < 8} onClick={changePassword}>Atualizar</Button></div>
       </section>
 
-      <Button variant="outline" className="w-full justify-start gap-2" onClick={handleSignOut}><LogOut className="h-4 w-4" />{t("signOut")}</Button>
+      <section className="rounded-xl border p-5"><h2 className="mb-3 text-lg font-semibold">Sair</h2><Button variant="outline" className="w-full justify-start gap-2" onClick={handleSignOut}><LogOut className="h-4 w-4" />{t("signOut")}</Button>
     </main>
   );
 }
