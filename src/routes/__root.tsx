@@ -154,7 +154,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
 
   const isActive = (to: string) => to === "/" ? location.pathname === "/" : location.pathname === to || location.pathname.startsWith(to + "/");
   const isUtilityRoute = location.pathname.startsWith("/admin") || location.pathname.startsWith("/api/");
-  const isOwnLayoutRoute = location.pathname.startsWith("/medicina") || location.pathname === "/receitas";
+  const isOwnLayoutRoute = location.pathname.startsWith("/medicina") || location.pathname === "/receitas" || location.pathname === "/" || location.pathname === "/assistente";
   if (isUtilityRoute || isOwnLayoutRoute) return <>{children}</>;
 
   const sidebarLinks = [
