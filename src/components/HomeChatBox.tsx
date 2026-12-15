@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
-import { X } from "lucide-react";
+import { X, Paperclip, Mic, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -154,29 +154,7 @@ export function HomeChatBox() {
         {preview && <span className="home-chat__preview-text">{preview}</span>}
       </button>
 
-      <input ref={fileRef} type="file" hidden accept=".txt,.md,.csv,.json,.xml,.pdf,image/*" onChange={pickFile} />
-      <button type="button" className="vendor-image-page__hotspot vendor-image-page__clip" onClick={() => fileRef.current?.click()} aria-label="Anexar arquivo" />
-      <button type="button" className="vendor-image-page__hotspot vendor-image-page__upload" onClick={() => fileRef.current?.click()} aria-label="Subir arquivos" />
 
-      <form className="home-chat__field" onSubmit={e => { e.preventDefault(); void sendMessage(); }}>
-        {file && (
-          <span className="home-chat__file">{file.name}
-            <button type="button" onClick={() => setFile(null)} aria-label="Remover arquivo"><X size={12} /></button>
-          </span>
-        )}
-        <textarea
-          value={draft}
-          onChange={e => setDraft(e.target.value)}
-          onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(); } }}
-          placeholder={recording ? "Pode falar, estou ouvindo…" : PLACEHOLDER}
-          aria-label="Digite sua mensagem"
-          maxLength={2000}
-          rows={2}
-        />
-      </form>
-
-      <button type="button" className={`vendor-image-page__hotspot vendor-image-page__mic ${recording ? "is-on" : ""}`} onClick={toggleMic} aria-label={recording ? "Parar ditado" : "Falar pelo microfone"} />
-      <button type="button" className="vendor-image-page__hotspot vendor-image-page__send" onClick={() => void sendMessage()} disabled={busy} aria-label="Enviar mensagem" />
 
       {open && (
         <section className="home-chat__popup" role="dialog" aria-label="Conversa com o Chequetto">
@@ -194,6 +172,26 @@ export function HomeChatBox() {
             ))}
             {busy && <div className="home-chat__typing" aria-label="Chequetto está digitando"><i /><i /><i /></div>}
           </div>
+          <form className="home-chat__field" onSubmit={e => { e.preventDefault(); void sendMessage(); }}>
+            {file && (
+              <span className="home-chat__file">{file.name}
+                <button type="button" onClick={() => setFile(null)} aria-label="Remover arquivo"><X size={12} /></button>
+              </span>
+            )}
+            <button type="button" className="home-chat__action" onClick={() => fileRef.current?.click()} aria-label="Anexar arquivo"><Paperclip size={18} /></button>
+            <textarea
+              value={draft}
+              onChange={e => setDraft(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(); } }}
+              placeholder={recording ? "Pode falar, estou ouvindo…" : "Escreva sua mensagem..."}
+              aria-label="Digite sua mensagem"
+              maxLength={2000}
+              rows={2}
+            />
+            <button type="button" className={`home-chat__action ${recording ? "is-on" : ""}`} onClick={toggleMic} aria-label={recording ? "Parar ditado" : "Falar pelo microfone"}><Mic size={18} /></button>
+            <button type="submit" className="home-chat__submit" disabled={busy || (!draft.trim() && !file)} aria-label="Enviar mensagem"><Send size={18} /></button>
+          </form>
+          <input ref={fileRef} type="file" hidden accept=".txt,.md,.csv,.json,.xml,.pdf,image/*" onChange={pickFile} />
           {notice && (
             <div className="home-chat__notice" role="status">
               {notice === "LIMIT"
