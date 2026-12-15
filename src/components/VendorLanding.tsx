@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { FirstContact } from "@/components/FirstContact";
+
 const WHATSAPP_URL =
   "https://wa.me/5528999038527?text=Ol%C3%A1%21%20Gostaria%20de%20conhecer%20melhor%20a%20Chequetto%20AI.";
 
@@ -5,6 +8,8 @@ const REPRESENTATIVE_URL =
   "https://wa.me/5528999038527?text=Ol%C3%A1%21%20Quero%20participar%20do%20programa%20de%20afiliados%20Chequetto.";
 
 export function VendorLanding() {
+  const [chatOpen, setChatOpen] = useState(false);
+
   return (
     <main className="vendor-image-page">
       <div className="vendor-image-page__canvas">
@@ -44,14 +49,22 @@ export function VendorLanding() {
           <span><strong>ASSISTA AO VÍDEO EXPLICATIVO</strong><small>Conheça como a Chequetto funciona</small></span>
         </div>
 
-        <a
+        <button
+          type="button"
           className="vendor-image-page__hotspot vendor-image-page__chat-hotspot"
-          href="/pt"
-          aria-label="Abrir o chat funcional da IA Chequetto"
-          title="Conversar com a IA Chequetto"
+          onClick={() => setChatOpen(true)}
+          aria-label="Clique para escrever no chat da IA Chequetto"
+          title="Clique para escrever para a Chequetto"
           style={{ left: "12.2%", top: "90.1%", width: "75.7%", height: "8.9%" }}
         />
       </div>
+
+      {chatOpen && (
+        <section className="vendor-chat-overlay" role="dialog" aria-modal="true" aria-label="Atendimento Chequetto AI">
+          <button type="button" className="vendor-chat-close" onClick={() => setChatOpen(false)} aria-label="Fechar atendimento">×</button>
+          <FirstContact />
+        </section>
+      )}
     </main>
   );
 }
