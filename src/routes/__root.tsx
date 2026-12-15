@@ -211,6 +211,9 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
         </aside>
 
         <main className="chq-master-workspace" id="main-content">{children}</main>
+        <aside className="chq-master-right chq-attendant-panel" aria-label="Atendente Chequetto">
+          <img src="/images/ATENDETE%20CHEQETTO.jpeg" alt="Atendente virtual Chequetto" />
+        </aside>
 
       </div>
     </div>

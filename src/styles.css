@@ -804,3 +804,28 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   margin-right: auto !important;
   box-sizing: border-box !important;
 }
+
+
+/* Coluna direita: somente a imagem da atendente na página principal. */
+@media (min-width: 1101px) {
+  .chq-master-grid { grid-template-columns: 216px minmax(0, 1fr) 280px; }
+  .chq-attendant-panel {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 16px;
+    border-left: 1px solid var(--chq-line);
+    background: #fff;
+  }
+  .chq-attendant-panel img {
+    display: block;
+    width: 100%;
+    max-width: 248px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 16px;
+  }
+}
+@media (max-width: 1100px) {
+  .chq-attendant-panel { display: none !important; }
+}
