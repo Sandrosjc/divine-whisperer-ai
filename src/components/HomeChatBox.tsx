@@ -128,9 +128,7 @@ export function HomeChatBox() {
           {busy && <div className="chq-chat__typing" aria-label="Chequetto está digitando"><i /><i /><i /></div>}
           {notice && (
             <div className="chq-chat__notice" role="status">
-              {notice === "LIMIT"
-                ? <>Você usou as mensagens gratuitas de hoje. <a href="/auth?mode=up">Crie sua conta</a> para continuar conversando.</>
-                : notice}
+              {notice}
             </div>
           )}
         </div>
