@@ -1681,3 +1681,104 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
 .vendor-image-page__hotspot{position:absolute;display:block;z-index:2;background:transparent;border:0;border-radius:8px;text-decoration:none;cursor:pointer;line-height:normal}
 .vendor-image-page__hotspot:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
 .vendor-image-page__chat-hotspot{border-radius:28px}
+
+
+/* Homepage oficial: imagem inteira dentro da viewport, sem rolagem externa */
+html:has(.vendor-image-page), body:has(.vendor-image-page) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden !important;
+}
+body:has(.vendor-image-page) { position: fixed; inset: 0; }
+.vendor-image-page {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+}
+.vendor-image-page__canvas {
+  position: relative;
+  width: min(100vw, 177.7778dvh);
+  max-width: 100vw;
+  max-height: 100dvh;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  padding: 0;
+  line-height: 0;
+  overflow: hidden;
+}
+.vendor-image-page__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+.vendor-image-page__hotspot {
+  position: absolute;
+  display: block;
+  z-index: 2;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  line-height: normal;
+  -webkit-tap-highlight-color: transparent;
+}
+.vendor-image-page__hotspot:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 2px;
+}
+.vendor-image-page__chat-hotspot { border-radius: 28px; }
+.vendor-chat-overlay {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #fff;
+}
+.vendor-chat-overlay > main {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+.vendor-chat-overlay > main > div {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+.vendor-chat-close {
+  position: fixed;
+  z-index: 10020;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  border: 1px solid #cfe4e2;
+  border-radius: 50%;
+  background: #fff;
+  color: #145c5c;
+  box-shadow: 0 2px 12px #12343a22;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
