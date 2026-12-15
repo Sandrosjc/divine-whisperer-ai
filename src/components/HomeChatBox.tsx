@@ -58,46 +58,20 @@ export function HomeChatBox() {
   }
 
   async function sendMessage(value = draft) {
-    const message = value.trim().slice(0, 2000);
+    const message = value.trim();
     if (busy || !message) return;
     const next = [...messages, { role: "user" as const, content: message }];
     setMessages(next); setDraft(""); setNotice(""); setBusy(true); setOpen(true);
     try {
-      const { data } = await supabase.auth.getSession();
-      let answer = "";
-      if (data.session) {
-        const response = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
-          body: JSON.stringify({ message, language: "pt" }),
-        });
-        if (response.status === 402) { setNotice("Você atingiu o limite de mensagens do seu plano."); return; }
-        if (!response.ok || !response.body) throw new Error("Não foi possível responder agora. Tente novamente.");
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        setMessages(current => [...current, { role: "assistant", content: "" }]);
-        setBusy(false);
-        for (;;) {
-          const { done, value: chunk } = await reader.read();
-          if (done) break;
-          answer += decoder.decode(chunk, { stream: true });
-          const partial = answer;
-          setMessages(current => [...current.slice(0, -1), { role: "assistant", content: partial }]);
-        }
-        if (!answer) setMessages(current => current.slice(0, -1));
-      } else {
-        const response = await fetch("/api/public/guest-chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lang: "pt", messages: next.slice(-12) }),
-        });
-        const result = await response.json().catch(() => ({}));
-        if (response.status === 402) { setNotice("LIMIT"); return; }
-        if (!response.ok) throw new Error("Não foi possível responder agora. Tente novamente.");
-        answer = typeof result.text === "string" ? result.text : "";
-        if (answer) setMessages(current => [...current, { role: "assistant", content: answer }]);
-        if (result.limitReached === true) setNotice("LIMIT");
-      }
+      const response = await fetch("/api/public/guest-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang: "pt", messages: next }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || "Não foi possível responder agora. Tente novamente.");
+      const answer = typeof result.text === "string" ? result.text : "";
+      if (answer) setMessages(current => [...current, { role: "assistant", content: answer }]);
       if (answer) speak(answer);
       else setNotice(current => current || "A resposta veio vazia. Tente enviar novamente.");
     } catch (error) {
@@ -135,7 +109,7 @@ export function HomeChatBox() {
           <img src={AVATAR} alt="" />
           <div className="chq-chat__head-text">
             <strong>Chequetto</strong>
-            <small>Tire suas dúvidas · resposta em segundos</small>
+            <small>Converse à vontade · sem limite de mensagens</small>
           </div>
           <button type="button" className="chq-chat__icon chq-chat__close" onClick={() => setOpen(false)} aria-label="Fechar conversa"><X size={20} /></button>
         </header>
@@ -170,7 +144,7 @@ export function HomeChatBox() {
             onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(); } }}
             placeholder={recording ? "Pode falar, estou ouvindo…" : "Escreva sua pergunta…"}
             aria-label="Digite sua mensagem"
-            maxLength={2000}
+            
             rows={1}
           />
           <button type="button" className={`chq-chat__icon chq-chat__mic ${recording ? "is-on" : ""}`} onClick={toggleMic} aria-label={recording ? "Parar ditado" : "Falar pelo microfone"}><Mic size={20} /></button>
@@ -188,7 +162,7 @@ export function HomeChatBox() {
         <img className="chq-chat__launcher-avatar" src={AVATAR} alt="" />
         <span className="chq-chat__launcher-text">
           <strong>Chequetto</strong>
-          <small>Tire suas dúvidas · resposta em segundos</small>
+          <small>Converse à vontade · sem limite de mensagens</small>
         </span>
         <span className="chq-chat__launcher-cta">Conversar com o Chequetto</span>
       </button>
