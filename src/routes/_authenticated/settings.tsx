@@ -151,7 +151,7 @@ function SettingsPage() {
         <div className="flex flex-col gap-2 sm:flex-row"><Input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Nova senha (mínimo 8 caracteres)" /><Button disabled={saving || password.length < 8} onClick={changePassword}>Atualizar</Button></div>
       </section>
 
-      <section className="rounded-xl border p-5"><h2 className="mb-3 text-lg font-semibold">Sair</h2><Button variant="outline" className="w-full justify-start gap-2" onClick={handleSignOut}><LogOut className="h-4 w-4" />{t("signOut")}</Button>
+      <section className="rounded-xl border p-5"><h2 className="mb-3 text-lg font-semibold">Sair</h2><Button variant="outline" className="w-full justify-start gap-2" onClick={handleSignOut}><LogOut className="h-4 w-4" />{t("signOut")}</Button></section>
     </main>
   );
 }
