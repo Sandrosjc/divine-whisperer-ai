@@ -219,7 +219,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
             </div>
             <section className="chq-sales-chat" aria-label="Chat comercial Chequetto">
               <div className="chq-sales-chat-composer">
-                <span>Estou pronto para te atender. Me conte sobre sua ideia.</span>
+                <span>Me conte sua ideia.</span>
                 <span className="chq-sales-chat-send" aria-hidden="true">↑</span>
               </div>
             </section>
