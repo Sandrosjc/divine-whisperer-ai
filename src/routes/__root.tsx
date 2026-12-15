@@ -198,14 +198,14 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
               </Link>;
             })}
           </nav>
-          <div className="chq-master-left-foot">
-            <div className="text-[11px] font-bold tracking-[0.2em] text-[#D4AF37]">CHEQUETTO AI</div>
-            <div className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-emerald-400">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+          <div className="chq-master-left-foot" style={{ marginTop: "26px", padding: "13px 12px", border: "1px solid #b9d9d8", borderRadius: "11px", background: "linear-gradient(135deg, #f0f8f8 0%, #e5f2f1 100%)", boxShadow: "0 3px 12px rgba(20, 78, 82, 0.08)" }}>
+            <div style={{ color: "#155e63", fontSize: "13px", fontWeight: 900, letterSpacing: "0.13em", lineHeight: 1.25 }}>CHEQUETTO AI</div>
+            <div className="mt-2 flex items-center gap-2" style={{ color: "#16805c", fontSize: "11px", fontWeight: 800, letterSpacing: "0.04em" }}>
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-90"></span>
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
               </span>
-              <span>Sistema online</span>
+              <span>SISTEMA ONLINE</span>
             </div>
           </div>
         </aside>
