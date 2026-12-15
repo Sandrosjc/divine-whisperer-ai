@@ -942,3 +942,54 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   .chq-attendant-content { max-width: 390px; }
   .chq-attendant-panel img { max-width: 390px; }
 }
+
+
+/* Ajuste vertical pontual: chats visíveis sem rolagem da página; mantém a área reservada à imagem. */
+@media (min-width: 1101px) {
+  .chq-attendant-panel {
+    padding-top: 4px !important;
+    padding-bottom: 8px !important;
+  }
+  .chq-attendant-content {
+    gap: 8px !important;
+  }
+  .chq-attendant-panel img {
+    max-height: 27vh !important;
+    min-height: 170px;
+    object-fit: contain !important;
+  }
+  .chq-sales-chat {
+    min-height: 230px !important;
+    padding: 13px 15px !important;
+    gap: 11px !important;
+  }
+  .chq-sales-chat-message {
+    padding: 11px 13px !important;
+  }
+  .chq-sales-chat-composer {
+    min-height: 48px !important;
+  }
+  .chq-sales-chat-send {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .chq-master-workspace:has(.chq-chat)>main>div.mx-auto.grid>section {
+    padding-top: 4px !important;
+  }
+  .chq-master-workspace:has(.chq-chat)>main>div.mx-auto.grid>section>div.flex.flex-1.flex-col.py-6 {
+    padding-top: 0 !important;
+  }
+}
+@media (max-height: 760px) and (min-width: 1101px) {
+  .chq-attendant-panel img {
+    max-height: 23vh !important;
+    min-height: 145px;
+  }
+  .chq-sales-chat {
+    min-height: 210px !important;
+    gap: 8px !important;
+    padding: 10px 13px !important;
+  }
+  .chq-sales-chat-heading strong { font-size: 16px !important; }
+  .chq-sales-chat-message { font-size: 13px !important; }
+}
