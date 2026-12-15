@@ -1068,3 +1068,106 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
     font-size: 21px !important;
   }
 }
+
+
+/* Alinha os dois campos de conversa no rodapé da mesma tela, sem rolagem da página. */
+@media (min-width: 1101px) {
+  .chq-master {
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  .chq-master-grid {
+    height: calc(100dvh - 64px) !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    align-items: stretch !important;
+  }
+  .chq-master-workspace {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  .chq-master-workspace > main {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .chq-master-workspace > main > div.mx-auto.grid {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .chq-master-workspace > main > div.mx-auto.grid > section {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-bottom: 100px !important;
+    box-sizing: border-box !important;
+    scrollbar-width: none !important;
+  }
+  .chq-master-workspace > main > div.mx-auto.grid > section::-webkit-scrollbar {
+    display: none !important;
+  }
+  .chq-master-workspace > main > div.mx-auto.grid > section form.sticky {
+    position: fixed !important;
+    left: calc(216px + 18px) !important;
+    right: calc(360px + 18px) !important;
+    bottom: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    z-index: 70 !important;
+  }
+  .chq-attendant-content {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  .chq-attendant-art {
+    position: relative !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+  }
+  .chq-attendant-art > img {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    object-position: center top !important;
+  }
+  .chq-attendant-whatsapp-hotspot {
+    position: absolute !important;
+    left: 3% !important;
+    bottom: 2.5% !important;
+    width: 94% !important;
+    height: 14% !important;
+    z-index: 3 !important;
+    display: block !important;
+    border-radius: 16px !important;
+    cursor: pointer !important;
+  }
+  .chq-sales-chat {
+    min-height: 62px !important;
+    height: 62px !important;
+    flex: 0 0 62px !important;
+    margin-bottom: 0 !important;
+  }
+  .chq-sales-chat-composer {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+}
+@media (min-width: 1800px) {
+  .chq-master-workspace > main > div.mx-auto.grid > section form.sticky {
+    right: calc(380px + 18px) !important;
+  }
+}
+@media (max-width: 1100px) {
+  .chq-attendant-whatsapp-hotspot { display: none !important; }
+}

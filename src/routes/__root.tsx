@@ -213,10 +213,13 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
         <main className="chq-master-workspace" id="main-content">{children}</main>
         <aside className="chq-master-right chq-attendant-panel" aria-label="Atendente Chequetto">
           <div className="chq-attendant-content">
-            <img src="/images/CHEQUETTO%20ATENDENTE.jpeg" alt="Atendente virtual Chequetto" />
-            <section className="chq-sales-chat" aria-label="Campo do chat comercial">
+            <div className="chq-attendant-art">
+              <img src="/images/CHEQUETTO%20ATENDENTE.jpeg" alt="Chequetto IA — soluções para negócios e atendimento pelo WhatsApp" />
+              <a className="chq-attendant-whatsapp-hotspot" href="https://wa.me/5528999038527?text=Ol%C3%A1%21%20Gostaria%20de%20conhecer%20melhor%20a%20Chequetto%20AI." target="_blank" rel="noopener noreferrer" aria-label="Falar com a equipe Chequetto pelo WhatsApp" />
+            </div>
+            <section className="chq-sales-chat" aria-label="Chat comercial Chequetto">
               <div className="chq-sales-chat-composer">
-                <span>Escreva sua mensagem...</span>
+                <span>Estou pronto para te atender. Me conte sobre sua ideia.</span>
                 <span className="chq-sales-chat-send" aria-hidden="true">↑</span>
               </div>
             </section>
