@@ -5,8 +5,8 @@ import { Mic, Send, X } from "lucide-react";
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
 const AVATAR = "/images/sandro-chequetto-ai.webp";
-const QUICK = ["Como funciona o QR Code?", "Quais são os valores?", "Quero ser representante"];
-const WELCOME = "Olá! Sou o Chequetto, seu vendedor online. Me conte sobre o seu negócio que eu te mostro como vender pelo QR Code no balcão e online.";
+const WHATSAPP_URL = "https://wa.me/5528999038527?text=Ol%C3%A1%21%20Gostaria%20de%20conhecer%20melhor%20a%20Chequetto%20AI.";
+const VIDEO_URL = "";
 
 /**
  * Chat da página principal.
@@ -114,14 +114,13 @@ export function HomeChatBox() {
         </header>
 
         <div className="chq-chat__messages" ref={listRef} aria-live="polite">
-          <div className="chq-chat__msg chq-chat__msg--assistant">{WELCOME}</div>
-          {messages.length === 0 && (
-            <div className="chq-chat__quick">
-              {QUICK.map(q => (
-                <button key={q} type="button" onClick={() => void sendMessage(q)} disabled={busy}>{q}</button>
-              ))}
-            </div>
-          )}
+          <div className="chq-chat__msg chq-chat__msg--assistant">
+            <p>Olá! Sou o Sandro, programador oficial da Chequetto IA.</p>
+            <p>Conte-me sobre seu negócio. Estou aqui para conversar e esclarecer suas dúvidas.</p>
+            <p>Prefere conhecer a plataforma primeiro? <a href={VIDEO_URL || "#video-indisponivel"} onClick={event => { if (!VIDEO_URL) { event.preventDefault(); window.alert("O endereço do vídeo explicativo ainda precisa ser configurado."); } }} target={VIDEO_URL ? "_blank" : undefined} rel={VIDEO_URL ? "noopener noreferrer" : undefined}>Assista ao vídeo explicativo.</a></p>
+            <p>Se quiser conversar diretamente com a gente ou marcar uma reunião, chame pelo <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
+            <p>Vamos continuar nossa conversa?</p>
+          </div>
           {messages.map((m, i) => (
             <div key={i} className={`chq-chat__msg chq-chat__msg--${m.role}`}>{m.content}</div>
           ))}
