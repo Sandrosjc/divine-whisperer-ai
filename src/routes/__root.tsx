@@ -198,6 +198,20 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
               </Link>;
             })}
           </nav>
+          <div className="chq-master-section-label" style={{ marginTop: "24px" }}>INSTITUCIONAL</div>
+          <nav aria-label="Links institucionais" className="chq-master-institutional-nav">
+            {[
+              ["Sobre", "/sobre"],
+              ["Como funciona", "/faq"],
+              ["Planos", "/plans"],
+              ["Perguntas frequentes", "/faq"],
+              ["Termos", "/termos"],
+              ["Contato", "/contato"],
+              ["Mapa do site", "/mapa-do-site"],
+            ].map(([label, href]) => (
+              <a key={label} href={href} onClick={() => setLeftOpen(false)}>{label}</a>
+            ))}
+          </nav>
           <div className="chq-master-left-foot" style={{ marginTop: "26px", padding: "13px 12px", border: "1px solid #b9d9d8", borderRadius: "11px", background: "linear-gradient(135deg, #f0f8f8 0%, #e5f2f1 100%)", boxShadow: "0 3px 12px rgba(20, 78, 82, 0.08)" }}>
             <div style={{ color: "#155e63", fontSize: "13px", fontWeight: 900, letterSpacing: "0.13em", lineHeight: 1.25 }}>CHEQUETTO AI</div>
             <div className="mt-2 flex items-center gap-2" style={{ color: "#16805c", fontSize: "11px", fontWeight: 800, letterSpacing: "0.04em" }}>
