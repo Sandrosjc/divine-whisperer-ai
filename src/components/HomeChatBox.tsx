@@ -35,7 +35,7 @@ export function HomeChatBox() {
   function speak(text: string) {
     if (!sound || typeof window === "undefined" || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/[*#_\`]/g, ""));
+    const u = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ""));
     u.lang = "pt-BR";
     window.speechSynthesis.speak(u);
   }
@@ -53,9 +53,9 @@ export function HomeChatBox() {
     const isText = /\.(txt|md|csv|json|xml)$/i.test(file.name) || file.type.startsWith("text/");
     if (isText) {
       const contents = file.size <= 2 * 1024 * 1024 ? await file.text().catch(() => "") : "";
-      message = [message, contents ? \`Conteúdo do arquivo \${file.name}:\n\${contents.slice(0, 3000)}\` : \`Arquivo enviado: \${file.name}\`].filter(Boolean).join("\n\n");
+      message = [message, contents ? `Conteúdo do arquivo ${file.name}:\n${contents.slice(0, 3000)}` : `Arquivo enviado: ${file.name}`].filter(Boolean).join("\n\n");
     } else {
-      message = [message, \`O cliente anexou o arquivo \${file.name} (\${file.type || "tipo não identificado"}). Peça que ele descreva o conteúdo ou cole o texto principal.\`].filter(Boolean).join("\n\n");
+      message = [message, `O cliente anexou o arquivo ${file.name} (${file.type || "tipo não identificado"}). Peça que ele descreva o conteúdo ou cole o texto principal.`].filter(Boolean).join("\n\n");
     }
     return message.slice(0, 4800);
   }
@@ -71,7 +71,7 @@ export function HomeChatBox() {
       if (data.session) {
         const response = await fetch("/api/chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: \`Bearer \${data.session.access_token}\` },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
           body: JSON.stringify({ message, language: "pt" }),
         });
         if (response.status === 402) { setNotice("Você atingiu o limite de mensagens do seu plano."); return; }
@@ -144,13 +144,13 @@ export function HomeChatBox() {
 
   return (
     <>
-      <button type="button" className={\`vendor-image-page__hotspot vendor-image-page__sound \${sound ? "is-on" : ""}\`} onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Desligar voz das respostas" : "Ligar voz das respostas"} />
+      <button type="button" className={`vendor-image-page__hotspot vendor-image-page__sound ${sound ? "is-on" : ""}`} onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Desligar voz das respostas" : "Ligar voz das respostas"} />
 
       {QUICK.map((q, i) => (
-        <button key={q} type="button" className={\`vendor-image-page__hotspot vendor-image-page__chip vendor-image-page__chip--\${i + 1}\`} disabled={busy} onClick={() => void sendMessage(q)} aria-label={q} />
+        <button key={q} type="button" className={`vendor-image-page__hotspot vendor-image-page__chip vendor-image-page__chip--${i + 1}`} disabled={busy} onClick={() => void sendMessage(q)} aria-label={q} />
       ))}
 
-      <button type="button" className={\`vendor-image-page__hotspot vendor-image-page__preview \${preview ? "has-text" : ""}\`} onClick={() => setOpen(true)} aria-label="Abrir conversa com o Chequetto">
+      <button type="button" className={`vendor-image-page__hotspot vendor-image-page__preview ${preview ? "has-text" : ""}`} onClick={() => setOpen(true)} aria-label="Abrir conversa com o Chequetto">
         {preview && <span className="home-chat__preview-text">{preview}</span>}
       </button>
 
@@ -175,7 +175,7 @@ export function HomeChatBox() {
         />
       </form>
 
-      <button type="button" className={\`vendor-image-page__hotspot vendor-image-page__mic \${recording ? "is-on" : ""}\`} onClick={toggleMic} aria-label={recording ? "Parar ditado" : "Falar pelo microfone"} />
+      <button type="button" className={`vendor-image-page__hotspot vendor-image-page__mic ${recording ? "is-on" : ""}`} onClick={toggleMic} aria-label={recording ? "Parar ditado" : "Falar pelo microfone"} />
       <button type="button" className="vendor-image-page__hotspot vendor-image-page__send" onClick={() => void sendMessage()} disabled={busy} aria-label="Enviar mensagem" />
 
       {open && (
@@ -190,7 +190,7 @@ export function HomeChatBox() {
               <div className="home-chat__message home-chat__message--assistant">Olá! Sou o Chequetto, seu vendedor online. Me conte sobre o seu negócio que eu te mostro como vender pelo QR Code no balcão e online.</div>
             )}
             {messages.map((m, i) => (
-              <div key={i} className={\`home-chat__message home-chat__message--\${m.role}\`}>{m.content}</div>
+              <div key={i} className={`home-chat__message home-chat__message--${m.role}`}>{m.content}</div>
             ))}
             {busy && <div className="home-chat__typing" aria-label="Chequetto está digitando"><i /><i /><i /></div>}
           </div>
