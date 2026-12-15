@@ -1366,3 +1366,110 @@ html::-webkit-scrollbar, body::-webkit-scrollbar {
   }
 }
 .chq-master-affiliate-caption { display: none !important; }
+
+
+/* Ajuste definitivo do Master Shell: layout compacto, links institucionais à esquerda e rolagem natural. */
+@media (min-width: 1101px) {
+  html, body { height: auto !important; min-height: 100% !important; overflow-y: auto !important; }
+  .chq-master {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+  .chq-master-grid {
+    height: auto !important;
+    min-height: calc(100dvh - 64px) !important;
+    grid-template-columns: 190px minmax(0, 1fr) 300px !important;
+    align-items: start !important;
+    overflow: visible !important;
+  }
+  .chq-master-left {
+    position: sticky !important;
+    top: 0 !important;
+    height: calc(100dvh - 64px) !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 14px 9px !important;
+    box-sizing: border-box !important;
+  }
+  .chq-master-left .chq-master-section-label { font-size: 10px !important; padding: 0 8px 8px !important; }
+  .chq-master-left .chq-master-nav-item,
+  .chq-master-left .chq-master-institutional-nav a {
+    min-height: 34px !important;
+    padding: 7px 8px !important;
+    font-size: 11px !important;
+    gap: 8px !important;
+  }
+  .chq-master-institutional-title {
+    min-height: 30px !important;
+    margin: 12px 0 5px !important;
+    font-size: 10px !important;
+  }
+  .chq-master-left .chq-master-institutional-nav { gap: 2px !important; }
+  .chq-master-affiliate-link { margin-top: 8px !important; padding: 8px !important; }
+  .chq-master-left-foot { margin-top: 12px !important; padding: 9px 8px !important; }
+  .chq-master-workspace {
+    height: auto !important;
+    min-height: calc(100dvh - 64px) !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  .chq-master-workspace > main,
+  .chq-master-workspace > main > div.mx-auto.grid,
+  .chq-master-workspace > main > div.mx-auto.grid > section {
+    height: auto !important;
+    min-height: calc(100dvh - 64px) !important;
+    overflow: visible !important;
+  }
+  .chq-master-workspace > main > div.mx-auto.grid > section {
+    padding: 14px 16px 30px !important;
+    box-sizing: border-box !important;
+  }
+  .chq-master-workspace > main > div.mx-auto.grid > section form.sticky {
+    position: sticky !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: 8px !important;
+    width: calc(100% - 24px) !important;
+    max-width: 720px !important;
+    margin: 10px auto 8px !important;
+    z-index: 20 !important;
+  }
+  .chq-attendant-panel {
+    position: sticky !important;
+    top: 0 !important;
+    height: calc(100dvh - 64px) !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 8px 8px 12px !important;
+    box-sizing: border-box !important;
+  }
+  .chq-attendant-content { height: auto !important; min-height: 0 !important; gap: 8px !important; }
+  .chq-attendant-art { flex: 0 0 auto !important; height: auto !important; min-height: 0 !important; }
+  .chq-attendant-art > img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 48vh !important;
+    object-fit: contain !important;
+    object-position: center top !important;
+  }
+  .chq-sales-chat {
+    flex: 0 0 62px !important;
+    height: 62px !important;
+    min-height: 62px !important;
+  }
+}
+@media (min-width: 1500px) {
+  .chq-master-grid { grid-template-columns: 200px minmax(0, 1fr) 320px !important; }
+}
+@media (max-width: 1100px) {
+  html, body { height: auto !important; overflow-y: auto !important; }
+  .chq-master, .chq-master-grid, .chq-master-workspace,
+  .chq-master-workspace > main,
+  .chq-master-workspace > main > div.mx-auto.grid,
+  .chq-master-workspace > main > div.mx-auto.grid > section {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+}
