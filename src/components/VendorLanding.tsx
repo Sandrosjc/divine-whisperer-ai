@@ -10,7 +10,7 @@ export function VendorLanding() {
       <div className="vendor-image-page__canvas">
         <img
           className="vendor-image-page__image"
-          src="/images/CHEQUETTO%20ALTMA%C3%87OES.jpeg"
+          src="/images/CHEQETTO%20ALTMA%C3%87OES.jpeg"
           alt="Página principal oficial Chequetto"
           fetchPriority="high"
         />
