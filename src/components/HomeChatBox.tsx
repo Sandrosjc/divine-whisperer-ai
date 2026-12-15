@@ -1,37 +1,46 @@
 import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent } from "react";
 import { createPortal } from "react-dom";
-import { X, Paperclip, Mic, Send } from "lucide-react";
+import { Mic, Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
-const PLACEHOLDER = "Me conte sobre o seu negócio ou teste o Vendedor QR no Balcão e Online agora...";
-const QUICK = ["Como funciona o QR Code?", "Quais são os valores?", "Quero ser representante"];
 const AVATAR = "/images/sandro-chequetto-ai.webp";
+const QUICK = ["Como funciona o QR Code?", "Quais são os valores?", "Quero ser representante"];
+const WELCOME = "Olá! Sou o Chequetto, seu vendedor online. Me conte sobre o seu negócio que eu te mostro como vender pelo QR Code no balcão e online.";
 
 /**
- * Chat vendedor da página principal. Fica DENTRO da imagem: os botões desenhados
- * (clipe, Subir arquivos, microfone, enviar, chips, som) recebem áreas clicáveis
- * invisíveis; só o campo de texto é real. As respostas aparecem em um pop-up por cima.
+ * Chat da página principal.
+ * Na imagem fica só um cartão simples "Conversar com o Chequetto".
+ * Ao clicar, abre uma janela de conversa centralizada (no celular ocupa a tela).
  */
 export function HomeChatBox() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [file, setFile] = useState<File | null>(null);
   const [recording, setRecording] = useState(false);
   const [open, setOpen] = useState(false);
   const [sound, setSound] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [mounted, setMounted] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any>(null);
 
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, notice, busy, open]);
   useEffect(() => () => { recognitionRef.current?.stop(); window.speechSynthesis?.cancel(); }, []);
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    setTimeout(() => inputRef.current?.focus(), 50);
+    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", onKey); };
+  }, [open]);
 
   function speak(text: string) {
     if (!sound || typeof window === "undefined" || !window.speechSynthesis) return;
@@ -48,24 +57,11 @@ export function HomeChatBox() {
     });
   }
 
-  async function buildMessage(text: string) {
-    let message = text.trim().slice(0, 2000);
-    if (!file) return message;
-    const isText = /\.(txt|md|csv|json|xml)$/i.test(file.name) || file.type.startsWith("text/");
-    if (isText) {
-      const contents = file.size <= 2 * 1024 * 1024 ? await file.text().catch(() => "") : "";
-      message = [message, contents ? `Conteúdo do arquivo ${file.name}:\n${contents.slice(0, 3000)}` : `Arquivo enviado: ${file.name}`].filter(Boolean).join("\n\n");
-    } else {
-      message = [message, `O cliente anexou o arquivo ${file.name} (${file.type || "tipo não identificado"}). Peça que ele descreva o conteúdo ou cole o texto principal.`].filter(Boolean).join("\n\n");
-    }
-    return message.slice(0, 4800);
-  }
-
   async function sendMessage(value = draft) {
-    if (busy || (!value.trim() && !file)) return;
-    const message = await buildMessage(value);
+    const message = value.trim().slice(0, 2000);
+    if (busy || !message) return;
     const next = [...messages, { role: "user" as const, content: message }];
-    setMessages(next); setDraft(""); setFile(null); setNotice(""); setBusy(true); setOpen(true);
+    setMessages(next); setDraft(""); setNotice(""); setBusy(true); setOpen(true);
     try {
       const { data } = await supabase.auth.getSession();
       let answer = "";
@@ -115,7 +111,7 @@ export function HomeChatBox() {
     if (recording) { recognitionRef.current?.stop(); setRecording(false); return; }
     const w = window as Window & { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
     const Api = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!Api) { setNotice("Seu navegador não oferece ditado por voz. Use o teclado."); setOpen(true); return; }
+    if (!Api) { setNotice("Seu navegador não oferece ditado por voz. Use o teclado."); return; }
     try {
       const recognition = new Api();
       recognitionRef.current = recognition;
@@ -124,7 +120,7 @@ export function HomeChatBox() {
         const transcript = Array.from(event.results as any[]).map((r: any) => r[0]?.transcript || "").join(" ");
         setDraft(current => [current, transcript].filter(Boolean).join(" ").slice(0, 2000));
       };
-      recognition.onerror = () => { setRecording(false); setNotice("Não foi possível usar o microfone. Verifique a permissão do navegador."); setOpen(true); };
+      recognition.onerror = () => { setRecording(false); setNotice("Não foi possível usar o microfone. Verifique a permissão do navegador."); };
       recognition.onend = () => setRecording(false);
       recognition.start(); setRecording(true);
     } catch {
@@ -132,77 +128,72 @@ export function HomeChatBox() {
     }
   }
 
-  function pickFile(event: ChangeEvent<HTMLInputElement>) {
-    const selected = event.target.files?.[0] || null;
-    event.target.value = "";
-    if (!selected) return;
-    if (selected.size > 25 * 1024 * 1024) { setNotice("O arquivo passa de 25 MB."); setOpen(true); return; }
-    setFile(selected);
-  }
-
-  const lastAnswer = [...messages].reverse().find(m => m.role === "assistant")?.content ?? "";
-  const preview = busy ? "Chequetto está digitando…" : lastAnswer;
-
-  return (
-    <>
-      <button type="button" className={`vendor-image-page__hotspot vendor-image-page__sound ${sound ? "is-on" : ""}`} onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Desligar voz das respostas" : "Ligar voz das respostas"} />
-
-      {QUICK.map((q, i) => (
-        <button key={q} type="button" className={`vendor-image-page__hotspot vendor-image-page__chip vendor-image-page__chip--${i + 1}`} disabled={busy} onClick={() => void sendMessage(q)} aria-label={q} />
-      ))}
-
-      <button type="button" className={`vendor-image-page__hotspot vendor-image-page__preview ${preview ? "has-text" : ""}`} onClick={() => setOpen(true)} aria-label="Abrir conversa com o Chequetto">
-        {preview && <span className="home-chat__preview-text">{preview}</span>}
-      </button>
-
-
-
-      {open && createPortal(
-        <section className="home-chat__popup" role="dialog" aria-label="Conversa com o Chequetto">
-          <header className="home-chat__head">
-            <img src={AVATAR} alt="" />
-            <div><strong>Chequetto</strong><small>● IA ao vivo — resposta em segundos</small></div>
-            <button type="button" className="home-chat__close" onClick={() => setOpen(false)} aria-label="Fechar conversa"><X size={18} /></button>
-          </header>
-          <div className="home-chat__messages" ref={listRef} aria-live="polite">
-            {messages.length === 0 && !busy && (
-              <div className="home-chat__message home-chat__message--assistant">Olá! Sou o Chequetto, seu vendedor online. Me conte sobre o seu negócio que eu te mostro como vender pelo QR Code no balcão e online.</div>
-            )}
-            {messages.map((m, i) => (
-              <div key={i} className={`home-chat__message home-chat__message--${m.role}`}>{m.content}</div>
-            ))}
-            {busy && <div className="home-chat__typing" aria-label="Chequetto está digitando"><i /><i /><i /></div>}
+  const popup = open && (
+    <div className="chq-chat__backdrop" onClick={() => setOpen(false)}>
+      <section className="chq-chat__window" role="dialog" aria-modal="true" aria-label="Conversa com o Chequetto" onClick={e => e.stopPropagation()}>
+        <header className="chq-chat__head">
+          <img src={AVATAR} alt="" />
+          <div className="chq-chat__head-text">
+            <strong>Chequetto</strong>
+            <small>Tire suas dúvidas · resposta em segundos</small>
           </div>
-          <form className="home-chat__field" onSubmit={e => { e.preventDefault(); void sendMessage(); }}>
-            {file && (
-              <span className="home-chat__file">{file.name}
-                <button type="button" onClick={() => setFile(null)} aria-label="Remover arquivo"><X size={12} /></button>
-              </span>
-            )}
-            <button type="button" className="home-chat__action" onClick={() => fileRef.current?.click()} aria-label="Anexar arquivo"><Paperclip size={18} /></button>
-            <textarea
-              value={draft}
-              onChange={e => setDraft(e.target.value)}
-              onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(); } }}
-              placeholder={recording ? "Pode falar, estou ouvindo…" : "Escreva sua mensagem..."}
-              aria-label="Digite sua mensagem"
-              maxLength={2000}
-              rows={2}
-            />
-            <button type="button" className={`home-chat__action ${recording ? "is-on" : ""}`} onClick={toggleMic} aria-label={recording ? "Parar ditado" : "Falar pelo microfone"}><Mic size={18} /></button>
-            <button type="submit" className="home-chat__submit" disabled={busy || (!draft.trim() && !file)} aria-label="Enviar mensagem"><Send size={18} /></button>
-          </form>
-          <input ref={fileRef} type="file" hidden accept=".txt,.md,.csv,.json,.xml,.pdf,image/*" onChange={pickFile} />
+          <button type="button" className="chq-chat__icon chq-chat__close" onClick={() => setOpen(false)} aria-label="Fechar conversa"><X size={20} /></button>
+        </header>
+
+        <div className="chq-chat__messages" ref={listRef} aria-live="polite">
+          <div className="chq-chat__msg chq-chat__msg--assistant">{WELCOME}</div>
+          {messages.length === 0 && (
+            <div className="chq-chat__quick">
+              {QUICK.map(q => (
+                <button key={q} type="button" onClick={() => void sendMessage(q)} disabled={busy}>{q}</button>
+              ))}
+            </div>
+          )}
+          {messages.map((m, i) => (
+            <div key={i} className={`chq-chat__msg chq-chat__msg--${m.role}`}>{m.content}</div>
+          ))}
+          {busy && <div className="chq-chat__typing" aria-label="Chequetto está digitando"><i /><i /><i /></div>}
           {notice && (
-            <div className="home-chat__notice" role="status">
+            <div className="chq-chat__notice" role="status">
               {notice === "LIMIT"
                 ? <>Você usou as mensagens gratuitas de hoje. <a href="/auth?mode=up">Crie sua conta</a> para continuar conversando.</>
                 : notice}
             </div>
           )}
-        </section>,
-        document.body,
-      )}
+        </div>
+
+        <form className="chq-chat__composer" onSubmit={e => { e.preventDefault(); void sendMessage(); }}>
+          <textarea
+            ref={inputRef}
+            value={draft}
+            onChange={e => setDraft(e.target.value)}
+            onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(); } }}
+            placeholder={recording ? "Pode falar, estou ouvindo…" : "Escreva sua pergunta…"}
+            aria-label="Digite sua mensagem"
+            maxLength={2000}
+            rows={1}
+          />
+          <button type="button" className={`chq-chat__icon chq-chat__mic ${recording ? "is-on" : ""}`} onClick={toggleMic} aria-label={recording ? "Parar ditado" : "Falar pelo microfone"}><Mic size={20} /></button>
+          <button type="submit" className="chq-chat__icon chq-chat__send" disabled={busy || !draft.trim()} aria-label="Enviar mensagem"><Send size={18} /></button>
+        </form>
+      </section>
+    </div>
+  );
+
+  return (
+    <>
+      <button type="button" className={`vendor-image-page__hotspot vendor-image-page__sound ${sound ? "is-on" : ""}`} onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Desligar voz das respostas" : "Ligar voz das respostas"} />
+
+      <button type="button" className="chq-chat__launcher" onClick={() => setOpen(true)} aria-label="Conversar com o Chequetto">
+        <img className="chq-chat__launcher-avatar" src={AVATAR} alt="" />
+        <span className="chq-chat__launcher-text">
+          <strong>Chequetto</strong>
+          <small>Tire suas dúvidas · resposta em segundos</small>
+        </span>
+        <span className="chq-chat__launcher-cta">Conversar com o Chequetto</span>
+      </button>
+
+      {mounted && popup ? createPortal(popup, document.body) : null}
     </>
   );
 }

@@ -13,7 +13,7 @@ export function VendorLanding() {
     <main className="vendor-image-page">
       <div className="vendor-image-page__canvas">
         <picture className="vendor-image-page__picture">
-          <source media="(max-width: 768px)" srcSet={CONFIG.mobileImage} />
+          <source media="(max-width: 1023px)" srcSet={CONFIG.mobileImage} />
           <img className="vendor-image-page__image" src={CONFIG.desktopImage} alt="Dashboard oficial da IA Chequetto" fetchPriority="high" draggable={false} />
         </picture>
         <a className="vendor-image-page__hotspot vendor-image-page__login" href="/auth?mode=in" aria-label="Entrar" />
