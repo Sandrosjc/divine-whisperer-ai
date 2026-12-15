@@ -1784,22 +1784,22 @@ body:has(.vendor-image-page) { position: fixed; inset: 0; }
 }
 
 
-/* CTA reservado para o vídeo explicativo; os hotspots existentes permanecem intactos */
+/* CTA do vídeo: faixa livre logo abaixo da identificação do Sandro e antes dos botões inferiores */
 .vendor-explainer-reserved {
   position: absolute;
   z-index: 3;
   left: 50%;
-  top: 68%;
+  top: 73%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-width: 260px;
-  max-width: 46%;
-  padding: 9px 18px;
+  gap: clamp(4px, .7vw, 10px);
+  min-width: 0;
+  max-width: 40%;
+  padding: clamp(3px, .55vw, 9px) clamp(6px, 1vw, 18px);
   border: 2px solid #fff;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #e62117;
   color: #fff;
   text-align: left;
@@ -1807,13 +1807,13 @@ body:has(.vendor-image-page) { position: fixed; inset: 0; }
   box-shadow: 0 4px 16px #0005;
   cursor: default;
 }
-.vendor-explainer-reserved svg { width: 30px; height: 30px; flex: 0 0 30px; }
-.vendor-explainer-reserved span { display: flex; flex-direction: column; gap: 3px; }
-.vendor-explainer-reserved strong { font-size: clamp(10px, 1.15vw, 15px); letter-spacing: .025em; }
-.vendor-explainer-reserved small { font-size: clamp(8px, .8vw, 11px); opacity: .95; }
+.vendor-explainer-reserved svg { width: clamp(15px, 2vw, 30px); height: clamp(15px, 2vw, 30px); flex: 0 0 auto; }
+.vendor-explainer-reserved span { display: flex; flex-direction: column; gap: 2px; }
+.vendor-explainer-reserved strong { font-size: clamp(7px, .85vw, 13px); letter-spacing: .025em; }
+.vendor-explainer-reserved small { font-size: clamp(6px, .65vw, 10px); opacity: .95; }
 @media (max-width: 600px) {
-  .vendor-explainer-reserved { min-width: 0; max-width: 58%; padding: 6px 9px; gap: 6px; border-radius: 10px; }
-  .vendor-explainer-reserved svg { width: 22px; height: 22px; flex-basis: 22px; }
-  .vendor-explainer-reserved strong { font-size: 8px; }
-  .vendor-explainer-reserved small { font-size: 7px; }
+  .vendor-explainer-reserved { top: 73%; max-width: 48%; padding: 3px 6px; gap: 4px; border-radius: 8px; }
+  .vendor-explainer-reserved svg { width: 15px; height: 15px; }
+  .vendor-explainer-reserved strong { font-size: 7px; }
+  .vendor-explainer-reserved small { font-size: 6px; }
 }
