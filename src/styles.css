@@ -1784,36 +1784,38 @@ body:has(.vendor-image-page) { position: fixed; inset: 0; }
 }
 
 
-/* CTA do vídeo: faixa livre logo abaixo da identificação do Sandro e antes dos botões inferiores */
+/* CTA do vídeo: mesma faixa dos botões inferiores, à esquerda do orçamento */
 .vendor-explainer-reserved {
   position: absolute;
   z-index: 3;
-  left: 50%;
-  top: 73%;
-  transform: translateX(-50%);
+  left: 1%;
+  top: 80.8%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(4px, .7vw, 10px);
+  gap: clamp(3px, .35vw, 6px);
+  width: 19.2%;
   min-width: 0;
-  max-width: 40%;
-  padding: clamp(3px, .55vw, 9px) clamp(6px, 1vw, 18px);
+  max-width: 19.2%;
+  min-height: 7.7%;
+  padding: clamp(2px, .3vw, 5px);
+  box-sizing: border-box;
   border: 2px solid #fff;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #e62117;
   color: #fff;
-  text-align: left;
-  line-height: 1.15;
-  box-shadow: 0 4px 16px #0005;
+  text-align: center;
+  line-height: 1.12;
+  box-shadow: 0 4px 12px #0004;
   cursor: default;
 }
-.vendor-explainer-reserved svg { width: clamp(15px, 2vw, 30px); height: clamp(15px, 2vw, 30px); flex: 0 0 auto; }
-.vendor-explainer-reserved span { display: flex; flex-direction: column; gap: 2px; }
-.vendor-explainer-reserved strong { font-size: clamp(7px, .85vw, 13px); letter-spacing: .025em; }
-.vendor-explainer-reserved small { font-size: clamp(6px, .65vw, 10px); opacity: .95; }
+.vendor-explainer-reserved svg { width: clamp(12px, 1.25vw, 18px); height: clamp(12px, 1.25vw, 18px); flex: 0 0 auto; }
+.vendor-explainer-reserved span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vendor-explainer-reserved strong { font-size: clamp(6px, .65vw, 10px); letter-spacing: .01em; }
+.vendor-explainer-reserved small { font-size: clamp(5px, .48vw, 7px); opacity: .95; }
 @media (max-width: 600px) {
-  .vendor-explainer-reserved { top: 73%; max-width: 48%; padding: 3px 6px; gap: 4px; border-radius: 8px; }
-  .vendor-explainer-reserved svg { width: 15px; height: 15px; }
-  .vendor-explainer-reserved strong { font-size: 7px; }
-  .vendor-explainer-reserved small { font-size: 6px; }
+  .vendor-explainer-reserved { left: 1%; top: 80.8%; width: 19.2%; max-width: 19.2%; padding: 2px; gap: 2px; border-radius: 6px; }
+  .vendor-explainer-reserved svg { width: 10px; height: 10px; }
+  .vendor-explainer-reserved strong { font-size: 5px; }
+  .vendor-explainer-reserved small { display: none; }
 }
