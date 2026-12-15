@@ -198,7 +198,16 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
               </Link>;
             })}
           </nav>
-          <div className="chq-master-left-foot">Inteligência. Simplicidade. Resultado.</div>
+          <div className="chq-master-left-foot">
+            <div className="text-[11px] font-bold tracking-[0.2em] text-[#D4AF37]">CHEQUETTO AI</div>
+            <div className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-emerald-400">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+              </span>
+              <span>Sistema online</span>
+            </div>
+          </div>
         </aside>
 
         <main className="chq-master-workspace" id="main-content">{children}</main>
