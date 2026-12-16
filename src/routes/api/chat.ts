@@ -8,7 +8,7 @@ const Body = z.object({ message: z.string().min(1).max(8000), language: z.string
 type Profile = Database["public"]["Tables"]["profiles"]["Row"] & { age: number | null };
 
 /** Approved daily caps are enforced by the database RPC. */
-const DAY_LIMIT = 15;
+const DAY_LIMIT = 10;
 
 function json(status: number, error: string) {
   return new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json" } });
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/api/chat")({
           return json(409, "ONBOARDING_REQUIRED");
         }
 
-        // Limites por plano: o grátis tem 15 mensagens/dia; os limites pagos
+        // Limites por plano: o grátis tem 10 mensagens/dia; os limites pagos
         // preservam os valores existentes. A RPC contabiliza atomicamente no UTC.
         const caps: Record<string, number> = { trial: DAY_LIMIT, free: DAY_LIMIT, social: 50, student: 70, family: 100, smart_home: 150, recipes_plus: 150, professionals: 200, business: 500 };
         const quotaLimit = profile.plan === "lifetime" ? 500 : (caps[profile.plan ?? "trial"] ?? DAY_LIMIT);

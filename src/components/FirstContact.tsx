@@ -489,8 +489,8 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
             {busy && <div className="flex gap-1 py-3 text-gold" aria-label="Chequetto está pensando"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
             {locked && <section className="rounded-xl border border-gold/40 bg-card p-4" role="status" aria-live="polite">
               {planLimit ? <>
-                <p className="text-sm font-medium">Você usou suas 15 mensagens de hoje. Assine um plano pra continuar agora ou volte amanhã.</p>
-                <div className="mt-3 flex flex-wrap gap-2"><Button asChild><a href="/plans">Ver planos</a></Button><Button type="button" variant="outline" onClick={() => { setLocked(false); setPlanLimit(false); }}>Volto amanhã</Button></div>
+                <p className="text-sm font-medium">Você usou suas 10 mensagens de hoje. Faça upgrade com 30 dias grátis (R$ 29,90/mês após o teste) para continuar agora ou volte amanhã.</p>
+                <div className="mt-3 flex flex-wrap gap-2"><Button asChild><a href="/plans">Fazer Upgrade (30 dias grátis)</a></Button><Button type="button" variant="outline" onClick={() => { setLocked(false); setPlanLimit(false); }}>Volto amanhã</Button></div>
               </> : quotaUnavailable ? <>
                 <p className="text-sm font-medium text-gold">{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. El chat se pausó para proteger tu límite. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Chat is paused to protect your limit. Please try again shortly."}</p>
                 <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => window.location.reload()}>{lang === "pt" ? "Tentar novamente" : lang === "es" ? "Reintentar" : "Try again"}</Button>
