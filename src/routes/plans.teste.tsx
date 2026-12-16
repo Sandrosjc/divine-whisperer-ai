@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/plans/teste")({ component: TrialChoicePage });
 
-function TrialChoicePage() {
+export function TrialChoicePage() {
   const [busy, setBusy] = useState<"trial" | "pay" | null>(null);
   const [cancelBusy, setCancelBusy] = useState(false);
   const [fullName, setFullName] = useState("");
