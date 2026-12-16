@@ -154,7 +154,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
 
   const isActive = (to: string) => to === "/" ? location.pathname === "/" : location.pathname === to || location.pathname.startsWith(to + "/");
   const isUtilityRoute = location.pathname.startsWith("/admin") || location.pathname.startsWith("/api/");
-  const isOwnLayoutRoute = location.pathname.startsWith("/medicina") || location.pathname === "/receitas" || location.pathname === "/" || location.pathname === "/assistente";
+  const isOwnLayoutRoute = location.pathname.startsWith("/medicina") || location.pathname === "/receitas" || location.pathname === "/" || location.pathname === "/assistente" || location.pathname === "/vendedor";
   if (isUtilityRoute || isOwnLayoutRoute) return <>{children}</>;
 
   const sidebarLinks = [
@@ -274,7 +274,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <I18nProvider>
         <ChequettoMasterShell><Outlet /></ChequettoMasterShell>
-        {!location.pathname.startsWith("/medicina") && location.pathname !== "/receitas" && location.pathname !== "/" && <WhatsAppFloatingButton />}
+        {!location.pathname.startsWith("/medicina") && location.pathname !== "/receitas" && location.pathname !== "/" && location.pathname !== "/vendedor" && <WhatsAppFloatingButton />}
         <Toaster />
       </I18nProvider>
     </QueryClientProvider>
