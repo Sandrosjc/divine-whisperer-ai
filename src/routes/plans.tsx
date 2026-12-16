@@ -196,7 +196,7 @@ function SubscribeButton({ plan, billingPeriod, label }: {
 
   return <>
     <Button type="button" onClick={() => plan.id === "monthly" ? void startTrial() : setOpen(true)} disabled={busy}
-      className="mt-3 h-10 w-full rounded-xl bg-[#1d7a78] font-semibold text-white shadow-sm hover:bg-[#176765]">
+      className="mt-2 h-9 w-full rounded-lg bg-[#1d7a78] font-semibold text-white shadow-sm hover:bg-[#176765]">
       {busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : label}
     </Button>
     {open && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/45 p-4"
@@ -259,9 +259,9 @@ function SubscribeButton({ plan, billingPeriod, label }: {
 function Plans() {
   const paymentState = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("payment");
 
-  return <main className="min-h-screen bg-[#f6fbfa] px-3 py-4 text-[#243b3a] sm:px-5 sm:py-5 lg:px-8">
+  return <main className="min-h-screen bg-[#f6fbfa] px-3 py-2 text-[#243b3a] sm:px-5 sm:py-3 lg:px-6 lg:py-2">
     <div className="mx-auto max-w-7xl">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-1 flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#416260] transition hover:text-[#1d7a78]">← Voltar para a Chequetto</Link>
         <span className="text-sm font-bold tracking-[0.16em] text-[#1d7a78]">CHEQUETTO AI</span>
       </div>
@@ -270,54 +270,54 @@ function Plans() {
       {paymentState === "canceled" && <p role="status" className="mb-5 rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Checkout cancelado. Nenhum plano foi ativado.</p>}
       {paymentState === "expired" && <p role="status" className="mb-5 rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Checkout expirado. Você pode iniciar uma nova contratação.</p>}
 
-      <header className="mx-auto mb-4 max-w-3xl text-center">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-[#1d7a78]">Planos simples e transparentes</p>
-        <h1 className="text-2xl font-bold tracking-tight text-[#203b39] sm:text-3xl">Escolha o seu plano Chequetto</h1>
-        <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-[#617876]">Comece gratuitamente ou escolha a assinatura que combina com o seu ritmo.</p>
+      <header className="mx-auto mb-2 max-w-3xl text-center">
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#1d7a78]">Planos simples e transparentes</p>
+        <h1 className="text-xl font-bold tracking-tight text-[#203b39] sm:text-2xl">Escolha o seu plano Chequetto</h1>
+        <p className="mx-auto mt-1 max-w-2xl text-xs leading-4 text-[#617876]">Comece gratuitamente ou escolha a assinatura que combina com o seu ritmo.</p>
       </header>
 
-      <section aria-label="Planos Chequetto" className="grid items-stretch gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Planos Chequetto" className="grid items-stretch gap-2 md:grid-cols-2 xl:grid-cols-4">
         {PLAN_CATALOG.map((plan) => {
           const period: BillingPeriod = plan.id === "quarterly" ? "quarterly" : plan.id === "annual" ? "annual" : "monthly";
           const months = getBillingMonths(period);
           const total = getBillingPrice(plan, period);
           return <article key={plan.id}
-            className={`relative flex flex-col rounded-2xl border bg-white p-4 shadow-[0_8px_30px_rgba(36,80,77,0.06)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(36,80,77,0.11)] ${plan.isPopular ? "border-[#1d7a78] ring-2 ring-[#1d7a78]/15" : "border-[#e0ecea]"}`}>
-            <div className="mb-3 flex min-h-7 items-center justify-between gap-2">
+            className={`relative flex flex-col rounded-xl border bg-white p-3 shadow-[0_5px_18px_rgba(36,80,77,0.05)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(36,80,77,0.11)] ${plan.isPopular ? "border-[#1d7a78] ring-2 ring-[#1d7a78]/15" : "border-[#e0ecea]"}`}>
+            <div className="mb-2 flex min-h-6 items-center justify-between gap-2">
               <span className={`rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] ${plan.isPopular ? "bg-[#1d7a78] text-white" : "bg-[#edf6f5] text-[#47716e]"}`}>{plan.badge}</span>
               {"discountBadge" in plan && plan.discountBadge && <span className="text-right text-[10px] font-bold text-[#1d7a78]">{plan.discountBadge}</span>}
             </div>
 
-            <h2 className="text-xl font-bold text-[#203b39]">{plan.name}</h2>
-            <p className="mt-1 min-h-[2.5rem] text-sm leading-5 text-[#6b807e]">{plan.description}</p>
+            <h2 className="text-lg font-bold text-[#203b39]">{plan.name}</h2>
+            <p className="mt-1 min-h-[2rem] text-xs leading-4 text-[#6b807e]">{plan.description}</p>
 
-            {plan.price === 0 ? <div className="my-3">
-              <p className="text-4xl font-extrabold tracking-tight text-[#203b39]">Grátis</p>
+            {plan.price === 0 ? <div className="my-2">
+              <p className="text-3xl font-extrabold tracking-tight text-[#203b39]">Grátis</p>
               <p className="mt-1 text-sm text-[#6b807e]">{plan.periodLabel}</p>
-            </div> : <div className="my-5">
+            </div> : <div className="my-2">
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-extrabold tracking-tight text-[#203b39]">{formatBRL(plan.price)}</span>
+                <span className="text-3xl font-extrabold tracking-tight text-[#203b39]">{formatBRL(plan.price)}</span>
                 <span className="text-sm text-[#718582]">{period === "monthly" ? "/mês" : "/mês"}</span>
               </div>
-              <p className="mt-2 text-xs font-medium text-[#617876]">{plan.periodLabel}</p>
+              <p className="mt-1 text-[11px] leading-4 font-medium text-[#617876]">{plan.periodLabel}</p>
               {period !== "monthly" && <p className="mt-1 text-xs text-[#718582]">Total por ciclo: {formatBRL(total)} a cada {months === 3 ? "3 meses" : "12 meses"}</p>}
             </div>}
 
-            <ul className="mb-4 flex-1 space-y-2">
-              {plan.features.map((feature) => <li key={feature} className="flex items-start gap-2.5 text-sm leading-5 text-[#526966]">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1d7a78]" strokeWidth={2.5} />
+            <ul className="mb-2 flex-1 space-y-1">
+              {plan.features.map((feature) => <li key={feature} className="flex items-start gap-2 text-xs leading-4 text-[#526966]">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1d7a78]" strokeWidth={2.5} />
                 <span>{feature}</span>
               </li>)}
             </ul>
 
             {plan.price === 0
-              ? <Button asChild className="h-11 w-full rounded-xl bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]"><Link to="/">{plan.buttonText}</Link></Button>
+              ? <Button asChild className="h-9 w-full rounded-lg bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]"><Link to="/">{plan.buttonText}</Link></Button>
               : <SubscribeButton plan={plan} billingPeriod={period} label={plan.buttonText} />}
           </article>;
         })}
       </section>
 
-      <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-5 text-[#829391]">Assinaturas recorrentes via Asaas: cartão, Pix ou boleto. O plano é liberado somente após a confirmação do pagamento.</p>
+      <p className="mx-auto mt-3 max-w-3xl text-center text-[10px] leading-4 text-[#829391]">Assinaturas recorrentes via Asaas: cartão, Pix ou boleto. O plano é liberado somente após a confirmação do pagamento.</p>
     </div>
   </main>;
 }
