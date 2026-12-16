@@ -440,8 +440,8 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
             </div>
           </header>
 
-          <a href="/plans" aria-label="Conheça o tutor de concursos Chequetto" className="mt-3 block w-full overflow-hidden rounded-xl border border-[#1d7a78]/20 shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d7a78]">
-            <img src="/images/banner-chequetto-estudos.svg" alt="IA Chequetto — Tutor de concursos 24h. Redação, resumos e simulados em segundos. Assinar por R$ 29,90 por mês." className="block h-auto w-full object-contain" loading="eager" decoding="async" />
+          <a href="/plans" aria-label="Conheça o tutor de concursos Chequetto" className="group -mx-4 mt-3 block w-[calc(100%+2rem)] overflow-hidden sm:-mx-6 sm:w-[calc(100%+3rem)] lg:-mx-8 lg:w-[calc(100%+4rem)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1d7a78]">
+            <img src="/images/banner-chequetto-estudos.svg" alt="IA Chequetto — Tutor de concursos 24h. Redação, resumos e simulados em segundos. Assinar por R$ 29,90 por mês." className="block h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]" loading="eager" decoding="async" />
           </a>
 
           <section aria-label="Pilares Chequetto" className="mt-6">
