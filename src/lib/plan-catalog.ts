@@ -1,12 +1,84 @@
 export const PLAN_CATALOG = [
-  { id: "free", dbPlan: "trial", name: "Grátis", price: 0, description: "Assistência geral para começar", features: ["5 mensagens para visitantes", "Após cadastro: mais 10 mensagens (15 no total se usou as 5 de visitante)", "10 mensagens por dia depois do primeiro dia"] },
-  { id: "social", dbPlan: "social", name: "Social", price: 19.90, quarterlyPrice: 50.75, annualPrice: 143.28, quarterlyDiscount: 15, annualDiscount: 40, description: "Seu assistente pessoal para o dia a dia", features: ["Organização pessoal", "Escrita, ideias e projetos", "Produtividade e planejamento"] },
-  { id: "student", dbPlan: "student", name: "Estudante", price: 24.90, quarterlyPrice: 63.50, annualPrice: 179.28, quarterlyDiscount: 15, annualDiscount: 40, description: "Aprendizado acompanhado por IA", features: ["Explicações e exercícios", "Resumos e preparação para provas", "Idiomas e planejamento de estudos"] },
-  { id: "culinary", dbPlan: "culinary", name: "Culinário", price: 39.90, quarterlyPrice: 101.75, annualPrice: 287.28, quarterlyDiscount: 15, annualDiscount: 40, description: "Receitas, técnicas e planejamento de refeições", features: ["Receitas com ingredientes disponíveis", "Técnicas, substituições e solução de dúvidas", "Cardápios e planejamento de refeições"] },
-  { id: "family", dbPlan: "family", name: "Família", price: 39.90, quarterlyPrice: 101.75, annualPrice: 287.28, quarterlyDiscount: 15, annualDiscount: 40, description: "Mais organização para a rotina familiar", features: ["Compromissos e calendário", "Compras e despesas domésticas", "Organização da rotina"] },
-  { id: "smart-home", dbPlan: "smart_home", name: "Casa Inteligente", price: 59.90, quarterlyPrice: 152.75, annualPrice: 431.28, quarterlyDiscount: 15, annualDiscount: 40, description: "Economia doméstica, administração familiar e casa conectada", features: ["Plano para buscar economia de 30%–60% em gastos selecionados (sem garantia)", "Orçamento, compras, contas e rotina da família", "Cursos gratuitos, e-books e recursos educativos", "Tecnologia residencial, rotinas e eficiência"] },
-  { id: "professionals", dbPlan: "professionals", name: "Profissões", price: 79.90, quarterlyPrice: 203.75, annualPrice: 575.28, quarterlyDiscount: 15, annualDiscount: 40, description: "Organização para profissionais e autônomos", features: ["Clientes, propostas e agenda", "Projetos, vendas e marketing", "Tarefas e produtividade"] },
-  { id: "business", dbPlan: "business", name: "Empresa", price: 299.90, quarterlyPrice: 674.78, annualPrice: 1799.40, quarterlyDiscount: 25, annualDiscount: 50, description: "IA especializada em operações empresariais", features: ["Ajuda sempre que necessário", "Atendimento, vendas e processos", "Integrações e automações conforme escopo"] },
+  {
+    id: "free",
+    dbPlan: "trial",
+    name: "Plano Grátis",
+    badge: "INICIANTE",
+    price: 0,
+    periodLabel: "grátis para sempre",
+    description: "Ideal para conhecer e tirar dúvidas do dia a dia.",
+    features: [
+      "10 mensagens diárias gratuitas",
+      "5 mensagens livres para visitantes",
+      "Histórico de conversas salvo na conta",
+      "Respostas rápidas e inteligentes",
+    ],
+    buttonText: "Começar grátis",
+    buttonLink: "/",
+    isPopular: false,
+  },
+  {
+    id: "monthly",
+    dbPlan: "pro",
+    name: "Plano Mensal",
+    badge: "30 DIAS GRÁTIS",
+    price: 29.90,
+    periodLabel: "/mês",
+    description: "Teste sem compromisso com 30 dias grátis.",
+    features: [
+      "30 dias grátis de teste",
+      "Mensagens e pesquisas ilimitadas",
+      "Sem trava de limite diário",
+      "Acesso a todas as especialidades",
+      "Velocidade máxima de resposta",
+      "Cancele a qualquer momento",
+    ],
+    buttonText: "Testar 30 dias grátis",
+    billingPeriod: "monthly",
+    isPopular: false,
+  },
+  {
+    id: "quarterly",
+    dbPlan: "pro",
+    name: "Plano Trimestral",
+    badge: "MAIS POPULAR",
+    price: 24.90,
+    periodLabel: "/mês · R$ 74,70 por trimestre",
+    discountBadge: "Economize 17%",
+    description: "A melhor escolha para quem quer economia constante.",
+    features: [
+      "Tudo do Plano Mensal incluído",
+      "Apenas R$ 24,90 por mês",
+      "Economia de R$ 15,00 a cada ciclo",
+      "Cobrado R$ 74,70 a cada 3 meses",
+      "Acesso prioritário sem filas",
+      "Suporte exclusivo",
+    ],
+    buttonText: "Assinar Trimestral",
+    billingPeriod: "quarterly",
+    isPopular: true,
+  },
+  {
+    id: "annual",
+    dbPlan: "pro",
+    name: "Plano Anual",
+    badge: "MELHOR VALOR",
+    price: 19.90,
+    periodLabel: "/mês · R$ 238,80 por ano",
+    discountBadge: "Economize R$ 120/ano (4 meses grátis)",
+    description: "A máxima economia com o melhor custo-benefício.",
+    features: [
+      "Tudo do Plano Trimestral incluído",
+      "Apenas R$ 19,90 por mês",
+      "Economia de R$ 120,00 no ano",
+      "Cobrado R$ 238,80 por ano",
+      "Garantia de 7 dias ou seu dinheiro de volta",
+      "Ativação imediata via PIX ou Cartão",
+    ],
+    buttonText: "Assinar Anual",
+    billingPeriod: "annual",
+    isPopular: false,
+  },
 ] as const;
 
 export type ChequettoPlan = typeof PLAN_CATALOG[number];
@@ -21,14 +93,14 @@ export const BILLING_PERIODS: { id: BillingPeriod; label: string; months: number
 export type ChequettoPlanId = typeof PLAN_CATALOG[number]["dbPlan"];
 
 export function getBillingPrice(plan: ChequettoPlan, period: BillingPeriod): number {
-  if (period === "quarterly") return "quarterlyPrice" in plan ? plan.quarterlyPrice : plan.price * 3;
-  if (period === "annual") return "annualPrice" in plan ? plan.annualPrice : plan.price * 12;
+  if (plan.id === "quarterly" || period === "quarterly") return plan.id === "quarterly" ? 74.70 : plan.price * 3;
+  if (plan.id === "annual" || period === "annual") return plan.id === "annual" ? 238.80 : plan.price * 12;
   return plan.price;
 }
 
 export function getBillingDiscount(plan: ChequettoPlan, period: BillingPeriod): number {
-  if (period === "quarterly" && "quarterlyDiscount" in plan) return plan.quarterlyDiscount;
-  if (period === "annual" && "annualDiscount" in plan) return plan.annualDiscount;
+  if (plan.id === "quarterly" && period === "quarterly") return 17;
+  if (plan.id === "annual" && period === "annual") return 33;
   return 0;
 }
 
@@ -41,7 +113,7 @@ export function getAsaasCycle(period: BillingPeriod): string {
 }
 
 const SPECIALIZATIONS: Record<string, string> = {
-  recipes_plus: "Chequetto Receitas Completo: atue como chef e assistente de gestão doméstica e de pequenos negócios de alimentação. Ajude com receitas, técnicas, adaptação de porções, cardápios, compras, orçamento da casa, análise de despesas, metas de economia sem prometer percentuais, controle orientativo de estoque, validade, custos, fichas técnicas, rendimento, preço de venda e redução de desperdício. Para restaurantes e pequenos negócios, ofereça processos, checklists, organização de pedidos e gestão operacional; diferencie orientação de integração real e nunca afirme que alterou estoque, pedidos ou sistemas sem uma ferramenta conectada e autorizada. " ,
+  recipes_plus: "Chequetto Receitas Completo: atue como chef e assistente de gestão doméstica e de pequenos negócios de alimentação. Ajude com receitas, técnicas, adaptação de porções, cardápios, compras, orçamento da casa, análise de despesas, metas de economia sem prometer percentuais, controle orientativo de estoque, validade, custos, fichas técnicas, rendimento, preço de venda e redução de desperdício. Para restaurantes e pequenos negócios, ofereça processos, checklists, organização de pedidos e gestão operacional; diferencie orientação de integração real e nunca afirme que alterou estoque, pedidos ou sistemas sem uma ferramenta conectada e autorizada. ",
   culinary: "Plano Culinário: priorize receitas completas e adaptáveis, técnicas culinárias, planejamento de refeições, substituição de ingredientes e solução de problemas de preparo; respeite preferências e restrições informadas. ",
   trial: "Plano Grátis: ajude com dúvidas gerais, conversas, explicações e tarefas básicas. Seja claro e prático.",
   social: "Plano Social: priorize organização pessoal, escrita, ideias, planejamento diário, projetos e produtividade.",
