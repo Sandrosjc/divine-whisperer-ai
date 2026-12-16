@@ -2,10 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { authUser, insertRow, rpc, selectRows } from "@/server/supabase-rest";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const Body = z.object({ message: z.string().min(1).max(8000), language: z.string().max(20) });
 
-type Profile = Database["public"]["Tables"]["profiles"]["Row"] & { age: number | null };
+type Profile = Database["public"]["Tables"]["profiles"]["Row"] & { age: number | null; trial_ends_at: string | null };
 
 /** Approved daily caps are enforced by the database RPC. */
 const DAY_LIMIT = 10;
@@ -37,10 +38,15 @@ export const Route = createFileRoute("/api/chat")({
         if (!profile.onboarded || !profile.full_name?.trim()) {
           return json(409, "ONBOARDING_REQUIRED");
         }
+        if (profile.plan === "pro_trial" && profile.trial_ends_at && Date.now() >= Date.parse(profile.trial_ends_at)) {
+          const { error: expiryError } = await supabaseAdmin.from("profiles").update({ plan: "trial" }).eq("id", userId);
+          if (expiryError) console.error("[trial] expiry update failed", expiryError.message);
+          profile.plan = "trial";
+        }
 
         // Limites por plano: o grátis tem 10 mensagens/dia; os limites pagos
         // preservam os valores existentes. A RPC contabiliza atomicamente no UTC.
-        const caps: Record<string, number> = { trial: DAY_LIMIT, free: DAY_LIMIT, social: 50, student: 70, family: 100, smart_home: 150, recipes_plus: 150, professionals: 200, business: 500 };
+        const caps: Record<string, number> = { trial: DAY_LIMIT, free: DAY_LIMIT, pro_trial: 500, social: 50, student: 70, family: 100, smart_home: 150, recipes_plus: 150, professionals: 200, business: 500 };
         const quotaLimit = profile.plan === "lifetime" ? 500 : (caps[profile.plan ?? "trial"] ?? DAY_LIMIT);
         const quota = await rpc<Array<{ allowed: boolean; used: number; plan: string }>>(
           "consume_chat_message",

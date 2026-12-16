@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "in"; next?: "recipes" } => ({ ...(search["mode"] === "in" ? { mode: "in" as const } : {}), ...(search["next"] === "recipes" ? { next: "recipes" as const } : {}) }),
+  validateSearch: (search: Record<string, unknown>): { mode?: "in"; next?: "recipes" | "trial" } => ({ ...(search["mode"] === "in" ? { mode: "in" as const } : {}), ...(search["next"] === "recipes" ? { next: "recipes" as const } : {}), ...(search["next"] === "trial" ? { next: "trial" as const } : {}) }),
   head: () => ({
     meta: [
       { title: "Sign in — Chequetto" },
@@ -63,6 +63,7 @@ function AuthPage() {
     const referral = params.get("ref");
     if (referral && /^[0-9a-f-]{36}$/i.test(referral)) sessionStorage.setItem("chq-referral", referral);
     if (params.get("next") === "recipes") sessionStorage.setItem("chq-next", "recipes");
+    if (params.get("next") === "trial") sessionStorage.setItem("chq-start-trial", "1");
 
     async function continueAfterAuth(sessionFromEvent?: Session | null) {
       if (redirecting.current) return;
@@ -89,6 +90,20 @@ function AuthPage() {
       }
       // Cadastro e confirmação de e-mail não dependem mais do onboarding antigo.
       // Após autenticar, o destino padrão é sempre o chat.
+      if (sessionStorage.getItem("chq-start-trial") === "1") {
+        sessionStorage.removeItem("chq-start-trial");
+        const trialResponse = await fetch("/api/billing/start-trial", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+        if (!trialResponse.ok) {
+          toast.error("Não foi possível iniciar o teste grátis. Entre na conta e tente novamente.");
+          navigate({ to: "/plans", replace: true });
+          return;
+        }
+        navigate({ to: "/chat", replace: true });
+        return;
+      }
       const next = sessionStorage.getItem("chq-next");
       if (next === "recipes") {
         sessionStorage.removeItem("chq-next");

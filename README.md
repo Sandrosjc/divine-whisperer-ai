@@ -2988,3 +2988,11 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - **Publicação:** alterações enviadas ao branch `main`; deployment Vercel de produção do commit `7999859a800b729768c6eb5a1450e1c7a39d1aa0` confirmado em `READY`, com aliases `https://www.chequetto.online` e `https://chequetto.online`.
 - **CI:** workflow 485 — `bun run test`, `bun run build`, verificação do bundle e type-check adicional concluídos com sucesso.
 - **Validação funcional:** não foi realizado teste manual de conversa no navegador nesta sessão; confirmar visualmente `/` e `/vendedor` continua pendente.
+
+
+## 2026-12-16 — Teste grátis de 30 dias sem cartão
+- Implementado fluxo de teste de 30 dias sem solicitar cartão, CPF ou dados de pagamento.
+- O teste é concedido uma única vez por conta; o backend registra início e vencimento.
+- Durante o teste, a conta usa o perfil de acesso `pro_trial`; após 30 dias, a primeira mensagem no chat reverte a conta ao plano gratuito.
+- Checkout e cobrança dos planos pagos permanecem separados e continuam exigindo os dados necessários ao Asaas.
+- Migration aplicada no Supabase: `enable_no_card_30_day_trial`.
