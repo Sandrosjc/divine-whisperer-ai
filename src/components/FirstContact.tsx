@@ -17,13 +17,10 @@ import type { NewsLang, EditorialItem } from "@/lib/news.server";
 
 type Msg = { role: "me" | "chq"; text: string };
 const PLAN_LINKS = [
-  { name: "Grátis", href: "/planos/gratis" },
-  { name: "Social", href: "/planos/social" },
-  { name: "Estudante", href: "/planos/estudante" },
-  { name: "Família", href: "/planos/familia", featured: true },
-  { name: "Casa Inteligente", href: "/planos/casa-inteligente" },
-  { name: "Profissões", href: "/planos/profissoes" },
-  { name: "Empresa", href: "/planos/empresa" },
+  { name: "Grátis", href: "/plans" },
+  { name: "Mensal", href: "/plans" },
+  { name: "Trimestral", href: "/plans", featured: true },
+  { name: "Anual", href: "/plans" },
 ];
 
 const PILLAR_COPY: Record<NewsLang, Array<{ label: string; description: string; prompt: string; icon: typeof Cpu; featured?: boolean }>> = {
@@ -282,10 +279,10 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
       }
       const res = await fetch("/api/public/guest-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang: newsLang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }) });
       const j = await res.json().catch(() => ({}));
-      if (res.status === 402) return { text: "", locked: true };
+      if (res.status === 402) return { text: "", locked: true, planLimit: true };
       if (!res.ok) return { text: "", locked: true, unavailable: true };
       const reached = j.limitReached === true || (typeof j.remaining === "number" && j.remaining <= 0);
-      return { text: typeof j.text === "string" ? j.text : "", locked: reached };
+      return { text: typeof j.text === "string" ? j.text : "", locked: reached, planLimit: reached };
     } catch { return { text: "", locked: true, unavailable: true }; }
     finally { setBusy(false); }
   }
@@ -489,8 +486,8 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
             {busy && <div className="flex gap-1 py-3 text-gold" aria-label="Chequetto está pensando"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
             {locked && <section className="rounded-xl border border-gold/40 bg-card p-4" role="status" aria-live="polite">
               {planLimit ? <>
-                <p className="text-sm font-medium">Você usou suas 10 mensagens de hoje. Faça upgrade com 30 dias grátis (R$ 29,90/mês após o teste) para continuar agora ou volte amanhã.</p>
-                <div className="mt-3 flex flex-wrap gap-2"><Button asChild><a href="/plans">Fazer Upgrade (30 dias grátis)</a></Button><Button type="button" variant="outline" onClick={() => { setLocked(false); setPlanLimit(false); }}>Volto amanhã</Button></div>
+                <p className="text-sm font-medium">Você atingiu sua cota de mensagens de hoje. Faça upgrade com 30 dias grátis (R$ 29,90/mês após o teste) para continuar agora ou volte amanhã.</p>
+                <div className="mt-3 flex flex-wrap gap-2"><Button asChild><a href="/plans">Ver planos e fazer upgrade</a></Button><Button type="button" variant="outline" onClick={() => { setLocked(false); setPlanLimit(false); }}>Volto amanhã</Button></div>
               </> : quotaUnavailable ? <>
                 <p className="text-sm font-medium text-gold">{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. El chat se pausó para proteger tu límite. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Chat is paused to protect your limit. Please try again shortly."}</p>
                 <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => window.location.reload()}>{lang === "pt" ? "Tentar novamente" : lang === "es" ? "Reintentar" : "Try again"}</Button>
