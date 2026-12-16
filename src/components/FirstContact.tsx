@@ -440,9 +440,13 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
             </div>
           </header>
 
-          <a href="/plans" aria-label="Conheça o tutor de concursos Chequetto" className="group -mx-4 mt-3 block w-[calc(100%+2rem)] overflow-hidden sm:-mx-6 sm:w-[calc(100%+3rem)] lg:-mx-8 lg:w-[calc(100%+4rem)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1d7a78]">
-            <img src="/images/banner-chequetto-estudos.svg" alt="IA Chequetto — Tutor de concursos 24h. Redação, resumos e simulados em segundos. Assinar por R$ 29,90 por mês." className="block h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]" loading="eager" decoding="async" />
-          </a>
+          <div className="mt-4 flex w-full justify-center">
+            <a href="/plans" aria-label="Conheça o tutor de concursos Chequetto" className="group block w-[88%] max-w-[760px] overflow-hidden rounded-2xl bg-gradient-to-r from-[#f3c84b] via-[#ffffff] to-[#35c6dc] p-[3px] shadow-[0_8px_24px_rgba(18,91,132,0.20)] transition-shadow duration-300 hover:shadow-[0_10px_30px_rgba(18,91,132,0.30)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d7a78]">
+              <span className="block overflow-hidden rounded-[13px] bg-[#dceefa]">
+                <img src="/images/banner-chequetto-estudos.svg" alt="IA Chequetto — Tutor de concursos 24h. Redação, resumos e simulados em segundos. Assinar por R$ 29,90 por mês." className="block h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.01]" loading="eager" decoding="async" />
+              </span>
+            </a>
+          </div>
 
           <section aria-label="Pilares Chequetto" className="mt-6">
             <div className="mb-3 flex items-end justify-between gap-3">
