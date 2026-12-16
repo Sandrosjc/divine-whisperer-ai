@@ -4,6 +4,21 @@ import { Mic, Send, X } from "lucide-react";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+const URL_RE = /(https?:\/\/[^\s<>"')]*[^\s<>"').,;:!?])/g;
+
+/** Mostra links como clicáveis nas respostas do assistente (WhatsApp vira botão de texto). */
+function renderAssistantText(text: string) {
+  return text.split(URL_RE).map((part, i) => {
+    if (!/^https?:\/\//.test(part)) return part;
+    const label = /^https?:\/\/wa\.me\//.test(part) ? "Falar com o Sandro no WhatsApp" : part;
+    return (
+      <a key={i} href={part} target="_blank" rel="noopener noreferrer">
+        {label}
+      </a>
+    );
+  });
+}
+
 const AVATAR = "/images/sandro-chequetto-ai.webp";
 const WHATSAPP_URL = "https://wa.me/5528999038527?text=Ol%C3%A1%21%20Gostaria%20de%20conhecer%20melhor%20a%20Chequetto%20AI.";
 const VIDEO_URL = "";
@@ -62,7 +77,7 @@ export function HomeChatBox() {
     const next = [...messages, { role: "user" as const, content: message }];
     setMessages(next); setDraft(""); setNotice(""); setBusy(true); setOpen(true);
     try {
-      const response = await fetch("/api/public/guest-chat", {
+      const response = await fetch("/api/public/sales-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ lang: "pt", messages: next }),
@@ -122,7 +137,9 @@ export function HomeChatBox() {
             <p>Vamos continuar nossa conversa?</p>
           </div>
           {messages.map((m, i) => (
-            <div key={i} className={`chq-chat__msg chq-chat__msg--${m.role}`}>{m.content}</div>
+            <div key={i} className={`chq-chat__msg chq-chat__msg--${m.role}`}>{m.role === "assistant"
+                ? renderAssistantText(m.content)
+                : m.content}</div>
           ))}
           {busy && <div className="chq-chat__typing" aria-label="Chequetto está digitando"><i /><i /><i /></div>}
           {notice && (
