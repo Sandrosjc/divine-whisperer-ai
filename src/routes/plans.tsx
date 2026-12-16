@@ -195,7 +195,7 @@ function SubscribeButton({ plan, billingPeriod, label }: {
   }, [plan.dbPlan, billingPeriod]);
 
   return <>
-    <Button type="button" onClick={() => plan.id === "monthly" ? void startTrial() : setOpen(true)} disabled={busy}
+    <Button type="button" onClick={() => plan.id === "monthly" ? window.location.assign("/plans/teste") : setOpen(true)} disabled={busy}
       className="mt-2 h-9 w-full rounded-lg bg-[#1d7a78] font-semibold text-white shadow-sm hover:bg-[#176765]">
       {busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : label}
     </Button>
