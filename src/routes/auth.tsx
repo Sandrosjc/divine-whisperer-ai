@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "in"; next?: "recipes" | "trial" } => ({ ...(search["mode"] === "in" ? { mode: "in" as const } : {}), ...(search["next"] === "recipes" ? { next: "recipes" as const } : {}), ...(search["next"] === "trial" ? { next: "trial" as const } : {}) }),
+  validateSearch: (search: Record<string, unknown>): { mode?: "in"; next?: "recipes" | "trial" | "trial-checkout" } => ({ ...(search["mode"] === "in" ? { mode: "in" as const } : {}), ...(search["next"] === "trial-checkout" ? { next: "trial-checkout" as const } : {}), ...(search["next"] === "recipes" ? { next: "recipes" as const } : {}), ...(search["next"] === "trial" ? { next: "trial" as const } : {}) }),
   head: () => ({
     meta: [
       { title: "Sign in — Chequetto" },
@@ -64,6 +64,7 @@ function AuthPage() {
     if (referral && /^[0-9a-f-]{36}$/i.test(referral)) sessionStorage.setItem("chq-referral", referral);
     if (params.get("next") === "recipes") sessionStorage.setItem("chq-next", "recipes");
     if (params.get("next") === "trial") sessionStorage.setItem("chq-start-trial", "1");
+    if (params.get("next") === "trial-checkout") sessionStorage.setItem("chq-next", "trial-checkout");
 
     async function continueAfterAuth(sessionFromEvent?: Session | null) {
       if (redirecting.current) return;
@@ -105,7 +106,10 @@ function AuthPage() {
         return;
       }
       const next = sessionStorage.getItem("chq-next");
-      if (next === "recipes") {
+      if (next === "trial-checkout") {
+        sessionStorage.removeItem("chq-next");
+        navigate({ to: "/plans/teste", replace: true });
+      } else if (next === "recipes") {
         sessionStorage.removeItem("chq-next");
         navigate({ to: "/receitas", replace: true });
       } else {
