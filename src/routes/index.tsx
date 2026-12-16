@@ -4,11 +4,11 @@ import { FirstContact } from "@/components/FirstContact";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Vendedor QR Chequetto — Seu vendedor online no balcão e em qualquer lugar" },
-      { name: "description", content: "Vendedor QR Chequetto: atendimento por QR Code no balcão e online 24 horas, pedidos, pagamentos e automação para empresas." },
+      { title: "Chequetto — Inteligência Artificial Brasileira para Conversar, Aprender e Criar" },
+      { name: "description", content: "Converse com a Chequetto, sua assistente de inteligência artificial para aprender, criar, organizar e resolver tarefas do dia a dia." },
       { name: "keywords", content: "Chequetto, IA Chequetto, Chequetto online, inteligência artificial brasileira, IA para empresas, inteligência artificial para negócios, redução de custos com IA, projetos com IA personalizados, cursos com IA profissionalizante, tutora de IA para estudantes, IA mais barata do Brasil, automação de empresas com IA, Chequeto" },
       { property: "og:title", content: "Chequetto — Inteligência Artificial Brasileira para Negócios, Empresas e Estudos" },
-      { property: "og:description", content: "Seu vendedor online do balcão via QR Code. Atenda clientes, receba pedidos e automatize vendas em qualquer lugar." },
+      { property: "og:description", content: "Uma assistente inteligente, acolhedora e prática para pessoas, estudantes, profissionais e empresas." },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
       { property: "og:url", content: "https://www.chequetto.online/" },
