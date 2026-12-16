@@ -56,8 +56,8 @@ function TrialChoicePage() {
 
   async function start(kind: "trial" | "pay") {
     if (busy) return;
-    const name = fullName.trim().replace(/\\s+/g, " ");
-    const document = cpfCnpj.replace(/\\D/g, "");
+    const name = fullName.trim().replace(/\s+/g, " ");
+    const document = cpfCnpj.replace(/\D/g, "");
     if (name.split(" ").filter(Boolean).length < 2) {
       toast.error("Informe seu nome completo.");
       return;
