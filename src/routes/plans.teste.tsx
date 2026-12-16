@@ -1,0 +1,99 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ArrowLeft, CreditCard, Gift, Loader2, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/plans/teste")({ component: TrialChoicePage });
+
+function TrialChoicePage() {
+  const [busy, setBusy] = useState<"trial" | "pay" | null>(null);
+  const [fullName, setFullName] = useState("");
+  const [cpfCnpj, setCpfCnpj] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session || data.session.user.is_anonymous) {
+        sessionStorage.setItem("chq-next", "trial-checkout");
+        window.location.assign("/auth?next=trial-checkout");
+        return;
+      }
+      const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", data.session.user.id).maybeSingle();
+      if (active && profile?.full_name) setFullName(profile.full_name);
+    })();
+    return () => { active = false; };
+  }, []);
+
+  async function start(kind: "trial" | "pay") {
+    if (busy) return;
+    const name = fullName.trim().replace(/\\s+/g, " ");
+    const document = cpfCnpj.replace(/\\D/g, "");
+    if (name.split(" ").filter(Boolean).length < 2) {
+      toast.error("Informe seu nome completo.");
+      return;
+    }
+    if (document.length !== 11 && document.length !== 14) {
+      toast.error("Informe um CPF ou CNPJ válido.");
+      return;
+    }
+    setBusy(kind);
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session || data.session.user.is_anonymous) {
+        sessionStorage.setItem("chq-next", "trial-checkout");
+        window.location.assign("/auth?next=trial-checkout");
+        return;
+      }
+      const response = await fetch(kind === "trial" ? "/api/billing/trial-checkout" : "/api/billing/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
+        body: JSON.stringify(kind === "trial"
+          ? { fullName: name, cpfCnpj: document }
+          : { plan: "pro", billingPeriod: "monthly", paymentMethod: "CREDIT_CARD", fullName: name, cpfCnpj: document }),
+      });
+      const result = await response.json().catch(() => ({})) as { checkoutUrl?: string; paymentUrl?: string; error?: string };
+      const destination = result.checkoutUrl ?? result.paymentUrl;
+      if (!response.ok || !destination) {
+        const errors: Record<string,string> = {
+          trial_already_used: "Este teste grátis já foi utilizado nesta conta. Escolha o pagamento mensal.",
+          onboarding_required: "Complete seu cadastro antes de continuar.",
+          payment_not_configured: "Pagamento indisponível no momento.",
+        };
+        toast.error(errors[result.error ?? ""] ?? "Não foi possível iniciar. Confira os dados e tente novamente.");
+        return;
+      }
+      window.location.assign(destination);
+    } catch {
+      toast.error("Não foi possível conectar ao pagamento.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return <main className="min-h-screen bg-[#f5fbfa] px-4 py-8 text-[#243b3a]">
+    <div className="mx-auto max-w-xl">
+      <Link to="/plans" className="inline-flex items-center gap-2 text-sm font-semibold text-[#47716e] hover:text-[#1d7a78]"><ArrowLeft className="h-4 w-4" /> Voltar aos planos</Link>
+      <section className="mt-6 rounded-3xl border border-[#dcebe9] bg-white p-6 shadow-[0_16px_50px_rgba(36,80,77,.08)] sm:p-8">
+        <p className="text-xs font-bold uppercase tracking-[.18em] text-[#1d7a78]">Chequetto · Plano mensal</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Como deseja começar?</h1>
+        <p className="mt-2 text-sm leading-6 text-[#647b78]">Escolha pagar agora ou experimentar o Chequetto por 30 dias, sem cobrança inicial.</p>
+        <div className="mt-6 grid gap-3">
+          <div className="rounded-2xl border border-[#cfe5e2] bg-[#f3faf9] p-4">
+            <div className="flex items-center gap-3"><span className="rounded-xl bg-white p-3 text-[#1d7a78]"><Gift className="h-5 w-5"/></span><div><h2 className="font-bold">30 dias grátis</h2><p className="text-xs text-[#647b78]">Cadastre seu cartão com segurança pelo Asaas.</p></div></div>
+            <p className="mt-3 text-sm text-[#425e5b]">Hoje: <strong>R$ 0,00</strong>. Após 30 dias: <strong>R$ 29,90/mês</strong>, automaticamente no cartão. Cancele antes da primeira cobrança.</p>
+            <Button className="mt-4 h-11 w-full bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]" disabled={!!busy} onClick={() => void start("trial")}>{busy === "trial" ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <CreditCard className="mr-2 h-4 w-4"/>}Cadastrar cartão e testar grátis</Button>
+          </div>
+          <div className="rounded-2xl border border-slate-200 p-4">
+            <div className="flex items-center gap-3"><span className="rounded-xl bg-[#f3f6f6] p-3 text-[#56716e]"><CreditCard className="h-5 w-5"/></span><div><h2 className="font-bold">Pagar mensal agora</h2><p className="text-xs text-[#647b78]">Assinatura mensal sem período gratuito.</p></div></div>
+            <p className="mt-3 text-sm text-[#425e5b]"><strong>R$ 29,90 por mês.</strong> Você será direcionado ao checkout seguro.</p>
+            <Button variant="outline" className="mt-4 h-11 w-full border-[#b9d6d2] font-semibold text-[#1d7a78] hover:bg-[#f3faf9]" disabled={!!busy} onClick={() => void start("pay")}>{busy === "pay" ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}Continuar para pagamento</Button>
+          </div>
+        </div>
+        <p className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-[#718582]"><ShieldCheck className="h-4 w-4"/> Pagamento processado com segurança pelo Asaas.</p>
+      </section>
+    </div>
+  </main>;
+}
