@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { PLAN_CATALOG, formatBRL, getBillingPrice, getBillingMonths, type BillingPeriod } from "@/lib/plan-catalog";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { TrialChoicePage } from "./plans.teste";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
@@ -195,7 +196,7 @@ function SubscribeButton({ plan, billingPeriod, label }: {
   }, [plan.dbPlan, billingPeriod]);
 
   return <>
-    <Button type="button" onClick={() => plan.id === "monthly" ? window.location.assign("/plans/teste") : setOpen(true)} disabled={busy}
+    <Button type="button" onClick={() => plan.id === "monthly" ? window.location.assign("/plans?mode=trial") : setOpen(true)} disabled={busy}
       className="mt-2 h-9 w-full rounded-lg bg-[#1d7a78] font-semibold text-white shadow-sm hover:bg-[#176765]">
       {busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : label}
     </Button>
@@ -257,6 +258,8 @@ function SubscribeButton({ plan, billingPeriod, label }: {
 }
 
 function Plans() {
+  const trialMode = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("mode") === "trial";
+  if (trialMode) return <TrialChoicePage />;
   const paymentState = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("payment");
 
   return <main className="min-h-screen bg-[#f6fbfa] px-3 py-2 text-[#243b3a] sm:px-5 sm:py-3 lg:px-6 lg:py-2">
