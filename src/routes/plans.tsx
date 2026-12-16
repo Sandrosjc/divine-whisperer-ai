@@ -59,9 +59,12 @@ function SubscribeButton({ plan, billingPeriod, label }: {
       });
       const result = await response.json().catch(() => ({})) as { error?: string };
       if (!response.ok) {
-        toast.error(result.error === "trial_already_used"
-          ? "Seu período de teste gratuito já foi utilizado nesta conta."
-          : "Não foi possível iniciar o teste grátis. Confira seu cadastro e tente novamente.");
+        if (result.error === "trial_already_used") {
+          toast.info("Seu teste grátis já foi utilizado. Você pode assinar agora.");
+          setOpen(true);
+          return;
+        }
+        toast.error("Não foi possível iniciar o teste grátis. Confira seu cadastro e tente novamente.");
         return;
       }
       window.location.assign("/chat");
