@@ -9,6 +9,7 @@ export const Route = createFileRoute("/plans/teste")({ component: TrialChoicePag
 
 function TrialChoicePage() {
   const [busy, setBusy] = useState<"trial" | "pay" | null>(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
   const [fullName, setFullName] = useState("");
   const [cpfCnpj, setCpfCnpj] = useState("");
 
@@ -26,6 +27,32 @@ function TrialChoicePage() {
     })();
     return () => { active = false; };
   }, []);
+
+  async function cancelTrial() {
+    if (cancelBusy) return;
+    setCancelBusy(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session || data.session.user.is_anonymous) {
+        window.location.assign("/auth?next=trial-checkout");
+        return;
+      }
+      const response = await fetch("/api/billing/cancel-trial", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${data.session.access_token}` },
+      });
+      const result = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) {
+        toast.error(result.error === "trial_subscription_not_found" ? "Não encontramos uma assinatura de teste ativa nesta conta." : "Não foi possível cancelar agora. Tente novamente.");
+        return;
+      }
+      toast.success("Assinatura cancelada. Não haverá cobrança futura.");
+    } catch {
+      toast.error("Não foi possível conectar para cancelar.");
+    } finally {
+      setCancelBusy(false);
+    }
+  }
 
   async function start(kind: "trial" | "pay") {
     if (busy) return;
@@ -92,7 +119,8 @@ function TrialChoicePage() {
             <Button variant="outline" className="mt-4 h-11 w-full border-[#b9d6d2] font-semibold text-[#1d7a78] hover:bg-[#f3faf9]" disabled={!!busy} onClick={() => void start("pay")}>{busy === "pay" ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}Continuar para pagamento</Button>
           </div>
         </div>
-        <p className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-[#718582]"><ShieldCheck className="h-4 w-4"/> Pagamento processado com segurança pelo Asaas.</p>
+        <Button variant="link" className="mt-4 w-full text-xs text-[#718582] underline" disabled={cancelBusy} onClick={() => void cancelTrial()}>{cancelBusy ? "Cancelando..." : "Já cadastrou o cartão? Cancelar teste gratuito"}</Button>
+        <p className="mt-2 flex items-center justify-center gap-2 text-center text-xs text-[#718582]"><ShieldCheck className="h-4 w-4"/> Pagamento processado com segurança pelo Asaas.</p>
       </section>
     </div>
   </main>;
