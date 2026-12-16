@@ -2098,3 +2098,13 @@ html:has(.vendor-image-page), body:has(.vendor-image-page) { margin: 0; overflow
   .chq-chat__window { width: 100%; height: 100%; height: 100dvh; border-radius: 0; }
   .chq-chat__msg { max-width: 88%; }
 }
+
+
+/* Homepage oficial: shell leve em duas colunas, sem painel comercial à direita. */
+.chq-master-grid {
+  grid-template-columns: 216px minmax(0, 1fr) !important;
+}
+.chq-attendant-panel,
+.chq-master-right {
+  display: none !important;
+}

@@ -154,7 +154,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
 
   const isActive = (to: string) => to === "/" ? location.pathname === "/" : location.pathname === to || location.pathname.startsWith(to + "/");
   const isUtilityRoute = location.pathname.startsWith("/admin") || location.pathname.startsWith("/api/");
-  const isOwnLayoutRoute = location.pathname.startsWith("/medicina") || location.pathname === "/receitas" || location.pathname === "/" || location.pathname === "/assistente" || location.pathname === "/vendedor";
+  const isOwnLayoutRoute = location.pathname.startsWith("/medicina") || location.pathname === "/receitas" || location.pathname === "/assistente";
   if (isUtilityRoute || isOwnLayoutRoute) return <>{children}</>;
 
   const sidebarLinks = [
@@ -231,21 +231,6 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
         </aside>
 
         <main className="chq-master-workspace" id="main-content">{children}</main>
-        <aside className="chq-master-right chq-attendant-panel" aria-label="Atendente Chequetto">
-          <div className="chq-attendant-content">
-            <div className="chq-attendant-art">
-              <img src="/images/CHEQUETTO%20ATENDENTE.jpeg" alt="Chequetto IA — soluções para negócios e atendimento pelo WhatsApp" />
-              <a className="chq-attendant-whatsapp-hotspot" href="https://wa.me/5528999038527?text=Ol%C3%A1%21%20Gostaria%20de%20conhecer%20melhor%20a%20Chequetto%20AI." target="_blank" rel="noopener noreferrer" aria-label="Falar com a equipe Chequetto pelo WhatsApp" />
-            </div>
-            <section className="chq-sales-chat" aria-label="Chat comercial Chequetto">
-              <div className="chq-sales-chat-composer">
-                <span>Me conte sua ideia.</span>
-                <span className="chq-sales-chat-send" aria-hidden="true">↑</span>
-              </div>
-            </section>
-          </div>
-        </aside>
-
       </div>
     </div>
   );
