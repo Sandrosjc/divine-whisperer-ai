@@ -91,7 +91,7 @@ function countryFlag(code: string) {
   return String.fromCodePoint(...code.toUpperCase().split("").map(c => 127397 + c.charCodeAt(0)));
 }
 
-export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
+export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; defaultTheme?: "light" | "dark" } = {}) {
   const { setLang: setAppLanguage } = useI18n();
   const [lang, setLang] = useState<Lang>("pt");
   const [newsLang, setNewsLang] = useState<NewsLang>("pt");
@@ -116,7 +116,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [mobilePlansOpen, setMobilePlansOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">(defaultTheme ?? "dark");
   const end = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -136,7 +136,7 @@ export function FirstContact({ edition }: { edition?: NewsLang } = {}) {
     setLang(chatLang);
     setAppLanguage(requestedEdition);
     const savedTheme = localStorage.getItem("chq-theme");
-    const nextTheme = savedTheme === "light" ? "light" : "dark";
+    const nextTheme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : (defaultTheme ?? "dark");
     setTheme(nextTheme);
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
     document.documentElement.lang = requestedEdition;
