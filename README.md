@@ -2977,3 +2977,13 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - `public/robots.txt`
 
 **Validação registrada:** `bun install --frozen-lockfile`, `bun run test`, `bun run build`, type-check adicional do Super Modelador/endpoint SEO, validação do Jornal e validação de processamento de vídeo passaram no commit de código `e6c8ddd9f70d2837930b5932bd0f09280df50fb4`. O PR #25 foi integrado à `main` pelo commit `87ecb48f92b0ec9810a2d8d2030258389afbf93f`. A implantação de produção Vercel desse commit chegou a `READY`; o domínio `www.chequetto.online` está verificado no projeto e `chequetto.online` redireciona para ele. `public/sitemap.xml` e `public/robots.txt` estão incluídos no build; a requisição HTTP externa direta não pôde ser confirmada nesta sessão. A leitura de conteúdo binário de anexos continua pendente, conforme anotado acima.
+
+## Separação da IA principal e do vendedor — 16/12/2026
+
+- [x] A rota principal `/` voltou a renderizar diretamente `FirstContact edition="pt"`, recuperando o chat geral da Chequetto e removendo a página de vendas da entrada principal.
+- [x] O atendimento comercial foi separado na rota `/vendedor`, com a página visual própria e o componente `HomeChatBox` ligado exclusivamente a `/api/public/sales-chat`.
+- [x] O cérebro comercial `src/lib/sales-brain.ts`, o endpoint `src/routes/api/public/sales-chat.ts` e seus testes foram preservados/adicionados separadamente. O chat geral continua usando `/api/public/guest-chat` por meio de `FirstContact`.
+- [x] A rota `/vendedor` foi excluída do shell global para manter a apresentação própria da página comercial.
+- **Arquivos alterados/adicionados:** `src/routes/index.tsx`, `src/routes/__root.tsx`, `src/routes/vendedor.tsx`, `src/components/VendorLanding.tsx`, `src/components/HomeChatBox.tsx`, `src/routes/api/public/sales-chat.ts`, `src/lib/sales-brain.ts`, `src/lib/sales-brain.test.ts`.
+- **Publicação:** commits enviados ao branch `main`; deployment Vercel de produção disparado para o commit mais recente. No registro desta atualização, o deployment ainda estava em `BUILDING`; não declarar produção pronta até atingir `READY` e validar as URLs públicas.
+- **Testes:** os testes do cérebro vendedor foram adicionados ao repositório, mas ainda não foram executados nesta sessão. Build, CI e teste funcional das rotas `/` e `/vendedor` permanecem pendentes de confirmação.
