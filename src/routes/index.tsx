@@ -34,5 +34,5 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 function Index() {
-  return <FirstContact edition="pt" />;
+  return <FirstContact edition="pt" defaultTheme="light" />;
 }
