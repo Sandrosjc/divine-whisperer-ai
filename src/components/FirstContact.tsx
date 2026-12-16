@@ -440,6 +440,10 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
             </div>
           </header>
 
+          <a href="/plans" aria-label="Conheça o tutor de concursos Chequetto" className="mt-3 block w-full overflow-hidden rounded-xl border border-[#1d7a78]/20 shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d7a78]">
+            <img src="/images/banner-chequetto-estudos.svg" alt="IA Chequetto — Tutor de concursos 24h. Redação, resumos e simulados em segundos. Assinar por R$ 29,90 por mês." className="block h-auto w-full object-contain" loading="eager" decoding="async" />
+          </a>
+
           <section aria-label="Pilares Chequetto" className="mt-6">
             <div className="mb-3 flex items-end justify-between gap-3">
               <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Chequetto AI</p><h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">Conhecimento aplicado a resultados</h2></div>
