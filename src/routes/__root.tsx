@@ -11,7 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { History, Image as ImageIcon, Menu, MessageSquarePlus, Settings, UserRound, Volume2, VolumeX, Sparkles } from "lucide-react";
+import { History, Image as ImageIcon, Menu, MessageSquarePlus, Settings, UserRound, Volume2, VolumeX } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -201,13 +201,9 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
           <Link
             to="/plans"
             onClick={() => setLeftOpen(false)}
-            className="mx-2 mt-4 block rounded-xl border border-[#b9d9d8] bg-gradient-to-br from-[#f0f8f8] to-[#e5f2f1] px-3 py-3 text-[#155e63] shadow-sm transition hover:shadow-md"
+            className="chq-master-upgrade-link"
           >
-            <span className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 text-sm font-bold"><Sparkles size={16} /> Fazer upgrade</span>
-              <span className="rounded-full bg-[#16805c] px-2 py-1 text-[9px] font-extrabold tracking-wide text-white">30 DIAS GRÁTIS</span>
-            </span>
-            <span className="mt-1 block text-[11px] font-medium">R$ 29,90/mês · Acesso ilimitado</span>
+            Fazer upgrade
           </Link>
           <div className="chq-master-section-label chq-master-institutional-title" style={{ marginTop: "24px" }}>INSTITUCIONAL</div>
           <nav aria-label="Links institucionais" className="chq-master-institutional-nav">

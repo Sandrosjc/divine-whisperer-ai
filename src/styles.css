@@ -2108,3 +2108,16 @@ html:has(.vendor-image-page), body:has(.vendor-image-page) { margin: 0; overflow
 .chq-master-right {
   display: none !important;
 }
+
+
+/* Sidebar: tipografia preta, forte e limpa; upgrade sem selo ou texto promocional. */
+.chq-master-left .chq-master-section-label,
+.chq-master-left .chq-master-institutional-title { color: #111 !important; font-weight: 900 !important; letter-spacing: .08em !important; }
+.chq-master-left .chq-master-nav-item,
+.chq-master-left .chq-master-institutional-nav a { color: #111 !important; font-weight: 800 !important; }
+.chq-master-left .chq-master-nav-item svg { color: #111 !important; }
+.chq-master-left .chq-master-affiliate-title,
+.chq-master-left .chq-master-left-foot,
+.chq-master-left .chq-master-left-foot div { color: #111 !important; }
+.chq-master-left .chq-master-upgrade-link { display: block; margin: 14px 10px 4px; padding: 11px 10px; border-top: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; color: #000 !important; font-size: 14px; font-weight: 900; letter-spacing: .01em; text-decoration: none !important; }
+.chq-master-left .chq-master-upgrade-link:hover { background: #f3f3f3; }
