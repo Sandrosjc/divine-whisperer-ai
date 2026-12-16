@@ -303,16 +303,16 @@ function Plans() {
               {period !== "monthly" && <p className="mt-1 text-xs text-[#718582]">Total por ciclo: {formatBRL(total)} a cada {months === 3 ? "3 meses" : "12 meses"}</p>}
             </div>}
 
-            <ul className="mb-2 flex-1 space-y-1">
+            {plan.price === 0
+              ? <Button asChild className="mb-2 h-9 w-full rounded-lg bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]"><Link to="/">{plan.buttonText}</Link></Button>
+              : <div className="mb-2"><SubscribeButton plan={plan} billingPeriod={period} label={plan.buttonText} /></div>}
+
+            <ul className="mb-1 flex-1 space-y-1">
               {plan.features.map((feature) => <li key={feature} className="flex items-start gap-2 text-xs leading-4 text-[#526966]">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1d7a78]" strokeWidth={2.5} />
                 <span>{feature}</span>
               </li>)}
             </ul>
-
-            {plan.price === 0
-              ? <Button asChild className="h-9 w-full rounded-lg bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]"><Link to="/">{plan.buttonText}</Link></Button>
-              : <SubscribeButton plan={plan} billingPeriod={period} label={plan.buttonText} />}
           </article>;
         })}
       </section>
