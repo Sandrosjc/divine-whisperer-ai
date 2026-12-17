@@ -2996,3 +2996,164 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - Durante o teste, a conta usa o perfil de acesso `pro_trial`; após 30 dias, a primeira mensagem no chat reverte a conta ao plano gratuito.
 - Checkout e cobrança dos planos pagos permanecem separados e continuam exigindo os dados necessários ao Asaas.
 - Migration aplicada no Supabase: `enable_no_card_30_day_trial`.
+
+
+---
+
+# Projeto: quatro modos de conversa com arquitetura de cinco camadas
+
+**Status geral: planejamento registrado — implementação ainda não iniciada.**  
+**Branch de trabalho:** `chat-modos`  
+**Responsável pelo produto:** Sandro.  
+**Regra de execução:** avançar uma fase por vez; testar, registrar evidências e só então dar baixa.
+
+Este projeto transforma em documentação oficial o plano fornecido por Sandro em `plano-5-camadas-lovable.md`. O documento original é a especificação de referência para os detalhes de personas, gatilhos, esquemas JSON, textos das camadas e critérios de aceite. O trabalho será feito no repositório, sem dependência obrigatória do Lovable.
+
+## Objetivo
+
+Criar quatro experiências independentes, cada uma com rota e persona próprias, acessíveis pela faixa lateral nesta ordem:
+
+1. Concurso Público — `/modo/concurso-publico`
+2. Enem — `/modo/enem`
+3. Horta Caseira — `/modo/horta-caseira`
+4. Receitas — `/modo/receitas`
+
+Cada resposta deverá montar o contexto por cinco camadas, carregando apenas o necessário para a mensagem:
+
+| Camada | Responsabilidade | Regra |
+|---|---|---|
+| L1 — Núcleo | Regras comuns, honestidade, segurança e confidencialidade | Sempre presente |
+| L2 — Persona | Identidade, método e comportamento do modo | Sempre presente |
+| L3 — Módulos | Plano, treino, simulado, redação, plantio, problemas culinários etc. | Roteador sem IA; no máximo 2 por turno |
+| L4 — Biblioteca | Receitas, plantas, links autorizados, radar, questões e temas | Busca determinística; até 3 cartões |
+| L5 — Memória e controle | Histórico resumido, ficha local, orçamento e guardas | Só quando houver dados relevantes |
+
+Orçamento máximo do prompt de sistema: **9.000 caracteres**. A meta operacional descrita na especificação é média de 1.200 a 1.800 tokens de sistema por mensagem. L1 e L2 nunca podem ser removidas para caber no orçamento.
+
+## Regras de proteção do projeto
+
+- Ler este README e `AGENTS.md` antes de cada fase e conferir o estado real do branch.
+- Trabalhar em `chat-modos`; não fazer merge na `main` sem aprovação expressa de Sandro após a prévia.
+- Implementação aditiva: preservar rotas, fluxos, preços, integrações e funcionalidades existentes.
+- Não instalar dependências nem criar arquivos de lock novos.
+- Não inserir segredos no código ou na documentação.
+- Não alterar os arquivos protegidos definidos na especificação original, incluindo os endpoints de chat existentes, personas globais, pool de provedores, catálogo de planos, páginas e APIs atuais de Receitas, cobrança, `HomeChatBox` e arquivos gerados.
+- Reaproveitar o pool de provedores e os mecanismos existentes; não recriar infraestrutura de IA.
+- Se a especificação deste projeto conflitar com uma decisão já aprovada neste README ou em `AGENTS.md`, interromper somente o ponto conflitante, registrar a divergência e pedir decisão a Sandro. Não resolver a divergência por suposição.
+- Não afirmar que uma fase, teste, publicação ou deploy foi concluído sem evidência verificável.
+
+## Arquitetura e entregáveis previstos
+
+- `src/lib/modos/registro.ts`: catálogo dos quatro modos.
+- `src/lib/modos/config.ts`: configuração de resultados, depoimentos e textos autorizados.
+- `src/lib/modos/camadas/`: núcleo, personas, módulos e packs de conteúdo.
+- `src/lib/modos/roteador.ts`, `compositor.ts`, `memoria.ts` e `guardas.ts`.
+- `src/lib/modos/biblioteca/`: esquemas, carregamento e consultas determinísticas.
+- `src/data/biblioteca/`: JSON de receitas, plantas, links, radar, questões e temas de redação.
+- `src/routes/api/public/modo-chat.ts`: API pública própria dos novos modos.
+- `src/routes/modo.$slug.tsx`: página dinâmica dos modos.
+- `src/components/modos/FaixaDeModos.tsx` e `ModoChat.tsx`.
+- Testes unitários e de integração para roteamento, orçamento, bibliotecas, guardas e rotas.
+
+Os nomes acima são o escopo proposto; a existência, convenção e compatibilidade de cada caminho deverão ser conferidas no repositório antes da criação.
+
+## Plano de execução — checklist mestre
+
+### Fase 0 — Preparação
+- [ ] Ler README e AGENTS.md completos.
+- [ ] Confirmar branch `chat-modos` e commit-base.
+- [ ] Registrar linha de base de `npx vitest run`.
+- [ ] Registrar a quantidade de erros preexistentes de `npx tsc --noEmit`, sem corrigir erros fora do escopo.
+- [ ] Confirmar que os arquivos protegidos estão preservados.
+- **Aceite:** branch e linha de base documentados; nenhuma alteração funcional.
+
+### Fase 1 — Dados e configuração
+- [ ] Criar esquemas Zod e carregamento tolerante a itens inválidos.
+- [ ] Criar os seis JSON da biblioteca vazios ou com exemplos explicitamente identificados.
+- [ ] Criar `config.ts` com valores iniciais autorizados e sem inventar depoimentos/ofertas.
+- [ ] Testar JSON válido, item inválido, arquivo vazio e expiração de links/fatos.
+- **Aceite:** dados inválidos são ignorados com aviso; arquivos vazios não derrubam o sistema.
+
+### Fase 2 — Camadas 1 e 2 e compositor
+- [ ] Implementar núcleo comum e as quatro personas conforme a especificação.
+- [ ] Implementar composição L1–L5, substituição de marcadores e orçamento.
+- [ ] Implementar a ordem de corte: cartões extras, segundo módulo e memória antiga.
+- [ ] Testar limites e garantir que L1 e L2 nunca sejam removidas.
+- **Aceite:** nenhum prompt ultrapassa 9.000 caracteres; marcadores substituídos; regras críticas preservadas.
+
+### Fase 3 — Roteador e módulos
+- [ ] Implementar normalização e detecção determinística de gatilhos.
+- [ ] Implementar comandos explícitos e persistência curta de simulado/redação.
+- [ ] Criar módulos comuns de estudo e packs específicos de Concurso, Enem, Receitas e Horta.
+- [ ] Testar exemplos positivos, negativos e limite de dois módulos.
+- **Aceite:** roteamento correto; mensagem genérica como “oi” não carrega módulo extra.
+
+### Fase 4 — Bibliotecas
+- [ ] Implementar busca de receitas e escala de porções por código.
+- [ ] Implementar busca de plantas, radar, questões, temas e links autorizados.
+- [ ] Aplicar validade, limites de cartões e filtro de conteúdo.
+- [ ] Testar escala, arredondamento, aliases, ausência de resultados e links permitidos.
+- **Aceite:** números de receitas vêm da biblioteca/código; links externos não autorizados não são emitidos.
+
+### Fase 5 — API pública dos modos
+- [ ] Implementar GET de abertura e POST de conversa com validação Zod.
+- [ ] Tratar crise antes de chamar a IA, com resposta fixa prevista na especificação.
+- [ ] Integrar histórico, roteador, bibliotecas, compositor e pool existente.
+- [ ] Aplicar limite por IP, filtro de links, proteção contra vazamento e telemetria sem texto pessoal.
+- [ ] Testar corpo inválido, fallback, crise sem chamada à IA, histórico longo e redação extensa.
+- **Aceite:** API isolada; rotas e chats existentes mantêm o comportamento anterior.
+
+### Fase 6 — Interfaces
+- [ ] Criar faixa de modos na ordem aprovada.
+- [ ] Criar página dinâmica e abertura própria de cada persona.
+- [ ] Criar chat, atalhos, estado de carregamento, erros e ficha local com opção de esquecimento.
+- [ ] Validar responsividade, acessibilidade e links HTTPS.
+- **Aceite:** quatro páginas funcionais em desktop e celular; nenhuma rota antiga alterada.
+
+### Fase 7 — Acesso e funil
+- [ ] Criar apenas o ponto de extensão de autorização, inicialmente liberado conforme a especificação.
+- [ ] Não ativar cobrança nem inventar preço, plano, oferta ou texto comercial.
+- [ ] Conferir compatibilidade com o catálogo e o fluxo de cobrança já existentes antes de qualquer integração futura.
+- **Aceite:** acesso inicial sem cobrança e sem alteração de preços ou billing atual.
+
+### Fase 8 — Conteúdo inicial
+- [ ] Receber e validar os dados fornecidos por Sandro.
+- [ ] Preencher receitas, plantas, links, radar, questões e temas somente com conteúdo autorizado/verificado.
+- [ ] Opcionalmente criar importador CSV após aprovação do escopo.
+- **Aceite:** dados reais revisados; nenhum exemplo tratado como conteúdo oficial.
+
+### Fase 9 — Verificação final
+- [ ] Rodar todos os testes.
+- [ ] Rodar ESLint nos arquivos novos.
+- [ ] Rodar TypeScript e confirmar que não surgiram erros novos.
+- [ ] Rodar build de produção.
+- [ ] Comparar rotas antigas e novas; confirmar que apenas as rotas previstas foram acrescentadas.
+- [ ] Conferir preview/deploy Vercel e testar URLs públicas.
+- [ ] Entregar relatório com arquivos, testes, telemetria/orçamento e pendências do responsável.
+- **Aceite:** evidências registradas; nenhuma integração ou publicação declarada sem confirmação.
+
+## Registro de andamento por sessão
+
+Cada entrega deverá acrescentar uma entrada com: data, fase, escopo autorizado, arquivos criados/alterados, testes e resultados, commit, link do GitHub, link da prévia Vercel (quando existir), pendências e decisão de Sandro.
+
+| Fase | Situação inicial |
+|---|---|
+| 0 — Preparação | Em andamento: branch criada; linha de base de testes ainda não coletada |
+| 1 — Dados e configuração | Pendente |
+| 2 — Camadas e compositor | Pendente |
+| 3 — Roteador e módulos | Pendente |
+| 4 — Bibliotecas | Pendente |
+| 5 — API pública | Pendente |
+| 6 — Interfaces | Pendente |
+| 7 — Acesso e funil | Pendente |
+| 8 — Conteúdo inicial | Pendente |
+| 9 — Verificação final | Pendente |
+
+## Registro inicial — 2026-12-17
+
+- Pedido explícito de Sandro: construir os quatro modos com arquitetura de cinco camadas gradualmente, documentando o progresso no README e entregando link a cada etapa validada.
+- Escopo desta primeira ação: registrar o plano e o checklist no README e preparar o branch de trabalho; nenhuma funcionalidade do produto foi implementada nesta ação.
+- Branch criada: `chat-modos`, baseada em `main`.
+- Arquivos alterados nesta ação: somente `README.md`.
+- Testes: não executados nesta etapa documental.
+- Status: planejamento registrado; Fase 0 continua em andamento até coleta da linha de base e conferência técnica.
