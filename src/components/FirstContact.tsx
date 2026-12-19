@@ -481,6 +481,15 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
             <form onSubmit={send} className="chequetto-input-bar">
               {selectedFile && <div className="chequetto-attachment"><span>📎 {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => setSelectedFile(null)} aria-label="Remover anexo"><X size={15}/></button></div>}
               {fileError && <p role="alert" className="mb-2 text-xs text-destructive">{fileError}</p>}
+              {msgs.length === 0 && (
+                <div className="chequetto-clara-intro">
+                  <img src="/images/clara%20profesora.jpeg" alt="Clara, professora Chequetto" />
+                  <div>
+                    <strong>Oi! Eu sou a Clara!</strong>
+                    <span>Sua professora e companheira de estudos. Vamos conquistar essa aprovação?</span>
+                  </div>
+                </div>
+              )}
               <div className="chequetto-input-row">
                 <input ref={fileInputRef} type="file" className="hidden" onChange={selectAttachment} accept="image/*,video/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx" />
                 <Button type="button" size="icon" variant="ghost" onClick={() => fileInputRef.current?.click()} aria-label="Anexar arquivo" title="Anexar arquivo" disabled={locked || busy}><Paperclip size={19}/></Button>
