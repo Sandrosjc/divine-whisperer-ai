@@ -466,52 +466,21 @@
 
 
 
-/* Apresentação da professora Clara acima do botão de anexar, sem alterar o layout do chat. */
-.chequetto-clara-intro {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0 0 12px 8px;
-  padding: 4px 8px 4px 4px;
-  max-width: 440px;
-}
-.chequetto-clara-intro img {
+/* Avatar da Clara ao lado do campo de conversa, no padrão de foto de perfil. */
+.chequetto-clara-avatar {
   display: block;
-  width: 104px;
-  height: 112px;
-  flex: 0 0 104px;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
   object-fit: cover;
   object-position: center 28%;
-  border-radius: 14px;
   border: 1px solid var(--champagne-gold);
-  box-shadow: var(--shadow-card);
 }
-.chequetto-clara-intro div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-.chequetto-clara-intro strong {
-  color: var(--sapphire-deep);
-  font-size: 15px;
-  font-weight: 850;
-}
-.chequetto-clara-intro span {
-  color: var(--ink-muted);
-  font-size: 12px;
-  line-height: 1.45;
-}
-@media (max-width: 768px) {
-  .chequetto-clara-intro {
-    gap: 11px;
-    margin: 0 0 9px 3px;
+@media (max-width: 390px) {
+  .chequetto-clara-avatar {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
   }
-  .chequetto-clara-intro img {
-    width: 92px;
-    height: 104px;
-    flex-basis: 92px;
-  }
-  .chequetto-clara-intro strong { font-size: 14px; }
-  .chequetto-clara-intro span { font-size: 11px; }
 }
