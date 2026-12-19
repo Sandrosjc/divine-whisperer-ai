@@ -19,63 +19,63 @@ export const PLAN_CATALOG = [
   },
   {
     id: "monthly",
-    dbPlan: "pro",
-    name: "Plano Mensal",
-    badge: "30 DIAS GRÁTIS",
-    price: 29.90,
+    dbPlan: "student",
+    name: "Clara Completa — Mensal",
+    badge: "ACESSO COMPLETO",
+    price: 39.90,
     periodLabel: "/mês",
-    description: "Teste sem compromisso com 30 dias grátis.",
+    description: "Professora Clara completa para ENEM e concursos públicos.",
     features: [
-      "30 dias grátis de teste",
-      "Mensagens e pesquisas ilimitadas",
-      "Sem trava de limite diário",
-      "Acesso a todas as especialidades",
-      "Velocidade máxima de resposta",
-      "Cancele a qualquer momento",
+      "7 dias de teste gratuito",
+      "Tutoria completa para ENEM e concursos",
+      "Plano de estudos personalizado",
+      "Questões, simulados e correções",
+      "Acompanhamento da evolução",
+      "Cancele quando quiser",
     ],
-    buttonText: "Testar 30 dias grátis",
+    buttonText: "Começar 7 dias grátis",
     billingPeriod: "monthly",
     isPopular: false,
   },
   {
     id: "quarterly",
-    dbPlan: "pro",
-    name: "Plano Trimestral",
-    badge: "MAIS POPULAR",
-    price: 24.90,
-    periodLabel: "/mês · R$ 74,70 por trimestre",
-    discountBadge: "Economize 17%",
-    description: "A melhor escolha para quem quer economia constante.",
+    dbPlan: "student",
+    name: "Clara Completa — Trimestral",
+    badge: "ECONOMIZE 10%",
+    price: 35.90,
+    periodLabel: "/mês · R$ 107,70 por trimestre",
+    discountBadge: "10% de desconto",
+    description: "Acesso completo por três meses.",
     features: [
-      "Tudo do Plano Mensal incluído",
-      "Apenas R$ 24,90 por mês",
-      "Economia de R$ 15,00 a cada ciclo",
-      "Cobrado R$ 74,70 a cada 3 meses",
-      "Acesso prioritário sem filas",
-      "Suporte exclusivo",
+      "Tudo da Clara Completa incluído",
+      "Equivalente a R$ 35,90 por mês",
+      "Cobrança única de R$ 107,70 por trimestre",
+      "Acesso completo durante 3 meses",
+      "Plano de estudos e memória pedagógica",
+      "Cancele antes da próxima renovação",
     ],
-    buttonText: "Assinar Trimestral",
+    buttonText: "Assinar por 3 meses",
     billingPeriod: "quarterly",
     isPopular: true,
   },
   {
     id: "annual",
-    dbPlan: "pro",
-    name: "Plano Anual",
+    dbPlan: "student",
+    name: "Clara Completa — Anual",
     badge: "MELHOR VALOR",
-    price: 19.90,
-    periodLabel: "/mês · R$ 238,80 por ano",
-    discountBadge: "Economize R$ 120/ano (4 meses grátis)",
-    description: "A máxima economia com o melhor custo-benefício.",
+    price: 29.99,
+    periodLabel: "/mês · R$ 359,88 por ano",
+    discountBadge: "25% de desconto",
+    description: "O menor valor mensal com acesso completo por um ano.",
     features: [
-      "Tudo do Plano Trimestral incluído",
-      "Apenas R$ 19,90 por mês",
-      "Economia de R$ 120,00 no ano",
-      "Cobrado R$ 238,80 por ano",
-      "Garantia de 7 dias ou seu dinheiro de volta",
-      "Ativação imediata via PIX ou Cartão",
+      "Tudo da Clara Completa incluído",
+      "Equivalente a R$ 29,99 por mês",
+      "Cobrança única de R$ 359,88 por ano",
+      "Acesso completo durante 12 meses",
+      "Plano de estudos e memória pedagógica",
+      "Cancele antes da próxima renovação",
     ],
-    buttonText: "Assinar Anual",
+    buttonText: "Assinar por 1 ano",
     billingPeriod: "annual",
     isPopular: false,
   },
@@ -93,14 +93,14 @@ export const BILLING_PERIODS: { id: BillingPeriod; label: string; months: number
 export type ChequettoPlanId = typeof PLAN_CATALOG[number]["dbPlan"];
 
 export function getBillingPrice(plan: ChequettoPlan, period: BillingPeriod): number {
-  if (plan.id === "quarterly" || period === "quarterly") return plan.id === "quarterly" ? 74.70 : plan.price * 3;
-  if (plan.id === "annual" || period === "annual") return plan.id === "annual" ? 238.80 : plan.price * 12;
+  if (plan.id === "quarterly" || period === "quarterly") return plan.id === "quarterly" ? 107.70 : plan.price * 3;
+  if (plan.id === "annual" || period === "annual") return plan.id === "annual" ? 359.88 : plan.price * 12;
   return plan.price;
 }
 
 export function getBillingDiscount(plan: ChequettoPlan, period: BillingPeriod): number {
-  if (plan.id === "quarterly" && period === "quarterly") return 17;
-  if (plan.id === "annual" && period === "annual") return 33;
+  if (plan.id === "quarterly" && period === "quarterly") return 10;
+  if (plan.id === "annual" && period === "annual") return 25;
   return 0;
 }
 

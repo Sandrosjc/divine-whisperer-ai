@@ -17,6 +17,7 @@ import { I18nProvider } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
+import chequettoThemeCss from "../styles/chequetto-theme.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { WhatsAppFloatingButton } from "@/components/WhatsAppFloatingButton";
 
@@ -99,6 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "stylesheet", href: chequettoThemeCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
       { rel: "alternate icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "shortcut icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -265,7 +267,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <I18nProvider>
-        <ChequettoMasterShell><Outlet /></ChequettoMasterShell>
+        {location.pathname === "/" ? <Outlet /> : <ChequettoMasterShell><Outlet /></ChequettoMasterShell>}
         {!location.pathname.startsWith("/medicina") && location.pathname !== "/receitas" && location.pathname !== "/" && location.pathname !== "/vendedor" && <WhatsAppFloatingButton />}
         <Toaster />
       </I18nProvider>

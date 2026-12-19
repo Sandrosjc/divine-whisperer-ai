@@ -1,0 +1,133 @@
+:root {
+  --bg-pure: #FFFFFF;
+  --bg-cloud: #F8FAFC;
+  --ink-navy: #0F1E36;
+  --ink-muted: #526071;
+  --sapphire: #1D4ED8;
+  --sapphire-deep: #153EBD;
+  --sapphire-tint: rgba(29, 78, 216, 0.08);
+  --champagne-gold: #E5C07B;
+  --champagne-border: linear-gradient(135deg, #F3DFB3 0%, #E5C07B 50%, #C79B4E 100%);
+  --emerald: #10B981;
+  --emerald-dark: #047857;
+  --border-hairline: rgba(15, 30, 54, 0.10);
+  --shadow-card: 0 6px 18px rgba(15, 30, 54, 0.05);
+  --shadow-float: 0 10px 28px rgba(15, 30, 54, 0.08);
+}
+.chequetto-app { min-height: 100vh; background: var(--bg-cloud); color: var(--ink-navy); }
+.chequetto-shell { display:grid; grid-template-columns:250px minmax(0,1fr); min-height:100vh; max-width:1800px; margin:0 auto; }
+.chequetto-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:18px; padding:24px 18px; background:#fff; border-right:1px solid var(--champagne-gold); }
+.chequetto-brand { display:flex; align-items:center; gap:10px; color:var(--ink-navy); text-decoration:none; }
+.chequetto-brand>span { display:flex; flex-direction:column; gap:2px; font-size:14px; letter-spacing:.06em; }
+.chequetto-brand small { color:var(--emerald-dark); font-size:10px; font-weight:800; letter-spacing:.14em; }
+.chequetto-new-chat { display:flex; justify-content:flex-start; gap:9px; width:100%; border:1px solid rgba(229,192,123,.8)!important; background:linear-gradient(180deg,var(--sapphire),var(--sapphire-deep))!important; color:#fff!important; }
+.chequetto-side-nav { display:grid; gap:6px; }
+.chequetto-side-nav a,.chequetto-side-nav button { display:flex; align-items:center; gap:11px; padding:11px 12px; border:0; border-radius:10px; background:transparent; color:var(--ink-navy); text-decoration:none; text-align:left; font-size:13px; font-weight:650; cursor:pointer; }
+.chequetto-side-nav a:hover,.chequetto-side-nav button:hover { background:var(--sapphire-tint); color:var(--sapphire-deep); }
+.chequetto-search { padding:0 2px; }
+.chequetto-sidebar-offer { margin-top:auto; padding:15px; border:1px solid var(--champagne-gold); border-radius:14px; background:#fff; box-shadow:var(--shadow-card); }
+.chequetto-offer-label { display:block; margin-bottom:7px; color:var(--sapphire-deep); font-size:10px; font-weight:850; letter-spacing:.12em; }
+.chequetto-sidebar-offer strong { display:block; font-size:14px; }
+.chequetto-sidebar-offer p { margin:6px 0 10px; color:var(--ink-muted); font-size:12px; line-height:1.5; }
+.chequetto-sidebar-offer a { display:flex; align-items:center; justify-content:space-between; color:var(--sapphire-deep); font-size:13px; font-weight:800; text-decoration:none; }
+.chequetto-sidebar-foot { display:flex; align-items:center; gap:9px; padding:12px; border:1px solid var(--champagne-gold); border-radius:12px; background:#fff; }
+.chequetto-sidebar-foot>span:last-child { display:flex; flex-direction:column; gap:3px; }
+.chequetto-sidebar-foot strong { font-size:11px; letter-spacing:.1em; }
+.chequetto-sidebar-foot small { color:var(--emerald-dark); font-size:10px; font-weight:750; }
+.chequetto-status-dot { display:inline-block; width:8px; height:8px; flex:none; border-radius:50%; background:var(--emerald); }
+.chequetto-workspace { min-width:0; display:flex; flex-direction:column; }
+.chequetto-header { min-height:68px; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px clamp(16px,3vw,42px); background:rgba(255,255,255,.94); border-bottom:1px solid var(--border-hairline); }
+.chequetto-header-brand { display:flex; align-items:center; gap:12px; font-size:14px; letter-spacing:.08em; }
+.chequetto-header-brand>span { display:flex; align-items:center; gap:6px; color:var(--emerald-dark); font-size:10px; font-weight:850; }
+.chequetto-header-actions { display:flex; align-items:center; gap:10px; }
+.chequetto-header-actions a { color:var(--ink-navy); text-decoration:none; font-size:13px; font-weight:700; }
+.chequetto-header-actions .chequetto-create-account { padding:10px 14px; border:1px solid rgba(229,192,123,.8); border-radius:999px; background:linear-gradient(180deg,var(--sapphire),var(--sapphire-deep)); color:#fff; }
+.chequetto-banner { display:flex; align-items:center; justify-content:space-between; gap:18px; margin:18px clamp(16px,3vw,42px) 0; padding:15px 18px; border:1px solid var(--champagne-gold); border-radius:14px; background:rgba(255,255,255,.94); box-shadow:var(--shadow-card); backdrop-filter:blur(12px); }
+.chequetto-banner-copy { display:flex; flex-direction:column; gap:5px; }
+.chequetto-banner-copy strong { color:var(--sapphire-deep); font-size:12px; letter-spacing:.07em; }
+.chequetto-banner-copy span { color:var(--ink-muted); font-size:12px; }
+.chequetto-banner-cta { display:flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid rgba(229,192,123,.75); border-radius:999px; background:linear-gradient(180deg,var(--sapphire),var(--sapphire-deep)); color:#fff; text-decoration:none; font-size:12px; font-weight:850; white-space:nowrap; }
+.chequetto-banner-cta small { font-size:10px; font-weight:600; opacity:.9; }
+.chequetto-content { width:100%; max-width:1120px; margin:0 auto; padding:30px clamp(16px,3vw,42px) 18px; display:flex; flex:1; flex-direction:column; }
+.chequetto-hero { padding:10px 0 25px; text-align:center; }
+.chequetto-hero>p { color:var(--sapphire-deep); font-size:10px; font-weight:850; letter-spacing:.18em; }
+.chequetto-hero h1 { margin:8px 0 0; color:var(--ink-navy); font-size:clamp(34px,5vw,48px); font-weight:800; letter-spacing:-.04em; }
+.chequetto-hero h2 { margin:8px 0 0; color:var(--ink-muted); font-size:clamp(15px,2vw,19px); font-weight:500; }
+.chequetto-mode-row { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:22px; }
+.chequetto-mode-row button { display:flex; align-items:center; justify-content:center; gap:9px; min-height:43px; padding:10px 15px; border:1px solid var(--champagne-gold); border-radius:999px; background:#fff; color:var(--sapphire-deep); font-size:11px; font-weight:850; letter-spacing:.03em; cursor:pointer; box-shadow:var(--shadow-card); }
+.chequetto-mode-row button:hover { background:var(--sapphire-tint); }
+.chequetto-quick-section { margin:0 auto; width:100%; max-width:900px; }
+.chequetto-quick-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.chequetto-quick-heading span { color:var(--sapphire-deep); font-size:10px; font-weight:850; letter-spacing:.16em; }
+.chequetto-quick-heading small { color:var(--ink-muted); font-size:11px; }
+.chequetto-cards-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.chequetto-card { min-width:0; min-height:88px; display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--champagne-gold); border-radius:13px; background:#fff; color:var(--ink-navy); text-align:left; box-shadow:var(--shadow-card); cursor:pointer; transition:transform .18s ease,box-shadow .18s ease; }
+.chequetto-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-float); }
+.chequetto-card>span:nth-child(2) { min-width:0; flex:1; display:flex; flex-direction:column; gap:5px; }
+.chequetto-card strong { font-size:12px; line-height:1.25; }
+.chequetto-card small { color:var(--ink-muted); font-size:10px; line-height:1.4; }
+.chequetto-card>svg { flex:none; color:var(--sapphire); }
+.chequetto-card-icon { width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:10px; background:var(--sapphire-tint); color:var(--sapphire-deep); }
+.chequetto-card .mobile-label { display:none; }
+.chequetto-chat-area { min-height:180px; width:100%; max-width:900px; margin:26px auto 0; display:flex; flex:1; flex-direction:column; gap:14px; }
+.chequetto-empty-state { display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; padding:24px 12px; text-align:center; }
+.chequetto-empty-mark { display:grid; place-items:center; width:78px; height:78px; border:1px solid var(--champagne-gold); border-radius:24px; background:#fff; box-shadow:var(--shadow-card); }
+.chequetto-empty-state>strong { margin-top:15px; font-size:18px; }
+.chequetto-empty-state>p { max-width:440px; margin-top:7px; color:var(--ink-muted); font-size:13px; line-height:1.6; }
+.chequetto-message-user { align-self:flex-end; max-width:88%; padding:12px 15px; border:1px solid var(--champagne-gold); border-radius:17px 17px 5px 17px; background:#fff; color:var(--ink-navy); font-size:15px; line-height:1.6; }
+.chequetto-message-assistant { max-width:94%; color:var(--ink-navy); font-size:15px; line-height:1.7; }
+.chequetto-thinking { display:flex; gap:7px; padding:8px 0; color:var(--sapphire); }
+.chequetto-thinking span { animation:chequetto-pulse 1s infinite ease-in-out; }
+.chequetto-thinking span:nth-child(2) { animation-delay:.15s; }
+.chequetto-thinking span:nth-child(3) { animation-delay:.3s; }
+@keyframes chequetto-pulse { 0%,80%,100%{opacity:.3;transform:translateY(0)} 40%{opacity:1;transform:translateY(-3px)} }
+.chequetto-chat-notice { padding:14px; border:1px solid var(--champagne-gold); border-radius:13px; background:#fff; }
+.chequetto-input-bar { position:sticky; bottom:10px; z-index:5; margin-top:auto; padding:8px 10px; border:1px solid var(--champagne-gold); border-radius:999px; background:#fff; box-shadow:var(--shadow-float); }
+.chequetto-attachment { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 9px; font-size:11px; }
+.chequetto-attachment button { padding:4px; border:0; border-radius:6px; background:transparent; cursor:pointer; }
+.chequetto-input-row { display:flex; align-items:center; gap:7px; }
+.chequetto-input-row input:not([type=file]) { min-width:0; height:44px; flex:1; border:0; outline:0; box-shadow:none; background:transparent; color:var(--ink-navy); font-size:14px; }
+.chequetto-input-row input::placeholder { color:#718096; opacity:1; }
+.chequetto-input-row button { flex:none; }
+.chequetto-mic { width:40px!important; height:40px!important; border-radius:50%!important; background:var(--sapphire-tint)!important; color:var(--sapphire-deep)!important; }
+.chequetto-mic.is-recording { background:#dc2626!important; color:#fff!important; }
+.chequetto-send-btn { width:40px!important; height:40px!important; border-radius:50%!important; background:var(--sapphire-deep)!important; color:#fff!important; }
+.chequetto-send-btn:disabled { opacity:.45; }
+.chequetto-footer { padding:13px 0 0; color:var(--ink-muted); text-align:center; font-size:10px; }
+.chequetto-app .chequetto-card,.chequetto-app .chequetto-banner,.chequetto-app .chequetto-input-bar { color:var(--ink-navy); }
+@media (min-width:769px) { .chequetto-app .mobile-label { display:none!important; } }
+@media (max-width:768px) {
+  .chequetto-shell { grid-template-columns:minmax(0,1fr); }
+  .chequetto-sidebar { position:relative; height:auto; padding:12px 14px; border-right:0; border-bottom:1px solid var(--champagne-gold); gap:10px; }
+  .chequetto-brand { gap:8px; }
+  .chequetto-brand img { width:31px; height:31px; }
+  .chequetto-new-chat { margin-top:0; min-height:40px; }
+  .chequetto-side-nav { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .chequetto-side-nav a,.chequetto-side-nav button { justify-content:center; gap:6px; padding:9px 5px; font-size:10px; }
+  .chequetto-sidebar-offer { margin-top:0; padding:10px 12px; }
+  .chequetto-sidebar-foot { display:none; }
+  .chequetto-header { min-height:56px; padding:9px 14px; }
+  .chequetto-header-brand { font-size:12px; }
+  .chequetto-header-actions { gap:8px; }
+  .chequetto-header-actions a { font-size:11px; }
+  .chequetto-header-actions .chequetto-create-account { padding:8px 10px; font-size:10px; }
+  .chequetto-banner { align-items:flex-start; flex-direction:column; gap:10px; margin:12px 12px 0; padding:12px; }
+  .chequetto-banner-copy strong { font-size:10px; line-height:1.4; }
+  .chequetto-banner-cta { width:100%; justify-content:center; }
+  .chequetto-content { padding:18px 13px 12px; }
+  .chequetto-hero { padding:4px 0 20px; }
+  .chequetto-mode-row { display:grid; grid-template-columns:1fr; width:100%; }
+  .chequetto-mode-row button { width:100%; }
+  .chequetto-quick-heading { align-items:flex-start; flex-direction:column; gap:4px; }
+  .chequetto-cards-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .chequetto-card { min-height:78px; gap:8px; padding:9px; }
+  .chequetto-card .desktop-label { display:none; }
+  .chequetto-card .mobile-label { display:block; }
+  .chequetto-card small { font-size:9px; }
+  .chequetto-card-icon { width:30px; height:30px; }
+  .chequetto-chat-area { margin-top:18px; min-height:160px; }
+  .chequetto-input-bar { bottom:6px; padding:6px 7px; }
+  .chequetto-input-row { gap:3px; }
+  .chequetto-input-row input:not([type=file]) { font-size:12px; }
+  .chequetto-footer { padding-bottom:4px; }
+}

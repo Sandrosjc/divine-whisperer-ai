@@ -353,199 +353,138 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
     }
   }
 
-  if (!ready) return <div className="flex min-h-screen items-center justify-center"><Logo size={48} /></div>;
+  if (!ready) return <div className="chequetto-app flex min-h-screen items-center justify-center"><Logo size={48} /></div>;
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto grid min-h-screen max-w-[1800px] grid-cols-1 bg-background text-foreground lg:grid-cols-[232px_minmax(0,1fr)_238px]">
-        <aside className="border-b border-border bg-background px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e lg:px-5 lg:py-6">
-          <div className="flex items-center justify-between">
-            <a href="/" className="flex items-center gap-2.5" aria-label="Chequetto início">
-              <Logo size={38} />
-              <span className="font-display text-2xl font-semibold tracking-wide">Chequetto</span>
-            </a>
-            <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-gold">AI</span>
-          </div>
-          <Button onClick={newChat} className="mt-7 w-full justify-start gap-2 bg-[#1d7a78] text-white hover:bg-[#116d6b]">
-            <Sparkles size={16} /> Novo chat
+    <main className="chequetto-app">
+      <div className="chequetto-shell">
+        <aside className="chequetto-sidebar">
+          <a href="/" className="chequetto-brand" aria-label="Chequetto AI — início">
+            <Logo size={38} />
+            <span><strong>IA CHEQUETTO</strong><small>ONLINE</small></span>
+          </a>
+          <Button onClick={newChat} className="chequetto-new-chat">
+            <Sparkles size={17} /> + Nova conversa
           </Button>
-          <div className="mt-5 space-y-1">
-            <button type="button" onClick={() => { setSearchOpen(v => !v); setSearchTerm(""); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground">
-              <Search size={17} /> Pesquisar na conversa
+          <nav className="chequetto-side-nav" aria-label="Navegação principal">
+            <button type="button" onClick={() => { setSearchOpen(v => !v); setSearchTerm(""); }}>
+              <Search size={17} /> Pesquisar
             </button>
-            <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground">
-              <Clock3 size={17} /> Histórico e conversas
-            </a>
+            <a href="/dashboard"><Clock3 size={17} /> Histórico de Estudos</a>
+            <a href="/settings"><Settings size={17} /> Configurações</a>
+          </nav>
+          {searchOpen && <div className="chequetto-search"><Input autoFocus value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Pesquisar nesta conversa..." /></div>}
+          <div className="chequetto-sidebar-offer">
+            <span className="chequetto-offer-label">PROFESSORA CLARA</span>
+            <strong>7 dias de teste grátis</strong>
+            <p>Acesso completo para ENEM e concursos públicos.</p>
+            <Link to="/plans">R$ 39,90/mês <ChevronRight size={15} /></Link>
           </div>
-          {searchOpen && <div className="mt-2 px-1"><Input autoFocus value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Buscar nesta conversa..." className="h-11 text-base" /></div>}
-          <div className="mt-7 border-t border-border pt-5">
-            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Conteúdo oficial</p>
-            <nav className="mt-2 space-y-1">
-              <a href="/jornal/brasil" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-secondary"><Newspaper size={17} className="text-gold" /> Jornal Chequetto</a>
-              <a href="/blog" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-secondary"><BookOpen size={17} className="text-gold" /> Blog Oficial</a>
-            </nav>
-          </div>
-          <div className="mt-5 border-t border-border pt-4">
-            <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Ferramentas</p>
-            <nav className="mt-2 space-y-1">
-              <Link to="/videos" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-secondary">
-                <Film size={17} className="text-gold" /> Modelador de Vídeos
-                <span className="ms-auto rounded-full border border-gold/30 bg-gold/10 px-1.5 py-0.5 text-[9px] font-semibold text-gold">NOVO</span>
-              </Link>
-            </nav>
-          </div>
-          <div className="mt-7 border-t border-border pt-4">
-            <a href="/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Settings size={17} /> Configurações</a>
-            <a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground"><Home size={17} /> Minha conta</a>
-            <a href="/faq" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-gold"><BookOpen size={16} /> FAQ / Dúvidas</a>
-            
-            
-          </div>
-          <div className="mt-5 rounded-xl border border-gold/20 bg-gold/5 p-3">
-            <p className="text-xs font-semibold text-gold">Chequetto</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Inteligência, conhecimento e praticidade em um só lugar.</p>
+          <div className="chequetto-sidebar-foot">
+            <span className="chequetto-status-dot" />
+            <span><strong>CHEQUETTO AI</strong><small>Sistema Online</small></span>
           </div>
         </aside>
 
-        <section className="flex min-h-[78vh] min-w-0 flex-col bg-background px-4 sm:px-6 lg:min-h-screen lg:px-8">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-4">
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wider text-black dark:text-gold">Inteligência artificial brasileira</p>
-              <p className="mt-1 text-xs text-muted-foreground">Inteligência, conhecimento e praticidade em um só lugar.</p>
+        <section className="chequetto-workspace">
+          <header className="chequetto-header">
+            <div className="chequetto-header-brand">
+              <strong>IA CHEQUETTO</strong>
+              <span><i className="chequetto-status-dot" /> ONLINE</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <Button asChild size="sm" variant="outline" className="border-gold/50 bg-gold/10 font-semibold text-gold hover:bg-gold/20">
-                <Link to="/videos"><Film size={15} className="mr-1.5" />Modelador de Vídeos</Link>
-              </Button>
-              <div className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-medium text-emerald-600 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online</div>
-              <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border px-1.5 py-1">
-                {([{ code: "BR", label: "Brasil", lang: "pt" }, { code: "US", label: "EUA", lang: "en" }, { code: "ES", label: "Espanha", lang: "es" }, { code: "FR", label: "França", lang: "fr" }, { code: "DE", label: "Alemanha", lang: "de" }, { code: "IT", label: "Itália", lang: "it" }] as const).map(item => (
-                  <button key={item.code} type="button" onClick={() => chooseCountry(item.code)} aria-label={item.label} title={item.label} aria-pressed={newsLang === item.lang} className={`rounded-md px-1 py-1 text-lg leading-none transition hover:bg-secondary ${newsLang === item.lang ? "bg-secondary" : "opacity-75"}`}>{countryFlag(item.code)}</button>
-                ))}
-                <div className="relative" onMouseEnter={() => setLanguageMenuOpen(true)} onMouseLeave={() => setLanguageMenuOpen(false)}>
-                  <button type="button" onClick={() => setLanguageMenuOpen(v => !v)} aria-label="Todos os países e idiomas" aria-expanded={languageMenuOpen} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-foreground hover:bg-secondary"><Globe size={17}/><ChevronDown size={13}/></button>
-                  {languageMenuOpen && <div className="absolute right-0 top-full z-[100] mt-2 max-h-[min(70vh,520px)] w-72 overflow-y-auto rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl" onMouseEnter={() => setLanguageMenuOpen(true)}>
-                    <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wider">Idiomas disponíveis</p>
-                    {([{ code: "pt" as NewsLang, flag: "🇧🇷", label: "Português" }, { code: "en" as NewsLang, flag: "🇺🇸", label: "English" }, { code: "es" as NewsLang, flag: "🇪🇸", label: "Español" }, { code: "fr" as NewsLang, flag: "🇫🇷", label: "Français" }, { code: "de" as NewsLang, flag: "🇩🇪", label: "Deutsch" }, { code: "it" as NewsLang, flag: "🇮🇹", label: "Italiano" }]).map(item => <button key={item.code} type="button" onClick={() => { chooseLang(item.code); setLanguageMenuOpen(false); }} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-secondary"><span className="text-lg">{item.flag}</span><span>{item.label}</span></button>)}
-                    <div className="my-2 border-t border-border"/>
-                    <p className="px-2 py-2 text-xs font-bold uppercase tracking-wider">Todos os países</p>
-                    {WORLD_COUNTRY_CODES.map(code => <button key={code} type="button" onClick={() => chooseCountry(code)} className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-secondary"><span className="w-7 text-center text-lg">{countryFlag(code)}</span><span>{COUNTRY_NAMES.of(code) ?? code}</span><span className="ms-auto text-[10px] text-muted-foreground">{LANGUAGE_LABELS[COUNTRY_LANGUAGE[code] ?? "en"]}</span></button>)}
-                  </div>}
-                </div>
-              </div>
-              <Button variant="ghost" size="icon" aria-label={theme === "light" ? "Ativar tema escuro" : "Ativar tema claro"} onClick={toggleTheme}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</Button>
-              <Button variant="ghost" size="icon" aria-label={t.share} onClick={share}><Share2 size={17} /></Button>
-              <Button asChild size="sm" variant="outline" className="border-black/30 text-black font-semibold hover:bg-neutral-100 dark:border-gold/50 dark:bg-gold/10 dark:text-gold dark:hover:bg-gold/20"><Link to="/auth" search={{ mode: "in" }}><LogIn size={14} className="mr-1.5" />Entrar</Link></Button>
-              <Button asChild size="sm" className="hidden bg-[#D4AF37] text-[#0B1729] font-semibold hover:bg-[#e5c45b] sm:inline-flex"><Link to="/auth">Criar conta</Link></Button>
+            <div className="chequetto-header-actions">
+              <Link to="/auth" search={{ mode: "in" }}>Entrar</Link>
+              <Link to="/auth" search={{ mode: "up" } as never} className="chequetto-create-account">Criar conta grátis (7 dias)</Link>
             </div>
           </header>
 
-          <div className="mt-4 flex w-full justify-center">
-            <a href="/plans" aria-label="Conheça o tutor de concursos Chequetto" className="group block w-[min(100%,540px)] sm:w-[58%] max-w-[540px] overflow-hidden rounded-2xl bg-gradient-to-r from-[#f4c542] via-[#fff8df] to-[#35cde0] p-[4px] shadow-[0_0_12px_rgba(244,197,66,0.38),0_0_24px_rgba(53,205,224,0.28),0_8px_24px_rgba(18,91,132,0.18)] transition-all duration-300 hover:shadow-[0_0_18px_rgba(244,197,66,0.55),0_0_32px_rgba(53,205,224,0.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d7a78]">
-              <span className="block overflow-hidden rounded-[11px] bg-[#e8f5ff]">
-                <img src="/images/banner-chequetto-estudos.svg" alt="IA Chequetto — Tutor de concursos 24h. Redação, resumos e simulados em segundos. Assinar por R$ 29,90 por mês." className="block h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.01]" loading="eager" decoding="async" />
-              </span>
-            </a>
+          <div className="chequetto-banner">
+            <div className="chequetto-banner-copy">
+              <strong>CENTRAL OFICIAL: CONCURSO PÚBLICO &amp; ENEM</strong>
+              <span>Preparação inteligente, personalizada e contínua.</span>
+            </div>
+            <Link to="/plans" className="chequetto-banner-cta">ASSINAR · R$ 39,90/MÊS <small>(7 dias grátis)</small></Link>
           </div>
 
-          <section aria-label="Pilares Chequetto" className="mt-6">
-            <div className="mb-3 flex items-end justify-between gap-3">
-              <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Chequetto AI</p><h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">Conhecimento aplicado a resultados</h2></div>
-              <span className="hidden text-xs text-muted-foreground sm:inline">Escolha uma área para começar</span>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {PILLAR_COPY[newsLang].map(({ label, description, prompt, icon: Icon, featured }) => (
-                <button key={label} type="button" onClick={() => startSpecialty(prompt)} className={`group flex min-h-[94px] items-center gap-3 rounded-xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${featured ? "border-gold/60 bg-gradient-to-br from-[#ffffff] to-[#e7f4f3] text-white shadow-md sm:col-span-2 xl:col-span-1" : "border-border bg-card hover:bg-secondary/70"}`}>
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${featured ? "bg-gold text-[#0b1729]" : "bg-secondary text-[#e8c96b]"}`}><Icon size={21} /></span>
-                  <span className="min-w-0"><span className={`block text-sm font-semibold ${featured ? "text-white" : "text-foreground"}`}>{label}</span><span className={`mt-1 block text-xs leading-5 ${featured ? "text-slate-200" : "text-muted-foreground"}`}>{description}</span></span>
-                  <ChevronRight size={16} className={`ms-auto shrink-0 transition group-hover:translate-x-0.5 ${featured ? "text-gold" : "text-muted-foreground"}`} />
+          <div className="chequetto-content">
+            <section className="chequetto-hero">
+              <p>SEU ASSISTENTE INTELIGENTE PARA CONCURSOS &amp; ENEM</p>
+              <h1>Chequetto AI</h1>
+              <h2>O edital é o nosso mapa. A aprovação é o seu destino.</h2>
+              <div className="chequetto-mode-row">
+                <button type="button" onClick={() => startSpecialty("Quero me preparar para um concurso público. Primeiro, pergunte qual é o concurso, órgão, cargo, banca, edital e data da prova. Depois, monte meu plano de estudos.")}>
+                  <BriefcaseBusiness size={17} /> MODO CONCURSO PÚBLICO
                 </button>
-              ))}
-              <Link to="/videos" className="group flex min-h-[94px] items-center gap-3 rounded-xl border border-gold/40 bg-gold/5 p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-[#1d7a78]"><Film size={21} /></span>
-                <span className="min-w-0 flex-1"><span className="flex items-center gap-2 text-sm font-semibold text-foreground">Modelador de Vídeos <span className="rounded-full border border-gold/30 bg-gold/10 px-1.5 py-0.5 text-[9px] font-semibold text-gold">NOVO</span></span><span className="mt-1 block text-xs leading-5 text-muted-foreground">Super Modelador de Vídeos</span></span>
-                <ChevronRight size={16} className="shrink-0 text-gold transition group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-          </section>
-
-          <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-black shadow-sm dark:border-gold/30 dark:bg-gold/5 dark:text-foreground">
-            <p className="text-sm font-semibold leading-relaxed text-foreground sm:text-base">{dailyPill(lang)}</p>
-          </div>
-
-          <section aria-label={newsText[0]} className="mt-3 border-y border-border py-3">
-            <p className="text-sm font-bold">{newsText[1]}</p>
-            {headlines.length > 0 && <ul className="mt-2 space-y-1">{headlines.map(item => <li key={item.url} className="text-sm leading-5"><Link to="/noticias" search={{ lang: newsLang }} hash={item.id} className="text-foreground hover:underline">{item.title}</Link></li>)}</ul>}
-            <Link to="/noticias" search={{ lang: newsLang }} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold hover:underline">{newsText[2]} <ChevronRight size={14} /></Link>
-          </section>
-
-          <div className="flex flex-1 flex-col py-6">
-            {msgs.length === 0 && (
-              <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
-                <div className="rounded-[28px] border border-gold/25 bg-card p-5 shadow-glow"><Logo size={76} /></div>
-                <p className="mt-7 text-xs font-bold uppercase tracking-[0.35em] text-black dark:text-gold">Seu assistente inteligente</p>
-                <h1 className="mt-2 font-display text-5xl font-semibold sm:text-6xl">Chequetto AI</h1>
-                <p className="mt-3 max-w-md text-lg font-medium leading-relaxed text-muted-foreground sm:text-xl">{lang === "pt" ? "Olá! Como posso ajudar você hoje?" : lang === "es" ? "¡Hola! ¿Cómo puedo ayudarte hoy?" : "Hello! How can I help you today?"}</p>
-
+                <button type="button" onClick={() => startSpecialty("Quero me preparar para o ENEM. Faça um diagnóstico inicial e monte meu plano de estudos nas cinco áreas, incluindo redação.")}>
+                  <GraduationCap size={17} /> MODO ENEM &amp; REDAÇÃO
+                </button>
               </div>
-            )}
-            {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "ms-auto mb-4 max-w-[88%] rounded-2xl rounded-br-md border border-gold/15 bg-secondary px-4 py-3 text-lg leading-relaxed sm:text-xl" : "prose-chq mb-5 max-w-[94%] text-lg leading-relaxed sm:text-xl"}>{m.text}</div>)}
-            {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
-            {busy && <div className="flex gap-1 py-3 text-gold" aria-label="Chequetto está pensando"><span className="animate-pulse">✦</span><span className="animate-pulse [animation-delay:150ms]">✦</span><span className="animate-pulse [animation-delay:300ms]">✦</span></div>}
-            {locked && <section className="rounded-xl border border-gold/40 bg-card p-4" role="status" aria-live="polite">
-              {planLimit ? <>
-                <p className="text-sm font-medium">Você atingiu sua cota de mensagens de hoje. Faça upgrade com 30 dias grátis (R$ 29,90/mês após o teste) para continuar agora ou volte amanhã.</p>
-                <div className="mt-3 flex flex-wrap gap-2"><Button asChild><a href="/plans">Ver planos e fazer upgrade</a></Button><Button type="button" variant="outline" onClick={() => { setLocked(false); setPlanLimit(false); }}>Volto amanhã</Button></div>
-              </> : quotaUnavailable ? <>
-                <p className="text-sm font-medium text-gold">{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Para proteger seu limite, o chat foi pausado. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. El chat se pausó para proteger tu límite. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Chat is paused to protect your limit. Please try again shortly."}</p>
-                <Button type="button" variant="outline" className="mt-3 w-full" onClick={() => window.location.reload()}>{lang === "pt" ? "Tentar novamente" : lang === "es" ? "Reintentar" : "Try again"}</Button>
-              </> : <>
-                <p className="text-sm font-medium text-gold">Gostou? Crie sua conta grátis pra continuar.</p>
-                <div className="mt-3 flex flex-wrap gap-2"><Button asChild><Link to="/auth">Criar conta</Link></Button><Button asChild variant="outline"><Link to="/auth" search={{ mode: "in" }}>Entrar</Link></Button></div>
-              </>}
-            </section>}
-            <div ref={end} />
-          </div>
-          <ShareActions messages={msgs.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text }))} />
+            </section>
 
-          <form onSubmit={send} style={{ border: "2px solid #111", borderRadius: "9999px" }} className="sticky bottom-0 mt-auto -mx-2 rounded-full !border-2 !border-black !bg-background px-3 pb-3 pt-2">
-            {selectedFile && <div className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-gold/30 bg-card px-3 py-2 text-xs"><span className="min-w-0 truncate">📎 {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => setSelectedFile(null)} aria-label="Remover anexo" className="shrink-0 rounded p-1 hover:bg-secondary"><X size={15}/></button></div>}
-            {fileError && <p role="alert" className="mb-2 text-xs text-destructive">{fileError}</p>}
-            <div className="flex w-full min-w-0 items-center gap-2 rounded-2xl border border-gold/25 bg-card p-2 shadow-sm focus-within:border-gold/60">
-              <input ref={fileInputRef} type="file" className="hidden" onChange={selectAttachment} accept="image/*,video/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx" />
-              <Button type="button" size="icon" variant="ghost" onClick={() => fileInputRef.current?.click()} aria-label="Anexar arquivo ou vídeo" title="Anexar arquivo ou vídeo" disabled={locked || busy} className="h-11 w-11 min-h-11 min-w-11 shrink-0 rounded-xl"><Paperclip size={20}/></Button>
-              <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder="Digite sua mensagem para a Chequetto..." disabled={locked || busy} className="h-11 min-h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-base shadow-none focus-visible:ring-0" />
-              <div className="ml-auto flex shrink-0 items-center gap-2">
-                <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={`h-11 w-11 min-h-11 min-w-11 shrink-0 rounded-xl ${recording ? "bg-red-600 text-white hover:bg-red-700 animate-pulse" : "bg-secondary text-foreground hover:bg-secondary/80"}`}>{recording ? <MicOff size={20} /> : <Mic size={20} />}</Button>
-                <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || (!draft.trim() && !selectedFile) || busy} className="h-11 w-11 min-h-11 min-w-11 shrink-0 rounded-xl bg-[#1d7a78] text-white hover:bg-[#116d6b]"><ArrowUp size={20} /></Button>
+            <section className="chequetto-quick-section" aria-label="Atalhos de estudo">
+              <div className="chequetto-quick-heading">
+                <span>COMECE A ESTUDAR</span>
+                <small>Escolha uma atividade ou escreva sua dúvida.</small>
               </div>
+              <div className="chequetto-cards-grid">
+                <button type="button" className="chequetto-card" onClick={() => startSpecialty("Quero resolver questões de concurso. Pergunte a banca e a matéria, apresente uma questão por vez e espere minha resposta antes de corrigir.")}>
+                  <span className="chequetto-card-icon"><BookOpen size={20} /></span><span><strong className="desktop-label">Questões de Concurso</strong><strong className="mobile-label">Questões</strong><small>Pratique e entenda seus erros</small></span><ChevronRight size={16} />
+                </button>
+                <button type="button" className="chequetto-card" onClick={() => startSpecialty("Quero praticar redação ENEM. Proponha um tema, espere meu texto e depois corrija pelas cinco competências oficiais, explicando cada nota estimada.")}>
+                  <span className="chequetto-card-icon"><GraduationCap size={20} /></span><span><strong className="desktop-label">Redação ENEM</strong><strong className="mobile-label">Redação</strong><small>Treino e correção orientativa</small></span><ChevronRight size={16} />
+                </button>
+                <button type="button" className="chequetto-card" onClick={() => startSpecialty("Vou enviar ou informar um edital. Ajude a organizar o conteúdo programático em tópicos, identificar requisitos e montar um cronograma.")}>
+                  <span className="chequetto-card-icon"><Search size={20} /></span><span><strong className="desktop-label">Resumos de Editais</strong><strong className="mobile-label">Editais</strong><small>Organize o conteúdo do edital</small></span><ChevronRight size={16} />
+                </button>
+                <button type="button" className="chequetto-card" onClick={() => startSpecialty("Prepare um simulado expresso de acordo com meu objetivo, nível e banca. Faça uma questão por vez e só mostre o gabarito depois da minha resposta.")}>
+                  <span className="chequetto-card-icon"><Clock3 size={20} /></span><span><strong className="desktop-label">Simulado Expresso</strong><strong className="mobile-label">Simulado</strong><small>Teste seu conhecimento</small></span><ChevronRight size={16} />
+                </button>
+              </div>
+            </section>
+
+            <div className="chequetto-chat-area">
+              {msgs.length === 0 && (
+                <div className="chequetto-empty-state">
+                  <div className="chequetto-empty-mark"><Logo size={58} /></div>
+                  <strong>Vamos começar sua preparação?</strong>
+                  <p>Conte à Clara qual prova você quer conquistar. Ela vai ajudar a organizar seus próximos passos.</p>
+                </div>
+              )}
+              {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "chequetto-message-user" : "chequetto-message-assistant"}>{m.text}</div>)}
+              {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
+              {busy && <div className="chequetto-thinking" aria-label="Chequetto está pensando"><span>✦</span><span>✦</span><span>✦</span></div>}
+              {locked && <section className="chequetto-chat-notice" role="status" aria-live="polite">
+                {planLimit ? <>
+                  <p>Você atingiu sua cota gratuita de hoje. Conheça o acesso completo à Professora Clara.</p>
+                  <div className="mt-3 flex flex-wrap gap-2"><Button asChild><Link to="/plans">Ver assinatura</Link></Button><Button type="button" variant="outline" onClick={() => { setLocked(false); setPlanLimit(false); }}>Voltar amanhã</Button></div>
+                </> : quotaUnavailable ? <>
+                  <p>{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Please try again shortly."}</p>
+                  <Button type="button" variant="outline" className="mt-3" onClick={() => window.location.reload()}>Tentar novamente</Button>
+                </> : <>
+                  <p>Crie sua conta grátis para continuar sua preparação.</p>
+                  <div className="mt-3 flex flex-wrap gap-2"><Button asChild><Link to="/auth" search={{ mode: "up" } as never}>Criar conta</Link></Button><Button asChild variant="outline"><Link to="/auth" search={{ mode: "in" }}>Entrar</Link></Button></div>
+                </>}
+              </section>}
+              <div ref={end} />
             </div>
-            {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
-            {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
-          </form>
+
+            <ShareActions messages={msgs.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text }))} />
+            <form onSubmit={send} className="chequetto-input-bar">
+              {selectedFile && <div className="chequetto-attachment"><span>📎 {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => setSelectedFile(null)} aria-label="Remover anexo"><X size={15}/></button></div>}
+              {fileError && <p role="alert" className="mb-2 text-xs text-destructive">{fileError}</p>}
+              <div className="chequetto-input-row">
+                <input ref={fileInputRef} type="file" className="hidden" onChange={selectAttachment} accept="image/*,video/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx" />
+                <Button type="button" size="icon" variant="ghost" onClick={() => fileInputRef.current?.click()} aria-label="Anexar arquivo" title="Anexar arquivo" disabled={locked || busy}><Paperclip size={19}/></Button>
+                <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder="Digite sua dúvida sobre concurso, ENEM, banca ou edital..." disabled={locked || busy} />
+                <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={recording ? "chequetto-mic is-recording" : "chequetto-mic"}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
+                <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || (!draft.trim() && !selectedFile) || busy} className="chequetto-send-btn"><ArrowUp size={20} /></Button>
+              </div>
+              {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
+              {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
+            </form>
+            <footer className="chequetto-footer">7 dias de teste gratuito · Cancele quando quiser · Sem compromisso</footer>
+          </div>
         </section>
-
-        <aside className="border-t border-border bg-background px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-t-0 lg:border-s lg:px-4 lg:py-6">
-          <div className="flex items-center justify-between">
-            <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black dark:text-gold">Escolha sua experiência</p><h2 className="mt-1 font-display text-2xl font-semibold">Planos / Modelos</h2></div>
-            <button type="button" onClick={() => setMobilePlansOpen(v => !v)} className="rounded-lg border border-border p-2 lg:hidden" aria-label="Mostrar ou ocultar planos">{mobilePlansOpen ? <X size={16} /> : <Menu size={16} />}</button>
-          </div>
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">Planos e recursos para cada etapa.</p>
-          <div className={`mt-5 grid grid-cols-2 gap-2 lg:grid-cols-1 ${mobilePlansOpen ? "" : "max-lg:hidden"}`}>
-            {PLAN_LINKS.map((plan, index) => (
-              <a key={plan.name} href={plan.href} className={`group flex min-h-[54px] items-center justify-between gap-2 rounded-xl border px-3 py-3 transition hover:-translate-y-0.5 hover:border-gold/60 hover:bg-gold/5 ${plan.featured ? "border-gold/60 bg-gold/10 shadow-sm" : "border-border bg-background/70"}`}>
-                <span className="flex min-w-0 items-center gap-2.5"><span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${plan.featured ? "bg-gold text-background" : "bg-secondary text-gold"}`}>{index === 0 ? <Sparkles size={14} /> : index === 1 ? <Users size={14} /> : index === 2 ? <GraduationCap size={14} /> : index === 3 ? <Users size={14} /> : index === 4 ? <Lightbulb size={14} /> : index === 5 ? <BriefcaseBusiness size={14} /> : <Building2 size={14} />}</span><span className="truncate text-xs font-semibold">{plan.name}</span></span>
-                <ChevronRight size={15} className="shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-gold" />
-              </a>
-            ))}
-          </div>
-          <div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-black shadow-sm dark:border-gold/25 dark:bg-gold/5 dark:text-foreground">
-            <div className="flex items-center gap-2 text-black dark:text-gold"><Users size={16} /><p className="text-sm font-semibold">Programa de afiliados</p></div>
-            <p className="mt-1.5 text-[11px] leading-5 text-neutral-700 dark:text-muted-foreground">Quer indicar o Chequetto? Conheça o programa e fale com nossa equipe.</p>
-            <a href="https://wa.me/5528999038527" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-black hover:underline dark:text-gold"><MessageCircle size={14} /> Falar com a equipe</a>
-          </div>
-          <p className="mt-4 text-center text-[10px] leading-4 text-muted-foreground">Uma experiência inteligente, acolhedora e em constante evolução.</p>
-        </aside>
       </div>
     </main>
   );
