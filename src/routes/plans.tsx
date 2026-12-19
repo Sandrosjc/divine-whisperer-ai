@@ -67,7 +67,7 @@ function SubscribeButton({ plan, billingPeriod, label }: {
         toast.error("Não foi possível iniciar o teste grátis. Confira seu cadastro e tente novamente.");
         return;
       }
-      window.location.assign("/chat");
+      window.location.assign("/");
     } catch {
       toast.error("Não foi possível iniciar o teste grátis. Tente novamente.");
     } finally {
@@ -274,7 +274,7 @@ function Plans() {
           Tenha acesso completo à Professora Clara: aulas passo a passo, plano de estudos personalizado,
           questões, simulados, correção orientativa de redação e acompanhamento da sua evolução para o ENEM e concursos.
         </p>
-        <Link to="/chat" className="mt-5 inline-flex items-center justify-center rounded-xl border border-[#1d7a78] bg-white px-5 py-3 text-sm font-bold text-[#176765] transition hover:bg-[#edf7f6]">
+        <Link to="/" className="mt-5 inline-flex items-center justify-center rounded-xl border border-[#1d7a78] bg-white px-5 py-3 text-sm font-bold text-[#176765] transition hover:bg-[#edf7f6]">
           Tire suas dúvidas no chat antes de assinar
         </Link>
       </header>
