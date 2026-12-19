@@ -346,18 +346,36 @@
 }
 
 
-/* Notebook: manter o campo de conversa no rodapé; a conversa cresce/rola acima dele. */
+
+/* Layout de conversa no notebook: a apresentação fica acima e o chat ocupa
+   somente a faixa inferior, com mensagens rolando acima do campo fixo. */
 @media (min-width: 769px) and (max-height: 950px) {
+  .chequetto-workspace {
+    height: calc(100dvh - 54px);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .chequetto-content {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
   .chequetto-chat-area {
     flex: 1 1 auto;
-    min-height: 90px;
-    margin-top: 7px;
+    min-height: 96px;
+    margin: 12px auto 0;
+    overflow-y: auto;
   }
   .chequetto-input-bar {
     flex: 0 0 auto;
-    margin-top: auto;
+    position: relative;
+    bottom: auto;
+    margin-top: 8px;
+  }
+  .chequetto-footer {
+    flex: 0 0 auto;
   }
 }
 @media (min-width: 769px) and (max-height: 760px) {
-  .chequetto-chat-area { min-height: 72px; }
+  .chequetto-chat-area { min-height: 64px; margin-top: 7px; }
 }
