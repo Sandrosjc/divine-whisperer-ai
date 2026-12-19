@@ -466,190 +466,68 @@
 
 
 
-/* Painel lateral da tutora Clara junto à conversa. */
-.chequetto-content {
-  max-width: 1360px;
-}
-.chequetto-conversation-layout {
+/* Faixa superior oficial da tutora Clara e canal comercial. */
+.chequetto-clara-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  align-items: start;
-  gap: 24px;
-  width: 100%;
-  margin-top: 18px;
-}
-.chequetto-conversation-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.chequetto-conversation-main .chequetto-chat-area {
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  margin: 0;
-}
-.chequetto-clara-sidepanel {
-  position: sticky;
-  top: 22px;
-  width: 100%;
-  min-width: 0;
-}
-.chequetto-clara-card {
-  overflow: hidden;
-  border: 1px solid #E5C07B;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
-}
-.chequetto-clara-photo-wrapper {
-  position: relative;
-  width: 100%;
-  padding: 8px 8px 0;
-}
-.chequetto-clara-photo {
-  display: block;
-  width: 100%;
-  height: 300px;
-  object-fit: cover;
-  object-position: center 20%;
-  border: 1px solid #D4AF37;
-  border-radius: 16px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
-}
-.chequetto-clara-status {
-  position: absolute;
-  right: 15px;
-  bottom: 10px;
-  display: inline-flex;
+  grid-template-columns: 88px minmax(0, 1fr) 260px;
   align-items: center;
-  gap: 6px;
-  padding: 6px 9px;
-  border: 1px solid rgba(16, 120, 76, .16);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .94);
-  color: #087443;
-  font-size: 9px;
-  font-weight: 850;
-  letter-spacing: .06em;
-  box-shadow: 0 3px 12px rgba(0,0,0,.08);
+  gap: 16px;
+  min-height: 108px;
+  max-height: 112px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 14px;
+  padding: 10px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
 }
-.chequetto-status-dot {
-  position: relative;
+.chequetto-clara-avatar-box { position: relative; width: 88px; height: 88px; flex: 0 0 88px; }
+.chequetto-clara-img {
+  display: block; width: 88px; height: 88px; aspect-ratio: 1 / 1;
+  box-sizing: border-box; border: 2px solid #D4AF37; border-radius: 16px;
+  object-fit: cover; object-position: center 20%;
 }
-.chequetto-clara-status .chequetto-status-dot::after {
-  position: absolute;
-  inset: -3px;
-  border: 1px solid rgba(16, 185, 129, .5);
-  border-radius: 50%;
-  content: "";
-  animation: clara-online-pulse 1.8s ease-out infinite;
+.chequetto-clara-online-pill {
+  position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px; white-space: nowrap;
+  padding: 1px 6px; border: 1px solid #10b981; border-radius: 10px;
+  background: #fff; color: #047857; font-size: 9px; font-weight: 800;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
 }
-@keyframes clara-online-pulse {
-  0% { transform: scale(.75); opacity: .9; }
-  100% { transform: scale(1.9); opacity: 0; }
+.chequetto-clara-text { min-width: 0; }
+.chequetto-clara-tag { display: block; color: #D4AF37; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.chequetto-clara-text h2 { margin: 2px 0 3px; color: #123B82; font-size: 18px; font-weight: 800; line-height: 1.2; }
+.chequetto-clara-text p { margin: 0; color: #4b5563; font-size: 13px; line-height: 1.35; }
+.chequetto-clara-b2b {
+  display: flex; flex-direction: column; gap: 3px; width: 260px; min-width: 0;
+  box-sizing: border-box; padding: 8px 12px; border: 1px solid #d1fae5;
+  border-radius: 10px; background: #f7faf8;
 }
-.chequetto-clara-bio {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  padding: 15px 16px 17px;
+.chequetto-b2b-label { color: #047857; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+.chequetto-clara-b2b strong { color: #064e3b; font-size: 12px; line-height: 1.2; }
+.chequetto-clara-b2b p { margin: 0; color: #4b5563; font-size: 11px; line-height: 1.25; }
+.chequetto-b2b-whatsapp-link {
+  display: inline-block; margin-top: 4px; padding: 5px 10px; border-radius: 6px;
+  background: #25D366; color: #fff; font-size: 11px; font-weight: 800;
+  text-align: center; text-decoration: none; transition: background .15s ease;
 }
-.chequetto-clara-bio h3 {
-  margin: 0;
-  color: var(--sapphire-deep, #123B82);
-  font-size: 19px;
-  font-weight: 850;
-  line-height: 1.2;
+.chequetto-b2b-whatsapp-link:hover { background: #1eb857; }
+.chequetto-status-dot { display: inline-block; width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,.14); }
+@media (max-width: 859px) {
+  .chequetto-clara-hero {
+    grid-template-columns: 72px minmax(0, 1fr); gap: 12px;
+    min-height: 0; max-height: none; padding: 9px 12px; margin-bottom: 12px;
+  }
+  .chequetto-clara-avatar-box { width: 72px; height: 72px; flex: 0 0 72px; }
+  .chequetto-clara-img { width: 72px; height: 72px; aspect-ratio: 1 / 1; }
+  .chequetto-clara-text h2 { font-size: 16px; }
+  .chequetto-clara-text p { font-size: 11px; line-height: 1.3; }
+  .chequetto-clara-b2b { grid-column: 1 / -1; width: 100%; padding: 7px 10px; }
+  .chequetto-b2b-whatsapp-link { align-self: flex-start; padding: 5px 12px; }
 }
-.chequetto-clara-lead {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: 12px;
-  line-height: 1.55;
-}
-.chequetto-clara-highlights {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  color: var(--ink-navy);
-  font-size: 11px;
-  line-height: 1.4;
-  list-style: none;
-}
-.chequetto-clara-highlights li {
-  padding-left: 2px;
-}
-.chequetto-clara-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  margin-top: 2px;
-  padding: 10px 12px;
-  border: 1px solid #D4AF37;
-  border-radius: 10px;
-  background: linear-gradient(180deg, var(--sapphire), var(--sapphire-deep));
-  color: #fff;
-  text-align: center;
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 850;
-  line-height: 1.3;
-}
-.chequetto-clara-cta:hover {
-  filter: brightness(1.08);
-}
-@media (max-width: 1119px) {
-  .chequetto-conversation-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-  .chequetto-clara-sidepanel {
-    position: static;
-    max-width: 100%;
-  }
-  .chequetto-clara-card {
-    display: grid;
-    grid-template-columns: minmax(150px, 34%) minmax(0, 1fr);
-    align-items: stretch;
-  }
-  .chequetto-clara-photo-wrapper {
-    min-height: 100%;
-    padding: 8px 0 8px 8px;
-  }
-  .chequetto-clara-photo {
-    height: 100%;
-    min-height: 220px;
-    max-height: 280px;
-  }
-  .chequetto-clara-bio {
-    justify-content: center;
-    padding: 15px;
-  }
-}
-@media (max-width: 600px) {
-  .chequetto-conversation-layout {
-    gap: 14px;
-    margin-top: 12px;
-  }
-  .chequetto-clara-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .chequetto-clara-photo-wrapper {
-    padding: 8px 8px 0;
-  }
-  .chequetto-clara-photo {
-    height: 250px;
-    min-height: 0;
-    max-height: none;
-  }
-  .chequetto-clara-bio {
-    gap: 9px;
-    padding: 13px 14px 15px;
-  }
-  .chequetto-clara-bio h3 {
-    font-size: 17px;
-  }
+@media (max-width: 420px) {
+  .chequetto-clara-hero { gap: 10px; padding: 8px 9px; }
+  .chequetto-clara-text h2 { font-size: 14px; }
+  .chequetto-clara-text p { font-size: 10px; }
 }
