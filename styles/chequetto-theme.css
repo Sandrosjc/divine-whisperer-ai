@@ -483,7 +483,6 @@
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
 }
 .chequetto-clara-avatar-box { position: relative; width: 88px; height: 88px; flex: 0 0 88px; }
-.chequetto-clara-video,
 .chequetto-clara-img {
   display: block; width: 88px; height: 88px; aspect-ratio: 1 / 1;
   box-sizing: border-box; border: 2px solid #D4AF37; border-radius: 16px;
@@ -522,7 +521,7 @@
     min-height: 0; max-height: none; padding: 9px 12px; margin-bottom: 12px;
   }
   .chequetto-clara-avatar-box { width: 72px; height: 72px; flex: 0 0 72px; }
-  .chequetto-clara-video, .chequetto-clara-img { width: 72px; height: 72px; aspect-ratio: 1 / 1; }
+  .chequetto-clara-img { width: 72px; height: 72px; aspect-ratio: 1 / 1; }
   .chequetto-clara-text h2 { font-size: 16px; }
   .chequetto-clara-text p { font-size: 11px; line-height: 1.3; }
   .chequetto-clara-b2b { grid-column: 1 / -1; width: 100%; padding: 7px 10px; }
