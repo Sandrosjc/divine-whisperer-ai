@@ -19,15 +19,15 @@ export const Route = createFileRoute("/api/billing/trial-checkout")({
     const { data: profile } = await admin.from("profiles").select("id,email,plan,trial_started_at").eq("id", user.id).maybeSingle();
     if (!profile || profile.plan !== "trial" || profile.trial_started_at) return Response.json({ error: "trial_already_used" }, { status: 409 });
     const reference = crypto.randomUUID();
-    const { data: order, error } = await admin.from("billing_orders").insert({ user_id:user.id, plan:"pro", amount:29.90, external_reference:reference, billing_period:"monthly", payment_method:"CREDIT_CARD", status:"pending" }).select("id").single();
+    const { data: order, error } = await admin.from("billing_orders").insert({ user_id:user.id, plan:"pro", amount:39.90, external_reference:reference, billing_period:"monthly", payment_method:"CREDIT_CARD", status:"pending" }).select("id").single();
     if (error || !order) return Response.json({ error:"could_not_create_order" }, { status:500 });
-    const due = new Date(Date.now()+30*86400000).toISOString().slice(0,10);
+    const due = new Date(Date.now()+7*86400000).toISOString().slice(0,10);
     const base = env === "production" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
     const app = (process.env.APP_URL ?? "https://www.chequetto.online").replace(/\/$/,"");
     const response = await fetch(base+"/checkouts", { method:"POST", headers:{ "Content-Type":"application/json", accept:"application/json", "User-Agent":"Chequetto-AI", access_token:apiKey }, body:JSON.stringify({
       billingTypes:["CREDIT_CARD"], chargeTypes:["RECURRENT"], minutesToExpire:60, externalReference:reference,
       callback:{ successUrl:app+"/plans?payment=processing", cancelUrl:app+"/plans/teste?payment=canceled", expiredUrl:app+"/plans/teste?payment=expired" },
-      items:[{ name:"Chequetto - Plano Mensal", description:"30 dias grátis; depois R$ 29,90 por mês", quantity:1, value:29.90 }],
+      items:[{ name:"Chequetto - Plano Mensal", description:"7 dias grátis; depois R$ 39,90 por mês", quantity:1, value:29.90 }],
       customerData:{ name:fullName, email:user.email ?? profile.email, cpfCnpj },
       subscription:{ cycle:"MONTHLY", nextDueDate:due }
     }) });
