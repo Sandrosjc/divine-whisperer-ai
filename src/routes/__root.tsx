@@ -17,7 +17,7 @@ import { I18nProvider } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
-import chequettoThemeCss from "../styles/chequetto-theme.css?url";
+import chequettoThemeCss from "../../styles/chequetto-theme.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { WhatsAppFloatingButton } from "@/components/WhatsAppFloatingButton";
 
