@@ -189,7 +189,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
             value: amount,
             nextDueDate: nextDueDate(),
             cycle: asaasCycle,
-            description: `Chequetto - Plano ${plan.name} - ${billingPeriod}`,
+            description: `Professora Clara - Acesso completo - ${billingPeriod}`,
             externalReference: order.external_reference,
             pixAutomaticAuthorizationMode: "OPTIONAL",
             callback: {
