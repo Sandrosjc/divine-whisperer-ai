@@ -344,3 +344,20 @@
   .chequetto-card { min-height: 46px; }
   .chequetto-input-bar { margin-top: 5px; }
 }
+
+
+/* Notebook: manter o campo de conversa no rodapé; a conversa cresce/rola acima dele. */
+@media (min-width: 769px) and (max-height: 950px) {
+  .chequetto-chat-area {
+    flex: 1 1 auto;
+    min-height: 90px;
+    margin-top: 7px;
+  }
+  .chequetto-input-bar {
+    flex: 0 0 auto;
+    margin-top: auto;
+  }
+}
+@media (min-width: 769px) and (max-height: 760px) {
+  .chequetto-chat-area { min-height: 72px; }
+}
