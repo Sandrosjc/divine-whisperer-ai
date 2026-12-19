@@ -5,13 +5,12 @@ import { toast } from "sonner";
 import { PLAN_CATALOG, formatBRL, getBillingPrice, getBillingMonths, type BillingPeriod } from "@/lib/plan-catalog";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { TrialChoicePage } from "./plans.teste";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
     meta: [
       { title: "Planos Chequetto | Escolha o seu plano" },
-      { name: "description", content: "Conheça os quatro planos Chequetto: Grátis, Mensal, Trimestral e Anual." },
+      { name: "description", content: "Assinatura única Chequetto com 7 dias grátis no cartão ou pagamento mensal por Pix, boleto ou cartão." },
       { property: "og:title", content: "Planos Chequetto" },
       { property: "og:description", content: "Escolha o plano ideal para conversar com a Chequetto." },
       { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
@@ -196,7 +195,7 @@ function SubscribeButton({ plan, billingPeriod, label }: {
   }, [plan.dbPlan, billingPeriod]);
 
   return <>
-    <Button type="button" onClick={() => plan.id === "monthly" ? window.location.assign("/plans?mode=trial") : setOpen(true)} disabled={busy}
+    <Button type="button" onClick={() => setOpen(true)} disabled={busy}
       className="mt-2 h-9 w-full rounded-lg bg-[#1d7a78] font-semibold text-white shadow-sm hover:bg-[#176765]">
       {busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : label}
     </Button>
@@ -258,8 +257,6 @@ function SubscribeButton({ plan, billingPeriod, label }: {
 }
 
 function Plans() {
-  const trialMode = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("mode") === "trial";
-  if (trialMode) return <TrialChoicePage />;
   const paymentState = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("payment");
 
   return <main className="min-h-screen bg-[#f6fbfa] px-3 py-2 text-[#243b3a] sm:px-5 sm:py-3 lg:px-6 lg:py-2">
@@ -274,13 +271,13 @@ function Plans() {
       {paymentState === "expired" && <p role="status" className="mb-5 rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Checkout expirado. Você pode iniciar uma nova contratação.</p>}
 
       <header className="mx-auto mb-2 max-w-3xl text-center">
-        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#1d7a78]">Planos simples e transparentes</p>
-        <h1 className="text-xl font-bold tracking-tight text-[#203b39] sm:text-2xl">Escolha o seu plano Chequetto</h1>
-        <p className="mx-auto mt-1 max-w-2xl text-xs leading-4 text-[#617876]">Comece gratuitamente ou escolha a assinatura que combina com o seu ritmo.</p>
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#1d7a78]">Uma assinatura. Acesso completo.</p>
+        <h1 className="text-xl font-bold tracking-tight text-[#203b39] sm:text-2xl">Sua assinatura Chequetto</h1>
+        <p className="mx-auto mt-1 max-w-2xl text-xs leading-4 text-[#617876]">Experimente por 7 dias com cartão de crédito ou pague R$ 39,90 por mês via Pix, boleto ou cartão.</p>
       </header>
 
-      <section aria-label="Planos Chequetto" className="grid items-stretch gap-2 md:grid-cols-2 xl:grid-cols-4">
-        {PLAN_CATALOG.map((plan) => {
+      <section aria-label="Planos Chequetto" className="mx-auto grid max-w-2xl items-stretch gap-3">
+        {[PLAN_CATALOG[1]].map((plan) => {
           const period: BillingPeriod = plan.id === "quarterly" ? "quarterly" : plan.id === "annual" ? "annual" : "monthly";
           const months = getBillingMonths(period);
           const total = getBillingPrice(plan, period);
@@ -308,7 +305,7 @@ function Plans() {
 
             {plan.price === 0
               ? <Button asChild className="mb-2 h-9 w-full rounded-lg bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]"><Link to="/">{plan.buttonText}</Link></Button>
-              : <div className="mb-2"><SubscribeButton plan={plan} billingPeriod={period} label={plan.buttonText} /></div>}
+              : <div className="mb-2 grid gap-2"><Link to="/plans/teste" className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-[#1d7a78] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#176765]">Experimentar 7 dias grátis</Link><SubscribeButton plan={plan} billingPeriod={period} label="Pagar mensalidade agora" /></div>}
 
             <ul className="mb-1 flex-1 space-y-1">
               {plan.features.map((feature) => <li key={feature} className="flex items-start gap-2 text-xs leading-4 text-[#526966]">
@@ -320,7 +317,7 @@ function Plans() {
         })}
       </section>
 
-      <p className="mx-auto mt-3 max-w-3xl text-center text-[10px] leading-4 text-[#829391]">Assinaturas recorrentes via Asaas: cartão, Pix ou boleto. O plano é liberado somente após a confirmação do pagamento.</p>
+      <p className="mx-auto mt-3 max-w-3xl text-center text-[10px] leading-4 text-[#829391]">Uma única assinatura mensal de R$ 39,90. O teste de 7 dias exige cartão de crédito e, após o período, a mensalidade será cobrada automaticamente. Para pagar sem teste, escolha Pix, boleto ou cartão. O acesso é liberado após a confirmação do pagamento.</p>
     </div>
   </main>;
 }
