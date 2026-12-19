@@ -130,7 +130,8 @@ const SPECIALIZATIONS: Record<string, string> = {
 };
 
 export function planSpecialization(plan: string | null | undefined): string {
-  return SPECIALIZATIONS[plan ?? "trial"] ?? SPECIALIZATIONS["trial"] ?? "";
+  const normalizedPlan = plan === "pro_trial" || plan === "pro" ? "student" : plan ?? "trial";
+  return SPECIALIZATIONS[normalizedPlan] ?? SPECIALIZATIONS["trial"] ?? "";
 }
 
 export function formatBRL(value: number): string {
