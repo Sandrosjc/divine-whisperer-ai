@@ -292,10 +292,10 @@ function Plans() {
       {paymentState === "canceled" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Pagamento cancelado. Nenhuma cobrança foi confirmada.</p>}
       {paymentState === "expired" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">A sessão de pagamento expirou. Escolha uma opção para continuar.</p>}
 
-      <section aria-label="Planos individuais e para escolas" id="assinaturas" className="mt-3">
-        <h2 className="mb-2 text-center text-base font-extrabold text-[#203b39]">Planos e assinaturas</h2>
+      <section aria-label="Planos individuais e para escolas" id="assinaturas" className="mt-2 scroll-mt-3">
+        <h2 className="mb-2 text-center text-base font-extrabold text-[#203b39]">Escolha seu plano e assine</h2>
         <div className="grid items-stretch gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <article className="relative flex flex-col rounded-xl border border-[#b9ddd7] bg-white p-3 shadow-[0_5px_18px_rgba(36,80,77,0.06)]">
+        <article className="relative order-4 flex flex-col rounded-xl border border-[#b9ddd7] bg-white p-3 shadow-[0_5px_18px_rgba(36,80,77,0.06)]">
           <span className="mb-2 self-start rounded-full bg-[#e7f5f1] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#176765]">PLANO INSTITUCIONAL</span>
           <h2 className="text-xl font-extrabold text-[#203b39]">Chequetto Escola</h2>
           <p className="mt-2 flex items-baseline gap-1">
@@ -313,7 +313,7 @@ function Plans() {
         </article>
         {periods.map((period) => {
           const total = getBillingPrice(plan, period.id);
-          return <article key={period.id} className={`relative flex flex-col rounded-xl border bg-white p-3 shadow-[0_5px_18px_rgba(36,80,77,0.06)] ${period.featured ? "border-[#1d7a78] ring-2 ring-[#1d7a78]/20" : "border-[#dceae8]"}`}>
+          return <article key={period.id} className={`relative flex flex-col rounded-xl border bg-white p-3 shadow-[0_5px_18px_rgba(36,80,77,0.06)] ${period.featured ? "order-2 border-[#1d7a78] ring-2 ring-[#1d7a78]/20" : period.id === "monthly" ? "order-1 border-[#dceae8]" : "order-3 border-[#dceae8]"}`}>
             {period.featured && <span className="mb-3 self-start rounded-full bg-[#1d7a78] px-3 py-1 text-[10px] font-extrabold tracking-wider text-white">MAIS ESCOLHIDO</span>}
             <h2 className="text-xl font-extrabold text-[#203b39]">{period.title}</h2>
             <p className="mt-2 flex items-baseline gap-1">
