@@ -466,21 +466,190 @@
 
 
 
-/* Avatar da Clara ao lado do campo de conversa, no padrão de foto de perfil. */
-.chequetto-clara-avatar {
-  display: block;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center 28%;
-  border: 1px solid var(--champagne-gold);
+/* Painel lateral da tutora Clara junto à conversa. */
+.chequetto-content {
+  max-width: 1360px;
 }
-@media (max-width: 390px) {
-  .chequetto-clara-avatar {
-    width: 32px;
-    height: 32px;
-    flex-basis: 32px;
+.chequetto-conversation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: start;
+  gap: 24px;
+  width: 100%;
+  margin-top: 18px;
+}
+.chequetto-conversation-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.chequetto-conversation-main .chequetto-chat-area {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+}
+.chequetto-clara-sidepanel {
+  position: sticky;
+  top: 22px;
+  width: 100%;
+  min-width: 0;
+}
+.chequetto-clara-card {
+  overflow: hidden;
+  border: 1px solid #E5C07B;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+.chequetto-clara-photo-wrapper {
+  position: relative;
+  width: 100%;
+  padding: 8px 8px 0;
+}
+.chequetto-clara-photo {
+  display: block;
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid #D4AF37;
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+.chequetto-clara-status {
+  position: absolute;
+  right: 15px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid rgba(16, 120, 76, .16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  color: #087443;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .06em;
+  box-shadow: 0 3px 12px rgba(0,0,0,.08);
+}
+.chequetto-status-dot {
+  position: relative;
+}
+.chequetto-clara-status .chequetto-status-dot::after {
+  position: absolute;
+  inset: -3px;
+  border: 1px solid rgba(16, 185, 129, .5);
+  border-radius: 50%;
+  content: "";
+  animation: clara-online-pulse 1.8s ease-out infinite;
+}
+@keyframes clara-online-pulse {
+  0% { transform: scale(.75); opacity: .9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.chequetto-clara-bio {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 15px 16px 17px;
+}
+.chequetto-clara-bio h3 {
+  margin: 0;
+  color: var(--sapphire-deep, #123B82);
+  font-size: 19px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+.chequetto-clara-lead {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.chequetto-clara-highlights {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-navy);
+  font-size: 11px;
+  line-height: 1.4;
+  list-style: none;
+}
+.chequetto-clara-highlights li {
+  padding-left: 2px;
+}
+.chequetto-clara-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin-top: 2px;
+  padding: 10px 12px;
+  border: 1px solid #D4AF37;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--sapphire), var(--sapphire-deep));
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 850;
+  line-height: 1.3;
+}
+.chequetto-clara-cta:hover {
+  filter: brightness(1.08);
+}
+@media (max-width: 1119px) {
+  .chequetto-conversation-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .chequetto-clara-sidepanel {
+    position: static;
+    max-width: 100%;
+  }
+  .chequetto-clara-card {
+    display: grid;
+    grid-template-columns: minmax(150px, 34%) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .chequetto-clara-photo-wrapper {
+    min-height: 100%;
+    padding: 8px 0 8px 8px;
+  }
+  .chequetto-clara-photo {
+    height: 100%;
+    min-height: 220px;
+    max-height: 280px;
+  }
+  .chequetto-clara-bio {
+    justify-content: center;
+    padding: 15px;
+  }
+}
+@media (max-width: 600px) {
+  .chequetto-conversation-layout {
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .chequetto-clara-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chequetto-clara-photo-wrapper {
+    padding: 8px 8px 0;
+  }
+  .chequetto-clara-photo {
+    height: 250px;
+    min-height: 0;
+    max-height: none;
+  }
+  .chequetto-clara-bio {
+    gap: 9px;
+    padding: 13px 14px 15px;
+  }
+  .chequetto-clara-bio h3 {
+    font-size: 17px;
   }
 }
