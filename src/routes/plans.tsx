@@ -265,7 +265,7 @@ function Plans() {
     { id: "annual", title: "Anual", price: 29.99, cycle: "R$ 359,88 cobrados a cada 12 meses", note: "Equivale a R$ 29,99 por mês · economize 25%." },
   ];
 
-  return <main className="min-h-screen bg-[#f6fbfa] px-4 py-3 text-[#243b3a] sm:px-6 sm:py-5">
+  return <main className="min-h-screen overflow-y-auto bg-[#f6fbfa] px-4 py-3 text-[#243b3a] sm:px-6 sm:py-5">
     <div className="mx-auto max-w-6xl">
       <header className="mx-auto max-w-4xl text-center">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#1d7a78]">Assinatura Chequetto</p>
@@ -292,7 +292,9 @@ function Plans() {
       {paymentState === "canceled" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Pagamento cancelado. Nenhuma cobrança foi confirmada.</p>}
       {paymentState === "expired" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">A sessão de pagamento expirou. Escolha uma opção para continuar.</p>}
 
-      <section aria-label="Planos individuais e para escolas" className="mt-4 grid items-stretch gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Planos individuais e para escolas" id="assinaturas" className="mt-4">
+        <h2 className="mb-3 text-center text-lg font-extrabold text-[#203b39]">Planos e assinaturas</h2>
+        <div className="grid items-stretch gap-3 md:grid-cols-2 xl:grid-cols-4">
         <article className="relative flex flex-col rounded-2xl border border-[#b9ddd7] bg-white p-4 shadow-[0_8px_28px_rgba(36,80,77,0.07)]">
           <span className="mb-2 self-start rounded-full bg-[#e7f5f1] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#176765]">PLANO INSTITUCIONAL</span>
           <h2 className="text-xl font-extrabold text-[#203b39]">Chequetto Escola</h2>
@@ -328,6 +330,7 @@ function Plans() {
             <SubscribeButton plan={plan} billingPeriod={period.id} label={period.id === "monthly" ? "Assinar mensalmente" : `Assinar ${period.title.toLowerCase()}`} />
           </article>;
         })}
+        </div>
       </section>
 
       <p className="mx-auto mt-4 max-w-3xl text-center text-xs leading-5 text-[#718582]">
