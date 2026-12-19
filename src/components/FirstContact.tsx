@@ -451,48 +451,80 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
               </div>
             </section>
 
-            <div className="chequetto-chat-area">
-              {msgs.length === 0 && (
-                <div className="chequetto-empty-state">
-                  <div className="chequetto-empty-mark"><Logo size={58} /></div>
-                  <strong>Vamos começar sua preparação?</strong>
-                  <p>Conte à Clara qual prova você quer conquistar. Ela vai ajudar a organizar seus próximos passos.</p>
+            <div className="chequetto-conversation-layout">
+              <div className="chequetto-conversation-main">
+                <div className="chequetto-chat-area">
+                  {msgs.length === 0 && (
+                    <div className="chequetto-empty-state">
+                      <div className="chequetto-empty-mark"><Logo size={58} /></div>
+                      <strong>Eu sou a Clara, sua tutora.</strong>
+                      <p>Conte qual prova você quer conquistar. Vou ajudar a organizar seus estudos e acompanhar você passo a passo.</p>
+                    </div>
+                  )}
+                  {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "chequetto-message-user" : "chequetto-message-assistant"}>{m.text}</div>)}
+                  {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
+                  {busy && <div className="chequetto-thinking" aria-label="Chequetto está pensando"><span>✦</span><span>✦</span><span>✦</span></div>}
+                  {locked && <section className="chequetto-chat-notice" role="status" aria-live="polite">
+                    {planLimit ? <>
+                      <p>Você atingiu sua cota gratuita de hoje. Conheça o acesso completo à Professora Clara.</p>
+                      <div className="mt-3 flex flex-wrap gap-2"><Button asChild><Link to="/plans">Ver assinatura</Link></Button><Button type="button" variant="outline" onClick={() => { setLocked(false); setPlanLimit(false); }}>Voltar amanhã</Button></div>
+                    </> : quotaUnavailable ? <>
+                      <p>{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Please try again shortly."}</p>
+                      <Button type="button" variant="outline" className="mt-3" onClick={() => window.location.reload()}>Tentar novamente</Button>
+                    </> : <>
+                      <p>Crie sua conta grátis para continuar sua preparação.</p>
+                      <div className="mt-3 flex flex-wrap gap-2"><Button asChild><Link to="/auth" search={{ mode: "up" } as never}>Criar conta</Link></Button><Button asChild variant="outline"><Link to="/auth" search={{ mode: "in" }}>Entrar</Link></Button></div>
+                    </>}
+                  </section>}
+                  <div ref={end} />
                 </div>
-              )}
-              {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "chequetto-message-user" : "chequetto-message-assistant"}>{m.text}</div>)}
-              {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
-              {busy && <div className="chequetto-thinking" aria-label="Chequetto está pensando"><span>✦</span><span>✦</span><span>✦</span></div>}
-              {locked && <section className="chequetto-chat-notice" role="status" aria-live="polite">
-                {planLimit ? <>
-                  <p>Você atingiu sua cota gratuita de hoje. Conheça o acesso completo à Professora Clara.</p>
-                  <div className="mt-3 flex flex-wrap gap-2"><Button asChild><Link to="/plans">Ver assinatura</Link></Button><Button type="button" variant="outline" onClick={() => { setLocked(false); setPlanLimit(false); }}>Voltar amanhã</Button></div>
-                </> : quotaUnavailable ? <>
-                  <p>{lang === "pt" ? "Não foi possível validar sua cota gratuita agora. Tente novamente em instantes." : lang === "es" ? "No pudimos validar tu cuota gratuita. Inténtalo de nuevo más tarde." : "We couldn't validate your free quota. Please try again shortly."}</p>
-                  <Button type="button" variant="outline" className="mt-3" onClick={() => window.location.reload()}>Tentar novamente</Button>
-                </> : <>
-                  <p>Crie sua conta grátis para continuar sua preparação.</p>
-                  <div className="mt-3 flex flex-wrap gap-2"><Button asChild><Link to="/auth" search={{ mode: "up" } as never}>Criar conta</Link></Button><Button asChild variant="outline"><Link to="/auth" search={{ mode: "in" }}>Entrar</Link></Button></div>
-                </>}
-              </section>}
-              <div ref={end} />
-            </div>
 
-            <ShareActions messages={msgs.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text }))} />
-            <form onSubmit={send} className="chequetto-input-bar">
-              {selectedFile && <div className="chequetto-attachment"><span>📎 {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => setSelectedFile(null)} aria-label="Remover anexo"><X size={15}/></button></div>}
-              {fileError && <p role="alert" className="mb-2 text-xs text-destructive">{fileError}</p>}
-              <div className="chequetto-input-row">
-                <img className="chequetto-clara-avatar" src="/images/clara%20profesora.jpeg" alt="Clara" />
-                <input ref={fileInputRef} type="file" className="hidden" onChange={selectAttachment} accept="image/*,video/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx" />
-                <Button type="button" size="icon" variant="ghost" onClick={() => fileInputRef.current?.click()} aria-label="Anexar arquivo" title="Anexar arquivo" disabled={locked || busy}><Paperclip size={19}/></Button>
-                <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder="Digite sua dúvida sobre concurso, ENEM, banca ou edital..." disabled={locked || busy} />
-                <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={recording ? "chequetto-mic is-recording" : "chequetto-mic"}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
-                <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || (!draft.trim() && !selectedFile) || busy} className="chequetto-send-btn"><ArrowUp size={20} /></Button>
+                <ShareActions messages={msgs.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text }))} />
+                <form onSubmit={send} className="chequetto-input-bar">
+                  {selectedFile && <div className="chequetto-attachment"><span>📎 {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => setSelectedFile(null)} aria-label="Remover anexo"><X size={15}/></button></div>}
+                  {fileError && <p role="alert" className="mb-2 text-xs text-destructive">{fileError}</p>}
+                  <div className="chequetto-input-row">
+                    <input ref={fileInputRef} type="file" className="hidden" onChange={selectAttachment} accept="image/*,video/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx" />
+                    <Button type="button" size="icon" variant="ghost" onClick={() => fileInputRef.current?.click()} aria-label="Anexar arquivo" title="Anexar arquivo" disabled={locked || busy}><Paperclip size={19}/></Button>
+                    <Input ref={inputRef} value={draft} maxLength={2000} onChange={e => setDraft(e.target.value)} placeholder="Digite sua dúvida sobre concurso, ENEM, banca ou edital..." disabled={locked || busy} />
+                    <Button type="button" size="icon" onClick={toggleVoice} aria-label={recording ? "Parar gravação de voz" : "Começar gravação de voz"} aria-pressed={recording} title={recording ? "Toque para parar a gravação" : "Toque para falar"} disabled={locked || busy} className={recording ? "chequetto-mic is-recording" : "chequetto-mic"}>{recording ? <MicOff size={19} /> : <Mic size={19} />}</Button>
+                    <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || (!draft.trim() && !selectedFile) || busy} className="chequetto-send-btn"><ArrowUp size={20} /></Button>
+                  </div>
+                  {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
+                  {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
+                </form>
+                <footer className="chequetto-footer">7 dias de teste gratuito · Cancele quando quiser · Sem compromisso</footer>
               </div>
-              {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
-              {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
-            </form>
-            <footer className="chequetto-footer">7 dias de teste gratuito · Cancele quando quiser · Sem compromisso</footer>
+
+              <aside className="chequetto-clara-sidepanel">
+                <div className="chequetto-clara-card">
+                  <div className="chequetto-clara-photo-wrapper">
+                    <img
+                      src="/images/clara%20profesora.jpeg"
+                      alt="Clara — Sua tutora de Concurso e ENEM"
+                      className="chequetto-clara-photo"
+                    />
+                    <span className="chequetto-clara-status">
+                      <i className="chequetto-status-dot" /> ONLINE AGORA
+                    </span>
+                  </div>
+                  <div className="chequetto-clara-bio">
+                    <h3>Eu sou a Clara, sua tutora</h3>
+                    <p className="chequetto-clara-lead">
+                      O edital é o nosso mapa e a aprovação é o seu destino. Estou pronta para guiar seus estudos passo a passo.
+                    </p>
+                    <ul className="chequetto-clara-highlights">
+                      <li>✓ Diagnóstico e cronograma de estudo</li>
+                      <li>✓ Questões das bancas comentadas</li>
+                      <li>✓ Correção orientativa de redação</li>
+                    </ul>
+                    <Link to="/plans" className="chequetto-clara-cta">
+                      Começar com 7 dias grátis
+                    </Link>
+                  </div>
+                </div>
+              </aside>
+            </div>
           </div>
         </section>
       </div>
