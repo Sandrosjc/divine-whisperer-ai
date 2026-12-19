@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUp, BookOpen, BriefcaseBusiness, Building2, ChevronDown, ChevronRight, Clock3, GraduationCap,
-  Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles,
+  Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles, Scale, PencilLine, Star,
   Sun, Users, X, MessageCircle, Globe, Cpu, HeartPulse, Mic, MicOff, Newspaper, Film, Paperclip, UserRound,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -406,9 +406,10 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
 
         <section className="chequetto-workspace">
           <div className="chequetto-banner">
+            <div className="chequetto-banner-emblem" aria-hidden="true"><Scale size={30} strokeWidth={1.6} /></div>
             <div className="chequetto-banner-copy">
               <strong>CENTRAL OFICIAL: CONCURSO PÚBLICO &amp; ENEM</strong>
-              <span>★ Preparação personalizada com foco na sua aprovação.</span>
+              <span className="chequetto-proof"><Star size={12} fill="currentColor" /> PREPARAÇÃO COM MÉTODO E ACOMPANHAMENTO</span>
             </div>
             <Link to="/plans" className="chequetto-banner-cta">ASSINAR · R$ 39,90/MÊS <small>(7 dias grátis)</small></Link>
           </div>
@@ -436,13 +437,13 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
               </div>
               <div className="chequetto-cards-grid">
                 <button type="button" className="chequetto-card" onClick={() => startSpecialty("Quero resolver questões de concurso. Pergunte a banca e a matéria, apresente uma questão por vez e espere minha resposta antes de corrigir.")}>
-                  <span className="chequetto-card-icon"><BookOpen size={20} /></span><span><strong className="desktop-label">Questões de Concurso</strong><strong className="mobile-label">Questões</strong><small>Pratique e entenda seus erros</small></span><ChevronRight size={16} />
+                  <span className="chequetto-card-icon"><Scale size={20} /></span><span><strong className="desktop-label">Questões de Concurso</strong><strong className="mobile-label">Questões</strong><small>Pratique e entenda seus erros</small></span><ChevronRight size={16} />
                 </button>
                 <button type="button" className="chequetto-card" onClick={() => startSpecialty("Quero praticar redação ENEM. Proponha um tema, espere meu texto e depois corrija pelas cinco competências oficiais, explicando cada nota estimada.")}>
-                  <span className="chequetto-card-icon"><GraduationCap size={20} /></span><span><strong className="desktop-label">Redação ENEM</strong><strong className="mobile-label">Redação</strong><small>Treino e correção orientativa</small></span><ChevronRight size={16} />
+                  <span className="chequetto-card-icon"><PencilLine size={20} /></span><span><strong className="desktop-label">Redação ENEM</strong><strong className="mobile-label">Redação</strong><small>Treino e correção orientativa</small></span><ChevronRight size={16} />
                 </button>
                 <button type="button" className="chequetto-card" onClick={() => startSpecialty("Vou enviar ou informar um edital. Ajude a organizar o conteúdo programático em tópicos, identificar requisitos e montar um cronograma.")}>
-                  <span className="chequetto-card-icon"><Search size={20} /></span><span><strong className="desktop-label">Resumos de Editais</strong><strong className="mobile-label">Editais</strong><small>Organize o conteúdo do edital</small></span><ChevronRight size={16} />
+                  <span className="chequetto-card-icon"><BookOpen size={20} /></span><span><strong className="desktop-label">Resumos de Editais</strong><strong className="mobile-label">Editais</strong><small>Organize o conteúdo do edital</small></span><ChevronRight size={16} />
                 </button>
                 <button type="button" className="chequetto-card" onClick={() => startSpecialty("Prepare um simulado expresso de acordo com meu objetivo, nível e banca. Faça uma questão por vez e só mostre o gabarito depois da minha resposta.")}>
                   <span className="chequetto-card-icon"><Clock3 size={20} /></span><span><strong className="desktop-label">Simulado Expresso</strong><strong className="mobile-label">Simulado</strong><small>Teste seu conhecimento</small></span><ChevronRight size={16} />
