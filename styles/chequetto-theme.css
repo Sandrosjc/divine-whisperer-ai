@@ -291,3 +291,56 @@
   .chequetto-content { padding-top:5px; }
   .chequetto-card { min-height:50px; }
 }
+
+
+/* Notebook: painel completo na primeira tela, sem rolagem vertical inicial. */
+@media (min-width: 769px) and (max-height: 950px) {
+  .chequetto-topbar { min-height: 54px; height: 54px; padding: 5px 18px; }
+  .chequetto-topbar .chequetto-brand img { width: 34px; height: 34px; }
+  .chequetto-profile { width: 32px; height: 32px; }
+  .chequetto-shell { min-height: calc(100dvh - 54px); height: calc(100dvh - 54px); }
+  .chequetto-sidebar { top: 54px; height: calc(100dvh - 54px); padding: 12px 11px; gap: 8px; overflow: hidden; }
+  .chequetto-sidebar-offer { padding: 9px 10px; margin-top: 0; }
+  .chequetto-sidebar-offer p { margin: 3px 0 6px; line-height: 1.3; }
+  .chequetto-institutional { padding-top: 8px; }
+  .chequetto-institutional>span { margin-bottom: 3px; }
+  .chequetto-institutional a { padding: 5px 2px; }
+  .chequetto-sidebar-foot { padding: 7px 9px; gap: 4px; }
+  .chequetto-banner { margin-top: 7px; padding: 7px 12px; min-height: 48px; gap: 9px; }
+  .chequetto-banner-emblem { flex-basis: 30px; width: 30px; height: 30px; }
+  .chequetto-banner-emblem svg { width: 25px; height: 25px; }
+  .chequetto-banner-copy { gap: 3px; }
+  .chequetto-banner-copy strong { font-size: 10px; }
+  .chequetto-proof { padding: 3px 6px; font-size: 8px !important; }
+  .chequetto-banner-cta { padding: 6px 10px; font-size: 10px; }
+  .chequetto-banner-cta small { font-size: 8px; }
+  .chequetto-content { padding: 5px 22px 7px; max-width: 1000px; }
+  .chequetto-hero { padding: 0 0 7px; }
+  .chequetto-hero-logo { margin-bottom: 3px; }
+  .chequetto-hero-logo img { width: 58px; height: 58px; }
+  .chequetto-hero>p { margin: 0; font-size: 8px; line-height: 1.2; }
+  .chequetto-hero h1 { margin: 1px 0 0; font-size: 31px; line-height: 1.05; }
+  .chequetto-hero h2 { margin: 2px 0 0; font-size: 12px; line-height: 1.2; }
+  .chequetto-mode-row { gap: 7px; margin-top: 8px; }
+  .chequetto-mode-row button { min-height: 32px; padding: 6px 11px; font-size: 9px; }
+  .chequetto-quick-section { max-width: 900px; }
+  .chequetto-cards-grid { gap: 8px; }
+  .chequetto-card { min-height: 52px; padding: 7px 9px; gap: 7px; }
+  .chequetto-card-icon { width: 29px; height: 29px; }
+  .chequetto-card-icon svg { width: 17px; height: 17px; }
+  .chequetto-card strong { font-size: 11px; }
+  .chequetto-chat-area { min-height: 0; margin-top: 7px; flex: 0 1 auto; gap: 7px; }
+  .chequetto-input-bar { position: relative; bottom: auto; margin-top: 7px; padding: 5px 8px; }
+  .chequetto-input-row input:not([type=file]) { height: 38px; font-size: 13px; }
+  .chequetto-mic,.chequetto-send-btn { width: 35px !important; height: 35px !important; }
+  .chequetto-footer { padding: 4px 0 0; font-size: 9px; }
+}
+@media (min-width: 769px) and (max-height: 760px) {
+  .chequetto-hero-logo { display: none; }
+  .chequetto-banner { margin-top: 4px; }
+  .chequetto-content { padding-top: 3px; }
+  .chequetto-hero { padding-bottom: 5px; }
+  .chequetto-mode-row { margin-top: 5px; }
+  .chequetto-card { min-height: 46px; }
+  .chequetto-input-bar { margin-top: 5px; }
+}
