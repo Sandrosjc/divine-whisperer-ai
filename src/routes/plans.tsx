@@ -265,7 +265,7 @@ function Plans() {
     { id: "annual", title: "Anual", price: 29.99, cycle: "R$ 359,88 cobrados a cada 12 meses", note: "Equivale a R$ 29,99 por mês · economize 25%." },
   ];
 
-  return <main className="min-h-screen overflow-y-auto bg-[#f6fbfa] px-4 py-3 text-[#243b3a] sm:px-6 sm:py-5">
+  return <main className="h-[100dvh] min-h-0 w-full overflow-x-hidden overflow-y-scroll overscroll-y-contain bg-[#f6fbfa] px-4 py-3 pb-12 text-[#243b3a] sm:px-6 sm:py-5" style={{ WebkitOverflowScrolling: "touch" }}>
     <div className="mx-auto max-w-6xl">
       <header className="mx-auto max-w-4xl text-center">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#1d7a78]">Assinatura Chequetto</p>
