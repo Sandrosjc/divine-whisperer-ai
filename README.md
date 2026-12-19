@@ -2956,3 +2956,13 @@ As referências oficiais da dashboard são `public/images/369 notbook.jpeg` (des
 - Mantidos os fluxos atuais de chat, autenticação, histórico, anexos e microfone.
 - Arquivos alterados: `src/components/FirstContact.tsx`, `styles/chequetto-theme.css`, `src/routes/index.tsx` e `README.md`.
 - Testes de build, type-check e validação visual em navegador: **pendentes nesta etapa**.
+
+
+## 2026-12-19 — Assinatura única da Professora Clara
+
+- A página pública `/plans` apresenta uma única assinatura: Clara Completa por R$ 39,90/mês. Não exibir plano grátis, trimestral ou anual nessa jornada.
+- Oferecer duas formas de começar: teste de 7 dias mediante cadastro de cartão de crédito no checkout seguro do Asaas; ou pagamento mensal imediato por Pix, boleto ou cartão.
+- O teste é gratuito durante 7 dias e, depois, converte para R$ 39,90/mês no cartão cadastrado, conforme condições mostradas antes da confirmação. O usuário pode cancelar antes da primeira cobrança.
+- O pagamento mensal imediato usa o checkout de assinatura existente e libera acesso somente após confirmação do Asaas.
+- Os botões “Conhecer assinatura” e “Criar conta grátis · 7 dias” na página inicial devem levar a `/plans`; a criação da conta acontece no fluxo da contratação, antes do checkout.
+- Esta decisão restringe a oferta exibida nesta página e não autoriza remover catálogos ou planos de outras áreas/produtos sem revisão específica.
