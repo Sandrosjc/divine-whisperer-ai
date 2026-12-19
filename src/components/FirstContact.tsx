@@ -417,25 +417,13 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
           <div className="chequetto-content">
             <section className="chequetto-clara-hero" aria-label="Tutora Clara e Canal Comercial">
               <div className="chequetto-clara-avatar-box">
-                <video
-                  className="chequetto-clara-video"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  poster="/images/clara%20profesora.jpeg"
-                  aria-label="Clara, sua tutora de IA"
-                >
-                  <source src="/images/530025511_1797704490502344.mp4" type="video/mp4" />
-                  <img
-                    src="/images/clara%20profesora.jpeg"
-                    alt="Clara — Tutora Oficial Chequetto"
-                    className="chequetto-clara-img"
-                  />
-                </video>
+                <img
+                  src="/images/clara%20profesora.jpeg"
+                  alt="Clara — Tutora Oficial Chequetto"
+                  className="chequetto-clara-img"
+                />
                 <span className="chequetto-clara-online-pill">
-                  <i className="chequetto-status-dot" /> AO VIVO
+                  <i className="chequetto-status-dot" /> ONLINE
                 </span>
               </div>
               <div className="chequetto-clara-text">
