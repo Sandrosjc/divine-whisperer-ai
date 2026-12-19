@@ -156,7 +156,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
 
   const isActive = (to: string) => to === "/" ? location.pathname === "/" : location.pathname === to || location.pathname.startsWith(to + "/");
   const isUtilityRoute = location.pathname.startsWith("/admin") || location.pathname.startsWith("/api/");
-  const isOwnLayoutRoute = location.pathname.startsWith("/medicina") || location.pathname.startsWith("/plans") || location.pathname === "/receitas" || location.pathname === "/assistente";
+  const isOwnLayoutRoute = location.pathname.startsWith("/medicina") || location.pathname.startsWith("/plans") || location.pathname === "/receitas" || location.pathname === "/assistente" || location.pathname === "/chat";
   if (isUtilityRoute || isOwnLayoutRoute) return <>{children}</>;
 
   const sidebarLinks = [
@@ -268,7 +268,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <I18nProvider>
         {location.pathname === "/" ? <Outlet /> : <ChequettoMasterShell><Outlet /></ChequettoMasterShell>}
-        {!location.pathname.startsWith("/medicina") && !location.pathname.startsWith("/plans") && location.pathname !== "/receitas" && location.pathname !== "/" && location.pathname !== "/vendedor" && <WhatsAppFloatingButton />}
+        {!location.pathname.startsWith("/medicina") && !location.pathname.startsWith("/plans") && location.pathname !== "/receitas" && location.pathname !== "/" && location.pathname !== "/vendedor" && location.pathname !== "/chat" && <WhatsAppFloatingButton />}
         <Toaster />
       </I18nProvider>
     </QueryClientProvider>
