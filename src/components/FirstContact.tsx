@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowUp, BookOpen, BriefcaseBusiness, Building2, ChevronDown, ChevronRight, Clock3, GraduationCap,
   Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles,
-  Sun, Users, X, MessageCircle, Globe, Cpu, HeartPulse, Mic, MicOff, Newspaper, Film, Paperclip,
+  Sun, Users, X, MessageCircle, Globe, Cpu, HeartPulse, Mic, MicOff, Newspaper, Film, Paperclip, UserRound,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -113,6 +113,7 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [mobilePlansOpen, setMobilePlansOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">(defaultTheme ?? "dark");
   const end = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -357,57 +358,64 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
 
   return (
     <main className="chequetto-app">
-      <div className="chequetto-shell">
-        <aside className="chequetto-sidebar">
+      <header className="chequetto-topbar">
+        <div className="chequetto-topbar-left">
+          <button type="button" className="chequetto-mobile-menu" onClick={() => setMobileMenuOpen(v => !v)} aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}>{mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}</button>
           <a href="/" className="chequetto-brand" aria-label="Chequetto AI — início">
             <Logo size={38} />
-            <span><strong>IA CHEQUETTO</strong><small>ONLINE</small></span>
+            <span><strong>IA CHEQUETTO</strong><small><i className="chequetto-status-dot" /> ONLINE</small></span>
           </a>
-          <Button onClick={newChat} className="chequetto-new-chat">
+        </div>
+        <div className="chequetto-header-actions">
+          <Link to="/auth" search={{ mode: "in" }}>Entrar</Link>
+          <Link to="/auth" search={{ mode: "up" } as never} className="chequetto-create-account">Criar conta grátis (7 dias)</Link>
+          <Link to="/settings" aria-label="Perfil" className="chequetto-profile"><UserRound size={19} /></Link>
+        </div>
+      </header>
+      <div className="chequetto-shell">
+        {mobileMenuOpen && <button type="button" className="chequetto-drawer-scrim" onClick={() => setMobileMenuOpen(false)} aria-label="Fechar menu" />}
+        <aside className={`chequetto-sidebar ${mobileMenuOpen ? "is-open" : ""}`}>
+          <Button onClick={() => { newChat(); setMobileMenuOpen(false); }} className="chequetto-new-chat">
             <Sparkles size={17} /> + Nova conversa
           </Button>
           <nav className="chequetto-side-nav" aria-label="Navegação principal">
-            <button type="button" onClick={() => { setSearchOpen(v => !v); setSearchTerm(""); }}>
+            <button type="button" onClick={() => { setSearchOpen(v => !v); setSearchTerm(""); setMobileMenuOpen(false); }}>
               <Search size={17} /> Pesquisar
             </button>
-            <a href="/dashboard"><Clock3 size={17} /> Histórico de Estudos</a>
-            <a href="/settings"><Settings size={17} /> Configurações</a>
+            <a href="/dashboard" onClick={() => setMobileMenuOpen(false)}><Clock3 size={17} /> Histórico de Estudos</a>
+            <a href="/settings" onClick={() => setMobileMenuOpen(false)}><Settings size={17} /> Configurações</a>
           </nav>
+          <div className="chequetto-institutional">
+            <span>INSTITUCIONAL</span>
+            <a href="/sobre" onClick={() => setMobileMenuOpen(false)}>Sobre</a>
+            <a href="/faq" onClick={() => setMobileMenuOpen(false)}>Como funciona</a>
+            <a href="/faq" onClick={() => setMobileMenuOpen(false)}>Perguntas frequentes</a>
+            <a href="/termos" onClick={() => setMobileMenuOpen(false)}>Termos</a>
+          </div>
           {searchOpen && <div className="chequetto-search"><Input autoFocus value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Pesquisar nesta conversa..." /></div>}
           <div className="chequetto-sidebar-offer">
-            <span className="chequetto-offer-label">PROFESSORA CLARA</span>
-            <strong>7 dias de teste grátis</strong>
-            <p>Acesso completo para ENEM e concursos públicos.</p>
-            <Link to="/plans">R$ 39,90/mês <ChevronRight size={15} /></Link>
+            <strong>Teste 7 dias grátis</strong>
+            <p>Acesso ilimitado · R$ 39,90/mês</p>
+            <Link to="/plans">Conhecer assinatura <ChevronRight size={15} /></Link>
           </div>
           <div className="chequetto-sidebar-foot">
-            <span className="chequetto-status-dot" />
-            <span><strong>CHEQUETTO AI</strong><small>Sistema Online</small></span>
+            <strong>CHEQUETTO AI</strong>
+            <span><i className="chequetto-status-dot" /> Sistema Online</span>
           </div>
         </aside>
 
         <section className="chequetto-workspace">
-          <header className="chequetto-header">
-            <div className="chequetto-header-brand">
-              <strong>IA CHEQUETTO</strong>
-              <span><i className="chequetto-status-dot" /> ONLINE</span>
-            </div>
-            <div className="chequetto-header-actions">
-              <Link to="/auth" search={{ mode: "in" }}>Entrar</Link>
-              <Link to="/auth" search={{ mode: "up" } as never} className="chequetto-create-account">Criar conta grátis (7 dias)</Link>
-            </div>
-          </header>
-
           <div className="chequetto-banner">
             <div className="chequetto-banner-copy">
               <strong>CENTRAL OFICIAL: CONCURSO PÚBLICO &amp; ENEM</strong>
-              <span>Preparação inteligente, personalizada e contínua.</span>
+              <span>★ Preparação personalizada com foco na sua aprovação.</span>
             </div>
             <Link to="/plans" className="chequetto-banner-cta">ASSINAR · R$ 39,90/MÊS <small>(7 dias grátis)</small></Link>
           </div>
 
           <div className="chequetto-content">
             <section className="chequetto-hero">
+              {msgs.length === 0 && <div className="chequetto-hero-logo"><Logo size={126} /></div>}
               <p>SEU ASSISTENTE INTELIGENTE PARA CONCURSOS &amp; ENEM</p>
               <h1>Chequetto AI</h1>
               <h2>O edital é o nosso mapa. A aprovação é o seu destino.</h2>
