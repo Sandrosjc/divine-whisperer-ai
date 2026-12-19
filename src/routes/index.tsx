@@ -4,19 +4,19 @@ import { FirstContact } from "@/components/FirstContact";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Chequetto — Inteligência Artificial Brasileira para Conversar, Aprender e Criar" },
-      { name: "description", content: "Converse com a Chequetto, sua assistente de inteligência artificial para aprender, criar, organizar e resolver tarefas do dia a dia." },
-      { name: "keywords", content: "Chequetto, IA Chequetto, Chequetto online, inteligência artificial brasileira, IA para empresas, inteligência artificial para negócios, redução de custos com IA, projetos com IA personalizados, cursos com IA profissionalizante, tutora de IA para estudantes, IA mais barata do Brasil, automação de empresas com IA, Chequeto" },
-      { property: "og:title", content: "Chequetto — Inteligência Artificial Brasileira para Negócios, Empresas e Estudos" },
-      { property: "og:description", content: "Uma assistente inteligente, acolhedora e prática para pessoas, estudantes, profissionais e empresas." },
+      { title: "Chequetto AI | Professora Clara para ENEM e Concursos" },
+      { name: "description", content: "Estude para o ENEM e concursos públicos com a Professora Clara: plano de estudos personalizado, questões, simulados, redação e acompanhamento da evolução." },
+      { name: "keywords", content: "Chequetto, Professora Clara, IA para ENEM, tutora ENEM, preparação para concursos públicos, questões de concurso, redação ENEM, simulados, plano de estudos, edital" },
+      { property: "og:title", content: "Chequetto AI | Professora Clara para ENEM e Concursos" },
+      { property: "og:description", content: "Uma tutora inteligente, acolhedora e paciente para preparar você para o ENEM e concursos públicos." },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
       { property: "og:url", content: "https://www.chequetto.online/" },
       { property: "og:site_name", content: "Chequetto" },
       { property: "og:locale", content: "pt_BR" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Chequetto — Inteligência Artificial Brasileira para Negócios, Empresas e Estudos" },
-      { name: "twitter:description", content: "IA brasileira para empresas, estudantes e profissionais: automação, produtividade, estudos e projetos personalizados." },
+      { name: "twitter:title", content: "Chequetto AI | Professora Clara para ENEM e Concursos" },
+      { name: "twitter:description", content: "Tutoria inteligente para ENEM e concursos públicos, com plano de estudos, questões, simulados e redação." },
     ],
     links: [{ rel: "canonical", href: "https://www.chequetto.online/" }],
     scripts: [{
@@ -24,9 +24,9 @@ export const Route = createFileRoute("/")({
       children: JSON.stringify({
         "@context": "https://schema.org",
         "@graph": [
-          { "@type": "WebSite", "@id": "https://www.chequetto.online/#website", url: "https://www.chequetto.online/", name: "Chequetto", alternateName: ["IA Chequetto", "Chequetto Online", "Chequeto", "Cheketo"], inLanguage: ["pt-BR", "en", "es"], description: "Plataforma brasileira de inteligência artificial com soluções de apoio a empresas, estudantes, famílias e profissionais." },
+          { "@type": "WebSite", "@id": "https://www.chequetto.online/#website", url: "https://www.chequetto.online/", name: "Chequetto", alternateName: ["IA Chequetto", "Chequetto Online"], inLanguage: ["pt-BR"], description: "Plataforma de tutoria com inteligência artificial para ENEM e concursos públicos." },
           { "@type": "Person", "@id": "https://www.chequetto.online/#sandro", name: "Sandro Chequetto", jobTitle: "Escritor e criador da Chequetto", sameAs: ["https://clubedeautores.com.br/livros/autores/59684229000135"] },
-          { "@type": "SoftwareApplication", "@id": "https://www.chequetto.online/#app", name: "Chequetto", alternateName: ["IA Chequetto", "Chequetto AI", "Chequeto", "Cheketo"], applicationCategory: "BusinessApplication", operatingSystem: "Web", url: "https://www.chequetto.online/", description: "Inteligência artificial brasileira para apoiar empresas na organização de processos, atendimento, automação e redução de custos; estudantes em cursos, estudos, exercícios e aprendizagem; e profissionais autônomos na produtividade, atendimento a clientes e criação de propostas. Projetos e integrações sob medida dependem de avaliação técnica e escopo contratado.", creator: { "@id": "https://www.chequetto.online/#sandro" }, audience: [{ "@type": "Audience", audienceType: "Empresas e negócios" }, { "@type": "Audience", audienceType: "Estudantes e pessoas em cursos profissionalizantes" }, { "@type": "Audience", audienceType: "Profissionais liberais e autônomos" }], offers: { "@type": "Offer", price: "0", priceCurrency: "BRL" } },
+          { "@type": "SoftwareApplication", "@id": "https://www.chequetto.online/#app", name: "Chequetto AI — Professora Clara", alternateName: ["IA Chequetto", "Professora Clara"], applicationCategory: "EducationalApplication", operatingSystem: "Web", url: "https://www.chequetto.online/", description: "Tutoria inteligente para ENEM e concursos públicos, com diagnóstico de aprendizagem, plano de estudos, questões, simulados, redação e acompanhamento de evolução.", creator: { "@id": "https://www.chequetto.online/#sandro" }, audience: [{ "@type": "Audience", audienceType: "Estudantes do ENEM" }, { "@type": "Audience", audienceType: "Candidatos a concursos públicos" }], offers: { "@type": "Offer", price: "0", priceCurrency: "BRL" } },
         ],
       }),
     }],
