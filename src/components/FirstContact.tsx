@@ -415,6 +415,23 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
           </div>
 
           <div className="chequetto-content">
+            <section className="chequetto-clara-hero" aria-label="Tutora Clara e Canal Comercial">
+              <div className="chequetto-clara-avatar-box">
+                <img src="/images/clara%20profesora.jpeg" alt="Clara — Tutora Oficial Chequetto" className="chequetto-clara-img" />
+                <span className="chequetto-clara-online-pill"><i className="chequetto-status-dot" /> ONLINE</span>
+              </div>
+              <div className="chequetto-clara-text">
+                <span className="chequetto-clara-tag">SUA TUTORA DE IA</span>
+                <h2>Eu sou a Clara, sua tutora</h2>
+                <p>O edital é o nosso mapa e a aprovação é o seu destino. Estudo focado para ENEM e Concursos.</p>
+              </div>
+              <div className="chequetto-clara-b2b">
+                <span className="chequetto-b2b-label">SETOR COMERCIAL</span>
+                <strong>Planos para escolas e cursinhos</strong>
+                <p>Condições especiais para turmas com maior número de alunos.</p>
+                <a href="https://wa.me/5528999038527?text=Ol%C3%A1%2C%20Sandro%21%20Gostaria%20de%20falar%20com%20o%20setor%20comercial%20sobre%20planos%20da%20tutora%20Clara%20para%20escolas%20e%20cursinhos." target="_blank" rel="noopener noreferrer" className="chequetto-b2b-whatsapp-link">Falar no WhatsApp</a>
+              </div>
+            </section>
             <section className="chequetto-hero">
               {msgs.length === 0 && <div className="chequetto-hero-logo"><Logo size={126} /></div>}
               <p>SEU ASSISTENTE INTELIGENTE PARA CONCURSOS &amp; ENEM</p>
@@ -496,34 +513,6 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
                 <footer className="chequetto-footer">7 dias de teste gratuito · Cancele quando quiser · Sem compromisso</footer>
               </div>
 
-              <aside className="chequetto-clara-sidepanel">
-                <div className="chequetto-clara-card">
-                  <div className="chequetto-clara-photo-wrapper">
-                    <img
-                      src="/images/clara%20profesora.jpeg"
-                      alt="Clara — Sua tutora de Concurso e ENEM"
-                      className="chequetto-clara-photo"
-                    />
-                    <span className="chequetto-clara-status">
-                      <i className="chequetto-status-dot" /> ONLINE AGORA
-                    </span>
-                  </div>
-                  <div className="chequetto-clara-bio">
-                    <h3>Eu sou a Clara, sua tutora</h3>
-                    <p className="chequetto-clara-lead">
-                      O edital é o nosso mapa e a aprovação é o seu destino. Estou pronta para guiar seus estudos passo a passo.
-                    </p>
-                    <ul className="chequetto-clara-highlights">
-                      <li>✓ Diagnóstico e cronograma de estudo</li>
-                      <li>✓ Questões das bancas comentadas</li>
-                      <li>✓ Correção orientativa de redação</li>
-                    </ul>
-                    <Link to="/plans" className="chequetto-clara-cta">
-                      Começar com 7 dias grátis
-                    </Link>
-                  </div>
-                </div>
-              </aside>
             </div>
           </div>
         </section>
