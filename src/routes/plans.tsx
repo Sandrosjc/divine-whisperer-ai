@@ -296,10 +296,10 @@ function Plans() {
             <span className="text-4xl font-extrabold tracking-tight text-[#203b39]">R$ 490</span>
             <span className="text-sm text-[#718582]">/mês</span>
           </p>
-          <p className="mt-1 min-h-9 text-sm leading-5 text-[#617876]">A partir de R$ 490 mensais. Condições conforme o projeto da instituição.</p>
+          <p className="mt-1 min-h-9 text-sm leading-5 text-[#617876]">R$ 490 por mês, com identidade visual personalizada para a instituição.</p>
           <div className="my-3 h-px bg-[#e7f0ef]" />
           <ul className="mb-4 flex-1 space-y-2 text-sm text-[#526966]">
-            {["Alunos ilimitados", "Tutora de IA para apoiar professores e estudantes", "Aulas, atividades, exercícios e simulados", "Materiais pedagógicos e painel administrativo", "Atendimento comercial para a instituição"].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1d7a78]" strokeWidth={2.5} /><span>{feature}</span></li>)}
+            {["Logotipo da escola aplicado ao ambiente", "Alunos ilimitados", "Tutora de IA para apoiar professores e estudantes", "Aulas, atividades, exercícios e simulados", "Materiais pedagógicos e painel administrativo", "Atendimento comercial para a instituição"].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1d7a78]" strokeWidth={2.5} /><span>{feature}</span></li>)}
           </ul>
           <a href="https://wa.me/5528999038527?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20plano%20Chequetto%20Escola%20a%20partir%20de%20R%24%20490%20mensais." target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1eb857]">
             Solicitar plano pelo WhatsApp
