@@ -463,3 +463,50 @@
     font-size: 11px !important;
   }
 }
+
+
+/* Painel lateral da Professora Clara e contato comercial. */
+.chequetto-shell { grid-template-columns: 210px minmax(0, 1fr) 258px !important; }
+.chequetto-sidebar { grid-column: 1; }
+.chequetto-workspace { grid-column: 2; }
+.chequetto-clara-panel {
+  grid-column: 3; align-self: start; position: sticky; top: 82px; min-width: 0;
+  padding: 22px 16px 22px 0;
+}
+.chequetto-clara-card {
+  overflow: hidden; padding: 14px; border: 1px solid #c5e2df; border-radius: 16px;
+  background: #fff; box-shadow: 0 5px 18px rgba(20,78,82,.08); text-align: center;
+}
+.chequetto-clara-card > img {
+  display: block; width: 100%; max-height: 300px; aspect-ratio: 4 / 5; object-fit: contain;
+  border: 1px solid #d2ecea; border-radius: 12px; background: #fff;
+}
+.chequetto-clara-copy { padding: 13px 2px 10px; }
+.chequetto-clara-eyebrow { color: #1d7a78; font-size: 10px; font-weight: 900; letter-spacing: .14em; }
+.chequetto-clara-copy h2 { margin: 4px 0 7px; color: #17383d; font-size: 20px; font-weight: 800; }
+.chequetto-clara-copy p { margin: 0; color: #52676b; font-size: 12px; line-height: 1.55; }
+.chequetto-clara-whatsapp {
+  display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px;
+  padding: 9px 10px; border-radius: 10px; background: #16805c; color: #fff;
+  font-size: 12px; font-weight: 800; line-height: 1.3; text-decoration: none;
+}
+.chequetto-clara-whatsapp:hover { background: #116b4c; }
+.chequetto-clara-card > small { display: block; margin-top: 9px; color: #64777a; font-size: 10px; line-height: 1.4; }
+@media (max-width: 1100px) and (min-width: 769px) {
+  .chequetto-shell { grid-template-columns: 190px minmax(0, 1fr) 220px !important; }
+  .chequetto-clara-panel { padding-right: 10px; }
+  .chequetto-clara-card { padding: 10px; }
+  .chequetto-clara-copy h2 { font-size: 17px; }
+}
+@media (max-width: 768px) {
+  .chequetto-shell { display: flex !important; flex-direction: column; }
+  .chequetto-clara-panel { order: 1; position: static; width: 100%; padding: 10px 12px 0; }
+  .chequetto-clara-card { display: grid; grid-template-columns: 82px minmax(0,1fr); align-items: center; gap: 8px 12px; padding: 10px; text-align: left; }
+  .chequetto-clara-card > img { grid-row: span 3; width: 82px; height: 100px; aspect-ratio: auto; object-fit: contain; }
+  .chequetto-clara-copy { padding: 0; }
+  .chequetto-clara-copy h2 { margin: 2px 0 3px; font-size: 16px; }
+  .chequetto-clara-copy p { font-size: 11px; line-height: 1.35; }
+  .chequetto-clara-whatsapp { grid-column: 2; min-height: 38px; justify-content: flex-start; font-size: 11px; }
+  .chequetto-clara-card > small { grid-column: 2; margin-top: -3px; font-size: 9px; }
+  .chequetto-workspace { order: 2; }
+}
