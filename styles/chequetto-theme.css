@@ -131,3 +131,48 @@
   .chequetto-input-row input:not([type=file]) { font-size:12px; }
   .chequetto-footer { padding-bottom:4px; }
 }
+
+/* Topbar global e drawer responsivo, conforme as referências desktop/mobile. */
+.chequetto-topbar { min-height:66px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 22px; border-bottom:1px solid var(--border-hairline); background:#fff; }
+.chequetto-topbar-left { display:flex; align-items:center; gap:12px; }
+.chequetto-topbar .chequetto-brand { gap:9px; }
+.chequetto-topbar .chequetto-brand strong { font-size:15px; }
+.chequetto-topbar .chequetto-brand small { display:flex; align-items:center; gap:6px; }
+.chequetto-profile { width:38px; height:38px; display:grid; place-items:center; border:1px solid var(--border-hairline); border-radius:50%; background:#f8fafc; color:var(--ink-muted); text-decoration:none; }
+.chequetto-mobile-menu { display:none; width:38px; height:38px; place-items:center; border:0; border-radius:9px; background:transparent; color:var(--ink-navy); }
+.chequetto-shell { grid-template-columns:210px minmax(0,1fr); }
+.chequetto-sidebar { top:66px; height:calc(100vh - 66px); padding:20px 13px; gap:13px; }
+.chequetto-sidebar-offer { margin-top:6px; }
+.chequetto-institutional { display:grid; gap:0; padding:15px 8px 0; border-top:1px solid var(--border-hairline); }
+.chequetto-institutional>span { margin-bottom:9px; color:var(--ink-muted); font-size:10px; font-weight:850; letter-spacing:.14em; }
+.chequetto-institutional a { padding:8px 2px; color:var(--ink-navy); text-decoration:none; font-size:12px; }
+.chequetto-institutional a:hover { color:var(--sapphire-deep); }
+.chequetto-sidebar-foot { margin-top:auto; display:flex; flex-direction:column; align-items:flex-start; gap:7px; }
+.chequetto-sidebar-foot strong { font-size:12px; letter-spacing:.12em; }
+.chequetto-sidebar-foot>span { display:flex; align-items:center; gap:7px; color:var(--ink-muted); font-size:11px; }
+.chequetto-drawer-scrim { display:none; }
+.chequetto-hero-logo { display:grid; place-items:center; margin:0 auto 14px; }
+.chequetto-hero-logo img { max-width:126px; max-height:126px; object-fit:contain; }
+@media (max-width:768px) {
+  .chequetto-topbar { min-height:64px; padding:8px 13px; }
+  .chequetto-mobile-menu { display:grid; }
+  .chequetto-topbar .chequetto-brand strong { font-size:13px; }
+  .chequetto-topbar .chequetto-brand img { width:38px; height:38px; }
+  .chequetto-topbar .chequetto-header-actions { gap:0; }
+  .chequetto-topbar .chequetto-header-actions>a:not(.chequetto-profile) { display:none; }
+  .chequetto-profile { width:36px; height:36px; }
+  .chequetto-shell { display:block; min-height:calc(100vh - 64px); }
+  .chequetto-sidebar { position:fixed; z-index:50; top:64px; bottom:0; left:0; width:min(82vw,310px); height:calc(100dvh - 64px); padding:18px 15px; overflow-y:auto; border-right:1px solid var(--champagne-gold); border-bottom:0; border-radius:0 14px 14px 0; box-shadow:var(--shadow-float); transform:translateX(-105%); transition:transform .22s ease; }
+  .chequetto-sidebar.is-open { transform:translateX(0); }
+  .chequetto-drawer-scrim { display:block; position:fixed; z-index:49; inset:64px 0 0; width:100%; border:0; background:rgba(15,30,54,.28); }
+  .chequetto-new-chat { min-height:42px; }
+  .chequetto-side-nav { grid-template-columns:1fr; gap:3px; }
+  .chequetto-side-nav a,.chequetto-side-nav button { justify-content:flex-start; padding:11px 12px; font-size:13px; }
+  .chequetto-institutional { display:grid; }
+  .chequetto-sidebar-offer { margin-top:auto; }
+  .chequetto-sidebar-foot { display:flex; }
+  .chequetto-content { padding-top:18px; }
+  .chequetto-hero-logo { margin-bottom:12px; }
+  .chequetto-hero-logo img { width:110px; height:110px; }
+  .chequetto-hero h1 { font-family:"Cormorant Garamond",Georgia,serif; font-size:clamp(38px,10vw,48px); }
+}
