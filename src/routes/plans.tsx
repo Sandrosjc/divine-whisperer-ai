@@ -265,38 +265,43 @@ function Plans() {
     { id: "annual", title: "Anual", price: 29.99, cycle: "R$ 359,88 cobrados a cada 12 meses", note: "Equivale a R$ 29,99 por mês · economize 25%." },
   ];
 
-  return <main className="min-h-screen bg-[#f6fbfa] px-4 py-7 text-[#243b3a] sm:px-6 sm:py-10">
+  return <main className="min-h-screen bg-[#f6fbfa] px-4 py-3 text-[#243b3a] sm:px-6 sm:py-5">
     <div className="mx-auto max-w-6xl">
-      <header className="mx-auto max-w-3xl text-center">
+      <header className="mx-auto max-w-4xl text-center">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#1d7a78]">Assinatura Chequetto</p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#203b39] sm:text-4xl">Professora Clara</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-[#617876]">
+        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#203b39] sm:text-3xl">Professora Clara</h1>
+        <p className="mx-auto mt-2 max-w-3xl text-sm leading-5 text-[#617876]">
           Tenha acesso completo à Professora Clara: aulas passo a passo, plano de estudos personalizado,
           questões, simulados, correção orientativa de redação e acompanhamento da sua evolução para o ENEM e concursos.
         </p>
-        <Link to="/" className="mt-5 inline-flex items-center justify-center rounded-xl border border-[#1d7a78] bg-white px-5 py-3 text-sm font-bold text-[#176765] transition hover:bg-[#edf7f6]">
-          Tire suas dúvidas no chat antes de assinar
-        </Link>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <Link to="/" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#1d7a78] bg-white px-4 py-2 text-sm font-bold text-[#176765] transition hover:bg-[#edf7f6]">
+            Tire suas dúvidas no chat antes de assinar
+          </Link>
+          <a href="https://wa.me/5528999038527?text=Ol%C3%A1%21%20Gostaria%20de%20conhecer%20os%20planos%20da%20Tutora%20Clara%20para%20minha%20escola%20ou%20cursinho." target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#1eb857]">
+            Falar com o comercial pelo WhatsApp
+          </a>
+        </div>
       </header>
 
       {paymentState === "processing" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Aguardando a confirmação do pagamento. Seu acesso será liberado após a confirmação.</p>}
       {paymentState === "canceled" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Pagamento cancelado. Nenhuma cobrança foi confirmada.</p>}
       {paymentState === "expired" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">A sessão de pagamento expirou. Escolha uma opção para continuar.</p>}
 
-      <section aria-label="Escolha o período da assinatura" className="mt-8 grid items-stretch gap-4 md:grid-cols-3">
+      <section aria-label="Escolha o período da assinatura" className="mt-4 grid items-stretch gap-3 md:grid-cols-3">
         {periods.map((period) => {
           const total = getBillingPrice(plan, period.id);
-          return <article key={period.id} className={`relative flex flex-col rounded-2xl border bg-white p-6 shadow-[0_8px_28px_rgba(36,80,77,0.07)] ${period.featured ? "border-[#1d7a78] ring-2 ring-[#1d7a78]/20" : "border-[#dceae8]"}`}>
+          return <article key={period.id} className={`relative flex flex-col rounded-2xl border bg-white p-4 shadow-[0_8px_28px_rgba(36,80,77,0.07)] ${period.featured ? "border-[#1d7a78] ring-2 ring-[#1d7a78]/20" : "border-[#dceae8]"}`}>
             {period.featured && <span className="mb-3 self-start rounded-full bg-[#1d7a78] px-3 py-1 text-[10px] font-extrabold tracking-wider text-white">MAIS ESCOLHIDO</span>}
             <h2 className="text-xl font-extrabold text-[#203b39]">{period.title}</h2>
-            <p className="mt-4 flex items-baseline gap-1">
+            <p className="mt-2 flex items-baseline gap-1">
               <span className="text-4xl font-extrabold tracking-tight text-[#203b39]">{formatBRL(period.price)}</span>
               <span className="text-sm text-[#718582]">/mês</span>
             </p>
-            <p className="mt-2 min-h-10 text-sm leading-5 text-[#617876]">{period.note}</p>
+            <p className="mt-1 min-h-9 text-sm leading-5 text-[#617876]">{period.note}</p>
             <p className="mt-1 text-xs font-semibold text-[#47716e]">{period.cycle}</p>
-            <div className="my-5 h-px bg-[#e7f0ef]" />
-            <ul className="mb-6 flex-1 space-y-3 text-sm text-[#526966]">
+            <div className="my-3 h-px bg-[#e7f0ef]" />
+            <ul className="mb-4 flex-1 space-y-2 text-sm text-[#526966]">
               {["Acesso completo à Professora Clara", "Plano de estudos personalizado", "Questões e simulados", "Redação e acompanhamento da evolução"].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1d7a78]" strokeWidth={2.5} /><span>{feature}</span></li>)}
             </ul>
             {period.id === "monthly" && <Link to="/plans/teste" className="mb-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#eaf4f2] px-4 py-3 text-sm font-bold text-[#176765] transition hover:bg-[#dcefeb]">Experimentar 7 dias grátis com cartão</Link>}
@@ -305,7 +310,7 @@ function Plans() {
         })}
       </section>
 
-      <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-5 text-[#718582]">
+      <p className="mx-auto mt-4 max-w-3xl text-center text-xs leading-5 text-[#718582]">
         O teste gratuito dura 7 dias e exige cartão de crédito. Após esse período, começa a cobrança mensal de R$ 39,90, conforme as condições apresentadas no checkout. Também é possível contratar diretamente por Pix, boleto ou cartão. As opções trimestral e anual são cobradas pelo valor integral do ciclo indicado.
       </p>
     </div>
