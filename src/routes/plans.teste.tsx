@@ -106,16 +106,16 @@ export function TrialChoicePage() {
       <section className="mt-6 rounded-3xl border border-[#dcebe9] bg-white p-6 shadow-[0_16px_50px_rgba(36,80,77,.08)] sm:p-8">
         <p className="text-xs font-bold uppercase tracking-[.18em] text-[#1d7a78]">Chequetto · Plano mensal</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Como deseja começar?</h1>
-        <p className="mt-2 text-sm leading-6 text-[#647b78]">Escolha pagar agora ou experimentar o Chequetto por 30 dias, sem cobrança inicial.</p>
+        <p className="mt-2 text-sm leading-6 text-[#647b78]">Escolha pagar agora ou experimentar o Chequetto por 7 dias, sem cobrança inicial.</p>
         <div className="mt-6 grid gap-3">
           <div className="rounded-2xl border border-[#cfe5e2] bg-[#f3faf9] p-4">
-            <div className="flex items-center gap-3"><span className="rounded-xl bg-white p-3 text-[#1d7a78]"><Gift className="h-5 w-5"/></span><div><h2 className="font-bold">30 dias grátis</h2><p className="text-xs text-[#647b78]">Cadastre seu cartão com segurança pelo Asaas.</p></div></div>
-            <p className="mt-3 text-sm text-[#425e5b]">Hoje: <strong>R$ 0,00</strong>. Após 30 dias: <strong>R$ 29,90/mês</strong>, automaticamente no cartão. Cancele antes da primeira cobrança.</p>
+            <div className="flex items-center gap-3"><span className="rounded-xl bg-white p-3 text-[#1d7a78]"><Gift className="h-5 w-5"/></span><div><h2 className="font-bold">7 dias grátis</h2><p className="text-xs text-[#647b78]">Cadastre seu cartão com segurança pelo Asaas.</p></div></div>
+            <p className="mt-3 text-sm text-[#425e5b]">Hoje: <strong>R$ 0,00</strong>. Após 7 dias: <strong>R$ 39,90/mês</strong>, automaticamente no cartão. Cancele antes da primeira cobrança.</p>
             <Button className="mt-4 h-11 w-full bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]" disabled={!!busy} onClick={() => void start("trial")}>{busy === "trial" ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <CreditCard className="mr-2 h-4 w-4"/>}Cadastrar cartão e testar grátis</Button>
           </div>
           <div className="rounded-2xl border border-slate-200 p-4">
             <div className="flex items-center gap-3"><span className="rounded-xl bg-[#f3f6f6] p-3 text-[#56716e]"><CreditCard className="h-5 w-5"/></span><div><h2 className="font-bold">Pagar mensal agora</h2><p className="text-xs text-[#647b78]">Assinatura mensal sem período gratuito.</p></div></div>
-            <p className="mt-3 text-sm text-[#425e5b]"><strong>R$ 29,90 por mês.</strong> Você será direcionado ao checkout seguro.</p>
+            <p className="mt-3 text-sm text-[#425e5b]"><strong>R$ 39,90 por mês.</strong> Você será direcionado ao checkout seguro.</p>
             <Button variant="outline" className="mt-4 h-11 w-full border-[#b9d6d2] font-semibold text-[#1d7a78] hover:bg-[#f3faf9]" disabled={!!busy} onClick={() => void start("pay")}>{busy === "pay" ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}Continuar para pagamento</Button>
           </div>
         </div>
