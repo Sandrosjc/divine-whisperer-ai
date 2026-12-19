@@ -9,10 +9,10 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/plans")({
   head: () => ({
     meta: [
-      { title: "Planos Chequetto | Escolha o seu plano" },
+      { title: "Assinatura Professora Clara | Chequetto" },
       { name: "description", content: "Assinatura única Chequetto com 7 dias grátis no cartão ou pagamento mensal por Pix, boleto ou cartão." },
-      { property: "og:title", content: "Planos Chequetto" },
-      { property: "og:description", content: "Escolha o plano ideal para conversar com a Chequetto." },
+      { property: "og:title", content: "Assinatura Professora Clara" },
+      { property: "og:description", content: "Acesso completo à Professora Clara para ENEM e concursos públicos." },
       { property: "og:image", content: "https://www.chequetto.online/images/chequetto-home.jpeg" },
       { property: "og:url", content: "https://www.chequetto.online/plans" },
     ],
@@ -210,7 +210,7 @@ function SubscribeButton({ plan, billingPeriod, label }: {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#1d7a78]">Chequetto · Contratação</p>
             <h2 id={`payment-title-${plan.id}`} className="mt-1 text-xl font-bold">Como deseja pagar?</h2>
-            <p className="mt-1 text-sm text-slate-600">{plan.name} · {formatBRL(getBillingPrice(plan, billingPeriod))} por {billingPeriod === "monthly" ? "mês" : billingPeriod === "quarterly" ? "trimestre" : "ano"}</p>
+            <p className="mt-1 text-sm text-slate-600">Professora Clara · {formatBRL(getBillingPrice(plan, billingPeriod))} por {billingPeriod === "monthly" ? "mês" : billingPeriod === "quarterly" ? "trimestre" : "ano"}</p>
           </div>
           <button type="button" aria-label="Fechar" disabled={busy} onClick={() => setOpen(false)}
             className="rounded-lg px-2 py-1 text-xl text-slate-500 hover:bg-slate-100">×</button>
@@ -258,66 +258,56 @@ function SubscribeButton({ plan, billingPeriod, label }: {
 
 function Plans() {
   const paymentState = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("payment");
+  const plan = PLAN_CATALOG[1];
+  const periods: { id: BillingPeriod; title: string; price: number; cycle: string; note: string; featured?: boolean }[] = [
+    { id: "monthly", title: "Mensal", price: 39.90, cycle: "Cobrança mensal de R$ 39,90", note: "Flexibilidade para pagar mês a mês." },
+    { id: "quarterly", title: "Trimestral", price: 35.90, cycle: "R$ 107,70 cobrados a cada 3 meses", note: "Equivale a R$ 35,90 por mês · economize 10%.", featured: true },
+    { id: "annual", title: "Anual", price: 29.99, cycle: "R$ 359,88 cobrados a cada 12 meses", note: "Equivale a R$ 29,99 por mês · economize 25%." },
+  ];
 
-  return <main className="min-h-screen bg-[#f6fbfa] px-3 py-2 text-[#243b3a] sm:px-5 sm:py-3 lg:px-6 lg:py-2">
-    <div className="mx-auto max-w-7xl">
-      <div className="mb-1 flex items-center justify-between">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#416260] transition hover:text-[#1d7a78]">← Voltar para a Chequetto</Link>
-        <span className="text-sm font-bold tracking-[0.16em] text-[#1d7a78]">CHEQUETTO AI</span>
-      </div>
-
-      {paymentState === "processing" && <p role="status" className="mb-5 rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Estamos aguardando a confirmação segura do Asaas. Seu plano será liberado após a confirmação do pagamento.</p>}
-      {paymentState === "canceled" && <p role="status" className="mb-5 rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Checkout cancelado. Nenhum plano foi ativado.</p>}
-      {paymentState === "expired" && <p role="status" className="mb-5 rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Checkout expirado. Você pode iniciar uma nova contratação.</p>}
-
-      <header className="mx-auto mb-2 max-w-3xl text-center">
-        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#1d7a78]">Uma assinatura. Acesso completo.</p>
-        <h1 className="text-xl font-bold tracking-tight text-[#203b39] sm:text-2xl">Sua assinatura Chequetto</h1>
-        <p className="mx-auto mt-1 max-w-2xl text-xs leading-4 text-[#617876]">Experimente por 7 dias com cartão de crédito ou pague R$ 39,90 por mês via Pix, boleto ou cartão.</p>
+  return <main className="min-h-screen bg-[#f6fbfa] px-4 py-7 text-[#243b3a] sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-6xl">
+      <header className="mx-auto max-w-3xl text-center">
+        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#1d7a78]">Assinatura Chequetto</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#203b39] sm:text-4xl">Professora Clara</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-[#617876]">
+          Tenha acesso completo à Professora Clara: aulas passo a passo, plano de estudos personalizado,
+          questões, simulados, correção orientativa de redação e acompanhamento da sua evolução para o ENEM e concursos.
+        </p>
+        <Link to="/chat" className="mt-5 inline-flex items-center justify-center rounded-xl border border-[#1d7a78] bg-white px-5 py-3 text-sm font-bold text-[#176765] transition hover:bg-[#edf7f6]">
+          Tire suas dúvidas no chat antes de assinar
+        </Link>
       </header>
 
-      <section aria-label="Planos Chequetto" className="mx-auto grid max-w-2xl items-stretch gap-3">
-        {[PLAN_CATALOG[1]].map((plan) => {
-          const period: BillingPeriod = plan.id === "quarterly" ? "quarterly" : plan.id === "annual" ? "annual" : "monthly";
-          const months = getBillingMonths(period);
-          const total = getBillingPrice(plan, period);
-          return <article key={plan.id}
-            className={`relative flex flex-col rounded-xl border bg-white p-3 shadow-[0_5px_18px_rgba(36,80,77,0.05)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(36,80,77,0.11)] ${plan.isPopular ? "border-[#1d7a78] ring-2 ring-[#1d7a78]/15" : "border-[#e0ecea]"}`}>
-            <div className="mb-2 flex min-h-6 items-center justify-between gap-2">
-              <span className={`rounded-full px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] ${plan.isPopular ? "bg-[#1d7a78] text-white" : "bg-[#edf6f5] text-[#47716e]"}`}>{plan.badge}</span>
-              {"discountBadge" in plan && plan.discountBadge && <span className="text-right text-[10px] font-bold text-[#1d7a78]">{plan.discountBadge}</span>}
-            </div>
+      {paymentState === "processing" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Aguardando a confirmação do pagamento. Seu acesso será liberado após a confirmação.</p>}
+      {paymentState === "canceled" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Pagamento cancelado. Nenhuma cobrança foi confirmada.</p>}
+      {paymentState === "expired" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">A sessão de pagamento expirou. Escolha uma opção para continuar.</p>}
 
-            <h2 className="text-lg font-bold text-[#203b39]">{plan.name}</h2>
-            <p className="mt-1 min-h-[2rem] text-xs leading-4 text-[#6b807e]">{plan.description}</p>
-
-            {plan.price === 0 ? <div className="my-2">
-              <p className="text-3xl font-extrabold tracking-tight text-[#203b39]">Grátis</p>
-              <p className="mt-1 text-sm text-[#6b807e]">{plan.periodLabel}</p>
-            </div> : <div className="my-2">
-              <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-extrabold tracking-tight text-[#203b39]">{formatBRL(plan.price)}</span>
-                <span className="text-sm text-[#718582]">{period === "monthly" ? "/mês" : "/mês"}</span>
-              </div>
-              <p className="mt-1 text-[11px] leading-4 font-medium text-[#617876]">{plan.periodLabel}</p>
-              {period !== "monthly" && <p className="mt-1 text-xs text-[#718582]">Total por ciclo: {formatBRL(total)} a cada {months === 3 ? "3 meses" : "12 meses"}</p>}
-            </div>}
-
-            {plan.price === 0
-              ? <Button asChild className="mb-2 h-9 w-full rounded-lg bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]"><Link to="/">{plan.buttonText}</Link></Button>
-              : <div className="mb-2 grid gap-2"><Link to="/plans/teste" className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-[#1d7a78] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#176765]">Experimentar 7 dias grátis</Link><SubscribeButton plan={plan} billingPeriod={period} label="Pagar mensalidade agora" /></div>}
-
-            <ul className="mb-1 flex-1 space-y-1">
-              {plan.features.map((feature) => <li key={feature} className="flex items-start gap-2 text-xs leading-4 text-[#526966]">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1d7a78]" strokeWidth={2.5} />
-                <span>{feature}</span>
-              </li>)}
+      <section aria-label="Escolha o período da assinatura" className="mt-8 grid items-stretch gap-4 md:grid-cols-3">
+        {periods.map((period) => {
+          const total = getBillingPrice(plan, period.id);
+          return <article key={period.id} className={`relative flex flex-col rounded-2xl border bg-white p-6 shadow-[0_8px_28px_rgba(36,80,77,0.07)] ${period.featured ? "border-[#1d7a78] ring-2 ring-[#1d7a78]/20" : "border-[#dceae8]"}`}>
+            {period.featured && <span className="mb-3 self-start rounded-full bg-[#1d7a78] px-3 py-1 text-[10px] font-extrabold tracking-wider text-white">MAIS ESCOLHIDO</span>}
+            <h2 className="text-xl font-extrabold text-[#203b39]">{period.title}</h2>
+            <p className="mt-4 flex items-baseline gap-1">
+              <span className="text-4xl font-extrabold tracking-tight text-[#203b39]">{formatBRL(period.price)}</span>
+              <span className="text-sm text-[#718582]">/mês</span>
+            </p>
+            <p className="mt-2 min-h-10 text-sm leading-5 text-[#617876]">{period.note}</p>
+            <p className="mt-1 text-xs font-semibold text-[#47716e]">{period.cycle}</p>
+            <div className="my-5 h-px bg-[#e7f0ef]" />
+            <ul className="mb-6 flex-1 space-y-3 text-sm text-[#526966]">
+              {["Acesso completo à Professora Clara", "Plano de estudos personalizado", "Questões e simulados", "Redação e acompanhamento da evolução"].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1d7a78]" strokeWidth={2.5} /><span>{feature}</span></li>)}
             </ul>
+            {period.id === "monthly" && <Link to="/plans/teste" className="mb-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#eaf4f2] px-4 py-3 text-sm font-bold text-[#176765] transition hover:bg-[#dcefeb]">Experimentar 7 dias grátis com cartão</Link>}
+            <SubscribeButton plan={plan} billingPeriod={period.id} label={period.id === "monthly" ? "Assinar mensalmente" : `Assinar ${period.title.toLowerCase()}`} />
           </article>;
         })}
       </section>
 
-      <p className="mx-auto mt-3 max-w-3xl text-center text-[10px] leading-4 text-[#829391]">Uma única assinatura mensal de R$ 39,90. O teste de 7 dias exige cartão de crédito e, após o período, a mensalidade será cobrada automaticamente. Para pagar sem teste, escolha Pix, boleto ou cartão. O acesso é liberado após a confirmação do pagamento.</p>
+      <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-5 text-[#718582]">
+        O teste gratuito dura 7 dias e exige cartão de crédito. Após esse período, começa a cobrança mensal de R$ 39,90, conforme as condições apresentadas no checkout. Também é possível contratar diretamente por Pix, boleto ou cartão. As opções trimestral e anual são cobradas pelo valor integral do ciclo indicado.
+      </p>
     </div>
   </main>;
 }
