@@ -2913,3 +2913,46 @@ Esta seção registra o comportamento aprovado, não comprova implementação. A
 - Durante o teste, a conta usa o perfil de acesso `pro_trial`; após 30 dias, a primeira mensagem no chat reverte a conta ao plano gratuito.
 - Checkout e cobrança dos planos pagos permanecem separados e continuam exigindo os dados necessários ao Asaas.
 - Migration aplicada no Supabase: `enable_no_card_30_day_trial`.
+
+
+## Regra vigente — produto principal dedicado ao ENEM e concursos públicos
+
+**A página principal `/` e a IA apresentada nela são exclusivamente dedicadas à preparação para o ENEM e concursos públicos.** Não misturar nesse produto chamadas, especialidades ou ofertas de outras áreas da Chequetto.
+
+### Identidade pedagógica: Professora Clara
+- Uma única professora virtual, chamada **Professora Clara**, com acesso pedagógico completo para todos os assinantes.
+- Personalidade: inteligente, acolhedora, paciente, segura, incentivadora e bem-humorada com moderação. Humor leve, nunca debochado, infantilizado ou constrangedor.
+- Explica com clareza, adapta a linguagem ao nível do estudante, identifica lacunas e ensina o raciocínio; não se limita a entregar respostas.
+- Trabalha com diagnóstico, plano de estudos, explicações passo a passo, exemplos resolvidos, exercícios progressivos, recuperação ativa, revisão espaçada, simulados, correção específica e acompanhamento de evolução.
+- Para ENEM, cobre Linguagens, Matemática, Ciências da Natureza, Ciências Humanas e Redação, seguindo a matriz e as competências oficiais do INEP. Notas de redação são estimativas orientativas, nunca notas oficiais.
+- Para concursos, identifica concurso, órgão, cargo, escolaridade, banca, edital e data da prova; organiza o edital em conteúdo verticalizado, cronograma, questões e simulados no estilo da banca. Diferencia questões oficiais, adaptadas e geradas por IA. Confere legislação atualizada em fontes oficiais quando necessário.
+- Mantém continuidade pedagógica: objetivos, nível, assuntos estudados, dificuldades, tipos de erro, domínio demonstrado e revisões pendentes. Não declara domínio com base em um único acerto.
+- Não inventa editais, datas, leis, estatísticas, fontes ou resultados de aprovação. Quando não tiver evidência suficiente, informa a limitação.
+- A memória pedagógica da Clara é separada das personas comerciais e de outras áreas da plataforma.
+
+### Assinatura única — mesmas funções para todos
+A Clara é um único produto completo. O ciclo de pagamento muda o preço, não a capacidade pedagógica nem o conjunto de ferramentas:
+- Mensal: **R$ 39,90 por mês**.
+- Trimestral: **R$ 107,70 por ciclo de 3 meses** (equivalente a R$ 35,90/mês; desconto aproximado de 10%).
+- Anual: **R$ 359,88 por ciclo de 12 meses** (equivalente a R$ 29,99/mês; desconto aproximado de 25%).
+- O valor trimestral/anual é cobrado pelo ciclo completo, não mensalmente. O teste gratuito de 7 dias deve ser comunicado sem sugerir cobrança antes do fim do período.
+- Nenhum plano pago pode esconder recursos pedagógicos, reduzir a qualidade da Clara ou criar uma versão inferior por ciclo de pagamento.
+
+### Regra visual da dashboard principal
+As referências oficiais da dashboard são `public/images/369 notbook.jpeg` (desktop) e `public/images/369 celular.jpeg` (mobile). Usar essas imagens como referência de composição e proporção, não como fundos que substituam controles reais.
+- Cabeçalho limpo: marca IA CHEQUETTO, status ONLINE, Entrar, Criar conta grátis (7 dias) e perfil.
+- Faixa central superior: CENTRAL OFICIAL: CONCURSO PÚBLICO & ENEM, selo de confiança sem estatística de aprovação até existir dado documentado, e chamada para assinatura por R$ 39,90/mês com 7 dias grátis.
+- Lateral: Nova conversa, Histórico de Estudos, Configurações e links institucionais. Em celular, menu recolhido em drawer acessível.
+- Centro: identidade Chequetto AI/Professora Clara, frase “O edital é o nosso mapa. A aprovação é o seu destino.”, seleção Modo Concurso Público / Modo ENEM & Redação e quatro atalhos: Questões, Redação, Editais e Simulado.
+- Composição desktop em quatro cartões; celular em grade simétrica 2×2.
+- Campo de mensagem real, anexos e microfone preservam seus fluxos existentes. Não substituir o chat funcional por uma imagem ou protótipo.
+- Tema claro: branco/nuvem, azul safira, dourado champanhe e verde esmeralda. Sem caixas escuras nem atalhos de assuntos alheios ao ENEM/concursos.
+- Preservar autenticação, histórico, limites gratuitos, envio de mensagens e rotas existentes. Não alterar Chequetto Vídeos, trabalhadores de vídeo, Cinema ou integrações fora do escopo.
+
+## 2026-12-19 — Dashboard ENEM e concursos alinhada às referências
+- Ajustada a faixa de destaque com identificação do produto, selo de preparação, preço mensal e período grátis.
+- Refinados os cartões de acesso rápido, ícones, espaçamento e responsividade para desktop e celular em grade 2×2.
+- Atualizados os metadados e dados estruturados da página inicial para o foco exclusivo em ENEM e concursos.
+- Mantidos os fluxos atuais de chat, autenticação, histórico, anexos e microfone.
+- Arquivos alterados: `src/components/FirstContact.tsx`, `styles/chequetto-theme.css`, `src/routes/index.tsx` e `README.md`.
+- Testes de build, type-check e validação visual em navegador: **pendentes nesta etapa**.
