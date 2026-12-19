@@ -404,6 +404,26 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
           </div>
         </aside>
 
+        <aside className="chequetto-clara-panel" aria-label="Atendimento comercial com a Professora Clara">
+          <div className="chequetto-clara-card">
+            <img src="/images/clara%20profesora.jpeg" alt="Professora Clara" />
+            <div className="chequetto-clara-copy">
+              <span className="chequetto-clara-eyebrow">CONHEÇA A</span>
+              <h2>Professora Clara</h2>
+              <p>Uma tutora acolhedora para apoiar seus estudos, organizar sua preparação e ajudar você a avançar.</p>
+            </div>
+            <a
+              className="chequetto-clara-whatsapp"
+              href="https://wa.me/5528999038527?text=Ol%C3%A1%21%20Quero%20informa%C3%A7%C3%B5es%20sobre%20os%20planos%20e%20solu%C3%A7%C3%B5es%20Chequetto."
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={17} /> Atendimento comercial pelo WhatsApp
+            </a>
+            <small>Dúvidas sobre planos, assinaturas e soluções Chequetto.</small>
+          </div>
+        </aside>
+
         <section className="chequetto-workspace">
           <div className="chequetto-banner">
             <div className="chequetto-banner-emblem" aria-hidden="true"><Scale size={30} strokeWidth={1.6} /></div>
