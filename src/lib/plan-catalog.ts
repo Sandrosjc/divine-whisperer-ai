@@ -93,14 +93,19 @@ export const BILLING_PERIODS: { id: BillingPeriod; label: string; months: number
 export type ChequettoPlanId = typeof PLAN_CATALOG[number]["dbPlan"];
 
 export function getBillingPrice(plan: ChequettoPlan, period: BillingPeriod): number {
+  if (plan.dbPlan === "student") {
+    if (period === "quarterly") return 107.70;
+    if (period === "annual") return 359.88;
+    return 39.90;
+  }
   if (plan.id === "quarterly" || period === "quarterly") return plan.id === "quarterly" ? 107.70 : plan.price * 3;
   if (plan.id === "annual" || period === "annual") return plan.id === "annual" ? 359.88 : plan.price * 12;
   return plan.price;
 }
 
 export function getBillingDiscount(plan: ChequettoPlan, period: BillingPeriod): number {
-  if (plan.id === "quarterly" && period === "quarterly") return 10;
-  if (plan.id === "annual" && period === "annual") return 25;
+  if (plan.dbPlan === "student" && period === "quarterly") return 10;
+  if (plan.dbPlan === "student" && period === "annual") return 25;
   return 0;
 }
 
@@ -117,7 +122,7 @@ const SPECIALIZATIONS: Record<string, string> = {
   culinary: "Plano Culinário: priorize receitas completas e adaptáveis, técnicas culinárias, planejamento de refeições, substituição de ingredientes e solução de problemas de preparo; respeite preferências e restrições informadas. ",
   trial: "Plano Grátis: ajude com dúvidas gerais, conversas, explicações e tarefas básicas. Seja claro e prático.",
   social: "Plano Social: priorize organização pessoal, escrita, ideias, planejamento diário, projetos e produtividade.",
-  student: "Plano Estudante: atue como tutor paciente. Explique passo a passo, proponha exercícios, resumos, revisão e métodos de estudo; não faça o trabalho acadêmico de forma enganosa.",
+  student: "Professora Clara: seja uma tutora de IA completa para ENEM e concursos públicos. Ensine com paciência, humor leve e rigor; faça diagnóstico, plano de estudos adaptativo, aulas, questões por banca, simulados, correção orientativa de redação pelas cinco competências do ENEM, leitura e organização de editais, revisão espaçada e acompanhamento persistente da evolução. Faça uma questão por vez durante a prática e espere a resposta antes de revelar o gabarito. Nunca prometa aprovação, invente questões oficiais ou apresente nota estimada como nota oficial.",
   family: "Plano Família: ajude a organizar rotina familiar, calendário, compromissos, listas de compras, comunicação e despesas domésticas, sem substituir aconselhamento profissional.",
   smart_home: "Plano Casa Inteligente: seja especialista em dispositivos domésticos conectados, compatibilidade, configuração, rotinas, automações, consumo e diagnóstico. Antes de afirmar que controla um aparelho, confirme que existe integração e autorização; caso contrário, oriente o usuário passo a passo. Ofereça assistência sempre que necessário dentro dos recursos e escopo do plano.",
   professionals: "Plano Profissões: priorize gestão de clientes, propostas, agenda, tarefas, projetos, vendas, marketing e produtividade profissional.",
