@@ -79,7 +79,7 @@ export function TrialChoicePage() {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
         body: JSON.stringify(kind === "trial"
           ? { fullName: name, cpfCnpj: document }
-          : { plan: "pro", billingPeriod: "monthly", paymentMethod: "CREDIT_CARD", fullName: name, cpfCnpj: document }),
+          : { plan: "student", billingPeriod: "monthly", paymentMethod: "CREDIT_CARD", fullName: name, cpfCnpj: document }),
       });
       const result = await response.json().catch(() => ({})) as { checkoutUrl?: string; paymentUrl?: string; error?: string };
       const destination = result.checkoutUrl ?? result.paymentUrl;
