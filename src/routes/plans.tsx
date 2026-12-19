@@ -288,7 +288,23 @@ function Plans() {
       {paymentState === "canceled" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Pagamento cancelado. Nenhuma cobrança foi confirmada.</p>}
       {paymentState === "expired" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">A sessão de pagamento expirou. Escolha uma opção para continuar.</p>}
 
-      <section aria-label="Escolha o período da assinatura" className="mt-4 grid items-stretch gap-3 md:grid-cols-3">
+      <section aria-label="Planos individuais e para escolas" className="mt-4 grid items-stretch gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <article className="relative flex flex-col rounded-2xl border border-[#b9ddd7] bg-white p-4 shadow-[0_8px_28px_rgba(36,80,77,0.07)]">
+          <span className="mb-2 self-start rounded-full bg-[#e7f5f1] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#176765]">PLANO INSTITUCIONAL</span>
+          <h2 className="text-xl font-extrabold text-[#203b39]">Chequetto Escola</h2>
+          <p className="mt-2 flex items-baseline gap-1">
+            <span className="text-4xl font-extrabold tracking-tight text-[#203b39]">R$ 490</span>
+            <span className="text-sm text-[#718582]">/mês</span>
+          </p>
+          <p className="mt-1 min-h-9 text-sm leading-5 text-[#617876]">A partir de R$ 490 mensais. Condições conforme o projeto da instituição.</p>
+          <div className="my-3 h-px bg-[#e7f0ef]" />
+          <ul className="mb-4 flex-1 space-y-2 text-sm text-[#526966]">
+            {["Alunos ilimitados", "Tutora de IA para apoiar professores e estudantes", "Aulas, atividades, exercícios e simulados", "Materiais pedagógicos e painel administrativo", "Atendimento comercial para a instituição"].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1d7a78]" strokeWidth={2.5} /><span>{feature}</span></li>)}
+          </ul>
+          <a href="https://wa.me/5528999038527?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20plano%20Chequetto%20Escola%20a%20partir%20de%20R%24%20490%20mensais." target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1eb857]">
+            Solicitar plano pelo WhatsApp
+          </a>
+        </article>
         {periods.map((period) => {
           const total = getBillingPrice(plan, period.id);
           return <article key={period.id} className={`relative flex flex-col rounded-2xl border bg-white p-4 shadow-[0_8px_28px_rgba(36,80,77,0.07)] ${period.featured ? "border-[#1d7a78] ring-2 ring-[#1d7a78]/20" : "border-[#dceae8]"}`}>
