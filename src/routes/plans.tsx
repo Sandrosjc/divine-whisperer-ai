@@ -232,7 +232,7 @@ function SubscribeButton({ plan, billingPeriod, label }: {
             <span className="mt-1 block pl-6 text-xs leading-5 text-slate-500">{description}</span>
           </button>)}
         </div>
-        <div className="mt-4">
+        <div className="mt-3">
           <label htmlFor={`full-name-${plan.id}`} className="mb-1 block text-sm font-semibold">Nome completo do pagador</label>
           <input id={`full-name-${plan.id}`} type="text" autoComplete="name" required value={fullName}
             onChange={(event) => setFullName(event.target.value)} placeholder="Seu nome e sobrenome"
@@ -265,16 +265,16 @@ function Plans() {
     { id: "annual", title: "Anual", price: 29.99, cycle: "R$ 359,88 cobrados a cada 12 meses", note: "Equivale a R$ 29,99 por mês · economize 25%." },
   ];
 
-  return <main className="h-[100dvh] min-h-0 w-full overflow-x-hidden overflow-y-scroll overscroll-y-contain bg-[#f6fbfa] px-4 py-3 pb-12 text-[#243b3a] sm:px-6 sm:py-5" style={{ WebkitOverflowScrolling: "touch" }}>
+  return <main className="min-h-screen w-full overflow-visible bg-[#f6fbfa] px-3 py-2 pb-8 text-[#243b3a] sm:px-5 sm:py-3">
     <div className="mx-auto max-w-6xl">
       <header className="mx-auto max-w-4xl text-center">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#1d7a78]">Assinatura Chequetto</p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#203b39] sm:text-3xl">Professora Clara</h1>
-        <p className="mx-auto mt-2 max-w-3xl text-sm leading-5 text-[#617876]">
+        <h1 className="mt-0.5 text-xl font-extrabold tracking-tight text-[#203b39] sm:text-2xl">Professora Clara</h1>
+        <p className="mx-auto mt-1 max-w-3xl text-xs leading-4 text-[#617876]">
           Tenha acesso completo à Professora Clara: aulas passo a passo, plano de estudos personalizado,
           questões, simulados, correção orientativa de redação e acompanhamento da sua evolução para o ENEM e concursos.
         </p>
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
           <Link to="/" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#1d7a78] bg-white px-4 py-2 text-sm font-bold text-[#176765] transition hover:bg-[#edf7f6]">
             Voltar
           </Link>
@@ -292,19 +292,19 @@ function Plans() {
       {paymentState === "canceled" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Pagamento cancelado. Nenhuma cobrança foi confirmada.</p>}
       {paymentState === "expired" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">A sessão de pagamento expirou. Escolha uma opção para continuar.</p>}
 
-      <section aria-label="Planos individuais e para escolas" id="assinaturas" className="mt-4">
-        <h2 className="mb-3 text-center text-lg font-extrabold text-[#203b39]">Planos e assinaturas</h2>
+      <section aria-label="Planos individuais e para escolas" id="assinaturas" className="mt-3">
+        <h2 className="mb-2 text-center text-base font-extrabold text-[#203b39]">Planos e assinaturas</h2>
         <div className="grid items-stretch gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <article className="relative flex flex-col rounded-2xl border border-[#b9ddd7] bg-white p-4 shadow-[0_8px_28px_rgba(36,80,77,0.07)]">
+        <article className="relative flex flex-col rounded-xl border border-[#b9ddd7] bg-white p-3 shadow-[0_5px_18px_rgba(36,80,77,0.06)]">
           <span className="mb-2 self-start rounded-full bg-[#e7f5f1] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#176765]">PLANO INSTITUCIONAL</span>
           <h2 className="text-xl font-extrabold text-[#203b39]">Chequetto Escola</h2>
           <p className="mt-2 flex items-baseline gap-1">
-            <span className="text-4xl font-extrabold tracking-tight text-[#203b39]">R$ 490</span>
+            <span className="text-3xl font-extrabold tracking-tight text-[#203b39]">R$ 490</span>
             <span className="text-sm text-[#718582]">/mês</span>
           </p>
-          <p className="mt-1 min-h-9 text-sm leading-5 text-[#617876]">R$ 490 por mês, com identidade visual personalizada para a instituição.</p>
-          <div className="my-3 h-px bg-[#e7f0ef]" />
-          <ul className="mb-4 flex-1 space-y-2 text-sm text-[#526966]">
+          <p className="mt-1 min-h-8 text-xs leading-4 text-[#617876]">R$ 490 por mês, com identidade visual personalizada para a instituição.</p>
+          <div className="my-2 h-px bg-[#e7f0ef]" />
+          <ul className="mb-2 flex-1 space-y-1 text-xs leading-4 text-[#526966]">
             {["Logotipo da escola aplicado ao ambiente", "Alunos ilimitados", "Tutora de IA para apoiar professores e estudantes", "Aulas, atividades, exercícios e simulados", "Materiais pedagógicos e painel administrativo", "Atendimento comercial para a instituição"].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1d7a78]" strokeWidth={2.5} /><span>{feature}</span></li>)}
           </ul>
           <a href="https://wa.me/5528999038527?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20plano%20Chequetto%20Escola%20a%20partir%20de%20R%24%20490%20mensais." target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1eb857]">
@@ -313,17 +313,17 @@ function Plans() {
         </article>
         {periods.map((period) => {
           const total = getBillingPrice(plan, period.id);
-          return <article key={period.id} className={`relative flex flex-col rounded-2xl border bg-white p-4 shadow-[0_8px_28px_rgba(36,80,77,0.07)] ${period.featured ? "border-[#1d7a78] ring-2 ring-[#1d7a78]/20" : "border-[#dceae8]"}`}>
+          return <article key={period.id} className={`relative flex flex-col rounded-xl border bg-white p-3 shadow-[0_5px_18px_rgba(36,80,77,0.06)] ${period.featured ? "border-[#1d7a78] ring-2 ring-[#1d7a78]/20" : "border-[#dceae8]"}`}>
             {period.featured && <span className="mb-3 self-start rounded-full bg-[#1d7a78] px-3 py-1 text-[10px] font-extrabold tracking-wider text-white">MAIS ESCOLHIDO</span>}
             <h2 className="text-xl font-extrabold text-[#203b39]">{period.title}</h2>
             <p className="mt-2 flex items-baseline gap-1">
-              <span className="text-4xl font-extrabold tracking-tight text-[#203b39]">{formatBRL(period.price)}</span>
+              <span className="text-3xl font-extrabold tracking-tight text-[#203b39]">{formatBRL(period.price)}</span>
               <span className="text-sm text-[#718582]">/mês</span>
             </p>
-            <p className="mt-1 min-h-9 text-sm leading-5 text-[#617876]">{period.note}</p>
+            <p className="mt-1 min-h-8 text-xs leading-4 text-[#617876]">{period.note}</p>
             <p className="mt-1 text-xs font-semibold text-[#47716e]">{period.cycle}</p>
-            <div className="my-3 h-px bg-[#e7f0ef]" />
-            <ul className="mb-4 flex-1 space-y-2 text-sm text-[#526966]">
+            <div className="my-2 h-px bg-[#e7f0ef]" />
+            <ul className="mb-2 flex-1 space-y-1 text-xs leading-4 text-[#526966]">
               {["Acesso completo à Professora Clara", "Plano de estudos personalizado", "Questões e simulados", "Redação e acompanhamento da evolução"].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1d7a78]" strokeWidth={2.5} /><span>{feature}</span></li>)}
             </ul>
             {period.id === "monthly" && <Link to="/plans/teste" className="mb-2 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#eaf4f2] px-4 py-3 text-sm font-bold text-[#176765] transition hover:bg-[#dcefeb]">Experimentar 7 dias grátis com cartão</Link>}
@@ -333,7 +333,7 @@ function Plans() {
         </div>
       </section>
 
-      <p className="mx-auto mt-4 max-w-3xl text-center text-xs leading-5 text-[#718582]">
+      <p className="mx-auto mt-3 max-w-3xl text-center text-[11px] leading-4 text-[#718582]">
         O teste gratuito dura 7 dias e exige cartão de crédito. Após esse período, começa a cobrança mensal de R$ 39,90, conforme as condições apresentadas no checkout. Também é possível contratar diretamente por Pix, boleto ou cartão. As opções trimestral e anual são cobradas pelo valor integral do ciclo indicado.
       </p>
     </div>
