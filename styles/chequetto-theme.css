@@ -427,3 +427,39 @@
     letter-spacing: .015em;
   }
 }
+
+
+/* Identificação visual forte dos dois modos de estudo: azul institucional. */
+.chequetto-hero .chequetto-mode-row > button,
+.chequetto-content .chequetto-mode-row > button {
+  color: #123B82 !important;
+  background: #EAF2FF !important;
+  border: 2px solid #2457A6 !important;
+  border-radius: 10px !important;
+  font-weight: 900 !important;
+  font-size: 12px !important;
+  letter-spacing: .035em !important;
+  text-shadow: none !important;
+  box-shadow: 0 2px 0 rgba(18, 59, 130, .16) !important;
+}
+.chequetto-hero .chequetto-mode-row > button svg,
+.chequetto-content .chequetto-mode-row > button svg {
+  color: #123B82 !important;
+  stroke-width: 2.5 !important;
+}
+.chequetto-hero .chequetto-mode-row > button:hover,
+.chequetto-content .chequetto-mode-row > button:hover {
+  color: #fff !important;
+  background: #123B82 !important;
+  border-color: #123B82 !important;
+}
+.chequetto-hero .chequetto-mode-row > button:hover svg,
+.chequetto-content .chequetto-mode-row > button:hover svg {
+  color: #fff !important;
+}
+@media (max-width: 950px) {
+  .chequetto-hero .chequetto-mode-row > button,
+  .chequetto-content .chequetto-mode-row > button {
+    font-size: 11px !important;
+  }
+}
