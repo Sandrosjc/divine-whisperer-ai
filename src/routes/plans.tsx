@@ -276,12 +276,16 @@ function Plans() {
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           <Link to="/" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#1d7a78] bg-white px-4 py-2 text-sm font-bold text-[#176765] transition hover:bg-[#edf7f6]">
-            Tire suas dúvidas no chat antes de assinar
+            Voltar
+          </Link>
+          <Link to="/" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#1d7a78] px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#176765]">
+            Falar com a Clara
           </Link>
           <a href="https://wa.me/5528999038527?text=Ol%C3%A1%21%20Gostaria%20de%20conhecer%20os%20planos%20da%20Tutora%20Clara%20para%20minha%20escola%20ou%20cursinho." target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#1eb857]">
             Falar com o comercial pelo WhatsApp
           </a>
         </div>
+        <p className="mt-1 text-center text-xs text-[#617876]">Tire suas dúvidas diretamente com a Clara antes de assinar.</p>
       </header>
 
       {paymentState === "processing" && <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d5e8e6] bg-white p-3 text-center text-sm">Aguardando a confirmação do pagamento. Seu acesso será liberado após a confirmação.</p>}
