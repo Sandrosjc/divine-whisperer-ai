@@ -29,7 +29,7 @@ export const Route = createFileRoute("/api/billing/start-trial")({
         }
 
         const startedAt = new Date();
-        const endsAt = new Date(startedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+        const endsAt = new Date(startedAt.getTime() + 7 * 24 * 60 * 60 * 1000);
         const { data: updated, error: updateError } = await supabaseAdmin
           .from("profiles")
           .update({
