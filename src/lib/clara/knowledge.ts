@@ -1,0 +1,121 @@
+/**
+ * Camada zero da Clara: respostas locais, sem gastar token de IA.
+ * Cobre só perguntas SOBRE O APP (modos, simulado, cota, assinatura) e sobre a própria Clara.
+ * Casamento conservador: só responde quando a mensagem é curta e TODOS os grupos de palavras aparecem.
+ * Não contém preços nem números de cota (mudam); remete à página de planos.
+ */
+export const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+type Entry = { id: string; needs: string[][]; answer: string };
+
+const ENTRIES: Entry[] = [
+  {
+    id: "modos",
+    needs: [
+      ["modo", "modos"],
+      ["concurso", "enem", "redacao"],
+      ["funciona", "serve", "que e", "o que e", "como"],
+    ],
+    answer:
+      "Os dois modos são caminhos de estudo. No Modo Concurso Público eu pergunto qual é o concurso, o órgão, o cargo, a banca e a data da prova, e monto seu plano. No Modo ENEM e Redação eu faço um diagnóstico e organizo seus estudos nas áreas do exame, incluindo redação. É só clicar no modo e responder às minhas perguntas.",
+  },
+  {
+    id: "simulado",
+    needs: [["simulado"], ["expresso", "funciona", "que e", "o que e", "como"]],
+    answer:
+      "O Simulado Expresso monta questões de acordo com o seu objetivo, o seu nível e a banca. Eu apresento uma questão por vez e só mostro o gabarito depois da sua resposta, explicando o raciocínio. Clique em Simulado Expresso e me diga o que você está estudando.",
+  },
+  {
+    id: "editais",
+    needs: [["resumo de edital", "resumos de edital", "resumos de editais", "resumo de editais"]],
+    answer:
+      "Em Resumos de Editais você me envia ou descreve o edital e eu organizo o conteúdo programático em tópicos, aponto os requisitos e monto um cronograma. Se o edital for longo, mande por partes. Quanto mais completo o texto, melhor o mapa de estudo.",
+  },
+  {
+    id: "cota",
+    needs: [
+      ["limite", "cota", "mensagens"],
+      ["dia", "diario", "gratis", "gratuito", "hoje", "acabou"],
+    ],
+    answer:
+      "O plano gratuito tem um limite diário de mensagens, que volta a cada novo dia. A assinatura amplia esse limite. Os detalhes atualizados estão na página de planos.",
+  },
+  {
+    id: "assinar",
+    needs: [
+      ["assinar", "assinatura", "planos", "plano", "preco", "valor", "custa"],
+      ["clara", "mensal", "trimestral", "anual", "como", "onde", "quanto"],
+    ],
+    answer:
+      "Os planos e valores atualizados ficam na página de assinatura, no menu Planos. Lá você vê as opções mensal, trimestral e anual e como funciona o período de teste.",
+  },
+  {
+    id: "nota-redacao",
+    needs: [["nota", "pontuacao"], ["redacao"], ["oficial", "inep", "real", "vale"]],
+    answer:
+      "A nota que eu dou na redação é uma estimativa pedagógica, feita pelas 5 competências do ENEM. Ela não é correção oficial do INEP. Serve para você enxergar onde evoluir e o que treinar primeiro.",
+  },
+  {
+    id: "quem-sou",
+    needs: [
+      ["voce"],
+      ["humana", "humano", "robo", "pessoa", "ia", "inteligencia artificial"],
+      ["e", "eh"],
+    ],
+    answer:
+      "Sou a Clara, professora de inteligência artificial do Chequetto AI. Não sou humana, mas levo o seu estudo a sério: explico, treino com você, corrijo e acompanho a sua evolução.",
+  },
+  {
+    id: "aprovacao",
+    needs: [
+      [
+        "garante",
+        "garantem",
+        "garantir",
+        "garantia",
+        "garantido",
+        "promete",
+        "prometem",
+        "certeza",
+      ],
+      ["aprov", "passar", "passo"],
+    ],
+    answer:
+      "Ninguém pode prometer aprovação, e eu também não prometo. O que eu faço é te preparar com método, prática e revisão para você merecer a vaga.",
+  },
+];
+
+/** Resposta local, ou null se a pergunta deve ir para a IA. */
+export function localAnswer(text: string): string | null {
+  if (!text || text.length > 140) return null;
+  const t = ` ${norm(text)} `;
+  // "aprov" casa o começo de palavras (aprovação, aprovado); os demais termos casam palavra inteira.
+  const has = (term: string) =>
+    term === "aprov" ? t.includes(" aprov") : t.includes(` ${norm(term)} `);
+  for (const e of ENTRIES) if (e.needs.every((group) => group.some(has))) return e.answer;
+  return null;
+}
+
+const TIPS = [
+  "Errou uma questão? Escreva em uma frase por que errou. Esse caderno de erros vale mais que dez resumos bonitos.",
+  "Estude em blocos de 25 a 50 minutos, com pausa curta. Cansado, o cérebro não grava.",
+  "Depois de aprender algo, explique em voz alta, como se desse aula. Se travar, você achou o ponto fraco.",
+  "Revise o que estudou hoje amanhã e de novo daqui a uma semana. Revisão espaçada é o truque mais barato que existe.",
+  "Resolver questões da banca do seu concurso ensina o estilo da prova melhor que ler teoria o dia todo.",
+  "Na redação do ENEM, treine a proposta de intervenção completa por um dia: agente, ação, meio, finalidade e detalhamento.",
+  "Leia o edital como um mapa: marque o que cai, veja o peso de cada matéria e comece pelo que pesa mais e você domina menos.",
+  "Dormir bem antes da prova rende mais que uma madrugada de revisão.",
+];
+export const studyTip = (day: number) => TIPS[Math.abs(Math.floor(day)) % TIPS.length] as string;
+
+/** Quando todas as IAs estão no limite ou fora do ar: o aluno nunca fica sem resposta nem vê erro técnico. */
+export function busyReply(now: Date = new Date()): string {
+  return `Estou com muita gente estudando agora e as minhas IAs bateram no limite por um instante. Manda sua mensagem de novo em cerca de um minuto, que eu volto com tudo. Enquanto isso, uma dica: ${studyTip(now.getTime() / 86400000)}`;
+}
