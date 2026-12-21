@@ -208,6 +208,9 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
   useEffect(() => () => {
     shouldRecordRef.current = false;
     recognitionRef.current?.stop();
+    speechAudioRef.current?.pause();
+    window.speechSynthesis?.cancel();
+    if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
   }, []);
 
   function toggleVoice() {
@@ -280,6 +283,12 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
   async function toggleClaraSpeech(text: string, index: number) {
     setSpeechError("");
     const currentAudio = speechAudioRef.current;
+    if (speechIndexRef.current === index && !currentAudio && "speechSynthesis" in window) {
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      else window.speechSynthesis.pause();
+      setSpeakingIndex(index);
+      return;
+    }
     if (speechIndexRef.current === index && currentAudio) {
       if (currentAudio.paused) {
         try { await currentAudio.play(); setSpeakingIndex(index); }
@@ -292,6 +301,7 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
     }
 
     currentAudio?.pause();
+    window.speechSynthesis?.cancel();
     if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
     speechAudioRef.current = null;
     speechUrlRef.current = null;
@@ -336,7 +346,39 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
       await audio.play();
       setSpeakingIndex(index);
     } catch (error) {
-      setSpeechError(error instanceof Error ? error.message : "Falha ao reproduzir a voz da Clara.");
+      // Sem a chave Azure, a Clara continua falando pela voz disponível no próprio aparelho.
+      if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+        try {
+          const synthesis = window.speechSynthesis;
+          const utterance = new SpeechSynthesisUtterance(text.slice(0, 10000));
+          utterance.lang = "pt-BR";
+          utterance.rate = 0.95;
+          const voices = synthesis.getVoices();
+          const portuguese = voices.filter(voice => /^pt-BR$/i.test(voice.lang));
+          const preferred = portuguese.find(voice => /francisca|luciana|maria|google/i.test(voice.name));
+          if (preferred || portuguese[0]) utterance.voice = preferred ?? portuguese[0];
+          utterance.onend = () => {
+            if (speechIndexRef.current === index) {
+              speechIndexRef.current = null;
+              setSpeakingIndex(null);
+            }
+          };
+          utterance.onerror = () => {
+            if (speechIndexRef.current === index) {
+              speechIndexRef.current = null;
+              setSpeakingIndex(null);
+              setSpeechError("Não foi possível reproduzir a voz neste aparelho.");
+            }
+          };
+          speechIndexRef.current = index;
+          synthesis.speak(utterance);
+          setSpeakingIndex(index);
+        } catch {
+          setSpeechError(error instanceof Error ? error.message : "Falha ao reproduzir a voz da Clara.");
+        }
+      } else {
+        setSpeechError("Este aparelho não oferece reprodução de voz neste navegador.");
+      }
     } finally {
       setLoadingSpeechIndex(null);
     }
