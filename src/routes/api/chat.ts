@@ -50,7 +50,7 @@ export const Route = createFileRoute("/api/chat")({
           profile.plan = "trial";
         }
 
-        // Limites por plano: o grátis tem 10 mensagens/dia; os limites pagos
+        // Limites por plano: o grátis tem 15 mensagens/dia; os limites pagos
         // preservam os valores existentes. A RPC contabiliza atomicamente no UTC.
         const { messageCap, budgetState, tokenLimit, getUsage, BUDGET_REPLY } = await import("@/lib/clara/budget.server");
         // Plano Estudante (Clara): limite de mensagens mais generoso; o teto de verdade é o orçamento diário de tokens.
