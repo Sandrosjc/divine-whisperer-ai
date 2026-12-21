@@ -102,7 +102,7 @@ function AuthPage() {
           navigate({ to: "/plans", replace: true });
           return;
         }
-        navigate({ to: "/chat", replace: true });
+        navigate({ to: "/", replace: true });
         return;
       }
       const next = sessionStorage.getItem("chq-next");
@@ -113,7 +113,7 @@ function AuthPage() {
         sessionStorage.removeItem("chq-next");
         navigate({ to: "/receitas", replace: true });
       } else {
-        navigate({ to: "/chat", replace: true });
+        navigate({ to: "/", replace: true });
       }
     }
 
