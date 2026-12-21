@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { rpc } from "@/server/supabase-rest";
 
-const GUEST_LIMIT = 5;
+const GUEST_LIMIT = 15;
 
 const Body = z.object({
   name: z.string().trim().max(40).optional().default(""),
@@ -98,7 +98,7 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         const localFirst = localAnswer(asked);
         if (localFirst) return json(200, { text: localFirst, engine: "local", limit: GUEST_LIMIT, limitReached: false });
 
-        // Funil de degustação: exatamente 5 mensagens por visitante ao dia.
+        // Funil de degustação: exatamente 15 mensagens por visitante ao dia.
         const quota = await consumeQuota(await fingerprint(request));
         if (!quota.allowed) {
           if (quota.unavailable) return json(503, { error: "quota_unavailable", message: "Não foi possível validar a cota gratuita. Tente novamente mais tarde." });
