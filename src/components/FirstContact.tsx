@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowUp, BookOpen, BriefcaseBusiness, Building2, ChevronDown, ChevronRight, Clock3, GraduationCap,
   Home, Lightbulb, LogIn, Menu, Moon, Search, Settings, Share2, Sparkles, Scale, PencilLine, Star,
-  Sun, Users, X, MessageCircle, Globe, Cpu, HeartPulse, Mic, MicOff, Newspaper, Film, Paperclip, UserRound,
+  Sun, Users, X, MessageCircle, Globe, Cpu, HeartPulse, Mic, MicOff, Newspaper, Film, Paperclip, UserRound, Volume2, Pause,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -99,7 +99,13 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [recording, setRecording] = useState(false);
   const [voiceError, setVoiceError] = useState("");
+  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
+  const [loadingSpeechIndex, setLoadingSpeechIndex] = useState<number | null>(null);
+  const [speechError, setSpeechError] = useState("");
   const recognitionRef = useRef<any>(null);
+  const speechAudioRef = useRef<HTMLAudioElement | null>(null);
+  const speechUrlRef = useRef<string | null>(null);
+  const speechIndexRef = useRef<number | null>(null);
   const shouldRecordRef = useRef(false);
   const voiceBaseRef = useRef("");
   const voiceFinalRef = useRef("");
@@ -268,6 +274,71 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
       shouldRecordRef.current = false;
       setRecording(false);
       setVoiceError(lang === "pt" ? "Não foi possível iniciar o microfone. Tente novamente." : lang === "es" ? "No se pudo iniciar el micrófono. Inténtalo de nuevo." : "Could not start the microphone. Please try again.");
+    }
+  }
+
+  async function toggleClaraSpeech(text: string, index: number) {
+    setSpeechError("");
+    const currentAudio = speechAudioRef.current;
+    if (speechIndexRef.current === index && currentAudio) {
+      if (currentAudio.paused) {
+        try { await currentAudio.play(); setSpeakingIndex(index); }
+        catch { setSpeechError("Não foi possível retomar o áudio. Tente novamente."); }
+      } else {
+        currentAudio.pause();
+        setSpeakingIndex(null);
+      }
+      return;
+    }
+
+    currentAudio?.pause();
+    if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
+    speechAudioRef.current = null;
+    speechUrlRef.current = null;
+    speechIndexRef.current = null;
+    setSpeakingIndex(null);
+    setLoadingSpeechIndex(index);
+    try {
+      const response = await fetch("/api/videos/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text.slice(0, 10000) }),
+      });
+      if (!response.ok) throw new Error("Não foi possível gerar o áudio da Clara.");
+      const provider = response.headers.get("X-TTS-Provider") ?? "";
+      if (!provider.includes("Microsoft Azure Neural")) {
+        throw new Error("A voz neural Francisca está indisponível. Verifique AZURE_SPEECH_KEY e AZURE_SPEECH_REGION na Vercel.");
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const audio = new Audio(url);
+      speechAudioRef.current = audio;
+      speechUrlRef.current = url;
+      speechIndexRef.current = index;
+      audio.onended = () => {
+        if (speechUrlRef.current === url) {
+          URL.revokeObjectURL(url);
+          speechUrlRef.current = null;
+          speechAudioRef.current = null;
+          speechIndexRef.current = null;
+          setSpeakingIndex(null);
+        }
+      };
+      audio.onerror = () => {
+        if (speechUrlRef.current === url) {
+          URL.revokeObjectURL(url);
+          speechUrlRef.current = null;
+          speechAudioRef.current = null;
+          speechIndexRef.current = null;
+          setSpeakingIndex(null);
+          setSpeechError("O áudio não pôde ser reproduzido neste dispositivo.");
+        }
+      };
+      await audio.play();
+      setSpeakingIndex(index);
+    } catch (error) {
+      setSpeechError(error instanceof Error ? error.message : "Falha ao reproduzir a voz da Clara.");
+    } finally {
+      setLoadingSpeechIndex(null);
     }
   }
 
@@ -498,7 +569,7 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
                       <p>Conte qual prova você quer conquistar. Vou ajudar a organizar seus estudos e acompanhar você passo a passo.</p>
                     </div>
                   )}
-                  {visibleMessages.map((m, i) => <div key={i} className={m.role === "me" ? "chequetto-message-user" : "chequetto-message-assistant"}>{m.text}</div>)}
+                  {visibleMessages.map((m, i) => m.role === "me" ? <div key={i} className="chequetto-message-user">{m.text}</div> : <div key={i} className="chequetto-message-assistant"><div>{m.text}</div><button type="button" onClick={() => void toggleClaraSpeech(m.text, i)} disabled={loadingSpeechIndex === i} aria-label={speakingIndex === i ? "Pausar explicação da Clara" : "Ouvir explicação da Clara"} title={speakingIndex === i ? "Pausar explicação" : "Ouvir explicação"} className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border border-current/20 px-3 py-1.5 text-xs font-medium opacity-85 transition hover:opacity-100 disabled:opacity-50">{speakingIndex === i ? <Pause size={15} /> : <Volume2 size={16} />}{loadingSpeechIndex === i ? "Preparando áudio…" : speakingIndex === i ? "Pausar áudio" : "Ouvir explicação"}</button></div>)}
                   {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
                   {busy && <div className="chequetto-thinking" aria-label="Chequetto está pensando"><span>✦</span><span>✦</span><span>✦</span></div>}
                   {locked && <section className="chequetto-chat-notice" role="status" aria-live="polite">
@@ -528,6 +599,7 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
                     <Button size="icon" type="submit" aria-label="Enviar mensagem" disabled={locked || (!draft.trim() && !selectedFile) || busy} className="chequetto-send-btn"><ArrowUp size={20} /></Button>
                   </div>
                   {voiceError && <p role="status" className="mt-2 text-center text-xs text-destructive">{voiceError}</p>}
+                  {speechError && <p role="status" className="mt-2 text-center text-xs text-destructive">{speechError}</p>}
                   {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
                 </form>
                 <footer className="chequetto-footer">7 dias de teste gratuito · Cancele quando quiser · Sem compromisso</footer>
