@@ -384,7 +384,7 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
           {!signedIn ? (
             <>
               <Link to="/auth" search={{ mode: "in" }}>Entrar</Link>
-              <Link to="/plans" className="chequetto-create-account">Criar conta grátis · 7 dias</Link>
+              <Link to="/auth" search={{ mode: "up" }} className="chequetto-create-account">Criar conta</Link>
             </>
           ) : (
             <Link to="/settings" aria-label="Perfil" className="chequetto-profile"><UserRound size={19} /></Link>
