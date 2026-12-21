@@ -54,6 +54,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [canResend, setCanResend] = useState(false);
+  const [currentSessionEmail, setCurrentSessionEmail] = useState<string | null>(null);
   useEffect(() => { setMode(search.mode ?? "up"); }, [search.mode]);
 
   const redirecting = useRef(false);
@@ -117,9 +118,25 @@ function AuthPage() {
       }
     }
 
-    void continueAfterAuth();
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) void continueAfterAuth(session);
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        setCurrentSessionEmail(null);
+        return;
+      }
+      if (event === "SIGNED_IN" && session) {
+        setCurrentSessionEmail(null);
+        void continueAfterAuth(session);
+      }
+    });
+    void supabase.auth.getSession().then(({ data: sessionData }) => {
+      const session = sessionData.session;
+      if (!session) return;
+      const oauthCallback = params.has("code") || window.location.hash.includes("access_token=");
+      if (oauthCallback) {
+        void continueAfterAuth(session);
+      } else {
+        setCurrentSessionEmail(session.user.email ?? "");
+      }
     });
     return () => data.subscription.unsubscribe();
   }, [navigate]);
@@ -197,9 +214,34 @@ function AuthPage() {
           <Logo size={48} />
           <span className="font-display text-3xl font-semibold text-slate-900">Chequetto</span>
         </Link>
-        <Button variant="outline" className="w-full border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:text-slate-900" onClick={google}>{t("google")}</Button>
-        <div className="my-5 h-px bg-slate-200" />
-        <form onSubmit={submit} className="space-y-4">
+        {currentSessionEmail ? (
+          <div className="space-y-4 text-center">
+            <p className="rounded-lg bg-teal-50 px-4 py-3 text-sm text-teal-900">
+              Você já está conectado como <strong>{currentSessionEmail}</strong>
+            </p>
+            <Button type="button" className="w-full bg-teal-700 text-white hover:bg-teal-800" onClick={() => navigate({ to: "/", replace: true })}>
+              Continuar para o Chat
+            </Button>
+            <Button type="button" variant="outline" className="w-full" onClick={async () => {
+              setBusy(true);
+              const { error } = await supabase.auth.signOut();
+              setBusy(false);
+              if (error) {
+                toast.error("Não foi possível sair da conta. Tente novamente.");
+                return;
+              }
+              setCurrentSessionEmail(null);
+              setEmail("");
+              setPassword("");
+            }} disabled={busy}>
+              Sair da conta
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Button variant="outline" className="w-full border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:text-slate-900" onClick={google}>{t("google")}</Button>
+            <div className="my-5 h-px bg-slate-200" />
+            <form onSubmit={submit} className="space-y-4">
           {mode === "up" && <div className="space-y-1.5">
             <Label htmlFor="full-name" className="text-slate-700">Seu nome</Label>
             <Input id="full-name" type="text" autoComplete="name" required minLength={2} maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} className="border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-teal-700" />
@@ -219,9 +261,11 @@ function AuthPage() {
             Reenviar e-mail de confirmação
           </Button>
         )}
-        <Button variant="link" className="mt-4 w-full whitespace-normal text-center text-sm text-muted-foreground hover:text-gold" onClick={() => { setMode(mode === "up" ? "in" : "up"); setCanResend(false); }}>
-          {mode === "up" ? t("haveAccount") : t("noAccount")}
-        </Button>
+            <Button variant="link" className="mt-4 w-full whitespace-normal text-center text-sm text-muted-foreground hover:text-gold" onClick={() => { setMode(mode === "up" ? "in" : "up"); setCanResend(false); }}>
+              {mode === "up" ? t("haveAccount") : t("noAccount")}
+            </Button>
+          </>
+        )}
       </div>
     </main>
   );
