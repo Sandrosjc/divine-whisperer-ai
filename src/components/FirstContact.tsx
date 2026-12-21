@@ -109,6 +109,7 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
   const [planLimit, setPlanLimit] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [ready, setReady] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -117,6 +118,19 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
   const [theme, setTheme] = useState<"light" | "dark">(defaultTheme ?? "dark");
   const end = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    const applySession = (session: import("@supabase/supabase-js").Session | null) => {
+      if (active) setSignedIn(Boolean(session?.user && !session.user.is_anonymous));
+    };
+    void supabase.auth.getSession().then(({ data }) => applySession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => applySession(session));
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem("chq-lang");
@@ -367,9 +381,14 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
           </a>
         </div>
         <div className="chequetto-header-actions">
-          <Link to="/auth" search={{ mode: "in" }}>Entrar</Link>
-          <Link to="/plans" className="chequetto-create-account">Criar conta grátis · 7 dias</Link>
-          <Link to="/settings" aria-label="Perfil" className="chequetto-profile"><UserRound size={19} /></Link>
+          {!signedIn ? (
+            <>
+              <Link to="/auth" search={{ mode: "in" }}>Entrar</Link>
+              <Link to="/plans" className="chequetto-create-account">Criar conta grátis · 7 dias</Link>
+            </>
+          ) : (
+            <Link to="/settings" aria-label="Perfil" className="chequetto-profile"><UserRound size={19} /></Link>
+          )}
         </div>
       </header>
       <div className="chequetto-shell">
