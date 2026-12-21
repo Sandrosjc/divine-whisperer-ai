@@ -1,0 +1,27 @@
+Cole TODO o texto abaixo no chat do Lovable.
+------------------------------------------------------------------------------------------
+
+PEDIDO EXPLICITO DO DONO DO PROJETO (Sandro). ESCOPO AUTORIZADO: somente o que esta listado abaixo.
+
+CONTEXTO
+O repositorio agora contem o CEREBRO COMPLETO da Professora Clara (persona, roteador em camadas, memoria por aluno, orcamento diario, amostra gratuita, funil do visitante, protecao contra chave colada) e as duas migracoes novas. Um envio anterior chegou incompleto ao GitHub; este e o conjunto completo. NAO reescreva nem "melhore" esses arquivos.
+
+O QUE FAZER
+1) Confirme que existem: src/lib/clara/{persona.ts,router.server.ts,knowledge.ts,memory.server.ts,budget.server.ts,guard.ts,router.test.ts,memory.test.ts,routes.test.ts}, src/routes/api/clara/{progress.ts,memory.ts} e supabase/migrations/20261220120000_clara_study_memory.sql e 20261220130000_clara_usage_budget.sql. Confirme tambem que estas alteracoes existem (somente a parte de IA): provider-pool.server.ts, ai.server.ts, routes/api/chat.ts, routes/api/public/guest-chat.ts.
+2) Aplique, NESTA ORDEM, as duas migracoes (100% ADITIVAS; nao alteram nada existente).
+3) Se possivel rode `npx vitest run` e `npm run build`. Esperado: 79 testes passando; a suite antiga src/test/app-routing.test.tsx pode falhar ANTES do build (o routeTree.gen.ts commitado esta desatualizado e referencia ./routes/_authenticated/chat, que nao existe) e passar depois que o build o regenera. Nao faz parte deste pedido: NAO tente consertar.
+4) Deixe o routeTree.gen.ts ser regenerado pelo build (as rotas /api/clara/progress e /api/clara/memory precisam disso). Nao edite esse arquivo a mao.
+5) Publique e me diga o resultado.
+
+NAO TOQUE EM (proibido)
+- Pagamentos: rotas de billing, Asaas, webhooks, assinaturas, plan-catalog.
+- Migracoes antigas, funcoes RPC existentes (consume_chat_message, consume_guest_message...), politicas RLS existentes.
+- Chequetto Videos e rotas de video/gerador/voz.
+- Nao crie chaves nem servicos pagos. Nao exponha chaves. Sem alteracoes destrutivas.
+- As rotas de aluno usam o login do aluno (seguranca por linha). O projeto tem partes antigas com chave de servico (supabaseAdmin): nao mexa nelas.
+
+DEPOIS DE PUBLICAR, CONFIRME
+- Aluno logado conversa normalmente, mesmo se as tabelas novas ainda nao existirem (o chat nao pode quebrar).
+- GET /api/clara/progress sem login devolve 401; com login devolve JSON com "usage".
+- Visitante: 5 mensagens conduzidas ate o convite para assinar; perguntas sobre planos nao gastam mensagem.
+- Conta sem assinatura: apos 10 respostas de IA, convite para assinar (amostra unica, nao diaria).

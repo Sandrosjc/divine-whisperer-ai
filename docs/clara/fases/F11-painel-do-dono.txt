@@ -1,0 +1,22 @@
+PEDIDO EXPLICITO DO DONO DO PROJETO (Sandro). ESCOPO AUTORIZADO: SOMENTE o descrito abaixo.
+NAO TOQUE EM: pagamentos (rotas de billing, Asaas, webhooks, plan-catalog exceto o que esta dito), migracoes antigas, funcoes RPC e politicas existentes, Chequetto Videos e rotas de video/gerador/voz do gerador.
+Nao crie chaves nem servicos pagos. Nao exponha chaves. Rotas de aluno usam o login do aluno (seguranca por linha). O servidor tem chave de servico (supabaseAdmin) em partes antigas: nao mexa nelas e nao a use em rotas de aluno para ler/gravar dados de aluno. Sem dependencias novas sem necessidade. Sem alteracoes destrutivas.
+O id do aluno vem sempre do token validado no servidor. Texto para o aluno em linguagem simples (nada de "token", "API", "erro").
+Nao diga que concluiu o que nao testou. No fim, entregue um relatorio curto: o que fez, o que testou, o que nao testou.
+Contexto: leia 04-PROJETO-MESTRE-CLARA.txt (camadas, economia de tokens, limites). Dados do aluno: GET /api/clara/progress (cabecalho Authorization: Bearer <access_token da sessao>) devolve:
+{ profile:{goal,exam_name,organ,role_name,board,exam_date,level,daily_minutes,subjects,last_point,study_plan}|null,
+  subjects:[{subject,total,correct}], streakDays, dueCount,
+  errors:[{id,subject,topic,error_type,times_wrong,next_review,status}],
+  essays:[{created_at,theme,total,c1,c2,c3,c4,c5,feedback}],
+  usage:{tokensUsed,tokenLimit,percent,level,messagesToday} }
+DELETE /api/clara/memory apaga o historico de estudos do proprio aluno.
+------------------------------------------------------------------------------------------
+
+FASE 11 - PAINEL DO DONO: USO E SAUDE DAS IAs
+Objetivo: o dono ver, sem abrir codigo, se as IAs estao saudaveis e quanto os alunos estao usando.
+Tarefas
+1) Pagina /admin/clara visivel SOMENTE para administradores (siga o padrao de admin que o projeto ja usa, por exemplo user_roles). Somente leitura.
+2) Secao "Saude das IAs": usar a pagina existente /api/public/health?testar=1 e mostrar, por provedor, chaves encontradas, ultimo erro e se respondeu. Mostrar tambem poolStats(): crie uma rota admin GET /api/clara/stats que devolve a funcao poolStats de provider-pool.server.ts. Aviso na tela: "Estes numeros sao por instancia do servidor e zeram quando ele reinicia".
+3) Secao "Uso dos alunos": se necessario criar uma funcao de banco NOVA, aditiva, restrita a administradores, que devolva somas por dia (alunos ativos, mensagens, tokens) a partir de clara_usage_daily, SEM conteudo de conversa e SEM identificar alunos.
+4) Nada de dados pessoais de alunos nesta tela.
+Pronto quando: o admin ve os numeros; aluno comum recebe 403; build passa.

@@ -5,7 +5,7 @@
  * Só reconhece formatos com prefixo conhecido (não adivinha chaves sem prefixo).
  */
 const SECRET =
-  /(AIza[0-9A-Za-z_-]{30,}|gsk_[0-9A-Za-z]{30,}|sk-or-v1-[0-9a-f]{20,}|sk-[A-Za-z0-9_-]{30,}|xai-[0-9A-Za-z]{30,}|ghp_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,})/;
+  /(?<![A-Za-z0-9_-])(AIza[0-9A-Za-z_-]{30,}|gsk_[0-9A-Za-z]{30,}|sk-or-v1-[0-9a-f]{20,}|sk-[A-Za-z0-9_-]{30,}|xai-[0-9A-Za-z]{30,}|ghp_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,})/;
 
 export const looksLikeSecret = (text: string): boolean => SECRET.test(text);
 

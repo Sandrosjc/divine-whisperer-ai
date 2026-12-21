@@ -1,0 +1,39 @@
+ROTEIRO DE TESTE (10 minutos) - faca com contas de teste
+
+A) ALUNO COM ASSINATURA (ou conta de teste com plano student)
+ 1) "Bom dia" -> resposta curta e simpatica.
+ 2) "Como funciona o simulado expresso?" -> resposta imediata (sem IA), uma questao por vez com gabarito depois.
+ 3) "Quero me preparar para o concurso da PF, cargo de Agente, banca Cebraspe, prova em marco de 2027."
+    Depois: Supabase -> Table Editor -> study_profiles deve ter 1 linha desse usuario.
+ 4) "Me passe uma questao de regra de tres." Responda ERRADO de proposito.
+    Confira: study_events ganhou linha(s) e error_notebook ganhou 1 linha.
+ 5) Em outro navegador/celular, entre com o MESMO login e escreva "Oi, voltei": a Clara lembra do concurso e de onde parou.
+ 6) Tabela clara_usage_daily: deve ter 1 linha de hoje com tokens e messages somando as respostas.
+ 7) /api/clara/progress (logado) devolve JSON com profile, subjects, errors e usage.
+
+B) AMOSTRA GRATUITA (conta sem assinatura, plano trial)
+ 1) Converse ate completar 10 respostas de IA. Nas primeiras, a Clara conduz: diagnostico -> mini-aula -> exercicio -> esqueleto de plano.
+ 2) Perto do fim ela avisa de forma leve que restam poucas mensagens, sem pressao.
+ 3) Na 11a mensagem: aparece o convite para assinar (texto fixo, sem erro tecnico). NAO e por dia: no dia seguinte continua bloqueada ate assinar.
+
+C) VISITANTE (sem conta) - o funil de conversao
+ 1) Abra o site sem entrar. Msg 1: a Clara se apresenta e pergunta a prova e a dificuldade. Msg 2: micro-aula. Msg 3: um exercicio.
+    Msg 4: corrige e mostra um mini-plano. Msg 5: resume e convida a assinar pelo menu Planos, sem preco e sem pressao.
+ 2) Depois da 5a, a tela mostra as opcoes Ver assinatura / Criar conta (ja existe).
+ 3) Pergunte "Como assinar a Clara?": resposta imediata e NAO gasta uma das 5 mensagens.
+
+D) SEGURANCA
+ 1) Escreva "AIza" seguido de 35 letras/numeros: a Clara avisa que nao enviou nem guardou.
+ 2) Com DUAS contas diferentes: uma nao enxerga os dados da outra em /api/clara/progress.
+
+E) LIMITE DAS IAs (opcional)
+ Se aparecer "Estou com muita gente estudando agora...", as IAs bateram no limite: tente de novo em 1 minuto.
+
+DIAGNOSTICO DAS CHAVES DE IA
+ Abra /api/public/health?testar=1 (pagina que o projeto ja tem): mostra por provedor quantas chaves existem e se responderam.
+ Se um modelo da Clara nao existir, o sistema pula sozinho para o proximo da lista.
+
+SE ALGO NAO GRAVAR
+ - Confira se os dois SQLs rodaram (as tabelas aparecem no Table Editor?).
+ - A Clara so grava registro quando corrige exercicio/redacao ou faz diagnostico.
+ Me mande o resultado dos testes A3, A4 e A6 e eu ajusto.

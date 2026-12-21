@@ -53,6 +53,8 @@ function loadSlots(): Slot[] {
 let cursor = 0;
 const cooldown = new Map<string, number>();
 const strikes = new Map<string, number>();
+/** Provedor inteiro fora do ar (rede ou erro 5xx): pausa curta para todas as chaves dele. */
+const providerHold = new Map<string, number>();
 
 export type ChatMsg = { role: "system" | "user" | "assistant"; content: string };
 
@@ -127,37 +129,105 @@ function remember(provider: string, status: number | string, detail: string) {
   lastErrors.set(provider, { status, detail: detail.replace(/[A-Za-z0-9_\-.]{20,}/g, "…").replace(/\s+/g, " ").slice(0, 160), at: new Date().toISOString() });
 }
 
-/** maxChars: limite por mensagem do histórico; use um valor alto em chamadas únicas (resumo de memória, tradução) para não cortar o pedido. */
-export async function poolComplete(messages: ChatMsg[], maxTokens = 400, maxChars = 1200): Promise<{ text: string; provider: string } | null> {
-  const slots = loadSlots();
+/** Métricas em memória por provedor/modelo (sem conteúdo de conversa e sem chaves). */
+type Stat = { calls: number; ok: number; fail: number; ms: number; tokens: number };
+const stats = new Map<string, Stat>();
+function record(provider: string, model: string, ok: boolean, ms: number, tokens: number) {
+  const k = `${provider}|${model}`;
+  const st = stats.get(k) ?? { calls: 0, ok: 0, fail: 0, ms: 0, tokens: 0 };
+  st.calls++; st.ms += ms; st.tokens += tokens;
+  if (ok) st.ok++; else st.fail++;
+  stats.set(k, st);
+}
+/** Diagnóstico seguro: chamadas, falhas, latência média e tokens por provedor e modelo desde que o servidor subiu. */
+export function poolStats() {
+  return [...stats.entries()].map(([slot, v]) => ({ slot, ...v, avg_ms: v.calls ? Math.round(v.ms / v.calls) : 0 }));
+}
+
+export type PoolOptions = {
+  /** Limite de caracteres por mensagem do histórico (padrão 1200). */
+  maxChars?: number;
+  /** Só usa estes provedores, na ordem de preferência (alternando entre eles a cada tentativa). */
+  providers?: string[];
+  /** Modelos por provedor, do preferido ao reserva. Se o provedor disser que o modelo não existe, passa ao próximo. */
+  models?: Record<string, string[]>;
+  /** Identifica o grupo de modelos (ex.: a camada), para lembrar qual modelo ainda funciona. */
+  tierKey?: string;
+  /** As mensagens já vieram comprimidas por quem chamou: não comprime de novo. */
+  precompressed?: boolean;
+  /** Máximo de chaves tentadas (padrão 12). */
+  maxAttempts?: number;
+  /** Tempo máximo de cada tentativa, em ms (padrão 15000). */
+  timeoutMs?: number;
+  /** Tempo total máximo da chamada, em ms (padrão: sem limite). */
+  deadlineMs?: number;
+  temperature?: number;
+};
+export type PoolResult = { text: string; provider: string; model: string; tokens?: number };
+
+/** Ordem de preferência: a 1ª tentativa vai ao 1º provedor, a 2ª ao 2º, e assim por diante; dentro de cada provedor as chaves giram. */
+function orderedSlots(order: string[], salt: number): Slot[] {
+  const pools = order
+    .map((id) => PROVIDERS.find((p) => p.id === id))
+    .filter((p): p is Provider => !!p)
+    .map((provider) => {
+      const keys = keysFor(provider, process.env);
+      const r = keys.length ? salt % keys.length : 0;
+      return { provider, keys: [...keys.slice(r), ...keys.slice(0, r)] };
+    });
+  return interleave(pools);
+}
+
+/** Núcleo do pool. Sem opções, funciona exatamente como `poolComplete` sempre funcionou. */
+export async function poolCompleteWith(messages: ChatMsg[], maxTokens = 400, opts: PoolOptions = {}): Promise<PoolResult | null> {
+  const salt = cursor++;
+  const preferred = opts.providers;
+  const slots = preferred ? orderedSlots(preferred, salt) : loadSlots();
   if (!slots.length) return null;
-  const body = compress(messages, 6, maxChars);
-  const start = cursor++ % slots.length;
-  for (let i = 0; i < Math.min(slots.length, 12); i++) {
+  const body = opts.precompressed ? messages : compress(messages, 6, opts.maxChars ?? 1200);
+  const start = preferred ? 0 : salt % slots.length;
+  const limit = Math.min(slots.length, opts.maxAttempts ?? 12);
+  const t0 = Date.now();
+  const listFor = (p: Provider) => (opts.models?.[p.id]?.length ? (opts.models[p.id] as string[]) : modelsOf(p));
+  const idxKey = (p: Provider) => (opts.models ? `${p.id}|${opts.tierKey ?? "x"}` : p.id);
+  const modelNow = (p: Provider) => {
+    if (!opts.models) return currentModel(p);
+    const list = listFor(p);
+    return list[Math.min(modelIdx.get(idxKey(p)) ?? 0, list.length - 1)] as string;
+  };
+  for (let i = 0; i < limit; i++) {
+    if (opts.deadlineMs && Date.now() - t0 > opts.deadlineMs) break;
     const s = slots[(start + i) % slots.length] as Slot;
     const id = `${s.provider.id}:${s.key.slice(-6)}`;
     const now = Date.now();
     if ((cooldown.get(id) ?? 0) > now) continue;
+    if ((providerHold.get(s.provider.id) ?? 0) > now) continue;
     try {
       let res: Response | null = null;
       let errText = "";
+      let usedModel = modelNow(s.provider);
+      let began = Date.now();
       // Se o provedor disser que o modelo não existe mais, passa sozinho para o próximo modelo da lista (e lembra).
-      for (let attempt = 0; attempt < modelsOf(s.provider).length; attempt++) {
-        const override = process.env[`CHEQUETTO_${s.provider.id.toUpperCase()}_MODEL`];
-        const idx = modelIdx.get(s.provider.id) ?? 0;
+      for (let attempt = 0; attempt < listFor(s.provider).length; attempt++) {
+        const override = opts.models ? undefined : process.env[`CHEQUETTO_${s.provider.id.toUpperCase()}_MODEL`];
+        const idx = modelIdx.get(idxKey(s.provider)) ?? 0;
+        const remaining = opts.deadlineMs ? Math.max(3000, opts.deadlineMs - (Date.now() - t0)) : Infinity;
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 15000);
+        const timer = setTimeout(() => ctrl.abort(), Math.min(opts.timeoutMs ?? 15000, remaining));
+        usedModel = modelNow(s.provider);
+        began = Date.now();
         res = await fetch(s.provider.url, {
           method: "POST", signal: ctrl.signal,
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.key}`, ...s.provider.headers },
-          body: JSON.stringify({ model: currentModel(s.provider), messages: body, max_tokens: maxTokens, temperature: 0.7 }),
+          body: JSON.stringify({ model: usedModel, messages: body, max_tokens: maxTokens, temperature: opts.temperature ?? 0.7 }),
         });
         clearTimeout(timer);
         if (res.ok) break;
         errText = await res.text().catch(() => "");
-        if (!override && modelGone(res.status, errText) && idx + 1 < modelsOf(s.provider).length) {
-          modelIdx.set(s.provider.id, idx + 1);
-          console.error("pool model gone, switching", s.provider.id, modelsOf(s.provider)[idx], "->", modelsOf(s.provider)[idx + 1]);
+        record(s.provider.id, usedModel, false, Date.now() - began, 0);
+        if (!override && modelGone(res.status, errText) && idx + 1 < listFor(s.provider).length) {
+          modelIdx.set(idxKey(s.provider), idx + 1);
+          console.error("pool model gone, switching", s.provider.id, usedModel, "->", listFor(s.provider)[idx + 1]);
           continue;
         }
         break;
@@ -168,18 +238,27 @@ export async function poolComplete(messages: ChatMsg[], maxTokens = 400, maxChar
         const retry = Number(res.headers.get("retry-after")) * 1000;
         const wait = res.status === 429 ? (retry > 0 ? retry : Math.min(60000 * 2 ** (n - 1), 600000)) : res.status === 401 || res.status === 403 ? 3600000 : res.status === 400 || res.status === 404 ? 300000 : 15000;
         cooldown.set(id, now + wait + Math.random() * 2000);
+        if (res.status >= 500) providerHold.set(s.provider.id, now + 30000);
         remember(s.provider.id, res.status, errText);
         console.error("pool slot failed", s.provider.id, res.status);
         continue;
       }
-      const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+      const j = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { total_tokens?: number } };
       const text = j.choices?.[0]?.message?.content?.trim();
-      if (text) { strikes.delete(id); lastErrors.delete(s.provider.id); return { text, provider: s.provider.id }; }
+      record(s.provider.id, usedModel, !!text, Date.now() - began, Number(j.usage?.total_tokens) || 0);
+      if (text) { strikes.delete(id); lastErrors.delete(s.provider.id); return { text, provider: s.provider.id, model: usedModel, ...(Number(j.usage?.total_tokens) > 0 ? { tokens: Number(j.usage?.total_tokens) } : {}) }; }
     } catch (e) {
       cooldown.set(id, now + 15000);
+      providerHold.set(s.provider.id, now + 30000);
       remember(s.provider.id, "rede", e instanceof Error ? e.message : "error");
       console.error("pool slot error", s.provider.id, e instanceof Error ? e.message : "error");
     }
   }
   return null;
+}
+
+/** maxChars: limite por mensagem do histórico; use um valor alto em chamadas únicas (resumo de memória, tradução) para não cortar o pedido. */
+export async function poolComplete(messages: ChatMsg[], maxTokens = 400, maxChars = 1200): Promise<{ text: string; provider: string } | null> {
+  const r = await poolCompleteWith(messages, maxTokens, { maxChars });
+  return r ? { text: r.text, provider: r.provider } : null;
 }

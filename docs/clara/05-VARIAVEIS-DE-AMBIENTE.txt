@@ -1,0 +1,25 @@
+VARIAVEIS DE AMBIENTE DA CLARA (todas OPCIONAIS; nao precisa criar nenhuma chave nova)
+
+Limites e orcamento
+  CLARA_FREE_MESSAGES=10          respostas de IA da amostra gratuita (total, uma vez)
+  CLARA_DAILY_MESSAGES=150        mensagens por dia no plano Estudante
+  CLARA_DAILY_TOKENS=400000       tokens por dia no plano Estudante
+  CLARA_DAILY_TOKENS_TRIAL=150000 tokens por dia no teste de 7 dias
+  CLARA_DAILY_TOKENS_FREE=60000   teto diario de seguranca para conta sem assinatura
+
+Visitantes (chat aberto, sem cadastro)
+  CLARA_GUEST_IP_LIMIT=40         teto por IP por dia (anti-abuso de cookie trocado; padrao 40)
+
+Tempo
+  CLARA_DEADLINE_MS=55000         tempo total maximo para a Clara tentar responder (minimo 8000)
+
+IAs e roteamento
+  CLARA_ALLOW_GROK=1                          inclui o Grok no revezamento (padrao: so Gemini, Mistral, Groq, OpenRouter)
+  CLARA_ORDER_SIMPLE=groq,gemini,mistral,openrouter
+  CLARA_ORDER_PEDAGOGICAL=gemini,mistral,groq,openrouter
+  CLARA_ORDER_ADVANCED=gemini,mistral,groq,openrouter       ordem de preferencia de cada camada
+  CLARA_<PROVEDOR>_<CAMADA>_MODELS=modelo1,modelo2          troca os modelos
+     PROVEDOR: GEMINI | MISTRAL | GROQ | OPENROUTER      CAMADA: SIMPLE | PEDAGOGICAL | ADVANCED
+     exemplo: CLARA_GEMINI_ADVANCED_MODELS=gemini-2.5-pro,gemini-2.5-flash
+
+As chaves das IAs continuam sendo as que voce ja tem (nada muda nelas).

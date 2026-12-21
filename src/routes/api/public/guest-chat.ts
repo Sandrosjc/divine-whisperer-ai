@@ -45,15 +45,28 @@ async function fingerprint(request: Request): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * Segunda trava, por IP: sem ela, quem troca o cookie a cada pedido ganha 5 mensagens novas toda vez
+ * (o servidor aceita qualquer valor de cookie). Usa a mesma função de cota do banco, com outra chave e limite maior,
+ * para não punir quem divide o mesmo IP (escola, rede móvel). Ajustável por CLARA_GUEST_IP_LIMIT (padrão 40 por dia).
+ */
+async function ipFingerprint(request: Request): Promise<string | null> {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (!ip) return null;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`ipday:${ip}`));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+const guestIpLimit = () => (Number(process.env["CLARA_GUEST_IP_LIMIT"]) > 0 ? Math.floor(Number(process.env["CLARA_GUEST_IP_LIMIT"])) : 40);
+
 type Quota = { allowed: boolean; used: number; unavailable?: boolean };
 
 /** Cota é obrigatória: se o banco não validar, não libera conversa ilimitada. */
-async function consumeQuota(fp: string): Promise<Quota> {
+async function consumeQuota(fp: string, limit: number = GUEST_LIMIT): Promise<Quota> {
   try {
     // RPC `security definer` liberada para `anon`: não precisa de service role.
     const data = await rpc<number>("consume_guest_message", {
       _fp: fp,
-      _limit: GUEST_LIMIT,
+      _limit: limit,
     });
     const used = Number(data);
     if (!Number.isFinite(used)) return { allowed: false, used: GUEST_LIMIT, unavailable: true };
@@ -73,6 +86,18 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         if (!parsed.success) return json(400, { error: "invalid" });
         const { name, lang, messages } = parsed.data;
 
+        const { looksLikeSecret, SECRET_REPLY } = await import("@/lib/clara/guard");
+        if (looksLikeSecret(messages.map((m) => m.content).join("\n"))) {
+          return json(200, { text: SECRET_REPLY, engine: "guard", used: 0, limit: GUEST_LIMIT, remaining: GUEST_LIMIT, limitReached: false });
+        }
+
+        // Perguntas sobre o app (planos, como funciona...) são respondidas localmente: custo zero e NÃO gastam
+        // uma das mensagens da degustação.
+        const { localAnswer } = await import("@/lib/clara/knowledge");
+        const asked = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+        const localFirst = localAnswer(asked);
+        if (localFirst) return json(200, { text: localFirst, engine: "local", limit: GUEST_LIMIT, limitReached: false });
+
         // Funil de degustação: exatamente 5 mensagens por visitante ao dia.
         const quota = await consumeQuota(await fingerprint(request));
         if (!quota.allowed) {
@@ -80,29 +105,37 @@ export const Route = createFileRoute("/api/public/guest-chat")({
           return json(402, { error: "limit", limit: GUEST_LIMIT, used: GUEST_LIMIT });
         }
         const remaining = Math.max(0, GUEST_LIMIT - quota.used);
+        // Trava por IP (anti-abuso de cookie trocado). Se o banco não responder, não bloqueia o visitante.
+        const ipFp = await ipFingerprint(request);
+        if (ipFp) {
+          const ipQuota = await consumeQuota(ipFp, guestIpLimit());
+          if (!ipQuota.allowed && !ipQuota.unavailable) return json(402, { error: "limit", limit: GUEST_LIMIT, used: GUEST_LIMIT });
+        }
 
-        const { CHEQUETTO_IDENTITY } = await import("@/lib/chequetto-persona");
+        const { CLARA_IDENTITY, guestPacing } = await import("@/lib/clara/persona");
         const first = messages.filter((m) => m.role === "user").length <= 1;
-        const system = `${CHEQUETTO_IDENTITY}\nSpeak in ${LANG[lang]} unless the user writes in another language. ${name ? `The person is ${name}.` : "You do not know the person's name yet."} Be concise (max 120 words).${first ? " First moment: introduce yourself as Chequetto with a short, warm, funny welcome (max 60 words), react to what they wrote and gently ask their name if unknown." : ""}`;
+        const system = `${CLARA_IDENTITY}\n${guestPacing(quota.used, GUEST_LIMIT)}\nSpeak in ${LANG[lang]} unless the user writes in another language. ${name ? `The person is ${name}.` : "You do not know the person's name yet."}${first ? " Esta é a primeira mensagem do visitante." : ""}`;
         const history = messages.length
           ? messages
           : [{ role: "user" as const, content: name ? `Hi, I'm ${name}.` : "Hi." }];
 
-        const { poolComplete } = await import("@/lib/provider-pool.server");
+        const { claraComplete } = await import("@/lib/clara/router.server");
         const { publicContext } = await import("@/lib/public-knowledge.server");
         const lastUser = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
         const ref = await publicContext(lastUser, lang);
         const sys = ref
           ? `${system}\nUse this free public reference only if relevant: ${ref}`
           : system;
-        const r = await poolComplete([{ role: "system", content: sys }, ...history]);
+        // Visitante: no máximo a camada pedagógica e respostas curtas, para a degustação não gerar custo alto.
+        const r = await claraComplete(sys, history, { maxTier: "pedagogical", maxTokensCap: 600, totalDeadlineMs: 30000 });
         const meta = {
           used: quota.used,
           limit: GUEST_LIMIT,
           remaining,
           limitReached: remaining === 0,
         };
-        if (r) return json(200, { text: r.text, engine: r.provider, ...meta });
+        // O visitante nunca deve ver o bloco técnico de registro (a Clara só o usa com aluno logado).
+        if (r) return json(200, { text: r.text.replace(/<clara_registro>[\s\S]*?(<\/clara_registro>|$)/gi, "").trim() || r.text, engine: r.provider, ...meta });
 
         // No pool keys here (e.g. Lovable preview) → built-in AI
         try {

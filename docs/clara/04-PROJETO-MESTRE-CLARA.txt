@@ -1,0 +1,104 @@
+PROJETO MESTRE - PROFESSORA CLARA
+De cabo a rabo, em camadas, com economia de tokens e limite diario por aluno
+==========================================================================
+
+1. O QUE A CLARA E
+   Tutora de IA do Chequetto AI para concursos publicos e ENEM (incluindo redacao).
+   Metodo: diagnosticar -> explicar -> praticar -> corrigir -> revisar -> evoluir.
+   Personalidade: acolhedora, segura, exigente sem agressividade, humor leve na medida.
+   Regras de ouro: nunca promete aprovacao, nunca inventa lei/artigo/edital, nota de redacao e ESTIMATIVA
+   pedagogica (nao oficial do INEP), nunca finge ser humana, nao pressiona o aluno.
+   Quem e o aluno: a CONTA dele (login). Nao existe chave para colar.
+
+2. ARQUITETURA EM CAMADAS (do mais barato ao mais caro)
+   Camada 0  LOCAL          Perguntas sobre o app respondidas sem IA (knowledge.ts). Custo zero.
+   Camada 1  RAPIDA         Saudacao/agradecimento. Modelo leve, contexto minimo (2 turnos), ate 500 tokens de resposta.
+   Camada 2  PEDAGOGICA     Aulas, exercicios, correcoes. Padrao. Contexto de 6 turnos, ate 1.600 tokens de resposta.
+   Camada 3  AVANCADA       Redacao, calculo, raciocinio logico, legislacao, edital longo. Melhores modelos, 8 turnos,
+                            ate 3.200 tokens. Se uma camada falhar por inteiro, desce para a anterior.
+   MEMORIA                  Ficha do aluno, erros, redacoes, onde parou, plano. So um resumo de ate 1.500 caracteres
+                            vai para a IA a cada conversa (nunca o historico inteiro).
+   SINTESE / COMPRESSAO     Ultima fala do aluno vai inteira (redacao nao e cortada); falas antigas viram resumo curto;
+                            memoria conversacional vira uma ficha de estudo compacta.
+   ORCAMENTO                Tokens por aluno por dia; modo economia aos 85%; aviso amigavel ao esgotar.
+   SEGURANCA / PRIVACIDADE  Login manda em tudo; seguranca por linha no banco; chave colada no chat e barrada.
+   PRODUTO (telas)          Meu progresso, Caderno de erros, Plano, Redacao, Simulado, Voz.
+
+3. ROTACAO ENTRE AS IAs
+   Provedores: Gemini, Mistral, Groq e OpenRouter (Grok so com CLARA_ALLOW_GROK=1).
+   - Cada camada tem uma ordem de preferencia; as duas primeiras IAs se revezam; dentro de cada IA as chaves giram.
+   - Chave com limite (429) entra em pausa com tempo aleatorio; provedor fora do ar fica 30 s de fora.
+   - Modelo que nao existe mais: passa sozinho para o proximo da lista da camada.
+   - Se tudo falhar: mensagem amigavel (sem erro tecnico) com uma dica de estudo.
+   - Tudo ajustavel por variavel (ver 05-VARIAVEIS-DE-AMBIENTE.txt).
+
+4. REGRAS DE ECONOMIA DE TOKENS (obrigatorias em qualquer fase nova)
+   a) Perguntas sobre o app: responder localmente (camada 0).
+   b) Nunca enviar o historico inteiro. Usar janela por camada + resumo.
+   c) A IA nao repete o texto do aluno (a redacao e gravada pelo servidor, nao pela IA).
+   d) Pedir saidas curtas e estruturadas; limite de tokens por camada.
+   e) Camada avancada so quando a tarefa pede (cadastro de regras em router.server.ts).
+   f) Amostra gratuita e visitantes: no maximo camada pedagogica e resposta curta.
+   g) Orcamento diario por aluno; modo economia a partir de 85% (sem camada avancada).
+   h) Nunca gastar IA com algo que um texto fixo resolve (FAQ, mensagens de limite, dicas).
+   i) Metricas por provedor/modelo (chamadas, falhas, latencia, tokens) - sem conteudo de conversa.
+
+5. LIMITES POR TIPO DE USUARIO (padroes; tudo ajustavel)
+   Visitante sem conta       5 mensagens por dia (ja existia), SEM cadastro: e o funil de conversao. A Clara conduz as 5 mensagens
+                             (boas-vindas -> micro-aula -> exercicio -> correcao + plano -> convite honesto a assinar pelo menu Planos).
+                             Perguntas sobre o app/planos sao respondidas localmente e NAO gastam mensagem.
+                             Trava extra por IP (40/dia, CLARA_GUEST_IP_LIMIT): trocar o cookie a cada pedido nao da mensagens novas. Ate camada pedagogica, 600 tokens, 140 palavras.
+   Conta sem assinatura      AMOSTRA UNICA de 10 respostas de IA no total (nao e por dia), ate camada pedagogica,
+                             resposta ate 900 tokens. Roteiro de valor: diagnostico -> mini-aula -> exercicio -> esqueleto
+                             do plano. Aproximadamente 30 mil tokens no total (estimativa). CLARA_FREE_MESSAGES.
+   Teste de 7 dias          Orcamento proprio: 150.000 tokens/dia (CLARA_DAILY_TOKENS_TRIAL).
+   Estudante (pago)          150 mensagens/dia (CLARA_DAILY_MESSAGES) + 400.000 tokens/dia (CLARA_DAILY_TOKENS),
+                             aproximadamente 100 a 130 respostas de aula por dia. Aos 85%: modo economia.
+                             Aos 100%: mensagem amigavel ate a meia-noite de Sao Paulo.
+   O "dia" do orcamento vira a meia-noite no Brasil. Apagar o historico de estudos NAO zera o consumo do dia.
+   Se o banco falhar, ninguem e bloqueado (falha aberta) e o chat continua.
+   ATENCAO: a pagina de planos ainda diz "10 mensagens diarias gratuitas". Precisa virar "10 mensagens de amostra"
+   (ver fases/F12).
+
+6. FASES E SITUACAO
+   F0  Base do projeto e auditoria ........................ FEITO
+   F1  Cerebro + roteador + compressao + rotacao .......... FEITO (testado com provedores simulados)
+   F2  Memoria por aluno (tabelas, gravacao, leitura) ..... FEITO (SQL validado so na sintaxe; testar no Supabase real)
+   F3  Orcamento diario + amostra gratuita unica .......... FEITO (idem)
+   F3b Funil do visitante (chat aberto -> assinatura) ..... BACKEND FEITO; TELA PARA O LOVABLE (fases/F03)
+   F4  Telas: Meu progresso + Caderno de erros ............ PARA O LOVABLE  (fases/F04)
+   F5  Plano de estudos + Revisao do dia .................. PARA O LOVABLE  (fases/F05)
+   F6  Redacao ENEM guiada ................................ PARA O LOVABLE  (fases/F06)
+   F7  Simulado Expresso com botoes de alternativa ........ PARA O LOVABLE  (fases/F07)
+   F8  Voz da Clara (gratis, no navegador) ................ PARA O LOVABLE  (fases/F08)
+   F9  Botao "essa correcao esta errada" .................. PARA O LOVABLE  (fases/F09)
+   F10 Lembretes de revisao por e-mail (Resend) ........... PARA O LOVABLE  (fases/F10) - opcional, exige decisoes
+   F11 Painel do dono: uso e saude das IAs ................ PARA O LOVABLE  (fases/F11)
+   F12 Privacidade, seguranca, textos e QA final .......... PARA O LOVABLE  (fases/F12)
+   Execute UMA fase por vez, na ordem. So passe para a proxima quando a anterior estiver publicada e testada.
+
+7. CONTRATO (vale para todas as fases)
+   NAO TOCAR: pagamentos (billing, Asaas, webhooks), migracoes antigas, funcoes RPC existentes, politicas existentes,
+   Chequetto Videos, voz/gerador de videos. Rotas de aluno usam o login do aluno; a chave de servico (supabaseAdmin) so existe em partes antigas e em tarefas de sistema. Nada de chaves novas ou servicos pagos.
+   Nao expor chaves. Sem alteracoes destrutivas. Sem dependencias novas sem necessidade.
+   Todo SQL novo: aditivo, com seguranca por linha (aluno so ve o que e dele) e validado.
+   O id do aluno vem do token validado no servidor, nunca do navegador nem da IA.
+   Texto para o aluno em linguagem simples (nada de "token", "API", "erro 429").
+   Nada e "concluido" sem teste. Relatorio final diz o que foi testado e o que nao foi.
+
+8. DECISOES QUE SAO SUAS (eu recomendo, voce decide)
+   - Amostra gratuita: 10 respostas no total, sem relogio (recomendado). Ver explicacao na conversa.
+   - Teste de 7 dias com 150 mil tokens/dia ou menos, se os creditos apertarem.
+   - Lembretes por e-mail: so com consentimento explicito do aluno.
+   - Voz premium (Gemini TTS Achernar): so depois de confirmar que existe, funciona com a sua chave e quanto custa.
+   - Alunos menores de idade (ENEM): revisar com um profissional de direito o texto de privacidade e consentimento.
+
+9. RISCOS CONHECIDOS (honestos)
+   - Os nomes de modelo de IA sao o melhor palpite; se algum nao existir, o sistema pula sozinho. Confirme em /api/public/health?testar=1.
+   - Se a IA esquecer o bloco de registro numa resposta, aquela correcao nao e gravada.
+   - Metricas do pool ficam na memoria de cada instancia do servidor (reiniciam); servem de diagnostico, nao de contabilidade.
+   - Os SQLs foram EXECUTADOS num PostgreSQL de teste (41 verificacoes, ver docs/clara/teste-sql-isolamento.cjs), nao no seu Supabase real: confirme la.
+   - Hospedagem: Vercel (README). Confirme o tempo maximo de execucao das funcoes (as respostas da camada avancada podem levar 20 a 45 s).
+     Se for curto, reduza com CLARA_DEADLINE_MS (ex.: 25000) ou aumente o limite no painel da Vercel.
+   - Gemini 2.5 pode gastar parte do limite de tokens 'pensando'; se algum modelo vier vazio, o sistema tenta o proximo. Ajuste por variavel se precisar.
+   - Um teste antigo do projeto (app-routing.test.tsx) ja falhava antes de tudo isto. Nao faz parte do escopo.

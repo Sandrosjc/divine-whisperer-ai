@@ -1,0 +1,23 @@
+PEDIDO EXPLICITO DO DONO DO PROJETO (Sandro). ESCOPO AUTORIZADO: SOMENTE o descrito abaixo.
+NAO TOQUE EM: pagamentos (rotas de billing, Asaas, webhooks, plan-catalog exceto o que esta dito), migracoes antigas, funcoes RPC e politicas existentes, Chequetto Videos e rotas de video/gerador/voz do gerador.
+Nao crie chaves nem servicos pagos. Nao exponha chaves. Rotas de aluno usam o login do aluno (seguranca por linha). O servidor tem chave de servico (supabaseAdmin) em partes antigas: nao mexa nelas e nao a use em rotas de aluno para ler/gravar dados de aluno. Sem dependencias novas sem necessidade. Sem alteracoes destrutivas.
+O id do aluno vem sempre do token validado no servidor. Texto para o aluno em linguagem simples (nada de "token", "API", "erro").
+Nao diga que concluiu o que nao testou. No fim, entregue um relatorio curto: o que fez, o que testou, o que nao testou.
+Contexto: leia 04-PROJETO-MESTRE-CLARA.txt (camadas, economia de tokens, limites). Dados do aluno: GET /api/clara/progress (cabecalho Authorization: Bearer <access_token da sessao>) devolve:
+{ profile:{goal,exam_name,organ,role_name,board,exam_date,level,daily_minutes,subjects,last_point,study_plan}|null,
+  subjects:[{subject,total,correct}], streakDays, dueCount,
+  errors:[{id,subject,topic,error_type,times_wrong,next_review,status}],
+  essays:[{created_at,theme,total,c1,c2,c3,c4,c5,feedback}],
+  usage:{tokensUsed,tokenLimit,percent,level,messagesToday} }
+DELETE /api/clara/memory apaga o historico de estudos do proprio aluno.
+------------------------------------------------------------------------------------------
+
+FASE 6 - REDACAO ENEM GUIADA
+Objetivo: experiencia propria para escrever, enviar e acompanhar a evolucao da redacao.
+Tarefas
+1) Tela /redacao (login): campo "Tema" + area de texto grande com contador de caracteres (orientar 1.500 a 3.000; limite duro 12.000) + botao "Enviar para correcao". Envia ao chat existente a mensagem: "Corrija minha redacao (ENEM). Tema: <tema>" seguida de uma linha em branco e do texto. Mostrar a resposta da Clara na propria tela (use o mesmo fluxo do chat).
+2) Aviso fixo e visivel: "A nota da Clara e uma estimativa pedagogica pelas 5 competencias do ENEM. Nao e a nota oficial do INEP."
+3) Historico: lista das ultimas redacoes (essays) com tema, data, total e 5 barrinhas (c1 a c5, escala 0-200). Ao tocar, mostrar o comentario (feedback). Mostrar a evolucao do total entre redacoes (seta para cima/baixo, sem grafico pesado).
+4) Botao "Reescrever com as sugestoes" que abre o chat com: "Vou reescrever minha ultima redacao seguindo suas sugestoes."
+Regras: o texto da redacao NAO deve ser guardado no navegador (nem localStorage); o servidor ja grava o texto enviado. Nao altere memory.server.ts.
+Pronto quando: enviar uma redacao gera correcao com 5 competencias, a nota aparece no historico, o aviso esta sempre visivel, funciona no celular.

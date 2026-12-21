@@ -1,0 +1,23 @@
+PEDIDO EXPLICITO DO DONO DO PROJETO (Sandro). ESCOPO AUTORIZADO: SOMENTE o descrito abaixo.
+NAO TOQUE EM: pagamentos (rotas de billing, Asaas, webhooks, plan-catalog exceto o que esta dito), migracoes antigas, funcoes RPC e politicas existentes, Chequetto Videos e rotas de video/gerador/voz do gerador.
+Nao crie chaves nem servicos pagos. Nao exponha chaves. Rotas de aluno usam o login do aluno (seguranca por linha). O servidor tem chave de servico (supabaseAdmin) em partes antigas: nao mexa nelas e nao a use em rotas de aluno para ler/gravar dados de aluno. Sem dependencias novas sem necessidade. Sem alteracoes destrutivas.
+O id do aluno vem sempre do token validado no servidor. Texto para o aluno em linguagem simples (nada de "token", "API", "erro").
+Nao diga que concluiu o que nao testou. No fim, entregue um relatorio curto: o que fez, o que testou, o que nao testou.
+Contexto: leia 04-PROJETO-MESTRE-CLARA.txt (camadas, economia de tokens, limites). Dados do aluno: GET /api/clara/progress (cabecalho Authorization: Bearer <access_token da sessao>) devolve:
+{ profile:{goal,exam_name,organ,role_name,board,exam_date,level,daily_minutes,subjects,last_point,study_plan}|null,
+  subjects:[{subject,total,correct}], streakDays, dueCount,
+  errors:[{id,subject,topic,error_type,times_wrong,next_review,status}],
+  essays:[{created_at,theme,total,c1,c2,c3,c4,c5,feedback}],
+  usage:{tokensUsed,tokenLimit,percent,level,messagesToday} }
+DELETE /api/clara/memory apaga o historico de estudos do proprio aluno.
+------------------------------------------------------------------------------------------
+
+FASE 4 - TELAS "MEU PROGRESSO" E "CADERNO DE ERROS"
+Objetivo: o aluno ver sua evolucao e seus erros de forma clara e motivadora, usando o estilo visual ja existente do app (Tailwind do projeto, mobile primeiro).
+Tarefas
+1) Criar a rota /progresso (exige login) e itens "Meu progresso" e "Caderno de erros" no menu lateral da tela principal. Reaproveite componentes e cores existentes.
+2) Meu progresso: cartoes com (a) dias seguidos de estudo, (b) acertos por materia em barras simples feitas com CSS/SVG (sem biblioteca nova de graficos), (c) quantos erros para revisar hoje, (d) ficha do aluno (objetivo, banca, prova e quantos dias faltam, onde parou), (e) barra "Seu limite de estudo de hoje: X%" usando usage.percent. Se usage.level = "economy", mostrar aviso gentil: "Hoje vou caprichar em respostas mais diretas para o seu dia render". Se "exceeded", mostrar que volta a meia-noite.
+3) Caderno de erros: lista agrupada por materia, com assunto, tipo de erro, quantas vezes errou, proxima revisao e selo "dominado" para status dominado. Botao "Revisar agora" que abre o chat e envia a mensagem pronta: "Quero revisar meus erros de hoje." (use a mesma funcao de envio do chat existente).
+4) Botao "Apagar meu historico de estudos": confirmacao DENTRO da pagina (modal proprio, nao use alert/confirm), chama DELETE /api/clara/memory e recarrega os dados. Texto: "Isso apaga sua ficha, exercicios, caderno de erros e redacoes. Nao da para desfazer."
+5) Estados vazios amigaveis ("Ainda nao temos dados. Resolva uma questao com a Clara e volte aqui") e de carregamento; se a API responder 503, mostrar "Seu progresso vai aparecer em instantes".
+Pronto quando: logado, o aluno ve os dados reais; sem login redireciona para entrar; funciona no celular; nenhum texto tecnico; build passa; nenhum arquivo fora do escopo foi alterado.

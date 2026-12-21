@@ -1,0 +1,12 @@
+PROFESSORA CLARA - GUIA
+  01-PASSO-A-PASSO.txt              como colocar no ar (comece por aqui)
+  02-PROMPT-PARA-O-LOVABLE.txt      texto para colar no Lovable
+  03-TESTE-DEPOIS-DE-PUBLICAR.txt   roteiro de teste
+  04-PROJETO-MESTRE-CLARA.txt       projeto completo: camadas, economia de tokens, limites, fases, riscos
+  05-VARIAVEIS-DE-AMBIENTE.txt      ajustes opcionais
+  06-PENTE-FINO-E-AUDITORIA.txt     o que foi revisado/corrigido e o pedido de auditoria para o Lovable
+  teste-sql-isolamento.cjs           prova do isolamento entre alunos num PostgreSQL de teste (para quem quiser repetir)
+  fases/F03 ... F12                 pedidos prontos, um por fase (tela do funil, telas de progresso, redacao, simulado, voz...)
+
+O aluno entra so com LOGIN. Nao existe chave para colar (se alguem colar uma chave no chat, a Clara barra a mensagem).
+Nao foi tocado: pagamentos (billing, Asaas, webhooks), plan-catalog, migracoes e funcoes antigas do Supabase, Chequetto Videos.

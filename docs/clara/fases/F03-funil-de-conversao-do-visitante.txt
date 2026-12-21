@@ -1,0 +1,18 @@
+PEDIDO EXPLICITO DO DONO DO PROJETO (Sandro). ESCOPO AUTORIZADO: SOMENTE o descrito abaixo.
+NAO TOQUE EM: pagamentos (rotas de billing, Asaas, webhooks), migracoes antigas, funcoes RPC e politicas existentes, Chequetto Videos. Nao altere logica de cobranca nem precos. Sem dependencias novas. Sem chaves novas.
+Nao diga que concluiu o que nao testou. No fim, relatorio curto: o que fez, o que testou, o que nao testou.
+------------------------------------------------------------------------------------------
+
+FASE 3b - TELA DO FUNIL DE CONVERSAO DO VISITANTE (chat aberto, sem cadastro)
+Contexto: o chat da pagina inicial fica aberto para qualquer pessoa, sem cadastro. Ali e a conversao em assinante.
+O backend JA conduz as 5 mensagens do visitante (boas-vindas -> micro-aula -> exercicio -> correcao + mini-plano -> convite honesto a assinar). A API /api/public/guest-chat devolve { text, engine, used, limit, remaining, limitReached }.
+Quando a pergunta e sobre o app (planos, como funciona), devolve engine "local", sem used/remaining, e NAO gasta mensagem.
+
+Tarefas (somente na interface da pagina inicial / componente do chat do visitante)
+1) Indicador discreto acima do campo de mensagem, so para visitante: "Conversa gratuita: restam N mensagens" (use remaining da ultima resposta; antes da primeira resposta mostre "5 mensagens para conhecer a Clara"). Nada de contagem regressiva nem cores de alarme.
+2) Quando remaining <= 1: mostrar um botao secundario "Ver planos" (link para /plans) ao lado do indicador. Sem pop-up, sem bloquear o chat.
+3) Quando limitReached = true: manter o que ja existe (Ver assinatura / Criar conta) e acrescentar, acima dos botoes, 3 linhas de beneficios em linguagem simples: "Memoria do seu estudo em qualquer aparelho", "Caderno de erros com revisao nos dias certos", "Simulados e correcao de redacao". Sem precos escritos nesse bloco, sem urgencia falsa, sem depoimentos inventados.
+4) Mensagem local (engine "local"): exibir normalmente e nao alterar o indicador.
+5) Acessibilidade e celular: botoes com area de toque grande; textos legiveis; nada cobrindo o campo de mensagem.
+6) NAO altere /api/public/guest-chat nem os textos da Clara (ja testados). NAO crie cookies novos nem rastreadores.
+Pronto quando: no celular, as 5 mensagens mostram o contador correto; o botao "Ver planos" aparece a partir da 4a mensagem; ao fim aparecem os beneficios e os botoes; perguntas sobre planos nao mexem no contador; build passa.

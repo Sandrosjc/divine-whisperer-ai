@@ -1,0 +1,35 @@
+PASSO A PASSO - COLOCAR A CLARA NO AR
+
+ANTES DE TUDO
+  O GitHub (commit 210551c) tem so 6 dos arquivos da Clara. Faltam 14 (7 alterados + 7 novos). Os 6 que ja estao la sao
+  versoes antigas e serao substituidos pelas corrigidas.
+
+CAMINHO A (RECOMENDADO, MAIS SIMPLES): subir so os arquivos que faltam
+  Use o zip  clara-arquivos-que-faltam.zip  (traz as pastas src, supabase e docs, ja nos caminhos certos).
+  1. Descompacte (botao direito -> Extrair tudo).
+  2. Abra o repositorio no site do GitHub (Sandrosjc/divine-whisperer-ai) -> "Add file" -> "Upload files".
+  3. Arraste as TRES pastas (src, supabase, docs) para a janela. Sao poucos arquivos, cabe no envio pelo navegador.
+  4. Em "Commit changes" escreva "Clara: pacote completo" e confirme. Aceite substituir.
+
+CAMINHO B: repositorio inteiro (use so se o A nao servir)
+  Use  clara-repositorio-completo.zip.
+  ATENCAO: ele e a copia do repositorio de HOJE. Se voce ou o Lovable mudou algo depois disso, o envio desfaz essa mudanca.
+  O envio pelo navegador do GitHub aceita no maximo 100 arquivos por vez, e o repositorio tem mais. Entao:
+  1. Instale o "GitHub Desktop" (desktop.github.com), entre com sua conta e clone o repositorio.
+  2. Descompacte o zip completo e copie TODO o conteudo para dentro da pasta clonada, aceitando substituir.
+  3. No GitHub Desktop: escreva a mensagem "Clara: repositorio completo", clique "Commit to main" e depois "Push origin".
+
+DEPOIS DO ENVIO
+  1. Abra o projeto no Lovable. Ele sincroniza sozinho com o GitHub.
+  2. Abra docs/clara/02-PROMPT-PARA-O-LOVABLE.txt, copie TODO o texto e cole no chat do Lovable.
+  3. Ele pedira para aprovar DUAS migracoes (tabelas novas). Aprove, nesta ordem:
+       20261220120000_clara_study_memory.sql
+       20261220130000_clara_usage_budget.sql
+     Plano B: Supabase -> SQL Editor -> New query, colar o conteudo de cada arquivo e clicar em Run (Success. No rows returned).
+  4. Publique.
+  5. Teste com docs/clara/03-TESTE-DEPOIS-DE-PUBLICAR.txt.
+  6. Cole no Lovable a AUDITORIA (final do arquivo docs/clara/06-PENTE-FINO-E-AUDITORIA.txt) e me mande o relatorio dele.
+
+PROXIMAS FASES (uma por vez, na ordem): docs/clara/fases/F03 ... F12. So passe para a proxima quando a anterior estiver publicada e testada.
+
+SE DER ERRO: copie o texto (ou tire print) e me mande. Nao tente consertar sozinho.

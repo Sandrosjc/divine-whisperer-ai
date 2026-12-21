@@ -26,6 +26,12 @@ export const Route = createFileRoute("/api/chat")({
         const parsed = Body.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return json(400, "Invalid message");
 
+        // Chave secreta colada no chat: interrompe antes da cota, que grava a mensagem no histórico.
+        const { looksLikeSecret, SECRET_REPLY } = await import("@/lib/clara/guard");
+        if (looksLikeSecret(parsed.data.message)) {
+          return new Response(SECRET_REPLY, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Clara-Layer": "guard" } });
+        }
+
         const ai = await import("@/lib/ai.server");
         const userId = u.id;
 
@@ -46,8 +52,32 @@ export const Route = createFileRoute("/api/chat")({
 
         // Limites por plano: o grátis tem 10 mensagens/dia; os limites pagos
         // preservam os valores existentes. A RPC contabiliza atomicamente no UTC.
-        const caps: Record<string, number> = { trial: DAY_LIMIT, free: DAY_LIMIT, pro_trial: 500, social: 50, student: 70, family: 100, smart_home: 150, recipes_plus: 150, professionals: 200, business: 500 };
+        const { messageCap, budgetState, tokenLimit, getUsage, BUDGET_REPLY } = await import("@/lib/clara/budget.server");
+        // Plano Estudante (Clara): limite de mensagens mais generoso; o teto de verdade é o orçamento diário de tokens.
+        const caps: Record<string, number> = { trial: DAY_LIMIT, free: DAY_LIMIT, pro_trial: 500, social: 50, student: messageCap(70), family: 100, smart_home: 150, recipes_plus: 150, professionals: 200, business: 500 };
         const quotaLimit = profile.plan === "lifetime" ? 500 : (caps[profile.plan ?? "trial"] ?? DAY_LIMIT);
+        // Orçamento diário de tokens (planos da Clara). Checado ANTES da cota para não gastar nem gravar a mensagem.
+        const { isClaraPlan: claraPlanBudget } = await import("@/lib/clara/persona");
+        let budgetLevel: "ok" | "economy" | "exceeded" = "ok";
+        let sampleLeft: number | null = null;
+        if (claraPlanBudget(profile.plan)) {
+          // Plano gratuito = amostra ÚNICA (não é por dia). Conta as respostas de IA que o aluno já recebeu na vida.
+          if (!profile.plan || profile.plan === "trial" || profile.plan === "free") {
+            const { freeMessages, getLifetimeUsage, FREE_ENDED_REPLY } = await import("@/lib/clara/budget.server");
+            const total = await getLifetimeUsage(token);
+            if (total) {
+              sampleLeft = Math.max(0, freeMessages() - total.messages);
+              if (sampleLeft <= 0) {
+                return new Response(FREE_ENDED_REPLY, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Clara-Layer": "free-ended", "X-Clara-Budget": "free-ended" } });
+              }
+            }
+          }
+          const usage = await getUsage(token);
+          if (usage) budgetLevel = budgetState(usage.tokens, tokenLimit(profile.plan)).level;
+          if (budgetLevel === "exceeded") {
+            return new Response(BUDGET_REPLY, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Clara-Layer": "budget", "X-Clara-Budget": "exceeded" } });
+          }
+        }
         const quota = await rpc<Array<{ allowed: boolean; used: number; plan: string }>>(
           "consume_chat_message",
           { _content: parsed.data.message, _limit: quotaLimit },
@@ -88,26 +118,52 @@ export const Route = createFileRoute("/api/chat")({
             import("@/lib/firecrawl.server"),
           ]);
           const lg = parsed.data.language.slice(0, 2);
-          const [ref, webRef] = await Promise.all([
+          const { isClaraPlan: claraPlan } = await import("@/lib/clara/persona");
+          const { loadStudyContext } = await import("@/lib/clara/memory.server");
+          const [ref, webRef, studyCtx] = await Promise.all([
             publicContext(parsed.data.message, lg === "pt" || lg === "es" ? lg : "en"),
             firecrawlContext(parsed.data.message),
+            claraPlan(profile.plan) ? loadStudyContext(userId, token) : Promise.resolve(""),
           ]);
           const { planSpecialization } = await import("@/lib/plan-catalog");
-          const base = ai.persona(profile, parsed.data.language);
-          const specialization = planSpecialization(profile.plan);
+          // Planos da Clara usam a identidade e o roteador da Clara; os demais planos seguem com a persona do Chequetto.
+          const { isClaraPlan, buildClaraSystem } = await import("@/lib/clara/persona");
+          const useClara = isClaraPlan(profile.plan);
+          const base = useClara
+            ? buildClaraSystem({ name: profile.full_name, memory: profile.memory_summary, language: parsed.data.language, study: studyCtx, sample: sampleLeft !== null ? { remaining: sampleLeft } : undefined })
+            : ai.persona(profile, parsed.data.language);
+          const specialization = useClara ? "" : planSpecialization(profile.plan);
           const culinaryIntent = /\b(receita|receitas|culinária|culinário|cozinhar|cozinha|chef|ingrediente|ingredientes|modo de preparo|preparo|porções|pizza|bolo|pão|massa|molho|sobremesa|alimento|comida|jantar|almoço|lanche|cardápio|frigideira|assado|fritar)\b/i.test(parsed.data.message)
             || /\[Chequetto Receitas\s*\|/i.test(parsed.data.message)
             || /https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)/i.test(parsed.data.message);
-          const chefInstructions = culinaryIntent ? "\n\nMODO AUTOMÁTICO CHEF DE COZINHA — ativado por intenção culinária ou pela jornada Chequetto Receitas:\nAtenda imediatamente como Chef de Cozinha da Chequetto, sem exigir clique, escolha de plano ou comando especial. Seja acolhedor, bem-humorado com leveza, sábio, prático e direto. Ajude com receitas, ingredientes, medidas, rendimento, substituições, técnicas e passo a passo. Pergunte quantas pessoas serão servidas quando isso alterar as quantidades; faça cálculos proporcionais e mostre as quantidades adaptadas. Ao receber link de vídeo, use somente informações que conseguir verificar; se não conseguir acessar o conteúdo ou confirmar medidas, diga isso com clareza e peça a transcrição ou os ingredientes. Nunca invente ingredientes, medidas, tempos ou etapas. Quando fizer sentido, apresente o vídeo da biblioteca Chequetto e convide a pessoa a conhecer /receitas sem pressionar. O modo básico de Chef funciona também no plano gratuito, respeitando a cota normal do plano.\n" : "";
+          // Na Clara, palavras como "massa" ou "alimento" são matéria de prova: o modo chef só liga pelo atalho explícito de Receitas.
+          const wantsChef = useClara ? /\[Chequetto Receitas\s*\|/i.test(parsed.data.message) : culinaryIntent;
+          const chefInstructions = wantsChef ? "\n\nMODO AUTOMÁTICO CHEF DE COZINHA — ativado por intenção culinária ou pela jornada Chequetto Receitas:\nAtenda imediatamente como Chef de Cozinha da Chequetto, sem exigir clique, escolha de plano ou comando especial. Seja acolhedor, bem-humorado com leveza, sábio, prático e direto. Ajude com receitas, ingredientes, medidas, rendimento, substituições, técnicas e passo a passo. Pergunte quantas pessoas serão servidas quando isso alterar as quantidades; faça cálculos proporcionais e mostre as quantidades adaptadas. Ao receber link de vídeo, use somente informações que conseguir verificar; se não conseguir acessar o conteúdo ou confirmar medidas, diga isso com clareza e peça a transcrição ou os ingredientes. Nunca invente ingredientes, medidas, tempos ou etapas. Quando fizer sentido, apresente o vídeo da biblioteca Chequetto e convide a pessoa a conhecer /receitas sem pressionar. O modo básico de Chef funciona também no plano gratuito, respeitando a cota normal do plano.\n" : "";
           const context = [ref, webRef].filter(Boolean).join("\n\n");
-          const instructions = [base, chefInstructions, `\n\nSpecialization for the user's active plan:\n${specialization}`, context ? `\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n${context}` : ""].join("\n");
+          const instructions = [base, chefInstructions, specialization ? `\n\nSpecialization for the user's active plan:\n${specialization}` : "", context ? `\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n${context}` : ""].join("\n");
           const answer = await ai.streamAnswer(engine, instructions, messages, async (text) => {
             try {
               await insertRow("chat_messages", { user_id: userId, role: "assistant", content: text }, token);
             } catch (error) {
               console.error("save assistant failed", error);
             }
-            await ai.compressMemory(engine, userId).catch((e) => console.error("compress failed", e));
+            await ai.compressMemory(engine, userId, { clara: useClara }).catch((e) => console.error("compress failed", e));
+          }, {
+            clara: useClara,
+            economy: budgetLevel === "economy",
+            sample: sampleLeft !== null,
+            onUsage: useClara
+              ? async (tokens) => {
+                  const { recordUsage } = await import("@/lib/clara/budget.server");
+                  await recordUsage(token, tokens);
+                }
+              : undefined,
+            onRegistro: useClara
+              ? async (registro) => {
+                  const { applyRegistro } = await import("@/lib/clara/memory.server");
+                  await applyRegistro(registro, { userId, token, message: parsed.data.message });
+                }
+              : undefined,
           });
           if (remaining < 0) return answer;
           const headers = new Headers(answer.headers);

@@ -1,0 +1,22 @@
+PEDIDO EXPLICITO DO DONO DO PROJETO (Sandro). ESCOPO AUTORIZADO: SOMENTE o descrito abaixo.
+NAO TOQUE EM: pagamentos (rotas de billing, Asaas, webhooks, plan-catalog exceto o que esta dito), migracoes antigas, funcoes RPC e politicas existentes, Chequetto Videos e rotas de video/gerador/voz do gerador.
+Nao crie chaves nem servicos pagos. Nao exponha chaves. Rotas de aluno usam o login do aluno (seguranca por linha). O servidor tem chave de servico (supabaseAdmin) em partes antigas: nao mexa nelas e nao a use em rotas de aluno para ler/gravar dados de aluno. Sem dependencias novas sem necessidade. Sem alteracoes destrutivas.
+O id do aluno vem sempre do token validado no servidor. Texto para o aluno em linguagem simples (nada de "token", "API", "erro").
+Nao diga que concluiu o que nao testou. No fim, entregue um relatorio curto: o que fez, o que testou, o que nao testou.
+Contexto: leia 04-PROJETO-MESTRE-CLARA.txt (camadas, economia de tokens, limites). Dados do aluno: GET /api/clara/progress (cabecalho Authorization: Bearer <access_token da sessao>) devolve:
+{ profile:{goal,exam_name,organ,role_name,board,exam_date,level,daily_minutes,subjects,last_point,study_plan}|null,
+  subjects:[{subject,total,correct}], streakDays, dueCount,
+  errors:[{id,subject,topic,error_type,times_wrong,next_review,status}],
+  essays:[{created_at,theme,total,c1,c2,c3,c4,c5,feedback}],
+  usage:{tokensUsed,tokenLimit,percent,level,messagesToday} }
+DELETE /api/clara/memory apaga o historico de estudos do proprio aluno.
+------------------------------------------------------------------------------------------
+
+FASE 12 - PRIVACIDADE, SEGURANCA, TEXTOS E QA FINAL
+Tarefas
+1) TEXTOS: (a) pagina de planos: trocar SOMENTE o texto "10 mensagens diarias gratuitas" por "10 mensagens de amostra para conhecer a Clara" e manter "5 mensagens livres para visitantes"; nao alterar precos, periodos, links nem logica de cobranca; (b) Politica de privacidade com a secao "Dados de estudo": o que a Clara guarda (ficha, exercicios, erros, redacoes, onde parou), para que serve, como apagar (botao da Fase 4), e que nao vendemos dados; (c) aviso de que nota de redacao e estimativa pedagogica; (d) texto de consentimento para alunos menores de 18 anos: sugerir redacao e avisar o dono que deve ser revisada por um profissional de direito.
+2) SEGURANCA: auditar as tabelas study_profiles, study_events, error_notebook, essays, clara_usage_daily (e clara_feedback, se existir): RLS ligada, politicas so do proprio aluno, anon sem acesso. Testar com DUAS contas: A nao le, nao altera e nao apaga dados de B (inclusive pelas rotas /api/clara/*). Conferir que clara_usage_daily nao aceita insert/update/delete direto do aluno.
+3) LIMITES: confirmar no ar: visitante (5/dia), amostra (10 respostas e depois convite para assinar), plano Estudante (limite diario e modo economia). Mostrar os resultados.
+4) LOGS: conferir que nenhum log grava texto de conversa, chave ou token de login.
+5) QA FINAL: rodar o roteiro 03-TESTE-DEPOIS-DE-PUBLICAR.txt inteiro e entregar relatorio com: passou, falhou, nao testado. Nao declare concluido o que nao foi testado.
+Pronto quando: relatorio entregue e todas as falhas conhecidas listadas.

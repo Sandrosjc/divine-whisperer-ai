@@ -1,0 +1,22 @@
+PEDIDO EXPLICITO DO DONO DO PROJETO (Sandro). ESCOPO AUTORIZADO: SOMENTE o descrito abaixo.
+NAO TOQUE EM: pagamentos (rotas de billing, Asaas, webhooks, plan-catalog exceto o que esta dito), migracoes antigas, funcoes RPC e politicas existentes, Chequetto Videos e rotas de video/gerador/voz do gerador.
+Nao crie chaves nem servicos pagos. Nao exponha chaves. Rotas de aluno usam o login do aluno (seguranca por linha). O servidor tem chave de servico (supabaseAdmin) em partes antigas: nao mexa nelas e nao a use em rotas de aluno para ler/gravar dados de aluno. Sem dependencias novas sem necessidade. Sem alteracoes destrutivas.
+O id do aluno vem sempre do token validado no servidor. Texto para o aluno em linguagem simples (nada de "token", "API", "erro").
+Nao diga que concluiu o que nao testou. No fim, entregue um relatorio curto: o que fez, o que testou, o que nao testou.
+Contexto: leia 04-PROJETO-MESTRE-CLARA.txt (camadas, economia de tokens, limites). Dados do aluno: GET /api/clara/progress (cabecalho Authorization: Bearer <access_token da sessao>) devolve:
+{ profile:{goal,exam_name,organ,role_name,board,exam_date,level,daily_minutes,subjects,last_point,study_plan}|null,
+  subjects:[{subject,total,correct}], streakDays, dueCount,
+  errors:[{id,subject,topic,error_type,times_wrong,next_review,status}],
+  essays:[{created_at,theme,total,c1,c2,c3,c4,c5,feedback}],
+  usage:{tokensUsed,tokenLimit,percent,level,messagesToday} }
+DELETE /api/clara/memory apaga o historico de estudos do proprio aluno.
+------------------------------------------------------------------------------------------
+
+FASE 9 - BOTAO "ESSA CORRECAO ESTA ERRADA"
+Objetivo: o aluno poder avisar quando a Clara errar, para melhorarmos e para nao ficar com um erro gravado indevidamente.
+Tarefas
+1) Migracao NOVA e aditiva (nao altere nada existente): tabela public.clara_feedback (id uuid pk default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade, reason text not null com check entre 'correcao_errada', 'explicacao_confusa' e 'outro', excerpt text com check de ate 500 caracteres, note text com check de ate 500 caracteres, created_at timestamptz default now()). RLS ligada; politicas: o aluno so insere e le as proprias linhas (auth.uid() = user_id); revogar tudo de anon. Valide a sintaxe do SQL.
+2) Rota POST /api/clara/feedback: exige login (mesmo padrao das outras rotas /api/clara/*), valida com zod (reason, excerpt opcional cortado em 500, note opcional cortado em 500), insere com o login do aluno (nunca confiar em id vindo do corpo). Limite de 20 envios por dia por aluno (conte na propria tabela).
+3) Na interface, em cada resposta da Clara, icone discreto de polegar para baixo. Ao tocar, perguntar o motivo (3 opcoes) e uma observacao opcional. Agradecimento: "Obrigada! Vou usar isso para melhorar." Se o motivo for correcao_errada, enviar tambem ao chat: "Acho que sua ultima correcao esta errada. Pode conferir de novo?" para a Clara reavaliar.
+4) Guardar apenas um trecho (excerpt) de ate 500 caracteres da resposta, nunca a conversa inteira.
+Pronto quando: o feedback grava so para o proprio aluno; o aluno A nao enxerga o do aluno B (testar com duas contas); build passa.

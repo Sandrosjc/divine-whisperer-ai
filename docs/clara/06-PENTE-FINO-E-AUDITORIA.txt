@@ -1,0 +1,66 @@
+PENTE FINO - O QUE FOI REVISADO, O QUE FOI ENCONTRADO E O QUE AINDA PRECISA SER CONFERIDO NO AR
+
+1. POR QUE O LOVABLE DISSE QUE FALTAVAM ARQUIVOS
+   O GitHub recebeu so 6 dos 16 arquivos do pacote anterior (budget.server.ts, guard.ts, knowledge.ts, persona.ts e as
+   duas rotas /api/clara). Faltaram router.server.ts, memory.server.ts, as mudancas em chat.ts, guest-chat.ts,
+   ai.server.ts, provider-pool.server.ts, os testes e as duas migracoes. Sem eles as rotas nao compilam.
+   Este repositorio completo foi montado em cima do estado ATUAL do GitHub (commit 210551c) e ja inclui tudo.
+
+2. FALHAS ENCONTRADAS NA REVISAO E CORRIGIDAS
+   a) [ALTA] A camada local (respostas sem IA) sequestrava perguntas de estudo. Exemplos que iam errado:
+      "Como montar um plano de estudos?", "Como resolver um simulado?", "O que e modo subjuntivo? Cai em concurso?",
+      "Qual o limite de horas por dia na CLT?", "Qual o valor da causa?", "Quantas mensagens por dia no WhatsApp?".
+      Corrigido: so frases do proprio app, tamanho maximo por regra e 14 testes de "nao sequestrar".
+   b) [MEDIA] O detector de chave secreta confundia palavras com hifen (ex.: "risk-assessment-...") com chave "sk-".
+      Corrigido com limite de palavra e testes.
+   c) [ALTA para conversao] No chat do visitante a Clara nao sabia em qual das 5 mensagens estava, e perguntas sobre
+      planos gastavam uma das 5 mensagens. Corrigido: cada mensagem tem a sua etapa (boas-vindas, micro-aula, exercicio,
+      correcao + mini-plano, convite honesto a assinar pelo menu Planos) e perguntas sobre o app nao gastam mensagem.
+   d) [MEDIA] Documentacao: eu havia dito que o projeto nao usa chave de servico do Supabase. Usa, em partes antigas
+      (supabaseAdmin). Guias corrigidos. Hospedagem confirmada como Vercel (README).
+   e) [BAIXA] Prazo total de resposta era fixo; agora ajustavel por CLARA_DEADLINE_MS.
+   f) [ALTA, custo] No chat de visitante, o servidor aceita QUALQUER valor do cookie chq_vid: quem trocasse o cookie a cada
+      pedido ganhava 5 mensagens novas toda vez, gastando as suas chaves de IA. Corrigido com uma segunda trava por IP
+      (40/dia, ajustavel), usando a mesma funcao de cota que ja existe no banco (nada novo no Supabase). Testado.
+   g) [BAIXA] O texto do visitante nunca carrega o bloco tecnico de registro (limpeza defensiva).
+
+3. PROVAS (testes automaticos)
+   79 testes passam, incluindo 15 de PONTA A PONTA chamando as rotas reais /api/chat e /api/public/guest-chat com Supabase e IAs simulados:
+   - aluno pago: resposta limpa, registro gravado com o login dele, historico sem o bloco tecnico, consumo somado;
+   - orcamento esgotado: mensagem amigavel, sem gastar cota e sem IA; modo economia aos 85% (sem camada avancada);
+   - amostra gratuita: esgotada -> convite para assinar; em andamento -> a Clara sabe quantas respostas restam;
+   - camada local sem IA; chave colada barrada antes de qualquer gravacao; todas as IAs fora do ar -> resposta amigavel;
+   - banco do orcamento fora do ar -> o aluno NAO e bloqueado;
+   - visitante: as 5 etapas na ordem, 5a com convite e "limite atingido", 6a bloqueada, nunca usa a camada avancada.
+   Um teste antigo do projeto (src/test/app-routing.test.tsx) falha ANTES do build porque o routeTree.gen.ts commitado esta desatualizado
+   (passa depois que o build o regenera). O CI da main roda `bun run test` ANTES de `bun run build`, entao ele ja tende a ficar vermelho por isso.
+   Fora do escopo; correcao possivel: commitar o routeTree.gen.ts regenerado (pode me pedir).
+   Lint: os 4 arquivos antigos alterados tem mais avisos de FORMATACAO (prettier) porque o projeto nao usa prettier neles; nenhum erro de codigo novo. O CI nao roda lint.
+
+4. O QUE NAO DA PARA PROVAR FORA DO AR (o Lovable/voce confere) - veja o pedido de auditoria no fim
+   1) Os dois SQLs no seu Supabase REAL. Eles ja foram EXECUTADOS num PostgreSQL de teste com 2 alunos (41 verificacoes: isolamento,
+      revisao 1/7/30 dias, limites de dados, aluno nao zera o proprio consumo, anonimo barrado, apagar historico nao zera o limite do dia).
+      O script esta em docs/clara/teste-sql-isolamento.cjs. Falta so confirmar no Supabase real.
+   2) Isolamento entre alunos com DUAS contas reais.
+   3) Tempo maximo das funcoes na Vercel (respostas avancadas podem levar 20 a 45 s).
+   4) Nomes de modelos e suas chaves reais (/api/public/health?testar=1).
+   5) Gemini 2.5 pode gastar parte do limite de tokens "pensando" e devolver vazio; o sistema ja tenta o proximo.
+   6) SUPABASE_SERVICE_ROLE_KEY existir na Vercel (as partes antigas do projeto usam; a memoria de conversa depende dela).
+   7) As respostas nao chegam "digitando" (streaming): o aluno espera a resposta inteira. Melhoria futura, nao e defeito.
+   8) O dia da cota antiga e UTC (vira 21h em Brasilia); o dia do orcamento novo e de Sao Paulo. E diferenca conhecida.
+
+5. PEDIDO DE AUDITORIA (cole no Lovable DEPOIS de aplicar as migracoes e publicar)
+------------------------------------------------------------------------------------------
+PEDIDO EXPLICITO DO DONO (Sandro). ESCOPO: somente AUDITAR e RELATAR. Nao altere codigo, banco, pagamentos nem Chequetto Videos.
+Verifique no ambiente real e responda com PASSOU / FALHOU / NAO CONSEGUI TESTAR para cada item:
+ 1. As migracoes 20261220120000_clara_study_memory.sql e 20261220130000_clara_usage_budget.sql estao aplicadas (as tabelas study_profiles, study_events, error_notebook, essays, clara_usage_daily e as funcoes clara_register_error, clara_review_error, clara_delete_my_study_data, clara_usage_today, clara_usage_add, clara_usage_total existem).
+ 2. RLS ligada nessas tabelas; anon sem acesso; clara_usage_daily sem insert/update/delete direto para authenticated.
+ 3. Com DUAS contas de teste: a conta A nao le nem altera dados da B em /api/clara/progress e nas tabelas.
+ 4. A variavel SUPABASE_SERVICE_ROLE_KEY existe no ambiente de producao (so diga se existe, nunca mostre o valor).
+ 5. Tempo maximo de execucao das funcoes no ambiente de producao (Vercel): informe o valor e se e >= 60 s. Se for menor, recomende o valor de CLARA_DEADLINE_MS.
+ 6. /api/public/health?testar=1: quantas chaves por provedor (Gemini, Mistral, Groq, OpenRouter) e quais responderam.
+ 7. Uma conversa de visitante completa (5 mensagens): a ordem das etapas, o convite na 5a, o bloqueio na 6a, e que "Como assinar a Clara?" nao gasta mensagem.
+ 8. Conta sem assinatura: 10 respostas e depois o convite; conta Estudante: resposta normal e linha de hoje em clara_usage_daily.
+ 9. Nenhum log registra texto de conversa, chave ou token de login.
+Entregue um relatorio curto com os 9 itens.
+------------------------------------------------------------------------------------------

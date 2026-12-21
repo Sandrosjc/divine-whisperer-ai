@@ -108,8 +108,44 @@ export async function completeText(engine: Engine, instructions: string, prompt:
 }
 
 /** Multi-model pipeline: parallel drafts → cross-validated, refined final answer streamed back. */
-export async function streamAnswer(engine: Engine, instructions: string, messages: ModelMessage[], onFinish: (text: string) => Promise<void>) {
-  if (engine.kind === "openrouter" && engine.drafts.length) {
+export async function streamAnswer(engine: Engine, instructions: string, messages: ModelMessage[], onFinish: (text: string) => Promise<void>, opts?: { clara?: boolean; onRegistro?: ((r: import("@/lib/clara/memory.server").Registro) => Promise<void>) | undefined; onUsage?: ((tokens: number) => Promise<void>) | undefined; economy?: boolean | undefined; sample?: boolean | undefined }) {
+  // Professora Clara: roteador em camadas (rápida, pedagógica, avançada) sobre as chaves do pool, com contexto comprimido.
+  if (opts?.clara) {
+    const { claraComplete } = await import("@/lib/clara/router.server");
+    const history = messages.flatMap((m) =>
+      typeof m.content === "string" && m.content.trim() ? [{ role: m.role === "assistant" ? ("assistant" as const) : ("user" as const), content: m.content }] : [],
+    );
+    // Camada zero: perguntas sobre o app respondidas localmente, sem gastar token.
+    const { localAnswer, busyReply } = await import("@/lib/clara/knowledge");
+    const lastUser = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
+    const local = localAnswer(lastUser);
+    if (local) {
+      await onFinish(local);
+      return new Response(local, { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Clara-Layer": "local" } });
+    }
+    // Modo economia (orçamento do dia quase no fim): sem a camada avançada.
+    const r = await claraComplete(instructions, history, { registro: true, ...(opts.economy || opts.sample ? { maxTier: "pedagogical" as const } : {}), ...(opts.sample ? { maxTokensCap: 900 } : {}) });
+    if (r?.text.trim()) {
+      // O bloco técnico de registro é lido, validado e gravado; o aluno e o histórico só veem o texto limpo.
+      const { extractRegistro } = await import("@/lib/clara/memory.server");
+      const { clean, registro } = extractRegistro(r.text);
+      if (clean.trim()) {
+        const saves: Promise<unknown>[] = [onFinish(clean)];
+        if (registro && opts.onRegistro) saves.push(opts.onRegistro(registro));
+        if (opts.onUsage) saves.push(opts.onUsage(r.tokens));
+        const done = await Promise.allSettled(saves);
+        for (const d of done) if (d.status === "rejected") console.error("[clara] pós-resposta falhou:", d.reason instanceof Error ? d.reason.message : d.reason);
+        return new Response(clean, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      }
+    }
+    // Há chaves, mas nenhuma IA respondeu (limite ou queda): resposta amigável, sem erro técnico e sem poluir a memória.
+    const { poolSize } = await import("@/lib/provider-pool.server");
+    if (poolSize() > 0) {
+      return new Response(busyReply(), { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Clara-Layer": "busy" } });
+    }
+  }
+  // Para a Clara, o pipeline caro de vários rascunhos + refino não entra nem como reserva (economia).
+  if (!opts?.clara && engine.kind === "openrouter" && engine.drafts.length) {
     const lastUser = messages.filter((m) => m.role === "user").at(-1);
     const draftResults = await Promise.all(
       engine.drafts.map(async (m, i) => {
@@ -186,7 +222,9 @@ ${p.memory_summary || "(none yet)"}`;
 }
 
 /** Compresses older history into a compact semantic summary to cut tokens. */
-export async function compressMemory(engine: Engine, userId: string) {
+const CLARA_MEMORY_PROMPT = "Você mantém a ficha de estudo de um aluno da Professora Clara. Responda SOMENTE com a ficha, compacta (máximo 220 palavras), nos campos: Objetivo (concurso/órgão/cargo/banca/data da prova, ou ENEM); Nível; Disciplinas estudadas; Pontos fortes; Dificuldades e erros recorrentes (assunto: tipo de erro); Redação (nota estimada e competência mais fraca); Último ponto da aula e próximo passo; Como o aluno gosta de aprender. Funda com a ficha existente, tire redundâncias, ignore conversa social e não invente nada.";
+
+export async function compressMemory(engine: Engine, userId: string, opts?: { clara?: boolean }) {
   const { data: rows } = await supabaseAdmin
     .from("chat_messages")
     .select("id, role, content")
@@ -197,11 +235,20 @@ export async function compressMemory(engine: Engine, userId: string) {
   const older = rows.slice(0, rows.length - 6);
   const { data: prof } = await supabaseAdmin.from("profiles").select("memory_summary").eq("id", userId).single();
   const transcript = older.map((m) => `${m.role}: ${m.content.slice(0, 2000)}`).join("\n").slice(-10000);
-  const summary = await completeText(
-    engine,
-    "You compress conversation memory. Output an ultra-compact bullet list (max 180 words) of durable facts, preferences, goals, emotions, open threads and decisions about the user. Merge with existing memory, drop redundancy. No preamble.",
-    `Existing memory:\n${prof?.memory_summary || "(none)"}\n\nNew conversation to fold in:\n${transcript}`,
-  );
+  let summary: string;
+  if (opts?.clara) {
+    const { claraUtility } = await import("@/lib/clara/router.server");
+    const out = await claraUtility(CLARA_MEMORY_PROMPT, `Ficha atual:\n${prof?.memory_summary || "(vazia)"}\n\nConversa nova para incorporar:\n${transcript}`, 700);
+    // Se nenhuma IA respondeu, não marca as mensagens como resumidas: a próxima tentativa refaz.
+    if (!out?.trim()) return;
+    summary = out;
+  } else {
+    summary = await completeText(
+      engine,
+      "You compress conversation memory. Output an ultra-compact bullet list (max 180 words) of durable facts, preferences, goals, emotions, open threads and decisions about the user. Merge with existing memory, drop redundancy. No preamble.",
+      `Existing memory:\n${prof?.memory_summary || "(none)"}\n\nNew conversation to fold in:\n${transcript}`,
+    );
+  }
   await supabaseAdmin.from("profiles").update({ memory_summary: summary.trim() }).eq("id", userId);
   await supabaseAdmin.from("chat_messages").update({ summarized: true }).in("id", older.map((m) => m.id));
 }

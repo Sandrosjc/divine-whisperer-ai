@@ -1,0 +1,22 @@
+PEDIDO EXPLICITO DO DONO DO PROJETO (Sandro). ESCOPO AUTORIZADO: SOMENTE o descrito abaixo.
+NAO TOQUE EM: pagamentos (rotas de billing, Asaas, webhooks, plan-catalog exceto o que esta dito), migracoes antigas, funcoes RPC e politicas existentes, Chequetto Videos e rotas de video/gerador/voz do gerador.
+Nao crie chaves nem servicos pagos. Nao exponha chaves. Rotas de aluno usam o login do aluno (seguranca por linha). O servidor tem chave de servico (supabaseAdmin) em partes antigas: nao mexa nelas e nao a use em rotas de aluno para ler/gravar dados de aluno. Sem dependencias novas sem necessidade. Sem alteracoes destrutivas.
+O id do aluno vem sempre do token validado no servidor. Texto para o aluno em linguagem simples (nada de "token", "API", "erro").
+Nao diga que concluiu o que nao testou. No fim, entregue um relatorio curto: o que fez, o que testou, o que nao testou.
+Contexto: leia 04-PROJETO-MESTRE-CLARA.txt (camadas, economia de tokens, limites). Dados do aluno: GET /api/clara/progress (cabecalho Authorization: Bearer <access_token da sessao>) devolve:
+{ profile:{goal,exam_name,organ,role_name,board,exam_date,level,daily_minutes,subjects,last_point,study_plan}|null,
+  subjects:[{subject,total,correct}], streakDays, dueCount,
+  errors:[{id,subject,topic,error_type,times_wrong,next_review,status}],
+  essays:[{created_at,theme,total,c1,c2,c3,c4,c5,feedback}],
+  usage:{tokensUsed,tokenLimit,percent,level,messagesToday} }
+DELETE /api/clara/memory apaga o historico de estudos do proprio aluno.
+------------------------------------------------------------------------------------------
+
+FASE 7 - SIMULADO EXPRESSO COM BOTOES DE ALTERNATIVA
+Objetivo: transformar o atalho "Simulado Expresso" em uma experiencia de prova, sem custo extra de IA.
+Tarefas
+1) Ao tocar em Simulado Expresso, mostrar escolha de materia/area (campo livre + sugestoes), quantidade (5, 10 ou 20) e banca (opcional). Ao confirmar, enviar ao chat uma instrucao (nao exibida ao aluno) como: "Modo simulado: N questoes de <materia> no estilo <banca>. Uma por vez. Enunciado seguido das alternativas em linhas separadas, no formato A) ... ate E) ... Nao mostre o gabarito antes da minha resposta. Depois de cada resposta, corrija em ate 4 frases e va para a proxima. No fim, faca um resumo por materia."
+2) No chat, quando a resposta da Clara contiver linhas que comecam com A), B), C), D), E), mostrar botoes grandes com cada alternativa. Ao tocar, enviar "Resposta: <letra>". Sem esse padrao, nada muda (comportamento normal).
+3) Barra de progresso "Questao X de N" (contar pelas respostas enviadas no modo simulado, no cliente). Botao "Encerrar simulado" que envia "Encerrar simulado e mostrar meu resumo."
+4) O servidor ja grava cada questao corrigida em study_events e os erros no caderno pelo registro invisivel. NAO altere backend.
+Pronto quando: 5 questoes consecutivas funcionam so com toques; nenhum texto de instrucao aparece para o aluno; build passa.

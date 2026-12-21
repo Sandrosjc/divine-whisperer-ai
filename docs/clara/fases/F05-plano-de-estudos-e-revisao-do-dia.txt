@@ -1,0 +1,22 @@
+PEDIDO EXPLICITO DO DONO DO PROJETO (Sandro). ESCOPO AUTORIZADO: SOMENTE o descrito abaixo.
+NAO TOQUE EM: pagamentos (rotas de billing, Asaas, webhooks, plan-catalog exceto o que esta dito), migracoes antigas, funcoes RPC e politicas existentes, Chequetto Videos e rotas de video/gerador/voz do gerador.
+Nao crie chaves nem servicos pagos. Nao exponha chaves. Rotas de aluno usam o login do aluno (seguranca por linha). O servidor tem chave de servico (supabaseAdmin) em partes antigas: nao mexa nelas e nao a use em rotas de aluno para ler/gravar dados de aluno. Sem dependencias novas sem necessidade. Sem alteracoes destrutivas.
+O id do aluno vem sempre do token validado no servidor. Texto para o aluno em linguagem simples (nada de "token", "API", "erro").
+Nao diga que concluiu o que nao testou. No fim, entregue um relatorio curto: o que fez, o que testou, o que nao testou.
+Contexto: leia 04-PROJETO-MESTRE-CLARA.txt (camadas, economia de tokens, limites). Dados do aluno: GET /api/clara/progress (cabecalho Authorization: Bearer <access_token da sessao>) devolve:
+{ profile:{goal,exam_name,organ,role_name,board,exam_date,level,daily_minutes,subjects,last_point,study_plan}|null,
+  subjects:[{subject,total,correct}], streakDays, dueCount,
+  errors:[{id,subject,topic,error_type,times_wrong,next_review,status}],
+  essays:[{created_at,theme,total,c1,c2,c3,c4,c5,feedback}],
+  usage:{tokensUsed,tokenLimit,percent,level,messagesToday} }
+DELETE /api/clara/memory apaga o historico de estudos do proprio aluno.
+------------------------------------------------------------------------------------------
+
+FASE 5 - PLANO DE ESTUDOS E REVISAO DO DIA
+Objetivo: o aluno ver o plano que a Clara montou e ser chamado para a revisao no dia certo.
+Tarefas
+1) Tela "Meu plano" (dentro de /progresso ou em /plano): mostrar profile.study_plan como texto, respeitando quebras de linha. Se vazio, botao "Pedir meu plano" que envia ao chat: "Monte meu plano de estudos semanal com base no meu objetivo."
+2) Botao "Atualizar meu plano" que envia ao chat: "Quero ajustar meu plano de estudos."
+3) Na tela principal, cartao discreto "Revisao do dia" quando dueCount > 0: "Voce tem N erros para revisar hoje" + botao "Revisar agora" (mesma mensagem da fase 4). Nao mostrar nada se dueCount = 0.
+Observacao tecnica: a Clara ja grava o plano (campo "plano" do registro invisivel) e o resume no contexto. NAO altere memory.server.ts nem persona.ts.
+Pronto quando: o plano aparece depois que a Clara o cria no chat; o cartao some quando nao ha revisao; build passa.
