@@ -381,14 +381,9 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
           </a>
         </div>
         <div className="chequetto-header-actions">
-          {!signedIn ? (
-            <>
-              <Link to="/auth" search={{ mode: "in" }}>Entrar</Link>
-              <Link to="/auth" search={{ mode: "up" }} className="chequetto-create-account">Criar conta</Link>
-            </>
-          ) : (
-            <Link to="/settings" aria-label="Perfil" className="chequetto-profile"><UserRound size={19} /></Link>
-          )}
+          <Link to="/auth" search={{ mode: "in" }}>Entrar</Link>
+          <Link to="/auth" search={{ mode: "up" }} className="chequetto-create-account">Criar conta</Link>
+          <Link to="/settings" aria-label="Perfil" className="chequetto-profile"><UserRound size={19} /></Link>
         </div>
       </header>
       <div className="chequetto-shell">
