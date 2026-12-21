@@ -9,7 +9,7 @@ const Body = z.object({ message: z.string().min(1).max(8000), language: z.string
 type Profile = Database["public"]["Tables"]["profiles"]["Row"] & { age: number | null; trial_ends_at: string | null };
 
 /** Approved daily caps are enforced by the database RPC. */
-const DAY_LIMIT = 10;
+const DAY_LIMIT = 15;
 
 function json(status: number, error: string) {
   return new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json" } });
@@ -59,19 +59,8 @@ export const Route = createFileRoute("/api/chat")({
         // Orçamento diário de tokens (planos da Clara). Checado ANTES da cota para não gastar nem gravar a mensagem.
         const { isClaraPlan: claraPlanBudget } = await import("@/lib/clara/persona");
         let budgetLevel: "ok" | "economy" | "exceeded" = "ok";
-        let sampleLeft: number | null = null;
         if (claraPlanBudget(profile.plan)) {
-          // Plano gratuito = amostra ÚNICA (não é por dia). Conta as respostas de IA que o aluno já recebeu na vida.
-          if (!profile.plan || profile.plan === "trial" || profile.plan === "free") {
-            const { freeMessages, getLifetimeUsage, FREE_ENDED_REPLY } = await import("@/lib/clara/budget.server");
-            const total = await getLifetimeUsage(token);
-            if (total) {
-              sampleLeft = Math.max(0, freeMessages() - total.messages);
-              if (sampleLeft <= 0) {
-                return new Response(FREE_ENDED_REPLY, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Clara-Layer": "free-ended", "X-Clara-Budget": "free-ended" } });
-              }
-            }
-          }
+          // Plano gratuito: cota renovada diariamente, aplicada pela RPC abaixo (15 mensagens/dia).
           const usage = await getUsage(token);
           if (usage) budgetLevel = budgetState(usage.tokens, tokenLimit(profile.plan)).level;
           if (budgetLevel === "exceeded") {
@@ -130,7 +119,7 @@ export const Route = createFileRoute("/api/chat")({
           const { isClaraPlan, buildClaraSystem } = await import("@/lib/clara/persona");
           const useClara = isClaraPlan(profile.plan);
           const base = useClara
-            ? buildClaraSystem({ name: profile.full_name, memory: profile.memory_summary, language: parsed.data.language, study: studyCtx, sample: sampleLeft !== null ? { remaining: sampleLeft } : undefined })
+            ? buildClaraSystem({ name: profile.full_name, memory: profile.memory_summary, language: parsed.data.language, study: studyCtx, sample: undefined })
             : ai.persona(profile, parsed.data.language);
           const specialization = useClara ? "" : planSpecialization(profile.plan);
           const culinaryIntent = /\b(receita|receitas|culinária|culinário|cozinhar|cozinha|chef|ingrediente|ingredientes|modo de preparo|preparo|porções|pizza|bolo|pão|massa|molho|sobremesa|alimento|comida|jantar|almoço|lanche|cardápio|frigideira|assado|fritar)\b/i.test(parsed.data.message)
@@ -151,7 +140,7 @@ export const Route = createFileRoute("/api/chat")({
           }, {
             clara: useClara,
             economy: budgetLevel === "economy",
-            sample: sampleLeft !== null,
+            sample: false,
             onUsage: useClara
               ? async (tokens) => {
                   const { recordUsage } = await import("@/lib/clara/budget.server");
