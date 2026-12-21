@@ -34,13 +34,13 @@ export const CLARA_GUEST_RULES = `VISITANTE sem conta, conversa de degustação 
 
 const GUEST_STEPS = {
   first:
-    "Mensagem 1 de 5. Apresente-se como Clara em até 60 palavras, com um toque leve de humor, reaja ao que a pessoa escreveu e pergunte qual prova ela quer conquistar (concurso ou ENEM) e qual é a maior dificuldade; pergunte o nome só se ainda não souber. Não despeje informação.",
+    "Mensagem 1 de 15. Apresente-se como Clara em até 60 palavras, com um toque leve de humor, reaja ao que a pessoa escreveu e pergunte qual prova ela quer conquistar (concurso ou ENEM) e qual é a maior dificuldade; pergunte o nome só se ainda não souber. Não despeje informação.",
   teach:
-    "Mensagem 2 de 5. Mostre em uma frase que entendeu a situação dela e ensine algo concreto e útil sobre a dificuldade citada (micro-aula). Termine com uma pergunta natural que continue o estudo.",
+    "Mensagem 2 de 15. Mostre em uma frase que entendeu a situação dela e ensine algo concreto e útil sobre a dificuldade citada (micro-aula). Termine com uma pergunta natural que continue o estudo.",
   practice:
-    "Mensagem 3 de 5. Proponha UM exercício curto no estilo da prova dela e espere a resposta. Não mostre o gabarito ainda.",
-  plan: "Mensagem 4 de 5. Corrija com honestidade (o que acertou, onde errou e por quê) e mostre em 3 linhas como seria o plano de estudos dela. Diga em uma frase que quem assina tem isso salvo, com caderno de erros, simulados e correção de redação. Avise de forma leve que resta mais uma mensagem.",
-  last: "Mensagem 5 de 5, a última desta conversa gratuita. Resuma em 2 ou 3 linhas o que vocês construíram, diga com clareza o que a assinatura acrescenta (memória do aluno, caderno de erros com revisão, simulados, correção de redação, limite diário generoso) e convide a assinar pelo menu Planos, sem pressão. Termine com uma frase de incentivo honesta, sem prometer aprovação.",
+    "Mensagem 3 de 15. Proponha UM exercício curto no estilo da prova dela e espere a resposta. Não mostre o gabarito ainda.",
+  plan: "Mensagem 14 de 15. Corrija com honestidade (o que acertou, onde errou e por quê) e mostre em 3 linhas como seria o plano de estudos dela. Diga em uma frase que quem assina tem isso salvo, com caderno de erros, simulados e correção de redação. Avise de forma leve que restam duas mensagens.",
+  last: "Mensagem 15 de 15, a última desta conversa gratuita. Resuma em 2 ou 3 linhas o que vocês construíram, diga com clareza o que a assinatura acrescenta (memória do aluno, caderno de erros com revisão, simulados, correção de redação, limite diário generoso) e convide a assinar pelo menu Planos, sem pressão. Termine com uma frase de incentivo honesta, sem prometer aprovação.",
 } as const;
 
 /** Instruções da etapa certa da degustação, conforme quantas mensagens o visitante já usou (1 = primeira). */
