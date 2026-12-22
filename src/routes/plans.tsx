@@ -217,7 +217,7 @@ function SubscribeButton({ plan, billingPeriod, label }: {
         </div>
         <div className="grid gap-2">
           {([
-            ["CREDIT_CARD", "Cartão de crédito", "Cobrança recorrente automática no cartão."],
+            ["CREDIT_CARD", "Cartão de crédito ou débito", "Cobrança recorrente ou pagamento automático no cartão."],
             ["PIX", "Pix", "Cobrança recorrente; Pix Automático pode ser oferecido pelo Asaas se a conta for elegível."],
             ["BOLETO", "Boleto bancário", "O Asaas gera os boletos de cada ciclo; o pagamento é feito pelo cliente."],
           ] as const).map(([value, methodLabel, description]) => <button key={value} type="button"
@@ -231,6 +231,10 @@ function SubscribeButton({ plan, billingPeriod, label }: {
             </span>
             <span className="mt-1 block pl-6 text-xs leading-5 text-slate-500">{description}</span>
           </button>)}
+        </div>
+        <div className="mt-3 rounded-xl border border-[#b9ddd7] bg-[#f3faf9] p-3 text-sm leading-5 text-[#425e5b]">
+          <p>Não possui cartão de crédito ou débito? Sem problemas! Você pode assinar diretamente por Pix ou Boleto bancário (sem o período de 7 dias grátis) e liberar seu acesso completo agora mesmo.</p>
+          <Link to="/plans/teste" className="mt-2 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[#1d7a78] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#176765]">Escolher Pix ou Boleto agora</Link>
         </div>
         <div className="mt-3">
           <label htmlFor={`full-name-${plan.id}`} className="mb-1 block text-sm font-semibold">Nome completo do pagador</label>
@@ -334,7 +338,7 @@ function Plans() {
       </section>
 
       <p className="mx-auto mt-3 max-w-3xl text-center text-[11px] leading-4 text-[#718582]">
-        O teste gratuito dura 7 dias e exige cartão de crédito. Após esse período, começa a cobrança mensal de R$ 39,90, conforme as condições apresentadas no checkout. Também é possível contratar diretamente por Pix, boleto ou cartão. As opções trimestral e anual são cobradas pelo valor integral do ciclo indicado.
+        O teste gratuito dura 7 dias e exige cartão de crédito ou débito. Após esse período, começa a cobrança mensal de R$ 39,90, conforme as condições apresentadas no checkout. Também é possível contratar diretamente por Pix, boleto ou cartão. As opções trimestral e anual são cobradas pelo valor integral do ciclo indicado.
       </p>
     </div>
   </main>;
