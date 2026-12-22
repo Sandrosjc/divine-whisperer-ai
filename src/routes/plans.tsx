@@ -135,9 +135,14 @@ function SubscribeButton({ plan, billingPeriod, label }: {
         checkoutUrl?: string;
         paymentUrl?: string;
         error?: string;
+        details?: string;
       };
       const destination = result.checkoutUrl ?? result.paymentUrl;
       if (!response.ok || !destination) {
+        if (result.details) {
+          toast.error(result.details);
+          return;
+        }
         if (result.error === "onboarding_required") {
           window.location.assign("/onboarding?resumeCheckout=1");
           return;
