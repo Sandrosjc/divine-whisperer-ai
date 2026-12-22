@@ -60,11 +60,19 @@ export const Route = createFileRoute("/api/billing/checkout")({
                 const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const admin = supabaseAdmin as any;
 
-        const { data: profile, error: profileError } = await admin
+        let { data: profile, error: profileError } = await admin
           .from("profiles")
           .select("id,email,full_name,age,onboarded,asaas_customer_id")
           .eq("id", user.id)
           .maybeSingle();
+        const missingAsaasColumn = (error: any) =>
+          error?.code === "42703" || /asaas_customer_id.*(does not exist|schema cache|column)|column.*asaas_customer_id/i.test(String(error?.message ?? ""));
+        if (profileError && missingAsaasColumn(profileError)) {
+          console.warn("[billing] profiles.asaas_customer_id is unavailable; continuing without saved customer link");
+          const fallback = await admin.from("profiles").select("id,email,full_name,age,onboarded").eq("id", user.id).maybeSingle();
+          profile = fallback.data ? { ...fallback.data, asaas_customer_id: null } : null;
+          profileError = fallback.error;
+        }
         const payerName = submittedName;
         if (parsed.data.fullName?.trim() && profile) {
           const { error: nameUpdateError } = await admin.from("profiles").update({ full_name: payerName }).eq("id", user.id);
@@ -119,42 +127,27 @@ export const Route = createFileRoute("/api/billing/checkout")({
         try {
           let customerId = typeof profile.asaas_customer_id === "string" ? profile.asaas_customer_id : "";
 
-          // Customer IDs are environment-specific. Validate any saved ID against the
-          // currently configured Asaas API before reusing it (e.g. after sandbox -> production).
           if (customerId) {
-            const validation = await asaasRequest(`/customers/${encodeURIComponent(customerId)}`, "GET");
+            const validation = await asaasRequest("/customers/" + encodeURIComponent(customerId), "GET");
             if (!validation.response.ok) {
-              if (validation.response.status === 404) {
-                console.warn("[billing] saved Asaas customer does not exist in current environment; resolving again", {
-                  environment,
-                  status: validation.response.status,
-                });
-                customerId = "";
-              } else {
-                await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
-                console.error("[billing] Asaas saved customer validation failed", validation.response.status, validation.result["errors"]?.[0]?.description ?? JSON.stringify(validation.result).slice(0, 500));
-                return json(502, { error: "asaas_customer_lookup_failed" });
-              }
+              console.warn("[billing] saved Asaas customer ID invalid in current environment; resolving by CPF/CNPJ", { environment, status: validation.response.status });
+              customerId = "";
+              const clearSavedId = await admin.from("profiles").update({ asaas_customer_id: null }).eq("id", user.id);
+              if (clearSavedId.error && !missingAsaasColumn(clearSavedId.error)) console.warn("[billing] could not clear stale Asaas customer ID", clearSavedId.error.message);
             }
           }
 
           if (!customerId) {
-            const lookup = await asaasRequest(`/customers?externalReference=${encodeURIComponent(user.id)}&limit=1`, "GET");
+            const lookup = await asaasRequest("/customers?cpfCnpj=" + cpfCnpj + "&limit=1", "GET");
             if (!lookup.response.ok) {
               await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
-              console.error("[billing] Asaas customer lookup failed", lookup.response.status, lookup.result["errors"]?.[0]?.description ?? JSON.stringify(lookup.result).slice(0, 500));
+              console.error("[billing] Asaas customer lookup by CPF/CNPJ failed", lookup.response.status, lookup.result["errors"]?.[0]?.description ?? JSON.stringify(lookup.result).slice(0, 500));
               return json(502, { error: "asaas_customer_lookup_failed" });
             }
             if (Array.isArray(lookup.result["data"]) && typeof lookup.result["data"][0]?.id === "string") {
               customerId = lookup.result["data"][0].id;
             } else {
-              const customerPayload = {
-                name: payerName,
-                cpfCnpj,
-                externalReference: user.id,
-                notificationDisabled: false,
-                ...(profile.email ? { email: profile.email } : {}),
-              };
+              const customerPayload = { name: payerName, cpfCnpj, externalReference: user.id, notificationDisabled: false, ...(profile.email ? { email: profile.email } : {}) };
               const created = await asaasRequest("/customers", "POST", customerPayload);
               if (!created.response.ok || typeof created.result["id"] !== "string") {
                 await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
@@ -164,11 +157,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
               customerId = created.result["id"];
             }
             const { error: customerLinkError } = await admin.from("profiles").update({ asaas_customer_id: customerId }).eq("id", user.id);
-            if (customerLinkError) {
-              await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
-              console.error("[billing] could not link Asaas customer", customerLinkError.message);
-              return json(500, { error: "customer_persistence_failed" });
-            }
+            if (customerLinkError && !missingAsaasColumn(customerLinkError)) console.warn("[billing] could not persist Asaas customer ID; checkout continues", customerLinkError.message);
           }
 
           // Atualiza também clientes já existentes para usar os dados informados nesta contratação.
