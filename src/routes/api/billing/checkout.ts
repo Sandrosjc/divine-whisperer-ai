@@ -133,7 +133,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
               console.warn("[billing] saved Asaas customer ID invalid in current environment; resolving by CPF/CNPJ", { environment, status: validation.response.status });
               customerId = "";
               const clearSavedId = await admin.from("profiles").update({ asaas_customer_id: null }).eq("id", user.id);
-              if (clearSavedId.error && !missingAsaasColumn(clearSavedId.error)) console.warn("[billing] could not clear stale Asaas customer ID", clearSavedId.error.message);
+              if (clearSavedId.error) console.warn("[billing] could not clear optional stale Asaas customer ID; continuing with CPF/CNPJ lookup", clearSavedId.error.message);
             }
           }
 
@@ -158,7 +158,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
               customerId = created.result["id"];
             }
             const { error: customerLinkError } = await admin.from("profiles").update({ asaas_customer_id: customerId }).eq("id", user.id);
-            if (customerLinkError && !missingAsaasColumn(customerLinkError)) console.warn("[billing] could not persist Asaas customer ID; checkout continues", customerLinkError.message);
+            if (customerLinkError) console.warn("[billing] could not persist optional Asaas customer ID; checkout continues", customerLinkError.message);
           }
 
           // Atualiza também clientes já existentes para usar os dados informados nesta contratação.
