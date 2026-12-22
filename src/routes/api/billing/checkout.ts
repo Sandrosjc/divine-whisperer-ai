@@ -138,6 +138,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
           }
 
           if (!customerId) {
+            // Reaproveita o cadastro pelo documento antes de criar um novo cliente.
             const lookup = await asaasRequest("/customers?cpfCnpj=" + cpfCnpj + "&limit=1", "GET");
             if (!lookup.response.ok) {
               await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
