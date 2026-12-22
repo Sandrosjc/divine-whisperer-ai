@@ -46,17 +46,18 @@ export const Route = createFileRoute("/api/billing/checkout")({
           return json(400, { error: "invalid_full_name" });
         }
 
-        const apiKey = process.env["ASAAS_API_KEY"];
+        const rawKey = process.env["ASAAS_API_KEY"] ?? "";
+        let cleanApiKey = rawKey.trim().replace(/^["']|["']$/g, "");
+        if (!cleanApiKey.startsWith("$") && cleanApiKey.startsWith("aact_")) {
+          cleanApiKey = "$" + cleanApiKey;
+        }
         const webhookToken = process.env["ASAAS_WEBHOOK_TOKEN"];
         const serviceRoleKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-        const environment = (process.env["ASAAS_ENV"] ?? "production").toLowerCase();
-        if (!apiKey || !webhookToken || !serviceRoleKey || !process.env["SUPABASE_URL"]) {
+        if (!cleanApiKey || !webhookToken || !serviceRoleKey || !process.env["SUPABASE_URL"]) {
           return json(503, { error: "payment_not_configured" });
         }
-        if (environment !== "sandbox" && environment !== "production") return json(500, { error: "invalid_asaas_environment" });
-
         const appUrl = (process.env["APP_URL"] ?? "https://www.chequetto.online").replace(/\/$/, "");
-        const apiBase = environment === "production" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
+        const apiBase = "https://api.asaas.com/v3";
                 const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const admin = supabaseAdmin as any;
 
@@ -108,7 +109,12 @@ export const Route = createFileRoute("/api/billing/checkout")({
         const asaasRequest = async (path: string, method: "GET" | "POST" | "PUT", body?: unknown) => {
           const response = await fetch(`${apiBase}${path}`, {
             method,
-            headers: { "Content-Type": "application/json", accept: "application/json", "User-Agent": "Chequetto-AI", access_token: apiKey },
+            headers: {
+              "Content-Type": "application/json",
+              accept: "application/json",
+              "User-Agent": "Chequetto-AI",
+              access_token: cleanApiKey,
+            },
             ...(body ? { body: JSON.stringify(body) } : {}),
           });
           const result = await response.json().catch(() => ({})) as Record<string, any>;
@@ -139,7 +145,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
           if (customerId) {
             const validation = await asaasRequest("/customers/" + encodeURIComponent(customerId), "GET");
             if (!validation.response.ok) {
-              console.warn("[billing] saved Asaas customer ID invalid in current environment; resolving by CPF/CNPJ", { environment, status: validation.response.status });
+              console.warn("[billing] saved Asaas customer ID invalid in current environment; resolving by CPF/CNPJ", { status: validation.response.status });
               customerId = "";
               const clearSavedId = await admin.from("profiles").update({ asaas_customer_id: null }).eq("id", user.id);
               if (clearSavedId.error) console.warn("[billing] could not clear optional stale Asaas customer ID; continuing with CPF/CNPJ lookup", clearSavedId.error.message);
