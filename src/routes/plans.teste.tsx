@@ -12,6 +12,7 @@ export function TrialChoicePage() {
   const [cancelBusy, setCancelBusy] = useState(false);
   const [fullName, setFullName] = useState("");
   const [cpfCnpj, setCpfCnpj] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"PIX" | "BOLETO">("PIX");
 
   useEffect(() => {
     let active = true;
@@ -54,7 +55,7 @@ export function TrialChoicePage() {
     }
   }
 
-  async function start(kind: "trial" | "pay") {
+  async function start(kind: "trial" | "pay", method: "PIX" | "BOLETO" = paymentMethod) {
     if (busy) return;
     const name = fullName.trim().replace(/\s+/g, " ");
     const document = cpfCnpj.replace(/\D/g, "");
@@ -79,7 +80,7 @@ export function TrialChoicePage() {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
         body: JSON.stringify(kind === "trial"
           ? { fullName: name, cpfCnpj: document }
-          : { plan: "student", billingPeriod: "monthly", paymentMethod: "CREDIT_CARD", fullName: name, cpfCnpj: document }),
+          : { plan: "student", billingPeriod: "monthly", paymentMethod: method, fullName: name, cpfCnpj: document }),
       });
       const result = await response.json().catch(() => ({})) as { checkoutUrl?: string; paymentUrl?: string; error?: string };
       const destination = result.checkoutUrl ?? result.paymentUrl;
@@ -107,16 +108,23 @@ export function TrialChoicePage() {
         <p className="text-xs font-bold uppercase tracking-[.18em] text-[#1d7a78]">Chequetto · Plano mensal</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Como deseja começar?</h1>
         <p className="mt-2 text-sm leading-6 text-[#647b78]">Escolha pagar agora ou experimentar o Chequetto por 7 dias, sem cobrança inicial.</p>
-        <div className="mt-6 grid gap-3">
+        <div className="mt-4 rounded-xl border border-[#b9ddd7] bg-[#f3faf9] p-3 text-sm leading-5 text-[#425e5b]">
+          Não possui cartão de crédito ou débito? Sem problemas! Você pode assinar diretamente por Pix ou Boleto bancário (sem o período de 7 dias grátis) e liberar seu acesso completo agora mesmo.
+        </div>
+        <div className="mt-4 grid gap-3">
           <div className="rounded-2xl border border-[#cfe5e2] bg-[#f3faf9] p-4">
-            <div className="flex items-center gap-3"><span className="rounded-xl bg-white p-3 text-[#1d7a78]"><Gift className="h-5 w-5"/></span><div><h2 className="font-bold">7 dias grátis</h2><p className="text-xs text-[#647b78]">Cadastre seu cartão com segurança pelo Asaas.</p></div></div>
+            <div className="flex items-center gap-3"><span className="rounded-xl bg-white p-3 text-[#1d7a78]"><Gift className="h-5 w-5"/></span><div><h2 className="font-bold">7 dias grátis</h2><p className="text-xs text-[#647b78]">Cadastre seu cartão de crédito ou débito com segurança pelo Asaas.</p></div></div>
             <p className="mt-3 text-sm text-[#425e5b]">Hoje: <strong>R$ 0,00</strong>. Após 7 dias: <strong>R$ 39,90/mês</strong>, automaticamente no cartão. Cancele antes da primeira cobrança.</p>
             <Button className="mt-4 h-11 w-full bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]" disabled={!!busy} onClick={() => void start("trial")}>{busy === "trial" ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <CreditCard className="mr-2 h-4 w-4"/>}Cadastrar cartão e testar grátis</Button>
           </div>
-          <div className="rounded-2xl border border-slate-200 p-4">
-            <div className="flex items-center gap-3"><span className="rounded-xl bg-[#f3f6f6] p-3 text-[#56716e]"><CreditCard className="h-5 w-5"/></span><div><h2 className="font-bold">Pagar mensal agora</h2><p className="text-xs text-[#647b78]">Assinatura mensal sem período gratuito.</p></div></div>
-            <p className="mt-3 text-sm text-[#425e5b]"><strong>R$ 39,90 por mês.</strong> Você será direcionado ao checkout seguro.</p>
-            <Button variant="outline" className="mt-4 h-11 w-full border-[#b9d6d2] font-semibold text-[#1d7a78] hover:bg-[#f3faf9]" disabled={!!busy} onClick={() => void start("pay")}>{busy === "pay" ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}Continuar para pagamento</Button>
+          <div className="rounded-2xl border border-[#b9ddd7] bg-white p-4">
+            <div className="flex items-center gap-3"><span className="rounded-xl bg-[#f3f6f6] p-3 text-[#56716e]"><CreditCard className="h-5 w-5"/></span><div><h2 className="font-bold">Não possui cartão de crédito ou débito?</h2><p className="text-xs text-[#647b78]">Sem problemas! Assine diretamente por Pix ou Boleto, sem os 7 dias grátis.</p></div></div>
+            <p className="mt-3 text-sm text-[#425e5b]"><strong>R$ 39,90 por mês.</strong> Escolha a forma de pagamento e libere seu acesso completo após a confirmação.</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Button variant={paymentMethod === "PIX" ? "default" : "outline"} className={paymentMethod === "PIX" ? "h-11 bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]" : "h-11 border-[#b9d6d2] font-semibold text-[#1d7a78] hover:bg-[#f3faf9]"} disabled={!!busy} onClick={() => setPaymentMethod("PIX")}>Pix</Button>
+              <Button variant={paymentMethod === "BOLETO" ? "default" : "outline"} className={paymentMethod === "BOLETO" ? "h-11 bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]" : "h-11 border-[#b9d6d2] font-semibold text-[#1d7a78] hover:bg-[#f3faf9]"} disabled={!!busy} onClick={() => setPaymentMethod("BOLETO")}>Boleto bancário</Button>
+            </div>
+            <Button className="mt-3 h-11 w-full bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]" disabled={!!busy} onClick={() => void start("pay", paymentMethod)}>{busy === "pay" ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}Assinar agora por {paymentMethod === "PIX" ? "Pix" : "Boleto"}</Button>
           </div>
         </div>
         <Button variant="link" className="mt-4 w-full text-xs text-[#718582] underline" disabled={cancelBusy} onClick={() => void cancelTrial()}>{cancelBusy ? "Cancelando..." : "Já cadastrou o cartão? Cancelar teste gratuito"}</Button>
