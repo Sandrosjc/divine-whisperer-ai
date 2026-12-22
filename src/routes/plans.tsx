@@ -204,59 +204,59 @@ function SubscribeButton({ plan, billingPeriod, label }: {
       className="mt-2 h-9 w-full rounded-lg bg-[#1d7a78] font-semibold text-white shadow-sm hover:bg-[#176765]">
       {busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : label}
     </Button>
-    {open && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/45 p-4"
+    {open && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/65 p-3 sm:p-6"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) setOpen(false);
       }}>
       <section role="dialog" aria-modal="true" aria-labelledby={`payment-title-${plan.id}`}
-        className="w-full max-h-[calc(100dvh-1rem)] max-w-md overflow-y-auto rounded-2xl border border-[#d5e8e6] bg-white p-3 text-[#243b3a] shadow-2xl sm:p-4">
-        <div className="mb-2 flex items-center justify-between gap-2">
+        className="w-full max-h-[calc(100dvh-1.5rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-3xl border-2 border-[#9bcac6] bg-white p-5 text-[#243b3a] shadow-[0_24px_80px_rgba(15,45,43,0.35)] sm:p-7">
+        <div className="mb-5 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#1d7a78]">Chequetto · Contratação</p>
-            <h2 id={`payment-title-${plan.id}`} className="mt-0.5 text-lg font-bold">Como deseja pagar?</h2>
-            <p className="text-xs text-slate-600">Professora Clara · {formatBRL(getBillingPrice(plan, billingPeriod))} por {billingPeriod === "monthly" ? "mês" : billingPeriod === "quarterly" ? "trimestre" : "ano"}</p>
+            <h2 id={`payment-title-${plan.id}`} className="mt-1 text-2xl font-extrabold">Como deseja pagar?</h2>
+            <p className="text-sm font-medium text-slate-700">Professora Clara · {formatBRL(getBillingPrice(plan, billingPeriod))} por {billingPeriod === "monthly" ? "mês" : billingPeriod === "quarterly" ? "trimestre" : "ano"}</p>
           </div>
           <button type="button" aria-label="Fechar" disabled={busy} onClick={() => setOpen(false)}
             className="rounded-lg px-2 py-1 text-xl text-slate-500 hover:bg-slate-100">×</button>
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 gap-3">
           {([
             ["CREDIT_CARD", "Cartão de crédito ou débito", "Cobrança recorrente ou pagamento automático no cartão."],
             ["PIX", "Pix", "Cobrança recorrente; Pix Automático pode ser oferecido pelo Asaas se a conta for elegível."],
             ["BOLETO", "Boleto bancário", "O Asaas gera os boletos de cada ciclo; o pagamento é feito pelo cliente."],
           ] as const).map(([value, methodLabel, description]) => <button key={value} type="button"
             onClick={() => setPaymentMethod(value)} aria-pressed={paymentMethod === value}
-            className={`rounded-lg border p-2 text-left transition ${paymentMethod === value ? "border-[#1d7a78] bg-[#edf7f6]" : "border-slate-200 hover:border-[#9bcac6]"}`}>
-            <span className="flex items-center gap-1 text-xs font-semibold leading-4">
+            className={`min-h-28 rounded-xl border-2 p-3 text-left transition ${paymentMethod === value ? "border-[#1d7a78] bg-[#e5f4f2] shadow-md" : "border-slate-300 bg-white hover:border-[#6fa9a4]"}`}>
+            <span className="flex items-start gap-2 text-sm font-bold leading-5">
               <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${paymentMethod === value ? "border-[#1d7a78]" : "border-slate-400"}`}>
                 {paymentMethod === value && <span className="h-2 w-2 rounded-full bg-[#1d7a78]" />}
               </span>
               {methodLabel}
             </span>
-            <span className="mt-1 block pl-5 text-[10px] leading-3 text-slate-500">{value === "CREDIT_CARD" ? "Recorrência no cartão." : value === "PIX" ? "Pagamento por Pix." : "Pagamento por boleto."}</span>
+            <span className="mt-2 block pl-6 text-xs leading-4 text-slate-600">{value === "CREDIT_CARD" ? "Recorrência no cartão." : value === "PIX" ? "Pagamento por Pix." : "Pagamento por boleto."}</span>
           </button>)}
         </div>
-        <p className="mt-1 text-center text-[11px] leading-4 text-[#425e5b]">Sem cartão? Pague direto por Pix ou Boleto (sem os 7 dias grátis).</p>
-        <div className="mt-2">
-          <label htmlFor={`full-name-${plan.id}`} className="mb-0.5 block text-xs font-semibold">Nome completo do pagador</label>
+        <p className="mt-3 rounded-lg bg-[#edf5f4] px-3 py-2 text-center text-sm font-medium leading-5 text-[#294c49]">Sem cartão? Pague direto por Pix ou Boleto (sem os 7 dias grátis).</p>
+        <div className="mt-4">
+          <label htmlFor={`full-name-${plan.id}`} className="mb-1 block text-sm font-bold">Nome completo do pagador</label>
           <input id={`full-name-${plan.id}`} type="text" autoComplete="name" required value={fullName}
             onChange={(event) => setFullName(event.target.value)} placeholder="Seu nome e sobrenome"
-            className="mb-2 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-[#1d7a78]" />
-          <label htmlFor={`cpf-cnpj-${plan.id}`} className="mb-1 block text-sm font-semibold">CPF ou CNPJ do pagador</label>
+            className="mb-4 h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-[#1d7a78] focus:ring-2 focus:ring-[#1d7a78]/20" />
+          <label htmlFor={`cpf-cnpj-${plan.id}`} className="mb-1 block text-sm font-bold">CPF ou CNPJ do pagador</label>
           <input id={`cpf-cnpj-${plan.id}`} inputMode="numeric" autoComplete="off" required maxLength={18}
             value={cpfCnpj} onChange={(event) => setCpfCnpj(event.target.value.replace(/[^0-9]/g, "").slice(0, 14))}
             placeholder="CPF com 11 ou CNPJ com 14 dígitos"
-            className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-[#1d7a78]" />
+            className="h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-[#1d7a78] focus:ring-2 focus:ring-[#1d7a78]/20" />
           
         </div>
-        {paymentMethod === "CREDIT_CARD" && <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold leading-5 text-emerald-900">
+        {paymentMethod === "CREDIT_CARD" && <p className="mt-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-base font-bold leading-6 text-emerald-950">
           🛡️ Cobrança hoje: R$ 0,00.<br />
           Seus 7 dias grátis começam agora. A primeira cobrança de assinatura só ocorrerá daqui a 7 dias. Você pode cancelar a qualquer momento antes do prazo diretamente no painel e nada será cobrado.
         </p>}
-        <div className="mt-3 flex gap-2">
+        <div className="mt-5 flex gap-3">
           <Button type="button" variant="outline" className="flex-1" disabled={busy} onClick={() => setOpen(false)}>Voltar</Button>
-          <Button type="button" className="flex-1 bg-[#1d7a78] text-white hover:bg-[#176765]" disabled={busy} onClick={() => void subscribe()}>
+          <Button type="button" className="h-12 flex-1 bg-[#176765] text-base font-bold text-white shadow-md hover:bg-[#105653]" disabled={busy} onClick={() => void subscribe()}>
             {busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : paymentMethod === "CREDIT_CARD" ? "Iniciar 7 dias grátis (R$ 0,00 hoje)" : "Continuar para pagar"}
           </Button>
         </div>
