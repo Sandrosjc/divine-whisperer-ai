@@ -109,7 +109,7 @@ export function TrialChoicePage() {
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Como deseja começar?</h1>
         <p className="mt-2 text-sm leading-6 text-[#647b78]">Escolha pagar agora ou experimentar o Chequetto por 7 dias, sem cobrança inicial.</p>
         <div className="mt-4 rounded-xl border border-[#b9ddd7] bg-[#f3faf9] p-3 text-sm leading-5 text-[#425e5b]">
-          Não possui cartão de crédito ou débito? Sem problemas! Você pode assinar diretamente por Pix ou Boleto bancário (sem o período de 7 dias grátis) e liberar seu acesso completo agora mesmo.
+          Sem cartão? Pague direto por Pix ou Boleto (sem os 7 dias grátis).
         </div>
         <div className="mt-4 grid gap-3">
           <div className="rounded-2xl border border-[#cfe5e2] bg-[#f3faf9] p-4">
