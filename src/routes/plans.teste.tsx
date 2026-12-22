@@ -114,8 +114,8 @@ export function TrialChoicePage() {
         <div className="mt-4 grid gap-3">
           <div className="rounded-2xl border border-[#cfe5e2] bg-[#f3faf9] p-4">
             <div className="flex items-center gap-3"><span className="rounded-xl bg-white p-3 text-[#1d7a78]"><Gift className="h-5 w-5"/></span><div><h2 className="font-bold">7 dias grátis</h2><p className="text-xs text-[#647b78]">Cadastre seu cartão de crédito ou débito com segurança pelo Asaas.</p></div></div>
-            <p className="mt-3 text-sm text-[#425e5b]">Hoje: <strong>R$ 0,00</strong>. Após 7 dias: <strong>R$ 39,90/mês</strong>, automaticamente no cartão. Cancele antes da primeira cobrança.</p>
-            <Button className="mt-4 h-11 w-full bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]" disabled={!!busy} onClick={() => void start("trial")}>{busy === "trial" ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <CreditCard className="mr-2 h-4 w-4"/>}Cadastrar cartão e testar grátis</Button>
+            <p className="mt-3 text-sm font-bold leading-6 text-[#243b3a]">Hoje: R$ 0,00. Seu cartão é cadastrado apenas como garantia. Você só será cobrado daqui a 7 dias. Se não quiser continuar, cancele antes do prazo sem pagar nenhum centavo.</p>
+            <Button className="mt-4 h-11 w-full bg-[#1d7a78] font-semibold text-white hover:bg-[#176765]" disabled={!!busy} onClick={() => void start("trial")}>{busy === "trial" ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <CreditCard className="mr-2 h-4 w-4"/>}Cadastrar cartão e iniciar 7 dias grátis (R$ 0,00 hoje)</Button>
           </div>
           <div className="rounded-2xl border border-[#b9ddd7] bg-white p-4">
             <div className="flex items-center gap-3"><span className="rounded-xl bg-[#f3f6f6] p-3 text-[#56716e]"><CreditCard className="h-5 w-5"/></span><div><h2 className="font-bold">Não possui cartão de crédito ou débito?</h2><p className="text-xs text-[#647b78]">Sem problemas! Assine diretamente por Pix ou Boleto, sem os 7 dias grátis.</p></div></div>
