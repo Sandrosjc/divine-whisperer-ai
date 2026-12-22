@@ -250,10 +250,14 @@ function SubscribeButton({ plan, billingPeriod, label }: {
             className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-[#1d7a78]" />
           
         </div>
+        {paymentMethod === "CREDIT_CARD" && <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold leading-5 text-emerald-900">
+          🛡️ Cobrança hoje: R$ 0,00.<br />
+          Seus 7 dias grátis começam agora. A primeira cobrança de assinatura só ocorrerá daqui a 7 dias. Você pode cancelar a qualquer momento antes do prazo diretamente no painel e nada será cobrado.
+        </p>}
         <div className="mt-3 flex gap-2">
           <Button type="button" variant="outline" className="flex-1" disabled={busy} onClick={() => setOpen(false)}>Voltar</Button>
           <Button type="button" className="flex-1 bg-[#1d7a78] text-white hover:bg-[#176765]" disabled={busy} onClick={() => void subscribe()}>
-            {busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : "Continuar para pagar"}
+            {busy ? <><Loader2 className="me-2 h-4 w-4 animate-spin" />Preparando...</> : paymentMethod === "CREDIT_CARD" ? "Iniciar 7 dias grátis (R$ 0,00 hoje)" : "Continuar para pagar"}
           </Button>
         </div>
         
