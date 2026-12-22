@@ -62,40 +62,31 @@ export const Route = createFileRoute("/api/billing/checkout")({
 
         let { data: profile, error: profileError } = await admin
           .from("profiles")
-          .select("id,email,full_name,age,onboarded,asaas_customer_id")
+          .select("id,email,full_name,asaas_customer_id")
           .eq("id", user.id)
           .maybeSingle();
         const missingAsaasColumn = (error: any) =>
           error?.code === "42703" || /asaas_customer_id.*(does not exist|schema cache|column)|column.*asaas_customer_id/i.test(String(error?.message ?? ""));
         if (profileError && missingAsaasColumn(profileError)) {
           console.warn("[billing] profiles.asaas_customer_id is unavailable; continuing without saved customer link");
-          const fallback = await admin.from("profiles").select("id,email,full_name,age,onboarded").eq("id", user.id).maybeSingle();
+          const fallback = await admin.from("profiles").select("id,email,full_name").eq("id", user.id).maybeSingle();
           profile = fallback.data ? { ...fallback.data, asaas_customer_id: null } : null;
           profileError = fallback.error;
         }
         const payerName = submittedName;
-        if (parsed.data.fullName?.trim() && profile) {
-          const { error: nameUpdateError } = await admin.from("profiles").update({ full_name: payerName }).eq("id", user.id);
-          if (nameUpdateError) {
-            console.error("[billing] could not sync payer name", nameUpdateError.message);
-            return json(500, { error: "profile_name_update_failed" });
-          }
-          profile.full_name = payerName;
+        if (profileError || !profile) {
+          console.warn("[billing] profile lookup unavailable; continuing checkout with submitted payer data", profileError?.message ?? "profile not found");
+          profile = { id: user.id, email: user.email ?? null, full_name: payerName, asaas_customer_id: null };
         }
-        if (profileError || !profile?.onboarded || !payerName || profile.age == null) {
-          console.error("[billing] profile not ready for checkout", {
-            profileQueryError: profileError?.message ?? null,
-            profileFound: !!profile,
-            onboarded: profile?.onboarded ?? null,
-            hasFullName: !!profile?.full_name?.trim(),
-            hasAge: profile?.age != null,
-            userId: user.id,
-          });
-          return json(409, { error: "onboarding_required" });
+        if (profile && parsed.data.fullName?.trim()) {
+          const { error: nameUpdateError } = await admin.from("profiles").update({ full_name: payerName }).eq("id", user.id);
+          if (nameUpdateError) console.warn("[billing] could not sync payer name; checkout continues", nameUpdateError.message);
+          profile.full_name = payerName;
         }
 
         const externalReference = crypto.randomUUID();
-        const { data: order, error: orderError } = await admin
+        let order: { id?: string; external_reference: string } = { external_reference: externalReference };
+        const orderInsert = await admin
           .from("billing_orders")
           .insert({
             user_id: user.id,
@@ -107,10 +98,11 @@ export const Route = createFileRoute("/api/billing/checkout")({
             status: "pending",
           })
           .select("id,external_reference")
-          .single();
-        if (orderError || !order) {
-          console.error("[billing] could not create order", orderError?.message);
-          return json(500, { error: "could_not_create_order" });
+          .maybeSingle();
+        if (orderInsert.error || !orderInsert.data) {
+          console.warn("[billing] billing_orders insert failed; checkout continues without local order", orderInsert.error?.message ?? "no row returned");
+        } else {
+          order = orderInsert.data;
         }
 
         const asaasRequest = async (path: string, method: "GET" | "POST" | "PUT", body?: unknown) => {
@@ -123,6 +115,23 @@ export const Route = createFileRoute("/api/billing/checkout")({
           return { response, result };
         };
 
+
+        const updateOrder = async (values: Record<string, unknown>) => {
+          if (!order.id) return;
+          const saved = await admin.from("billing_orders").update(values).eq("id", order.id);
+          if (saved.error) console.warn("[billing] optional billing_orders update failed", saved.error.message);
+        };
+        const extractCustomerId = (value: any): string => {
+          if (!value || typeof value !== "object") return "";
+          if (typeof value.id === "string" && /^cus_[A-Za-z0-9]+$/.test(value.id)) return value.id;
+          for (const child of Object.values(value)) {
+            if (child && typeof child === "object") {
+              const found = extractCustomerId(child);
+              if (found) return found;
+            }
+          }
+          return "";
+        };
 
         try {
           let customerId = typeof profile.asaas_customer_id === "string" ? profile.asaas_customer_id : "";
@@ -141,21 +150,31 @@ export const Route = createFileRoute("/api/billing/checkout")({
             // Reaproveita o cadastro pelo documento antes de criar um novo cliente.
             const lookup = await asaasRequest("/customers?cpfCnpj=" + cpfCnpj + "&limit=1", "GET");
             if (!lookup.response.ok) {
-              await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
-              console.error("[billing] Asaas customer lookup by CPF/CNPJ failed", lookup.response.status, lookup.result["errors"]?.[0]?.description ?? JSON.stringify(lookup.result).slice(0, 500));
-              return json(502, { error: "asaas_customer_lookup_failed" });
-            }
-            if (Array.isArray(lookup.result["data"]) && typeof lookup.result["data"][0]?.id === "string") {
+              console.warn("[billing] Asaas customer lookup failed; attempting customer creation", lookup.response.status, lookup.result["errors"]?.[0]?.description ?? "unknown");
+            } else if (Array.isArray(lookup.result["data"]) && typeof lookup.result["data"][0]?.id === "string") {
               customerId = lookup.result["data"][0].id;
-            } else {
+            }
+            if (!customerId) {
               const customerPayload = { name: payerName, cpfCnpj, externalReference: user.id, notificationDisabled: false, ...(profile.email ? { email: profile.email } : {}) };
               const created = await asaasRequest("/customers", "POST", customerPayload);
-              if (!created.response.ok || typeof created.result["id"] !== "string") {
-                await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
+              customerId = extractCustomerId(created.result);
+              if (!customerId) {
+                const duplicateText = JSON.stringify(created.result);
+                const looksDuplicate = /already exists|already registered|duplicate|already.*cpf|cpf.*already|customerCpfCnpjAlreadyExists|já existe|ja existe|duplicad/i.test(duplicateText);
+                if (looksDuplicate) {
+                  console.warn("[billing] Asaas reported an existing customer; retrying CPF/CNPJ lookup");
+                  const retryLookup = await asaasRequest("/customers?cpfCnpj=" + cpfCnpj + "&limit=10", "GET");
+                  if (retryLookup.response.ok && Array.isArray(retryLookup.result["data"])) {
+                    const match = retryLookup.result["data"].find((item: any) => item && typeof item.id === "string");
+                    if (match) customerId = match.id;
+                  }
+                  if (!customerId) customerId = extractCustomerId(created.result);
+                }
+              }
+              if (!customerId) {
                 console.error("[billing] Asaas customer creation failed", created.response.status, created.result["errors"]?.[0]?.description ?? JSON.stringify(created.result).slice(0, 500));
                 return json(502, { error: "asaas_customer_create_failed" });
               }
-              customerId = created.result["id"];
             }
             const { error: customerLinkError } = await admin.from("profiles").update({ asaas_customer_id: customerId }).eq("id", user.id);
             if (customerLinkError) console.warn("[billing] could not persist optional Asaas customer ID; checkout continues", customerLinkError.message);
@@ -168,9 +187,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
             ...(profile.email ? { email: profile.email } : {}),
           });
           if (!customerUpdate.response.ok) {
-            await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
-            console.error("[billing] Asaas customer update failed", customerUpdate.response.status, customerUpdate.result["errors"]?.[0]?.description ?? "unknown");
-            return json(502, { error: "asaas_customer_create_failed" });
+            console.warn("[billing] Asaas customer update failed; continuing with resolved customer", customerUpdate.response.status, customerUpdate.result["errors"]?.[0]?.description ?? "unknown");
           }
 
           const subscriptionPayload = {
@@ -180,7 +197,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
             nextDueDate: nextDueDate(),
             cycle: asaasCycle,
             description: `Professora Clara - Acesso completo - ${billingPeriod}`,
-            externalReference: order.external_reference,
+            externalReference: order.external_reference ?? externalReference,
             pixAutomaticAuthorizationMode: "OPTIONAL",
             callback: {
               successUrl: `${appUrl}/plans?payment=processing`,
@@ -189,27 +206,26 @@ export const Route = createFileRoute("/api/billing/checkout")({
           };
           const createdSubscription = await asaasRequest("/subscriptions", "POST", subscriptionPayload);
           if (!createdSubscription.response.ok || typeof createdSubscription.result["id"] !== "string") {
-            await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
+            await updateOrder({ status: "failed", updated_at: new Date().toISOString() });
             console.error("[billing] Asaas subscription failed", createdSubscription.response.status, createdSubscription.result["errors"]?.[0]?.description ?? "unknown");
             return json(502, { error: "asaas_subscription_failed" });
           }
 
           const subscriptionId = createdSubscription.result["id"] as string;
-          await admin.from("billing_orders").update({
+          await updateOrder({
             asaas_subscription_id: subscriptionId,
             asaas_customer_id: customerId,
             updated_at: new Date().toISOString(),
-          }).eq("id", order.id);
+          });
           const { error: subscriptionSaveError } = await admin.from("billing_subscriptions").upsert({
             asaas_subscription_id: subscriptionId,
-            billing_order_id: order.id,
+            billing_order_id: order.id ?? null,
             user_id: user.id,
             plan: plan.dbPlan,
             status: "active",
           }, { onConflict: "asaas_subscription_id" });
           if (subscriptionSaveError) {
-            console.error("[billing] subscription persistence failed", subscriptionSaveError.message);
-            return json(500, { error: "subscription_persistence_failed" });
+            console.warn("[billing] billing_subscriptions persistence failed; Asaas subscription remains payable", subscriptionSaveError.message);
           }
 
           const payments = await asaasRequest(`/subscriptions/${encodeURIComponent(subscriptionId)}/payments?limit=10`, "GET");
@@ -219,15 +235,15 @@ export const Route = createFileRoute("/api/billing/checkout")({
             console.error("[billing] first subscription payment not available yet", subscriptionId);
             return json(503, { error: "first_payment_not_ready" });
           }
-          await admin.from("billing_orders").update({
+          await updateOrder({
             asaas_payment_id: typeof firstPayment.id === "string" ? firstPayment.id : null,
             checkout_url: paymentUrl,
             updated_at: new Date().toISOString(),
-          }).eq("id", order.id);
+          });
           return json(200, { paymentUrl });
         } catch (error) {
           console.error("[billing] Asaas subscription request failed", error instanceof Error ? error.message : "unknown");
-          await admin.from("billing_orders").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
+          await updateOrder({ status: "failed", updated_at: new Date().toISOString() });
           return json(502, { error: "asaas_unavailable" });
         }
       },
