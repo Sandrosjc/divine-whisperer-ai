@@ -147,33 +147,60 @@ export const Route = createFileRoute("/api/billing/checkout")({
           }
 
           if (!customerId) {
-            // Reaproveita o cadastro pelo documento antes de criar um novo cliente.
-            const lookup = await asaasRequest("/customers?cpfCnpj=" + cpfCnpj + "&limit=1", "GET");
-            if (!lookup.response.ok) {
-              console.warn("[billing] Asaas customer lookup failed; attempting customer creation", lookup.response.status, lookup.result["errors"]?.[0]?.description ?? "unknown");
-            } else if (Array.isArray(lookup.result["data"]) && typeof lookup.result["data"][0]?.id === "string") {
-              customerId = lookup.result["data"][0].id;
-            }
+            const cpfFormatted = cpfCnpj.length === 11
+              ? cpfCnpj.replace(/^(\\d{3})(\\d{3})(\\d{3})(\\d{2})$/, "$1.$2.$3-$4")
+              : cpfCnpj.replace(/^(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d{2})$/, "$1.$2.$3/$4-$5");
+            const findCustomer = async () => {
+              const queries = [
+                "/customers?cpfCnpj=" + encodeURIComponent(cpfCnpj) + "&limit=100",
+                "/customers?cpfCnpj=" + encodeURIComponent(cpfFormatted) + "&limit=100",
+                ...(profile.email ? ["/customers?email=" + encodeURIComponent(profile.email) + "&limit=100"] : []),
+              ];
+              for (const path of queries) {
+                const found = await asaasRequest(path, "GET");
+                if (!found.response.ok) {
+                  console.warn("[billing] Asaas customer lookup failed; trying next lookup", found.response.status);
+                  continue;
+                }
+                const rows = Array.isArray(found.result["data"]) ? found.result["data"] : [];
+                const match = rows.find((item: any) =>
+                  item && typeof item.id === "string" &&
+                  ((digits(String(item.cpfCnpj ?? "")) === cpfCnpj) ||
+                    (profile.email && String(item.email ?? "").toLowerCase() === String(profile.email).toLowerCase()))
+                );
+                if (match?.id) return match.id as string;
+                if (rows.length === 1 && typeof rows[0]?.id === "string") return rows[0].id as string;
+              }
+              return "";
+            };
+            customerId = await findCustomer();
+
             if (!customerId) {
               const customerPayload = { name: payerName, cpfCnpj, externalReference: user.id, notificationDisabled: false, ...(profile.email ? { email: profile.email } : {}) };
               const created = await asaasRequest("/customers", "POST", customerPayload);
-              customerId = extractCustomerId(created.result);
+              customerId = created.response.ok ? extractCustomerId(created.result) : "";
               if (!customerId) {
                 const duplicateText = JSON.stringify(created.result);
-                const looksDuplicate = /already exists|already registered|duplicate|already.*cpf|cpf.*already|customerCpfCnpjAlreadyExists|já existe|ja existe|duplicad/i.test(duplicateText);
+                const looksDuplicate = /já está cadastrado|já cadastrado|outro cliente|já existe|ja existe|already exists|duplicate|already registered|customerCpfCnpjAlreadyExists/i.test(duplicateText);
                 if (looksDuplicate) {
-                  console.warn("[billing] Asaas reported an existing customer; retrying CPF/CNPJ lookup");
-                  const retryLookup = await asaasRequest("/customers?cpfCnpj=" + cpfCnpj + "&limit=10", "GET");
-                  if (retryLookup.response.ok && Array.isArray(retryLookup.result["data"])) {
-                    const match = retryLookup.result["data"].find((item: any) => item && typeof item.id === "string");
-                    if (match) customerId = match.id;
+                  console.warn("[billing] Asaas indicates an existing customer; scanning customer list");
+                  for (let offset = 0; offset < 1000 && !customerId; offset += 100) {
+                    const listed = await asaasRequest("/customers?limit=100&offset=" + offset, "GET");
+                    if (!listed.response.ok || !Array.isArray(listed.result["data"])) break;
+                    const match = listed.result["data"].find((item: any) =>
+                      item && typeof item.id === "string" &&
+                      ((digits(String(item.cpfCnpj ?? "")) === cpfCnpj) ||
+                        (profile.email && String(item.email ?? "").toLowerCase() === String(profile.email).toLowerCase()))
+                    );
+                    if (match?.id) customerId = match.id;
+                    if (listed.result["hasMore"] !== true) break;
                   }
-                  if (!customerId) customerId = extractCustomerId(created.result);
                 }
-              }
-              if (!customerId) {
-                console.error("[billing] Asaas customer creation failed", created.response.status, created.result["errors"]?.[0]?.description ?? JSON.stringify(created.result).slice(0, 500));
-                return json(502, { error: "asaas_customer_create_failed" });
+                if (!customerId) {
+                  const details = created.result?.errors?.[0]?.description || "Erro no cadastro Asaas";
+                  console.error("[billing] Asaas customer creation failed", created.response.status, details);
+                  return json(400, { error: "asaas_customer_create_failed", details });
+                }
               }
             }
             const { error: customerLinkError } = await admin.from("profiles").update({ asaas_customer_id: customerId }).eq("id", user.id);
@@ -208,7 +235,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
           if (!createdSubscription.response.ok || typeof createdSubscription.result["id"] !== "string") {
             await updateOrder({ status: "failed", updated_at: new Date().toISOString() });
             console.error("[billing] Asaas subscription failed", createdSubscription.response.status, createdSubscription.result["errors"]?.[0]?.description ?? "unknown");
-            return json(502, { error: "asaas_subscription_failed" });
+            return json(400, { error: "asaas_subscription_failed", details: createdSubscription.result?.errors?.[0]?.description || "Erro na assinatura Asaas" });
           }
 
           const subscriptionId = createdSubscription.result["id"] as string;
