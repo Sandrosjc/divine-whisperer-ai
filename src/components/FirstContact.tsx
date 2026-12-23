@@ -658,6 +658,13 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
               className="chequetto-pareto-img"
             />
           </Link>
+          <Link to="/plans" className="chequetto-pareto-link" aria-label="Chequetto Vestibular: ENEM, Fuvest, Unicamp e Vestibulares">
+            <img
+              src="/images/1798037927342.jpg"
+              alt="Chequetto Vestibular — Sua vaga começa com uma boa preparação! ENEM, Fuvest, Unicamp e Vestibulares"
+              className="chequetto-vestibular-img"
+            />
+          </Link>
         </aside>
       </div>
     </main>
