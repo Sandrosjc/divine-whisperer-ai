@@ -532,3 +532,42 @@
   .chequetto-clara-text h2 { font-size: 14px; }
   .chequetto-clara-text p { font-size: 10px; }
 }
+
+.chequetto-pareto-rail {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .chequetto-shell {
+    grid-template-columns: 210px minmax(0, 1fr) 300px;
+  }
+  .chequetto-pareto-rail {
+    display: block;
+    position: sticky;
+    top: 66px;
+    align-self: start;
+    height: calc(100vh - 66px);
+    overflow-y: auto;
+    padding: 18px 16px 18px 0;
+  }
+  .chequetto-pareto-link {
+    display: block;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--champagne-gold);
+    box-shadow: var(--shadow-card);
+    background: #fff;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .chequetto-pareto-link:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-float);
+  }
+  .chequetto-pareto-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 756 / 1344;
+    object-fit: cover;
+  }
+}

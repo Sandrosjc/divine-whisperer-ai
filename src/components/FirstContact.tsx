@@ -650,6 +650,15 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
             </div>
           </div>
         </section>
+        <aside className="chequetto-pareto-rail" aria-label="Método Pareto 80/20">
+          <Link to="/plans" className="chequetto-pareto-link" aria-label="Conhecer o método Pareto 80/20 e assinar">
+            <img
+              src="/images/1798036215685.jpg"
+              alt="Chequetto Super Cérebro IA — Pareto 80/20: estude o que realmente importa"
+              className="chequetto-pareto-img"
+            />
+          </Link>
+        </aside>
       </div>
     </main>
   );
