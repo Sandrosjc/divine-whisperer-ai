@@ -542,7 +542,9 @@
     grid-template-columns: 210px minmax(0, 1fr) 300px;
   }
   .chequetto-pareto-rail {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
     position: sticky;
     top: 66px;
     align-self: start;
@@ -568,6 +570,13 @@
     width: 100%;
     height: auto;
     aspect-ratio: 756 / 1344;
+    object-fit: cover;
+  }
+  .chequetto-vestibular-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1152 / 864;
     object-fit: cover;
   }
 }
