@@ -12,10 +12,15 @@ export function AdminSection({ section }: { section: SectionKey }) {
   if (query.isLoading) return <div className="rounded-xl border bg-card p-8 text-sm text-muted-foreground">Carregando dados protegidos…</div>;
   if (query.isError || !query.data) return <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-6 text-sm">Não foi possível carregar os dados administrativos. Confirme seu acesso de administrador.</div>;
   const d = query.data;
-  const paid = d.orders.filter((x: any) => x.status === "paid");
-  const revenue = paid.reduce((sum: number, x: any) => sum + Number(x.amount || 0), 0);
+  const paid = d.availability.orders
+    ? d.orders.filter((x: any) => x.status === "paid")
+    : d.profiles.filter((x: any) => !["free", "trial"].includes(String(x.plan || "free").toLowerCase()));
+  const revenue = d.availability.orders
+    ? paid.reduce((sum: number, x: any) => sum + Number(x.amount || 0), 0)
+    : null;
   const unique = d.availability.uniqueVisitors ? d.visitStats?.unique ?? 0 : "Indisponível";
   const totalVisits = d.availability.uniqueVisitors ? d.visitStats?.total ?? 0 : "Indisponível";
+  const firstTimeToday = d.availability.uniqueVisitors ? d.visitStats?.firstTimeToday ?? 0 : "Indisponível";
   const paths = Object.entries(d.visits.reduce((acc: Record<string, number>, x: any) => { acc[x.path] = (acc[x.path] || 0) + 1; return acc; }, {})).sort((a,b) => Number(b[1])-Number(a[1]));
   const title: Record<SectionKey,string> = {
     overview:"Visão geral", visits:"Visitas e tráfego", geography:"Países e dispositivos", customers:"Clientes", affiliates:"Afiliados",
@@ -26,11 +31,11 @@ export function AdminSection({ section }: { section: SectionKey }) {
   const exportWord = () => {
     const reportRows = [
       ["Visitas", String(totalVisits)],
-      ["Visitantes únicos por navegador", String(unique)],
+      ["Visitantes únicos por IP", String(unique)],
       ["Clientes cadastrados", String(d.profiles.length)],
       ["Assinaturas", String(d.subscriptions.length)],
       ["Pedidos", String(d.orders.length)],
-      ["Faturamento confirmado", money(revenue)],
+      ["Faturamento confirmado", revenue === null ? "Indisponível" : money(revenue)],
     ];
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Relatório Chequetto</title><style>body{font-family:Arial,sans-serif;color:#222}h1{color:#8a6a18}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{border:1px solid #ccc;padding:8px;text-align:left}th{background:#f2eee3}</style></head><body><h1>Chequetto — Relatório administrativo</h1><p>Gerado em ${new Date().toLocaleString("pt-BR")}</p><h2>Resumo</h2><table><tr><th>Indicador</th><th>Resultado</th></tr>${reportRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table><h2>Pedidos e cobranças</h2><table><tr><th>Plano</th><th>Valor</th><th>Status</th><th>Data</th></tr>${d.orders.map((x:any)=>`<tr><td>${x.plan}</td><td>${money(Number(x.amount))}</td><td>${x.status}</td><td>${date(x.created_at)}</td></tr>`).join("")}</table><h2>Páginas acessadas</h2><table><tr><th>Página</th><th>Visitas</th></tr>${paths.map(([p,n])=>`<tr><td>${p}</td><td>${n}</td></tr>`).join("")}</table><p>Nota: informações de país, aparelho, duração e comissões financeiras só serão incluídas após a coleta e o registro correspondentes estarem implementados.</p></body></html>`;
     const blob = new Blob(["\\ufeff", html], { type: "application/msword;charset=utf-8" });
@@ -47,11 +52,11 @@ export function AdminSection({ section }: { section: SectionKey }) {
     <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Chequetto · Administração</p><h1 className="mt-2 text-3xl font-semibold">{title[section]}</h1></div><button onClick={()=>query.refetch()} className="rounded-lg border px-4 py-2 text-sm hover:border-gold">Atualizar dados</button></div>
     {section === "overview" && <>
       {!d.availability.visits && <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-4 text-sm text-destructive">Não foi possível consultar os registros de visitas. Verifique a conexão com o Supabase; os números não serão apresentados como zero.</div>}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Visitas registradas",totalVisits)}{card("Visitantes únicos",unique,"Um por navegador")}{card("Clientes cadastrados",d.profiles.length)}{card("Faturamento confirmado",money(revenue),paid.length+" cobranças pagas")}</div>
-      <div className="rounded-xl border bg-card p-5"><h2 className="mb-4 font-medium">Páginas mais acessadas desde 06/12/2026</h2>{d.availability.visits ? table(["Página","Visitas"],paths.slice(0,8).map(([p,n])=>[p,n])) : <p className="text-sm text-muted-foreground">Dados de visitas indisponíveis no momento.</p>}</div>
-      <p className="text-xs text-muted-foreground">Medição iniciada em 06/12/2026. Visitas totais contam cada carregamento de página pública; visitantes únicos contam uma vez por navegador identificado por cookie anônimo. Uma pessoa pode aparecer mais de uma vez se usar navegadores/aparelhos diferentes, e várias pessoas no mesmo navegador podem ser contadas como uma. País, dispositivo, duração da sessão e comissões financeiras ainda não são coletados/calculados pelo esquema atual.</p>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Contagem geral",totalVisits,"Desde 24/12/2026")}{card("Visitantes únicos",unique,"1 vez por IP")}{card("Primeira vez (hoje)",firstTimeToday,"Novos IPs hoje")}{card("Pagantes",paid.length,revenue === null ? "Valor confirmado: indisponível" : money(revenue)+" confirmados")}</div>
+      <div className="rounded-xl border bg-card p-5"><h2 className="mb-4 font-medium">Páginas mais acessadas desde 24/12/2026</h2>{d.availability.visits ? table(["Página","Visitas"],paths.slice(0,8).map(([p,n])=>[p,n])) : <p className="text-sm text-muted-foreground">Dados de visitas indisponíveis no momento.</p>}</div>
+      <p className="text-xs text-muted-foreground">Medição reiniciada em 24/12/2026. Cada IP é registrado apenas uma vez; cliques repetidos e trocas de página do mesmo IP não somam novamente. O banco armazena somente o hash do IP, nunca o IP puro. País, dispositivo, duração da sessão e comissões financeiras ainda não são coletados/calculados pelo esquema atual.</p>
     </>}
-    {section === "visits" && <>{!d.availability.visits ? <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-5 text-sm text-destructive">Não foi possível consultar os registros de visitas no Supabase. Os dados estão indisponíveis, não zerados.</div> : <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Visitas totais",totalVisits)}{card("Visitantes únicos",unique,"Um por navegador")}{card("Páginas distintas",paths.length)}</div>{table(["Página","Visitas"],paths.map(([p,n])=>[p,n]))}</>}</>}
+    {section === "visits" && <>{!d.availability.visits ? <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-5 text-sm text-destructive">Não foi possível consultar os registros de visitas no Supabase. Os dados estão indisponíveis, não zerados.</div> : <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Visitas totais",totalVisits)}{card("Visitantes únicos",unique,"1 vez por IP")}{card("Primeira vez (hoje)",firstTimeToday,"Novos IPs hoje")}{card("Páginas distintas",paths.length)}</div>{table(["Página","Visitas"],paths.map(([p,n])=>[p,n]))}</>}</>}
     {section === "geography" && <div className="rounded-xl border bg-card p-6"><h2 className="font-medium">Dados geográficos e aparelhos</h2><p className="mt-2 text-sm text-muted-foreground">O registro de visitas atual guarda caminho, identificador anônimo e data. Não armazena país, navegador, aparelho ou duração. Esses campos aparecem como indisponíveis, sem estimativas inventadas.</p></div>}
     {section === "customers" && <>{card("Clientes cadastrados",d.profiles.length)}{table(["Nome","E-mail","Plano","Cadastro"],d.profiles.map((x:any)=>[x.full_name || "—",x.email || "—",x.plan || "—",date(x.created_at)]))}</>}
     {section === "affiliates" && <>{card("Eventos de indicação",d.referrals.length)}{table(["Afiliado","Cliente indicado","Status","Data"],d.referrals.map((x:any)=>[x.referrer_id,x.referred_id,x.status,date(x.created_at)]))}<p className="text-xs text-muted-foreground">A tabela atual registra eventos de indicação e créditos, não cadastro financeiro completo de afiliados.</p></>}
