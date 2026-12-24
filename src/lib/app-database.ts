@@ -73,7 +73,7 @@ export type AppDatabase = Omit<Database, "public"> & {
       register_referral_pending: { Args: { _referrer: string }; Returns: undefined };
       admin_page_visits_stats: {
         Args: Record<PropertyKey, never>;
-        Returns: { total: number; unique_visitors: number }[];
+        Returns: { total: number; unique_visitors: number; first_time_today: number }[];
       };
       track_journal_article_view: { Args: { article_slug: string }; Returns: undefined };
     };
