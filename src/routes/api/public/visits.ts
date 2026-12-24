@@ -52,15 +52,19 @@ export const Route = createFileRoute("/api/public/visits")({
       POST: async ({ request }: { request: Request }) => {
         try {
           const url = new URL(request.url);
+          const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+          const forwardedIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+          const realIp = request.headers.get("x-real-ip")?.trim();
+          const requestIp = cfIp || forwardedIp || realIp;
           const existing = readCookie(request, VISITOR_COOKIE);
-          const visitorId = existing ?? crypto.randomUUID();
+          const visitorId = requestIp || existing || crypto.randomUUID();
           const visitorHash = await hashVisitor(visitorId);
           const path = url.searchParams.get("path")?.slice(0, 200) || "/";
 
           await rpc("track_visit", { _hash: visitorHash, _path: path });
 
           const secure = url.protocol === "https:" ? "; Secure" : "";
-          const headers = existing
+          const headers = requestIp || existing
             ? {}
             : {
                 "Set-Cookie": `${VISITOR_COOKIE}=${encodeURIComponent(visitorId)}; Path=/; Max-Age=${VISITOR_MAX_AGE}; HttpOnly; SameSite=Lax${secure}`,
