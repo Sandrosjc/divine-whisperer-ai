@@ -15,8 +15,8 @@ async function sha256(value: string) { return hex(await crypto.subtle.digest("SH
 function amzDate(date: Date) { return date.toISOString().replace(/[:-]|\.\d{3}/g, ""); }
 function xmlEscape(s: string) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;"); }
 function getConfig() {
-  const endpoint = process.env["R2_ENDPOINT"]?.replace(/\/$/, "");
-  const bucket = process.env["R2_BUCKET_NAME"];
+  const endpoint = (process.env["R2_ENDPOINT"] || process.env["R2ENDPOINT"])?.replace(/\/$/, "");
+  const bucket = process.env["R2_BUCKET_NAME"] || "chequetto-storage";
   const access = process.env["R2_ACCESS_KEYID"] || process.env["R2_ACCESS_KEY_ID"] || process.env["R2_ACCESS_KEYID"];
   const secret = process.env["R2_SECRET_ACCESS_KEY"];
   if (!endpoint || !bucket || !access || !secret) throw new Error("r2_env_missing");
