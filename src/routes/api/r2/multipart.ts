@@ -1,0 +1,115 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { isValidAdminSession } from "@/lib/admin-session.server";
+
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
+  status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+});
+const enc = (value: string) => encodeURIComponent(value).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+const utf8 = (s: string) => new TextEncoder().encode(s);
+async function hmac(key: ArrayBuffer | Uint8Array, value: string) {
+  const imported = await crypto.subtle.importKey("raw", key instanceof Uint8Array ? key : new Uint8Array(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", imported, utf8(value)));
+}
+async function sha256(value: string) { return hex(await crypto.subtle.digest("SHA-256", utf8(value))); }
+function amzDate(date: Date) { return date.toISOString().replace(/[:-]|\.\d{3}/g, ""); }
+function xmlEscape(s: string) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;"); }
+function getConfig() {
+  const endpoint = process.env["R2_ENDPOINT"]?.replace(/\/$/, "");
+  const bucket = process.env["R2_BUCKET_NAME"];
+  const access = process.env["R2_ACCESS_KEYID"] || process.env["R2_ACCESS_KEY_ID"] || process.env["R2_ACCESS_KEYID"];
+  const secret = process.env["R2_SECRET_ACCESS_KEY"];
+  if (!endpoint || !bucket || !access || !secret) throw new Error("r2_env_missing");
+  return { endpoint, bucket, access, secret };
+}
+async function signedRequest(method: string, key: string, query: Record<string,string>, body = "", contentType = "") {
+  const c = getConfig();
+  const base = new URL(c.endpoint);
+  const path = "/" + [c.bucket, ...key.split("/")].map(enc).join("/");
+  const url = new URL(base.origin + path);
+  const pairs = Object.entries(query).map(([k,v]) => [enc(k),enc(v)] as const).sort((a,b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+  const canonicalQuery = pairs.map(([k,v]) => k + "=" + v).join("&");
+  const now = new Date(), date = amzDate(now), day = date.slice(0,8), region = "auto", service = "s3";
+  const payloadHash = await sha256(body);
+  const headers: Record<string,string> = { host: url.host, "x-amz-content-sha256": payloadHash, "x-amz-date": date };
+  if (contentType) headers["content-type"] = contentType;
+  const signedHeaders = Object.keys(headers).sort().join(";");
+  const canonicalHeaders = Object.keys(headers).sort().map(k => k + ":" + headers[k] + "\n").join("");
+  const canonicalRequest = [method, url.pathname, canonicalQuery, canonicalHeaders, signedHeaders, payloadHash].join("\n");
+  const scope = day + "/" + region + "/" + service + "/aws4_request";
+  const toSign = ["AWS4-HMAC-SHA256", date, scope, await sha256(canonicalRequest)].join("\n");
+  const kDate = await hmac(utf8("AWS4" + c.secret), day);
+  const kRegion = await hmac(kDate, region), kService = await hmac(kRegion, service), kSigning = await hmac(kService, "aws4_request");
+  const signature = hex(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", kSigning, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]), utf8(toSign)));
+  const authorization = "AWS4-HMAC-SHA256 Credential=" + c.access + "/" + scope + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
+  const response = await fetch(url.toString() + (canonicalQuery ? "?" + canonicalQuery : ""), {
+    method, headers: { ...headers, Authorization: authorization, ...(contentType ? {"Content-Type":contentType}: {}) },
+    ...(method === "GET" || method === "HEAD" ? {} : { body }),
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error("r2_http_" + response.status + ":" + text.slice(0,500));
+  return { response, text };
+}
+async function presignPut(key: string, uploadId: string, partNumber: number) {
+  const c = getConfig(), base = new URL(c.endpoint);
+  const path = "/" + [c.bucket, ...key.split("/")].map(enc).join("/");
+  const url = new URL(base.origin + path);
+  const now = new Date(), date = amzDate(now), day = date.slice(0,8), region = "auto", service = "s3";
+  const scope = day + "/" + region + "/" + service + "/aws4_request";
+  const params: Record<string,string> = {
+    "X-Amz-Algorithm":"AWS4-HMAC-SHA256",
+    "X-Amz-Credential":c.access + "/" + scope,
+    "X-Amz-Date":date, "X-Amz-Expires":"3600", "X-Amz-SignedHeaders":"host",
+    "partNumber":String(partNumber), "uploadId":uploadId,
+  };
+  const query = Object.entries(params).map(([k,v])=>[enc(k),enc(v)] as const).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])).map(([k,v])=>k+"="+v).join("&");
+  const canonical = ["PUT",url.pathname,query,"host:"+url.host+"\n","host","UNSIGNED-PAYLOAD"].join("\n");
+  const toSign = ["AWS4-HMAC-SHA256",date,scope,await sha256(canonical)].join("\n");
+  const kd=await hmac(utf8("AWS4"+c.secret),day), kr=await hmac(kd,region), ks=await hmac(kr,service), signing=await hmac(ks,"aws4_request");
+  const sig=hex(await crypto.subtle.sign("HMAC",await crypto.subtle.importKey("raw",signing,{name:"HMAC",hash:"SHA-256"},false,["sign"]),utf8(toSign)));
+  return url.toString()+"?"+query+"&X-Amz-Signature="+sig;
+}
+export const Route = createFileRoute("/api/r2/multipart")({
+  server: { handlers: {
+    POST: async ({ request }) => {
+      if (!(await isValidAdminSession(request))) return json(401,{error:"admin_required"});
+      try {
+        const body = await request.json() as { action?:string; name?:string; size?:number; type?:string; key?:string; uploadId?:string; partNumber?:number; parts?:Array<{PartNumber:number;ETag:string}> };
+        const action = body.action;
+        if (action === "initiate") {
+          const name = String(body.name || "").split(/[\\/]/).pop()!.replace(/[^\p{L}\p{N}._ -]/gu,"_").slice(0,180);
+          const size = Number(body.size);
+          if (!name || !Number.isFinite(size) || size <= 0 || size > 15 * 1024 * 1024 * 1024) return json(400,{error:"invalid_file"});
+          const key = "enem/microdados/" + Date.now() + "-" + crypto.randomUUID() + "-" + name;
+          const result = await signedRequest("POST",key,{"uploads":""});
+          const id = result.text.match(/<UploadId>([\s\S]*?)<\/UploadId>/)?.[1];
+          if (!id) throw new Error("r2_upload_id_missing");
+          return json(200,{key,uploadId:id,partSize:16*1024*1024});
+        }
+        if (action === "part") {
+          const key=String(body.key||""), id=String(body.uploadId||""), n=Number(body.partNumber);
+          if (!key.startsWith("enem/microdados/") || !id || !Number.isInteger(n) || n<1 || n>10000) return json(400,{error:"invalid_part"});
+          return json(200,{url:await presignPut(key,id,n)});
+        }
+        if (action === "complete") {
+          const key=String(body.key||""), id=String(body.uploadId||""), parts=body.parts||[];
+          if (!key.startsWith("enem/microdados/") || !id || !parts.length || parts.length>10000 || parts.some(p=>!Number.isInteger(p.PartNumber)||p.PartNumber<1||!/^"[A-Fa-f0-9-]+"$/.test(p.ETag))) return json(400,{error:"invalid_completion"});
+          const xml="<CompleteMultipartUpload>"+parts.sort((a,b)=>a.PartNumber-b.PartNumber).map(p=>"<Part><PartNumber>"+p.PartNumber+"</PartNumber><ETag>"+xmlEscape(p.ETag)+"</ETag></Part>").join("")+"</CompleteMultipartUpload>";
+          await signedRequest("POST",key,{"uploadId":id},xml,"application/xml");
+          return json(200,{ok:true,key});
+        }
+        if (action === "abort") {
+          const key=String(body.key||""), id=String(body.uploadId||"");
+          if (!key.startsWith("enem/microdados/") || !id) return json(400,{error:"invalid_abort"});
+          await signedRequest("DELETE",key,{"uploadId":id});
+          return json(200,{ok:true});
+        }
+        return json(400,{error:"unknown_action"});
+      } catch (error) {
+        const message=error instanceof Error?error.message:"unknown";
+        console.error("[r2-multipart]",message);
+        return json(message==="r2_env_missing"?503:502,{error:message==="r2_env_missing"?"r2_environment_incomplete":"r2_upload_failed",detail:message.slice(0,300)});
+      }
+    }
+  }}
+});
