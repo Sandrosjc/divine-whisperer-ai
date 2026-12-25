@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
-import { LayoutDashboard, ChartNoAxesCombined, Globe2, Users, Handshake, Wallet, CreditCard, FileText, ShieldCheck, Settings, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, ChartNoAxesCombined, Globe2, Users, Handshake, Wallet, CreditCard, FileText, ShieldCheck, Settings, LogOut, Menu, X, Database } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({ head:()=>({meta:[{title:"Administração | Chequetto"},{name:"robots",content:"noindex,nofollow"}]}), component:AdminLayout });
 const links = [
@@ -10,7 +10,7 @@ const links = [
   ["/admin/customers","Clientes",Users],["/admin/affiliates","Afiliados",Handshake],
   ["/admin/commissions","Comissões",Wallet],["/admin/subscriptions","Assinaturas",CreditCard],
   ["/admin/finance","Financeiro",ChartNoAxesCombined],["/admin/reports","Relatórios Word",FileText],
-  ["/admin/security","Segurança",ShieldCheck],["/admin/settings","Configurações",Settings],
+  ["/admin/security","Segurança",ShieldCheck],["/admin/settings","Configurações",Settings],["/admin/microdados","Microdados ENEM",Database],
 ] as const;
 function AdminLayout(){
  const navigate=useNavigate();
