@@ -2966,3 +2966,14 @@ As referências oficiais da dashboard são `public/images/369 notbook.jpeg` (des
 - O pagamento mensal imediato usa o checkout de assinatura existente e libera acesso somente após confirmação do Asaas.
 - Os botões “Conhecer assinatura” e “Criar conta grátis · 7 dias” na página inicial devem levar a `/plans`; a criação da conta acontece no fluxo da contratação, antes do checkout.
 - Esta decisão restringe a oferta exibida nesta página e não autoriza remover catálogos ou planos de outras áreas/produtos sem revisão específica.
+
+## Arquivo de provas do ENEM 2026 — Supabase Storage
+
+- **Projeto:** Chequetto / Professora Clara.
+- **Serviço de armazenamento:** Supabase Storage.
+- **Nome exato do bucket:** `Clara enem` (C maiúsculo, espaço, `enem` minúsculo).
+- **Finalidade:** armazenar os PDFs das provas do ENEM 2026 para posterior consulta pela Professora Clara.
+- **Atenção:** o nome do bucket deve ser usado exatamente como registrado, respeitando maiúsculas, espaço e letras minúsculas. Não substituir por `claren`, `Clara Enem` ou outro nome.
+- **Estado:** o responsável informou que criou o bucket. O upload dos PDFs e a integração de leitura/indexação pelo backend ainda precisam ser verificados; a simples presença dos arquivos no Storage não significa que a Clara já consiga consultá-los.
+- **Segurança:** manter o bucket privado e acessar os arquivos pelo backend autorizado. Nunca colocar a chave `service_role` no frontend, no README ou no Git.
+
