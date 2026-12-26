@@ -136,7 +136,19 @@ export const Route = createFileRoute("/api/chat")({
             const request = detectEnemQuestionRequest(parsed.data.message, enemHistoryContext);
             if (request) {
               const question = await fetchEnemQuestion(request).catch(() => null);
-              if (question) enemContext = formatEnemContext(question);
+              if (question) {
+                const { formatEnemQuestionForStudent } = await import("@/lib/clara/enem.server");
+                const directQuestion = formatEnemQuestionForStudent(question);
+                // Não passar a questão pelo modelo: o servidor a entrega sem recusa ou paráfrase.
+                await insertRow("chat_messages", { user_id: userId, role: "assistant", content: directQuestion }, token);
+                return new Response(directQuestion, { status: 200, headers: {
+                  "Content-Type": "text/plain; charset=utf-8",
+                  "X-Clara-Layer": "enem-official",
+                  "X-Chequetto-Remaining": String(remaining + bonusBalance),
+                  "X-Chequetto-Daily-Limit": String(cap),
+                  "X-Chequetto-Plan": result.plan,
+                } });
+              }
             }
           }
           const instructions = [base, chefInstructions, specialization ? "\n\nSpecialization for the user's active plan:\n" + specialization : "", context ? "\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n" + context : "", enemContext].filter(Boolean).join("\n");
