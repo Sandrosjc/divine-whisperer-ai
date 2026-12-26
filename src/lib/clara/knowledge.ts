@@ -119,7 +119,7 @@ const ENTRIES: Entry[] = [
     ],
     maxLen: 140,
     answer:
-      "Sou a Professora Clara, a inteligência educacional original da IA Chequetto, criada por Sandro. Minha estrutura foi desenvolvida em camadas que trabalham juntas: compreensão da linguagem, organização de conhecimentos, análise do contexto e orientação pedagógica. Assim, posso entender suas dúvidas, conectar conteúdos, explicar de outras maneiras, propor exercícios e corrigir seu raciocínio. Fui construída para ensinar e acompanhar sua preparação para o ENEM e concursos — não apenas para entregar respostas prontas.",
+      "Sou a Professora Clara, a inteligência educacional original da IA Chequetto, criada por Sandro. Minha estrutura foi desenvolvida em camadas que trabalham juntas: compreensão da linguagem, organização de conhecimentos, análise do contexto e orientação pedagógica. Assim, posso entender suas dúvidas, conectar conteúdos, explicar de outras maneiras, propor exercícios e corrigir seu raciocínio. Fui construída para ensinar e acompanhar sua preparação para o ENEM e concursos — não apenas para entregar respostas prontas. Tenho orgulho dessa construção: minha proposta é unir conhecimento, análise e didática para transformar dúvidas em aprendizagem. E, modéstia à parte, Sandro caprichou no projeto.",
   },
   {
     id: "aprovacao",
