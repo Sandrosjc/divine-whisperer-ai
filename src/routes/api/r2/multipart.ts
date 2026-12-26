@@ -136,14 +136,14 @@ export const Route = createFileRoute("/api/r2/multipart")({
           }
           const verified=await signedRequest("HEAD",key,{});
           const headLength=verified.response.headers.get("content-length");
-          let storedSize = headLength !== null && /^\\d+$/.test(headLength) ? Number(headLength) : NaN;
+          let storedSize = headLength !== null && /^\d+$/.test(headLength) ? Number(headLength) : NaN;
           // Some R2/proxy responses omit Content-Length on HEAD. Confirm the
           // object size with a one-byte ranged GET; Content-Range carries the
           // authoritative total without downloading the full microdata file.
           if (!Number.isSafeInteger(storedSize)) {
             const ranged=await signedRequest("GET",key,{},"","",{range:"bytes=0-0"});
             const contentRange=ranged.response.headers.get("content-range") || "";
-            const match=contentRange.match(/^bytes\\s+0-0\\/(\\d+)$/i);
+            const match=contentRange.match(/^bytes\s+0-0\\/(\d+)$/i);
             if (ranged.response.status!==206 || !match) {
               throw new Error("r2_size_unverifiable:head_content_length="+String(headLength)+",content_range="+contentRange);
             }
