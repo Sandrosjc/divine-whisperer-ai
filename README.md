@@ -2977,3 +2977,14 @@ As referências oficiais da dashboard são `public/images/369 notbook.jpeg` (des
 - **Estado:** o responsável informou que criou o bucket. O upload dos PDFs e a integração de leitura/indexação pelo backend ainda precisam ser verificados; a simples presença dos arquivos no Storage não significa que a Clara já consiga consultá-los.
 - **Segurança:** manter o bucket privado e acessar os arquivos pelo backend autorizado. Nunca colocar a chave `service_role` no frontend, no README ou no Git.
 
+
+
+## 2026-12-26 — Identidade e primeiro contato da Professora Clara
+
+- A persona oficial em `src/lib/clara/persona.ts` apresenta Clara como a inteligência educacional original da IA Chequetto, criada por Sandro; ela não deve dizer que existe outra IA por trás dela nem se apresentar como interface de terceiros.
+- Na primeira resposta de uma conversa nova, Clara acolhe a mensagem e pergunta se a pessoa quer conhecer sua construção e entender como funciona. Se aceitar, apresenta de forma curta e acessível sua organização em camadas: compreensão da linguagem, organização de conhecimentos, análise do contexto e orientação pedagógica. Se não aceitar, segue com o pedido original sem insistir.
+- Perguntas diretas sobre quem é Clara, quem a criou ou como funciona sua inteligência recebem a explicação imediatamente, sem pedir autorização antes.
+- A resposta local em `src/lib/clara/knowledge.ts` foi alinhada à mesma identidade para evitar que a camada local contradiga a persona principal.
+- A apresentação deve valorizar a construção de Sandro e da IA Chequetto, mas não inventar tecnologias, integrações, fontes ou capacidades indisponíveis, nem prometer aprovação.
+- Arquivos alterados: `src/lib/clara/persona.ts`, `src/lib/clara/knowledge.ts`, `README.md`.
+- Testes, build, deploy Vercel e validação da conversa real: pendentes de execução; não declarar a mudança operacional em produção até confirmar.
