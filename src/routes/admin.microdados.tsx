@@ -9,10 +9,27 @@ export const Route = createFileRoute("/admin/microdados")({
 type UploadPart = { PartNumber:number; ETag:string };
 type FileState = { name:string; progress:number; status:string };
 const PART_SIZE=16*1024*1024;
-async function api(payload:Record<string,unknown>) {
-  const response=await fetch("/api/r2/multipart",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+type UploadStage = "initiate" | "part" | "put-r2" | "complete";
+class UploadError extends Error {
+  stage: UploadStage;
+  hostname: string;
+  constructor(stage: UploadStage, hostname: string, message: string) {
+    super(message); this.stage=stage; this.hostname=hostname;
+  }
+}
+async function api(payload:Record<string,unknown>, stage:UploadStage) {
+  const url="/api/r2/multipart";
+  let response: Response;
+  try {
+    response=await fetch(url,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  } catch(error) {
+    throw new UploadError(stage,new URL(url,window.location.origin).hostname,error instanceof Error?error.message:"Failed to fetch");
+  }
   const data=await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(data.detail||data.error||("HTTP "+response.status));
+  if(!response.ok) {
+    const detail=data.detail||data.error||"";
+    throw new UploadError(stage,new URL(url,window.location.origin).hostname,"HTTP "+response.status+(detail?": "+detail:""));
+  }
   return data;
 }
 function MicrodadosUpload(){
@@ -30,22 +47,27 @@ function MicrodadosUpload(){
    for(let index=0;index<selected.length;index++){
     const file=selected[index];
     const update=(progress:number,status:string)=>setFiles(old=>old.map((item,i)=>i===index?{...item,progress,status}:item));
-    update(0,"Preparando envio");
-    const init=await api({action:"initiate",name:file.name,size:file.size,type:file.type});
+    update(0,"Iniciando envio no servidor");
+    const init=await api({action:"initiate",name:file.name,size:file.size,type:file.type},"initiate");
     const parts:UploadPart[]=[];
     const count=Math.ceil(file.size/PART_SIZE);
     try{
      for(let part=1;part<=count;part++){
       const start=(part-1)*PART_SIZE,end=Math.min(start+PART_SIZE,file.size);
-      const signed=await api({action:"part",key:init.key,uploadId:init.uploadId,partNumber:part});
-      const response=await fetch(signed.url,{method:"PUT",body:file.slice(start,end)});
-      if(!response.ok)throw new Error("Falha na parte "+part+" ("+response.status+"). Verifique a regra CORS do bucket R2.");
+      update(Math.round((part-1)/count*100),"Assinando parte "+part+" de "+count);
+      const signed=await api({action:"part",key:init.key,uploadId:init.uploadId,partNumber:part},"part");
+      update(Math.round((part-1)/count*100),"Enviando parte "+part+" de "+count+" para o R2");
+      let response: Response;
+      try { response=await fetch(signed.url,{method:"PUT",body:file.slice(start,end)}); }
+      catch(error) { throw new UploadError("put-r2",new URL(signed.url).hostname,error instanceof Error?error.message:"Failed to fetch"); }
+      if(!response.ok)throw new UploadError("put-r2",new URL(signed.url).hostname,"HTTP "+response.status+": Falha ao enviar parte "+part+". Verifique a regra CORS do bucket R2.");
       const etag=response.headers.get("ETag");
       if(!etag)throw new Error("O R2 não devolveu ETag. Configure ExposeHeaders: ETag na regra CORS do bucket.");
       parts.push({PartNumber:part,ETag:etag});
       update(Math.round(end/file.size*100),"Enviando parte "+part+" de "+count);
      }
-     await api({action:"complete",key:init.key,uploadId:init.uploadId,parts});
+     update(99,"Finalizando envio");
+     await api({action:"complete",key:init.key,uploadId:init.uploadId,parts},"complete");
      update(100,"Concluído no R2");
     }catch(error){
      await api({action:"abort",key:init.key,uploadId:init.uploadId}).catch(()=>{});
@@ -53,7 +75,10 @@ function MicrodadosUpload(){
     }
    }
    setMessage("Todos os arquivos selecionados foram enviados ao bucket privado chequetto-storage.");
-  }catch(error){setMessage("Envio interrompido: "+(error instanceof Error?error.message:"erro desconhecido"));}
+  }catch(error){
+   if(error instanceof UploadError) setMessage("Falha na etapa "+error.stage+" | destino: "+error.hostname+" | erro: "+error.message);
+   else setMessage("Envio interrompido: "+(error instanceof Error?error.message:"erro desconhecido"));
+  }
   finally{setBusy(false);}
  }
  return <section className="mx-auto max-w-3xl space-y-6">

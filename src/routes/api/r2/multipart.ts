@@ -15,11 +15,12 @@ async function sha256(value: string) { return hex(await crypto.subtle.digest("SH
 function amzDate(date: Date) { return date.toISOString().replace(/[:-]|\.\d{3}/g, ""); }
 function xmlEscape(s: string) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;"); }
 function getConfig() {
-  const endpoint = (process.env["R2_ENDPOINT"] || process.env["R2ENDPOINT"])?.replace(/\/$/, "");
-  const bucket = process.env["R2_BUCKET_NAME"] || "chequetto-storage";
-  const access = process.env["R2_ACCESS_KEYID"] || process.env["R2_ACCESS_KEY_ID"] || process.env["R2_ACCESS_KEYID"];
-  const secret = process.env["R2_SECRET_ACCESS_KEY"] || process.env["Secret_Access_Key"];
+  const endpoint = (process.env["R2_ENDPOINT"] || process.env["R2ENDPOINT"] || "").trim().replace(/\/+$/, "");
+  const bucket = (process.env["R2_BUCKET_NAME"] || "chequetto-storage").trim();
+  const access = (process.env["R2_ACCESS_KEYID"] || process.env["R2_ACCESS_KEY_ID"] || "").trim();
+  const secret = (process.env["R2_SECRET_ACCESS_KEY"] || process.env["Secret_Access_Key"] || "").trim();
   if (!endpoint || !bucket || !access || !secret) throw new Error("r2_env_missing");
+  try { new URL(endpoint); } catch { throw new Error("r2_invalid_endpoint"); }
   return { endpoint, bucket, access, secret };
 }
 async function signedRequest(method: string, key: string, query: Record<string,string>, body = "", contentType = "") {
@@ -108,7 +109,7 @@ export const Route = createFileRoute("/api/r2/multipart")({
       } catch (error) {
         const message=error instanceof Error?error.message:"unknown";
         console.error("[r2-multipart]",message);
-        return json(message==="r2_env_missing"?503:502,{error:message==="r2_env_missing"?"r2_environment_incomplete":"r2_upload_failed",detail:message.slice(0,300)});
+        return json(message==="r2_env_missing"?503:502,{error:message==="r2_env_missing"?"r2_environment_incomplete":message==="r2_invalid_endpoint"?"r2_invalid_endpoint":"r2_upload_failed",detail:message.slice(0,300)});
       }
     }
   }}
