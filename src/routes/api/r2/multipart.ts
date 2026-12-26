@@ -83,7 +83,7 @@ export const Route = createFileRoute("/api/r2/multipart")({
     POST: async ({ request }) => {
       if (!(await isValidAdminSession(request))) return json(401,{error:"admin_required"});
       try {
-        const body = await request.json() as { action?:string; name?:string; size?:number; type?:string; key?:string; uploadId?:string; partNumber?:number; parts?:Array<{PartNumber:number;ETag:string}> };
+        const body = await request.json() as { action?:string; name?:string; size?:number; type?:string; key?:string; uploadId?:string; partNumber?:number; parts?:Array<{PartNumber:number;ETag:string}>; expectedSize?:number; expectedPartCount?:number };
         const action = body.action;
         if (action === "initiate") {
           const name = String(body.name || "").split(/[\\/]/).pop()!.replace(/[^\p{L}\p{N}._ -]/gu,"_").slice(0,180);
@@ -116,10 +116,30 @@ export const Route = createFileRoute("/api/r2/multipart")({
         }
         if (action === "complete") {
           const key=String(body.key||""), id=String(body.uploadId||""), parts=body.parts||[];
-          if (!key.startsWith("enem/microdados/") || !id || !parts.length || parts.length>10000 || parts.some(p=>!Number.isInteger(p.PartNumber)||p.PartNumber<1||!/^"[A-Fa-f0-9-]+"$/.test(p.ETag))) return json(400,{error:"invalid_completion"});
-          const xml="<CompleteMultipartUpload>"+parts.sort((a,b)=>a.PartNumber-b.PartNumber).map(p=>"<Part><PartNumber>"+p.PartNumber+"</PartNumber><ETag>"+xmlEscape(p.ETag)+"</ETag></Part>").join("")+"</CompleteMultipartUpload>";
-          await signedRequest("POST",key,{"uploadId":id},xml,"application/xml");
-          return json(200,{ok:true,key});
+          const expectedSize=Number(body.expectedSize), expectedPartCount=Number(body.expectedPartCount);
+          const expectedCountFromSize=Math.ceil(expectedSize/(16*1024*1024));
+          if (!key.startsWith("enem/microdados/") || !id ||
+              !Number.isSafeInteger(expectedSize) || expectedSize<=0 ||
+              !Number.isInteger(expectedPartCount) || expectedPartCount!==expectedCountFromSize ||
+              expectedPartCount<1 || expectedPartCount>10000 ||
+              parts.length!==expectedPartCount ||
+              parts.some((p,i)=>!Number.isInteger(p.PartNumber)||p.PartNumber!==i+1||!/^"[A-Fa-f0-9-]+"$/.test(p.ETag))) {
+            return json(400,{error:"invalid_completion",detail:"partes ou tamanho esperado não correspondem ao arquivo original"});
+          }
+          const xml="<CompleteMultipartUpload>"+parts.map(p=>"<Part><PartNumber>"+p.PartNumber+"</PartNumber><ETag>"+xmlEscape(p.ETag)+"</ETag></Part>").join("")+"</CompleteMultipartUpload>";
+          const completion=await signedRequest("POST",key,{"uploadId":id},xml,"application/xml");
+          if (/<(?:[A-Za-z0-9_-]+:)?Error(?:\\s|>)/i.test(completion.text)) {
+            throw new Error("r2_complete_xml_error:"+completion.text.slice(0,300));
+          }
+          if (!/<CompleteMultipartUploadResult(?:\\s|>)/i.test(completion.text)) {
+            throw new Error("r2_complete_result_missing:"+completion.text.slice(0,300));
+          }
+          const verified=await signedRequest("HEAD",key,{});
+          const storedSize=Number(verified.response.headers.get("content-length"));
+          if (!Number.isSafeInteger(storedSize) || storedSize!==expectedSize) {
+            throw new Error("r2_size_mismatch:expected="+expectedSize+",actual="+String(verified.response.headers.get("content-length")));
+          }
+          return json(200,{ok:true,verified:true,key,size:storedSize,parts:expectedPartCount});
         }
         if (action === "abort") {
           const key=String(body.key||""), id=String(body.uploadId||"");

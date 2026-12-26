@@ -118,9 +118,12 @@ function MicrodadosUpload(){
     }
     update(99,"Todas as partes estão no R2; confirmando o arquivo completo");
     const parts=Array.from(byNumber.values()).sort((a,b)=>a.PartNumber-b.PartNumber);
-    await api({action:"complete",key:saved.key,uploadId:saved.uploadId,parts},"complete");
+    const confirmation=await api({action:"complete",key:saved.key,uploadId:saved.uploadId,parts,expectedSize:file.size,expectedPartCount:count},"complete");
+    if(confirmation.verified!==true||Number(confirmation.size)!==file.size||Number(confirmation.parts)!==count){
+      throw new UploadError("complete",window.location.hostname,"O R2 não confirmou o arquivo integral; o progresso foi preservado.");
+    }
     clearSaved(file);
-    update(100,"Concluído e confirmado no R2");
+    update(100,"Arquivo integral confirmado no R2 ("+file.size+" bytes)");
    }
    setMessage("Todos os arquivos selecionados foram concluídos e confirmados no bucket privado chequetto-storage.");
   }catch(error){
