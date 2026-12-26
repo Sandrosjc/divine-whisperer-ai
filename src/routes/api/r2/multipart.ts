@@ -23,7 +23,7 @@ function getConfig() {
   try { new URL(endpoint); } catch { throw new Error("r2_invalid_endpoint"); }
   return { endpoint, bucket, access, secret };
 }
-async function signedRequest(method: string, key: string, query: Record<string,string>, body = "", contentType = "") {
+async function signedRequest(method: string, key: string, query: Record<string,string>, body = "", contentType = "", extraHeaders: Record<string,string> = {}) {
   const c = getConfig();
   const base = new URL(c.endpoint);
   const path = "/" + [c.bucket, ...key.split("/")].map(enc).join("/");
@@ -32,7 +32,7 @@ async function signedRequest(method: string, key: string, query: Record<string,s
   const canonicalQuery = pairs.map(([k,v]) => k + "=" + v).join("&");
   const now = new Date(), date = amzDate(now), day = date.slice(0,8), region = "auto", service = "s3";
   const payloadHash = await sha256(body);
-  const headers: Record<string,string> = { host: url.host, "x-amz-content-sha256": payloadHash, "x-amz-date": date };
+  const headers: Record<string,string> = { host: url.host, "x-amz-content-sha256": payloadHash, "x-amz-date": date, ...extraHeaders };
   if (contentType) headers["content-type"] = contentType;
   // Normalize exactly the values that will be sent. SigV4 compares the
   // canonical headers byte-for-byte; duplicate Content-Type casing below
@@ -135,9 +135,22 @@ export const Route = createFileRoute("/api/r2/multipart")({
             throw new Error("r2_complete_result_missing:"+completion.text.slice(0,300));
           }
           const verified=await signedRequest("HEAD",key,{});
-          const storedSize=Number(verified.response.headers.get("content-length"));
+          const headLength=verified.response.headers.get("content-length");
+          let storedSize = headLength !== null && /^\\d+$/.test(headLength) ? Number(headLength) : NaN;
+          // Some R2/proxy responses omit Content-Length on HEAD. Confirm the
+          // object size with a one-byte ranged GET; Content-Range carries the
+          // authoritative total without downloading the full microdata file.
+          if (!Number.isSafeInteger(storedSize)) {
+            const ranged=await signedRequest("GET",key,{},"","",{range:"bytes=0-0"});
+            const contentRange=ranged.response.headers.get("content-range") || "";
+            const match=contentRange.match(/^bytes\\s+0-0\\/(\\d+)$/i);
+            if (ranged.response.status!==206 || !match) {
+              throw new Error("r2_size_unverifiable:head_content_length="+String(headLength)+",content_range="+contentRange);
+            }
+            storedSize=Number(match[1]);
+          }
           if (!Number.isSafeInteger(storedSize) || storedSize!==expectedSize) {
-            throw new Error("r2_size_mismatch:expected="+expectedSize+",actual="+String(verified.response.headers.get("content-length")));
+            throw new Error("r2_size_mismatch:expected="+expectedSize+",actual="+String(storedSize));
           }
           return json(200,{ok:true,verified:true,key,size:storedSize,parts:expectedPartCount});
         }
