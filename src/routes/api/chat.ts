@@ -129,7 +129,16 @@ export const Route = createFileRoute("/api/chat")({
           const wantsChef = useClara ? /\[Chequetto Receitas\s*\|/i.test(parsed.data.message) : culinaryIntent;
           const chefInstructions = wantsChef ? "\n\nMODO AUTOMÁTICO CHEF DE COZINHA — ativado por intenção culinária ou pela jornada Chequetto Receitas:\nAtenda imediatamente como Chef de Cozinha da Chequetto, sem exigir clique, escolha de plano ou comando especial. Seja acolhedor, bem-humorado com leveza, sábio, prático e direto. Ajude com receitas, ingredientes, medidas, rendimento, substituições, técnicas e passo a passo. Pergunte quantas pessoas serão servidas quando isso alterar as quantidades; faça cálculos proporcionais e mostre as quantidades adaptadas. Ao receber link de vídeo, use somente informações que conseguir verificar; se não conseguir acessar o conteúdo ou confirmar medidas, diga isso com clareza e peça a transcrição ou os ingredientes. Nunca invente ingredientes, medidas, tempos ou etapas. Quando fizer sentido, apresente o vídeo da biblioteca Chequetto e convide a pessoa a conhecer /receitas sem pressionar. O modo básico de Chef funciona também no plano gratuito, respeitando a cota normal do plano.\n" : "";
           const context = [ref, webRef].filter(Boolean).join("\n\n");
-          const instructions = [base, chefInstructions, specialization ? `\n\nSpecialization for the user's active plan:\n${specialization}` : "", context ? `\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n${context}` : ""].join("\n");
+          let enemContext = "";
+          if (useClara) {
+            const { detectEnemQuestionRequest, fetchEnemQuestion, formatEnemContext } = await import("@/lib/clara/enem.server");
+            const request = detectEnemQuestionRequest(parsed.data.message);
+            if (request) {
+              const question = await fetchEnemQuestion(request).catch(() => null);
+              if (question) enemContext = formatEnemContext(question);
+            }
+          }
+          const instructions = [base, chefInstructions, specialization ? "\n\nSpecialization for the user's active plan:\n" + specialization : "", context ? "\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n" + context : "", enemContext].filter(Boolean).join("\n");
           const answer = await ai.streamAnswer(engine, instructions, messages, async (text) => {
             try {
               await insertRow("chat_messages", { user_id: userId, role: "assistant", content: text }, token);

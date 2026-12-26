@@ -123,9 +123,17 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         const { publicContext } = await import("@/lib/public-knowledge.server");
         const lastUser = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
         const ref = await publicContext(lastUser, lang);
-        const sys = ref
-          ? `${system}\nUse this free public reference only if relevant: ${ref}`
-          : system;
+        let enemContext = "";
+        const { detectEnemQuestionRequest, fetchEnemQuestion, formatEnemContext } = await import("@/lib/clara/enem.server");
+        const enemRequest = detectEnemQuestionRequest(lastUser);
+        if (enemRequest) {
+          const question = await fetchEnemQuestion(enemRequest).catch(() => null);
+          if (question) enemContext = formatEnemContext(question);
+        }
+        const sys = [
+          ref ? system + "\nUse this free public reference only if relevant: " + ref : system,
+          enemContext,
+        ].filter(Boolean).join("\n\n");
         // Visitante: no máximo a camada pedagógica e respostas curtas, para a degustação não gerar custo alto.
         const r = await claraComplete(sys, history, { maxTier: "pedagogical", maxTokensCap: 600, totalDeadlineMs: 30000 });
         const meta = {

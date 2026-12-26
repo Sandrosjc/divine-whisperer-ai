@@ -1,0 +1,87 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { detectEnemQuestionRequest, fetchEnemQuestion, formatEnemContext, getEnemApiBaseUrl } from "./enem.server";
+
+const exam = {
+  year: 2020,
+  title: "ENEM 2020",
+  disciplines: [{ label: "Matemática", value: "matematica" }],
+  languages: [{ label: "Inglês", value: "ingles" }],
+};
+const rawQuestion = {
+  title: "Uma questão de matemática",
+  context: "Considere os dados apresentados no gráfico.",
+  alternatives: ["A", "B", "C", "D", "E"].map((letter) => ({ letter, text: "Alternativa " + letter, file: "ignored" })),
+  correctAlternative: "C",
+  discipline: "matematica",
+  language: "português",
+};
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+  vi.resetModules();
+});
+
+describe("ENEM integration", () => {
+  it("detects ENEM requests and extracts year and area", () => {
+    expect(detectEnemQuestionRequest("Quero uma questão do ENEM de 2021 de Matemática")).toEqual({ year: 2021, discipline: "matematica" });
+    expect(detectEnemQuestionRequest("Faça um simulado do Enem de Ciências Humanas")).toEqual({ discipline: "ciencias-humanas" });
+    expect(detectEnemQuestionRequest("Explique fotossíntese")).toBeNull();
+  });
+
+  it("uses the safe fallback for an absent or invalid base URL", () => {
+    vi.stubEnv("ENEM_API_BASE_URL", "not a url");
+    expect(getEnemApiBaseUrl()).toBe("https://api.enem.dev");
+    vi.stubEnv("ENEM_API_BASE_URL", "https://enem.example///");
+    expect(getEnemApiBaseUrl()).toBe("https://enem.example");
+  });
+
+  it("sanitizes official questions and selects the requested year", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify([exam]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ questions: [rawQuestion] }), { status: 200 })));
+    const question = await fetchEnemQuestion({ year: 2020, discipline: "matematica" });
+    expect(question).toEqual({
+      statement: "Uma questão de matemática",
+      baseText: "Considere os dados apresentados no gráfico.",
+      alternatives: { A: "Alternativa A", B: "Alternativa B", C: "Alternativa C", D: "Alternativa D", E: "Alternativa E" },
+      answer: "C",
+      discipline: "matematica",
+      year: 2020,
+      language: "português",
+    });
+  });
+
+  it("returns null on request timeout", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn((_url: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+      }),
+    ));
+    const pending = fetchEnemQuestion();
+    await vi.advanceTimersByTimeAsync(6000);
+    await expect(pending).resolves.toBeNull();
+  });
+
+  it("returns null when the API fails", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network error")));
+    await expect(fetchEnemQuestion()).resolves.toBeNull();
+  });
+
+  it("formats a private context with the answer withheld from the student", () => {
+    const context = formatEnemContext({
+      statement: "Enunciado",
+      baseText: "Texto-base",
+      alternatives: { A: "a", B: "b", C: "c", D: "d", E: "e" },
+      answer: "D",
+      discipline: "matematica",
+      year: 2022,
+      language: "português",
+    });
+    expect(context).toContain("Gabarito oficial (USO INTERNO, NÃO REVELAR): D");
+    expect(context).toContain("Apresente UMA questão oficial por vez");
+    expect(context).toContain("Texto-base: Texto-base");
+  });
+});
