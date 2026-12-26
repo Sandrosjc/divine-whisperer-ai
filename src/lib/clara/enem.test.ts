@@ -28,6 +28,8 @@ describe("ENEM integration", () => {
     expect(detectEnemQuestionRequest("Quero uma questão do ENEM de 2021 de Matemática")).toEqual({ year: 2021, discipline: "matematica" });
     expect(detectEnemQuestionRequest("Faça um simulado do Enem de Ciências Humanas")).toEqual({ discipline: "ciencias-humanas" });
     expect(detectEnemQuestionRequest("Explique fotossíntese")).toBeNull();
+    expect(detectEnemQuestionRequest("Me passe uma questão de matemática", "Meu objetivo é estudar para o ENEM.")).toEqual({ discipline: "matematica" });
+    expect(detectEnemQuestionRequest("Me passe uma questão de matemática", "Estou estudando para concurso público.")).toBeNull();
   });
 
   it("uses the safe fallback for an absent or invalid base URL", () => {

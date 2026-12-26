@@ -177,9 +177,10 @@ export async function fetchEnemQuestion(opts: QuestionOptions = {}): Promise<Ene
   }
 }
 
-export function detectEnemQuestionRequest(text: string): EnemQuestionRequest | null {
+export function detectEnemQuestionRequest(text: string, priorContext = ""): EnemQuestionRequest | null {
   const normalized = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const mentionsEnem = /\b(enem|exame nacional do ensino medio)\b/.test(normalized);
+  const contextNormalized = priorContext.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const mentionsEnem = /\b(enem|exame nacional do ensino medio)\b/.test(normalized) || /\b(enem|exame nacional do ensino medio)\b/.test(contextNormalized);
   const asksQuestion = /\b(quest(?:ao|oes)|exercicio(?:s)?|simulado(?:s)?|prova(?:s)?|pergunta(?:s)?)\b/.test(normalized);
   if (!mentionsEnem || !asksQuestion) return null;
   const yearMatch = normalized.match(/\b(20(?:0[9]|1\d|2[0-6]))\b/);

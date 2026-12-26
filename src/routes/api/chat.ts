@@ -132,7 +132,8 @@ export const Route = createFileRoute("/api/chat")({
           let enemContext = "";
           if (useClara) {
             const { detectEnemQuestionRequest, fetchEnemQuestion, formatEnemContext } = await import("@/lib/clara/enem.server");
-            const request = detectEnemQuestionRequest(parsed.data.message);
+            const enemHistoryContext = [...messages.map((message) => message.content), studyCtx].join("\n");
+            const request = detectEnemQuestionRequest(parsed.data.message, enemHistoryContext);
             if (request) {
               const question = await fetchEnemQuestion(request).catch(() => null);
               if (question) enemContext = formatEnemContext(question);

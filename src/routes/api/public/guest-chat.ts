@@ -125,7 +125,8 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         const ref = await publicContext(lastUser, lang);
         let enemContext = "";
         const { detectEnemQuestionRequest, fetchEnemQuestion, formatEnemContext } = await import("@/lib/clara/enem.server");
-        const enemRequest = detectEnemQuestionRequest(lastUser);
+        const enemHistoryContext = history.map((message) => message.content).join("\n");
+        const enemRequest = detectEnemQuestionRequest(lastUser, enemHistoryContext);
         if (enemRequest) {
           const question = await fetchEnemQuestion(enemRequest).catch(() => null);
           if (question) enemContext = formatEnemContext(question);
