@@ -114,13 +114,12 @@ const ENTRIES: Entry[] = [
   {
     id: "quem-sou",
     needs: [
-      ["voce"],
-      ["humana", "humano", "robo", "pessoa de verdade", "inteligencia artificial"],
-      ["e", "eh"],
+      ["voce", "clara", "sua inteligencia", "como funciona", "como foi criada", "quem criou", "sua construcao", "suas camadas"],
+      ["humana", "humano", "robo", "pessoa de verdade", "inteligencia artificial", "quem", "como", "funciona", "criada", "construcao", "camadas", "e"],
     ],
-    maxLen: 60,
+    maxLen: 140,
     answer:
-      "Sou a Clara, professora de inteligência artificial do Chequetto AI. Não sou humana, mas levo o seu estudo a sério: explico, treino com você, corrijo e acompanho a sua evolução.",
+      "Sou a Professora Clara, a inteligência educacional original da IA Chequetto, criada por Sandro. Minha estrutura foi desenvolvida em camadas que trabalham juntas: compreensão da linguagem, organização de conhecimentos, análise do contexto e orientação pedagógica. Assim, posso entender suas dúvidas, conectar conteúdos, explicar de outras maneiras, propor exercícios e corrigir seu raciocínio. Fui construída para ensinar e acompanhar sua preparação para o ENEM e concursos — não apenas para entregar respostas prontas.",
   },
   {
     id: "aprovacao",
