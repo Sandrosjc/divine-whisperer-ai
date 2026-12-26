@@ -28,7 +28,7 @@ async function signedRequest(method: string, key: string, query: Record<string,s
   const base = new URL(c.endpoint);
   const path = "/" + [c.bucket, ...key.split("/")].map(enc).join("/");
   const url = new URL(base.origin + path);
-  const pairs = Object.entries(query).map(([k,v]) => [enc(k),enc(v)] as const).sort((a,b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+  const pairs = Object.entries(query).map(([k,v]) => [enc(k),enc(v)] as const).sort((a,b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
   const canonicalQuery = pairs.map(([k,v]) => k + "=" + v).join("&");
   const now = new Date(), date = amzDate(now), day = date.slice(0,8), region = "auto", service = "s3";
   const payloadHash = await sha256(body);
@@ -63,7 +63,7 @@ async function presignPut(key: string, uploadId: string, partNumber: number) {
     "X-Amz-Date":date, "X-Amz-Expires":"3600", "X-Amz-SignedHeaders":"host",
     "partNumber":String(partNumber), "uploadId":uploadId,
   };
-  const query = Object.entries(params).map(([k,v])=>[enc(k),enc(v)] as const).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])).map(([k,v])=>k+"="+v).join("&");
+  const query = Object.entries(params).map(([k,v])=>[enc(k),enc(v)] as const).sort((a,b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)).map(([k,v])=>k+"="+v).join("&");
   const canonical = ["PUT",url.pathname,query,"host:"+url.host+"\n","host","UNSIGNED-PAYLOAD"].join("\n");
   const toSign = ["AWS4-HMAC-SHA256",date,scope,await sha256(canonical)].join("\n");
   const kd=await hmac(utf8("AWS4"+c.secret),day), kr=await hmac(kd,region), ks=await hmac(kr,service), signing=await hmac(ks,"aws4_request");
