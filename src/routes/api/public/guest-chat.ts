@@ -124,7 +124,7 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         const lastUser = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
         const ref = await publicContext(lastUser, lang);
         let enemContext = "";
-        const { detectEnemQuestionRequest, fetchEnemQuestion, formatEnemContext } = await import("@/lib/clara/enem.server");
+        const { detectEnemQuestionRequest, fetchEnemQuestion } = await import("@/lib/clara/enem.server");
         const enemHistoryContext = history.map((message) => message.content).join("\n");
         const enemRequest = detectEnemQuestionRequest(lastUser, enemHistoryContext);
         if (enemRequest) {
