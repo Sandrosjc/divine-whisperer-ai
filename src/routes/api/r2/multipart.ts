@@ -97,10 +97,10 @@ export const Route = createFileRoute("/api/r2/multipart")({
           const key=String(body.key||""), id=String(body.uploadId||"");
           if (!key.startsWith("enem/microdados/") || !id) return json(400,{error:"invalid_list_parts"});
           const result=await signedRequest("GET",key,{"uploadId":id});
-          const parts=Array.from(result.text.matchAll(/<Part>([\\s\\S]*?)<\\/Part>/g),match=>{
+          const parts=Array.from(result.text.matchAll(/<Part>([\s\S]*?)<\/Part>/g),match=>{
             const block=match[1];
-            const number=Number(block.match(/<PartNumber>(\\d+)<\\/PartNumber>/)?.[1]);
-            const raw=block.match(/<ETag>([\\s\\S]*?)<\\/ETag>/)?.[1]||"";
+            const number=Number(block.match(/<PartNumber>(\d+)<\/PartNumber>/)?.[1]);
+            const raw=block.match(/<ETag>([\s\S]*?)<\/ETag>/)?.[1]||"";
             const etag=raw.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">");
             return {PartNumber:number,ETag:etag};
           }).filter(p=>Number.isInteger(p.PartNumber)&&p.PartNumber>0&&/^"[A-Fa-f0-9-]+"$/.test(p.ETag));
