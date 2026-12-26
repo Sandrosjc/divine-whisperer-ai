@@ -34,8 +34,14 @@ async function signedRequest(method: string, key: string, query: Record<string,s
   const payloadHash = await sha256(body);
   const headers: Record<string,string> = { host: url.host, "x-amz-content-sha256": payloadHash, "x-amz-date": date };
   if (contentType) headers["content-type"] = contentType;
-  const signedHeaders = Object.keys(headers).sort().join(";");
-  const canonicalHeaders = Object.keys(headers).sort().map(k => k + ":" + headers[k] + "\n").join("");
+  // Normalize exactly the values that will be sent. SigV4 compares the
+  // canonical headers byte-for-byte; duplicate Content-Type casing below
+  // previously caused fetch to combine two values and invalidate the signature.
+  const normalizedHeaders = Object.fromEntries(
+    Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value.trim().replace(/\\s+/g, " ")])
+  );
+  const signedHeaders = Object.keys(normalizedHeaders).sort().join(";");
+  const canonicalHeaders = Object.keys(normalizedHeaders).sort().map(k => k + ":" + normalizedHeaders[k] + "\n").join("");
   const canonicalRequest = [method, url.pathname, canonicalQuery, canonicalHeaders, signedHeaders, payloadHash].join("\n");
   const scope = day + "/" + region + "/" + service + "/aws4_request";
   const toSign = ["AWS4-HMAC-SHA256", date, scope, await sha256(canonicalRequest)].join("\n");
@@ -44,7 +50,9 @@ async function signedRequest(method: string, key: string, query: Record<string,s
   const signature = hex(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", kSigning, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]), utf8(toSign)));
   const authorization = "AWS4-HMAC-SHA256 Credential=" + c.access + "/" + scope + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature;
   const response = await fetch(url.toString() + (canonicalQuery ? "?" + canonicalQuery : ""), {
-    method, headers: { ...headers, Authorization: authorization, ...(contentType ? {"Content-Type":contentType}: {}) },
+    // Send each signed header exactly once. In particular, do not add a
+    // second differently-cased Content-Type key (Headers merges those values).
+    method, headers: { ...normalizedHeaders, authorization },
     ...(method === "GET" || method === "HEAD" ? {} : { body }),
   });
   const text = await response.text();
