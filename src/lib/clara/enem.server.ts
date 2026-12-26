@@ -197,6 +197,20 @@ export function detectEnemQuestionRequest(text: string, priorContext = ""): Enem
   };
 }
 
+/** Texto exibido diretamente pelo servidor, sem passar pelo modelo. */
+export function formatEnemQuestionForStudent(question: EnemQuestion): string {
+  const alternatives = (["A", "B", "C", "D", "E"] as const)
+    .map((letter) => letter + ") " + question.alternatives[letter])
+    .join("\n");
+  return [
+    "Questão oficial do ENEM — " + question.year,
+    "Área: " + question.discipline,
+    question.baseText,
+    question.statement,
+    alternatives,
+    "Qual alternativa você escolheria? Responda com a letra ou explique seu raciocínio. Depois vou corrigir com você.",
+  ].filter(Boolean).join("\n\n");
+}
 export function formatEnemContext(question: EnemQuestion): string {
   const alternatives = (["A", "B", "C", "D", "E"] as const)
     .map((letter) => letter + ") " + question.alternatives[letter])
