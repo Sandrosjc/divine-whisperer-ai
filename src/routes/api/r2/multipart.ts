@@ -86,7 +86,7 @@ export const Route = createFileRoute("/api/r2/multipart")({
         const body = await request.json() as { action?:string; name?:string; size?:number; type?:string; key?:string; uploadId?:string; partNumber?:number; parts?:Array<{PartNumber:number;ETag:string}>; expectedSize?:number; expectedPartCount?:number };
         const action = body.action;
         if (action === "initiate") {
-          const name = String(body.name || "").split(/[\\/]/).pop()!.replace(/[^\p{L}\p{N}._ -]/gu,"_").slice(0,180);
+          const name = String(body.name || "").split(/[\/]/).pop()!.replace(/[^\p{L}\p{N}._ -]/gu,"_").slice(0,180);
           const size = Number(body.size);
           if (!name || !Number.isFinite(size) || size <= 0 || size > 15 * 1024 * 1024 * 1024) return json(400,{error:"invalid_file"});
           const key = "enem/microdados/" + Date.now() + "-" + crypto.randomUUID() + "-" + name;
@@ -143,7 +143,7 @@ export const Route = createFileRoute("/api/r2/multipart")({
           if (!Number.isSafeInteger(storedSize)) {
             const ranged=await signedRequest("GET",key,{},"","",{range:"bytes=0-0"});
             const contentRange=ranged.response.headers.get("content-range") || "";
-            const match=contentRange.match(/^bytes\s+0-0\\/(\d+)$/i);
+            const match=contentRange.match(/^bytes\s+0-0\/(\d+)$/i);
             if (ranged.response.status!==206 || !match) {
               throw new Error("r2_size_unverifiable:head_content_length="+String(headLength)+",content_range="+contentRange);
             }
