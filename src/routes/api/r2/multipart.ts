@@ -38,7 +38,7 @@ async function signedRequest(method: string, key: string, query: Record<string,s
   // canonical headers byte-for-byte; duplicate Content-Type casing below
   // previously caused fetch to combine two values and invalidate the signature.
   const normalizedHeaders = Object.fromEntries(
-    Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value.trim().replace(/\\s+/g, " ")])
+    Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value.trim().replace(/\s+/g, " ")])
   );
   const signedHeaders = Object.keys(normalizedHeaders).sort().join(";");
   const canonicalHeaders = Object.keys(normalizedHeaders).sort().map(k => k + ":" + normalizedHeaders[k] + "\n").join("");
@@ -128,10 +128,10 @@ export const Route = createFileRoute("/api/r2/multipart")({
           }
           const xml="<CompleteMultipartUpload>"+parts.map(p=>"<Part><PartNumber>"+p.PartNumber+"</PartNumber><ETag>"+xmlEscape(p.ETag)+"</ETag></Part>").join("")+"</CompleteMultipartUpload>";
           const completion=await signedRequest("POST",key,{"uploadId":id},xml,"application/xml");
-          if (/<(?:[A-Za-z0-9_-]+:)?Error(?:\\s|>)/i.test(completion.text)) {
+          if (/<(?:[A-Za-z0-9_-]+:)?Error(?:\s|>)/i.test(completion.text)) {
             throw new Error("r2_complete_xml_error:"+completion.text.slice(0,300));
           }
-          if (!/<CompleteMultipartUploadResult(?:\\s|>)/i.test(completion.text)) {
+          if (!/<CompleteMultipartUploadResult(?:\s|>)/i.test(completion.text)) {
             throw new Error("r2_complete_result_missing:"+completion.text.slice(0,300));
           }
           const verified=await signedRequest("HEAD",key,{});
