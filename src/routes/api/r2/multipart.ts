@@ -92,6 +92,20 @@ export const Route = createFileRoute("/api/r2/multipart")({
           if (!key.startsWith("enem/microdados/") || !id || !Number.isInteger(n) || n<1 || n>10000) return json(400,{error:"invalid_part"});
           return json(200,{url:await presignPut(key,id,n)});
         }
+
+        if (action === "list-parts") {
+          const key=String(body.key||""), id=String(body.uploadId||"");
+          if (!key.startsWith("enem/microdados/") || !id) return json(400,{error:"invalid_list_parts"});
+          const result=await signedRequest("GET",key,{"uploadId":id});
+          const parts=Array.from(result.text.matchAll(/<Part>([\\s\\S]*?)<\\/Part>/g),match=>{
+            const block=match[1];
+            const number=Number(block.match(/<PartNumber>(\\d+)<\\/PartNumber>/)?.[1]);
+            const raw=block.match(/<ETag>([\\s\\S]*?)<\\/ETag>/)?.[1]||"";
+            const etag=raw.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">");
+            return {PartNumber:number,ETag:etag};
+          }).filter(p=>Number.isInteger(p.PartNumber)&&p.PartNumber>0&&/^"[A-Fa-f0-9-]+"$/.test(p.ETag));
+          return json(200,{parts});
+        }
         if (action === "complete") {
           const key=String(body.key||""), id=String(body.uploadId||""), parts=body.parts||[];
           if (!key.startsWith("enem/microdados/") || !id || !parts.length || parts.length>10000 || parts.some(p=>!Number.isInteger(p.PartNumber)||p.PartNumber<1||!/^"[A-Fa-f0-9-]+"$/.test(p.ETag))) return json(400,{error:"invalid_completion"});
