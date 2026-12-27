@@ -31,7 +31,7 @@ async function synthesizeAzure(text: string) {
   const region = process.env.AZURE_SPEECH_REGION || "brazilsouth";
   if (!key) return null;
   if (!/^[a-z0-9-]+$/i.test(region)) throw new Error("AZURE_SPEECH_REGION inválida.");
-  const voiceName = "pt-BR-FranciscaNeural";
+  const voiceName = "pt-BR-ThalitaNeural";
   const ssml = `<speak version="1.0" xml:lang="pt-BR"><voice name="${voiceName}">${escapeXml(text)}</voice></speak>`;
   const response = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: "POST",
