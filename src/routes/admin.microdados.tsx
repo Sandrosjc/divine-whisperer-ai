@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { UploadCloud, FileArchive, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/admin/microdados")({
@@ -8,7 +8,7 @@ export const Route = createFileRoute("/admin/microdados")({
 });
 type UploadPart = { PartNumber:number; ETag:string };
 type FileState = { name:string; progress:number; status:string };
-type UploadStage = "initiate" | "part" | "put-r2" | "list-parts" | "complete";
+type UploadStage = "initiate" | "part" | "put-r2" | "list-parts" | "complete" | "abort";
 type SavedUpload = { key:string; uploadId:string; name:string; size:number; lastModified:number; partSize:number };
 class UploadError extends Error {
   stage: UploadStage;
@@ -54,9 +54,28 @@ function MicrodadosUpload(){
  const [files,setFiles]=useState<FileState[]>([]);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
+ const [savedUploads,setSavedUploads]=useState<Array<{file:File;saved:SavedUpload}>>([]);
+ const [wrongHost,setWrongHost]=useState(false);
+ useEffect(()=>setWrongHost(window.location.hostname==="chequetto.online"),[]);
+ async function discardSaved(file:File,saved:SavedUpload){
+  if(busy)return;
+  setBusy(true);
+  try{
+   await api({action:"abort",key:saved.key,uploadId:saved.uploadId},"abort");
+   clearSaved(file);
+   setSavedUploads(old=>old.filter(item=>storageKey(item.file)!==storageKey(file)));
+   setMessage("Envio salvo descartado e registro removido deste navegador.");
+  }catch(error){
+   setMessage("Não foi possível descartar o envio no R2: "+(error instanceof Error?error.message:"erro desconhecido"));
+  }finally{setBusy(false);}
+ }
  async function send(){
   const selected=Array.from(input.current?.files||[]);
   if(!selected.length||busy)return;
+  if(window.location.hostname==="chequetto.online"){
+   setMessage("Acesse o endereço oficial com www antes de iniciar o envio.");
+   return;
+  }
   setBusy(true);setMessage("");
   setFiles(selected.map(f=>({name:f.name,progress:0,status:readSaved(f)?"Envio interrompido encontrado; preparando retomada":"Na fila"})));
   try{
@@ -83,6 +102,7 @@ function MicrodadosUpload(){
       saved={key:init.key,uploadId:init.uploadId,name:file.name,size:file.size,lastModified:file.lastModified,partSize:Number(init.partSize)||PART_SIZE};
       completed=[];
       saveUpload(file,saved);
+      setSavedUploads(old=>[...old.filter(item=>storageKey(item.file)!==storageKey(file)),{file,saved: saved!}]);
     }
     const byNumber=new Map(completed.map(p=>[p.PartNumber,p]));
     for(let part=1;part<=count;part++){
@@ -123,6 +143,7 @@ function MicrodadosUpload(){
       throw new UploadError("complete",window.location.hostname,"O R2 não confirmou o arquivo integral; o progresso foi preservado.");
     }
     clearSaved(file);
+    setSavedUploads(old=>old.filter(item=>storageKey(item.file)!==storageKey(file)));
     update(100,"Arquivo integral confirmado no R2 ("+file.size+" bytes)");
    }
    setMessage("Todos os arquivos selecionados foram concluídos e confirmados no bucket privado chequetto-storage.");
@@ -136,7 +157,9 @@ function MicrodadosUpload(){
   <div><p className="text-sm text-muted-foreground">Chequetto · Administração</p><h1 className="mt-1 text-3xl font-semibold">Enviar microdados do ENEM</h1><p className="mt-2 text-sm text-muted-foreground">Envio de um arquivo por vez, em blocos de 16 MB, com retomada automática das partes já recebidas pelo R2.</p></div>
   <div className="rounded-2xl border bg-card p-5 space-y-4">
    <div className="flex items-center gap-3"><FileArchive className="text-primary"/><div><p className="font-medium">Arquivos do computador</p><p className="text-xs text-muted-foreground">Selecione os arquivos. Se o envio for interrompido, selecione novamente o mesmo arquivo para continuar.</p></div></div>
-   <input ref={input} type="file" multiple disabled={busy} className="block w-full text-sm file:mr-3 file:rounded-lg file:border file:bg-muted file:px-3 file:py-2"/>
+   <input ref={input} type="file" multiple disabled={busy} onChange={event=>setSavedUploads(Array.from(event.currentTarget.files||[]).flatMap(file=>{const saved=readSaved(file);return saved?[{file,saved}]:[]}))} className="block w-full text-sm file:mr-3 file:rounded-lg file:border file:bg-muted file:px-3 file:py-2"/>
+   {savedUploads.map(({file,saved})=><div key={storageKey(file)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"><span className="min-w-0 truncate">Envio salvo: {file.name}</span><button type="button" onClick={()=>discardSaved(file,saved)} disabled={busy} className="rounded-lg border px-3 py-2 font-medium disabled:opacity-50">Descartar envio salvo</button></div>)}
+   {wrongHost&&<p role="alert" className="rounded-lg border border-amber-500/50 bg-amber-500/5 p-3 text-sm">Atenção: este endereço redireciona o envio. Abra <a className="font-semibold underline" href="https://www.chequetto.online/admin/microdados">https://www.chequetto.online/admin/microdados</a> antes de enviar.</p>}
    <button onClick={send} disabled={busy} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy?<RefreshCw size={18} className="animate-spin"/>:<UploadCloud size={18}/>}{busy?"Enviando…":"Enviar ou retomar envio"}</button>
   </div>
   {files.length>0&&<div className="rounded-2xl border bg-card p-5 space-y-4"><h2 className="font-semibold">Progresso do envio</h2>{files.map((f,i)=><div key={f.name+"-"+i} className="space-y-1"><div className="flex justify-between gap-3 text-sm"><span className="truncate">{f.name}</span><span className="shrink-0 tabular-nums">{f.progress}%</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{width:f.progress+"%"}}/></div><p className="text-xs text-muted-foreground">{f.status}</p></div>)}</div>}

@@ -17,7 +17,7 @@ function xmlEscape(s: string) { return s.replace(/&/g, "&amp;").replace(/</g, "&
 function getConfig() {
   const endpoint = (process.env["R2_ENDPOINT"] || process.env["R2ENDPOINT"] || "").trim().replace(/\/+$/, "");
   const bucket = (process.env["R2_BUCKET_NAME"] || "chequetto-storage").trim();
-  const access = (process.env["R2_ACCESS_KEYID"] || process.env["R2_ACCESS_KEY_ID"] || "").trim();
+  const access = (process.env["R2_ACCESS_KEY_ID"] || process.env["R2_ACCESS_KEYID"] || "").trim();
   const secret = (process.env["R2_SECRET_ACCESS_KEY"] || process.env["Secret_Access_Key"] || "").trim();
   if (!endpoint || !bucket || !access || !secret) throw new Error("r2_env_missing");
   try { new URL(endpoint); } catch { throw new Error("r2_invalid_endpoint"); }
@@ -89,7 +89,7 @@ export const Route = createFileRoute("/api/r2/multipart")({
           const name = String(body.name || "").split(/[\/]/).pop()!.replace(/[^\p{L}\p{N}._ -]/gu,"_").slice(0,180);
           const size = Number(body.size);
           if (!name || !Number.isFinite(size) || size <= 0 || size > 15 * 1024 * 1024 * 1024) return json(400,{error:"invalid_file"});
-          const key = "enem/microdados/" + Date.now() + "-" + crypto.randomUUID() + "-" + name;
+          const key = "enem/microdados/" + name;
           const result = await signedRequest("POST",key,{"uploads":""});
           const id = result.text.match(/<UploadId>([\s\S]*?)<\/UploadId>/)?.[1];
           if (!id) throw new Error("r2_upload_id_missing");
