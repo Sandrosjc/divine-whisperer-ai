@@ -346,39 +346,12 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
       await audio.play();
       setSpeakingIndex(index);
     } catch (error) {
-      // Sem a chave Azure, a Clara continua falando pela voz disponível no próprio aparelho.
-      if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
-        try {
-          const synthesis = window.speechSynthesis;
-          const utterance = new SpeechSynthesisUtterance(text.slice(0, 10000));
-          utterance.lang = "pt-BR";
-          utterance.rate = 0.95;
-          const voices = synthesis.getVoices();
-          const portuguese = voices.filter(voice => /^pt-BR$/i.test(voice.lang));
-          const preferred = portuguese.find(voice => /francisca|luciana|maria|google/i.test(voice.name));
-          if (preferred || portuguese[0]) utterance.voice = preferred ?? portuguese[0];
-          utterance.onend = () => {
-            if (speechIndexRef.current === index) {
-              speechIndexRef.current = null;
-              setSpeakingIndex(null);
-            }
-          };
-          utterance.onerror = () => {
-            if (speechIndexRef.current === index) {
-              speechIndexRef.current = null;
-              setSpeakingIndex(null);
-              setSpeechError("Não foi possível reproduzir a voz neste aparelho.");
-            }
-          };
-          speechIndexRef.current = index;
-          synthesis.speak(utterance);
-          setSpeakingIndex(index);
-        } catch {
-          setSpeechError(error instanceof Error ? error.message : "Falha ao reproduzir a voz da Clara.");
-        }
-      } else {
-        setSpeechError("Este aparelho não oferece reprodução de voz neste navegador.");
-      }
+      // Não usar a voz local do aparelho: ela pode soar robótica e mascarar a falha da voz neural.
+      setSpeechError(
+        error instanceof Error
+          ? error.message
+          : "A voz neural da Clara está indisponível. Verifique a configuração de voz na Vercel.",
+      );
     } finally {
       setLoadingSpeechIndex(null);
     }
