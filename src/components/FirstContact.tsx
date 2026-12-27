@@ -316,8 +316,8 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
       });
       if (!response.ok) throw new Error("Não foi possível gerar o áudio da Clara.");
       const provider = response.headers.get("X-TTS-Provider") ?? "";
-      if (!provider.includes("Microsoft Azure Neural")) {
-        throw new Error("A voz neural Thalita está indisponível. Verifique AZURE_SPEECH_KEY e AZURE_SPEECH_REGION na Vercel.");
+      if (!provider.includes("ElevenLabs Neural")) {
+        throw new Error("A voz neural ElevenLabs da Clara está indisponível. Verifique ELEVENLABS_API_KEY e ELEVENLABS_VOICE_ID na Vercel.");
       }
       const url = URL.createObjectURL(await response.blob());
       const audio = new Audio(url);
