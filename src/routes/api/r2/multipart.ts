@@ -14,6 +14,7 @@ async function hmac(key: ArrayBuffer | Uint8Array, value: string) {
 async function sha256(value: string) { return hex(await crypto.subtle.digest("SHA-256", utf8(value))); }
 function amzDate(date: Date) { return date.toISOString().replace(/[:-]|\.\d{3}/g, ""); }
 function xmlEscape(s: string) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;"); }
+function xmlUnescape(s: string) { return s.replace(/&quot;/g, '"' ).replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"); }
 function getConfig() {
   const endpoint = (process.env["R2_ENDPOINT"] || process.env["R2ENDPOINT"] || "").trim().replace(/\/+$/, "");
   const bucket = (process.env["R2_BUCKET_NAME"] || "chequetto-storage").trim();
@@ -26,7 +27,7 @@ function getConfig() {
 async function signedRequest(method: string, key: string, query: Record<string,string>, body = "", contentType = "", extraHeaders: Record<string,string> = {}) {
   const c = getConfig();
   const base = new URL(c.endpoint);
-  const path = "/" + [c.bucket, ...key.split("/")].map(enc).join("/");
+  const path = key === "" ? "/" + enc(c.bucket) : "/" + [c.bucket, ...key.split("/")].map(enc).join("/");
   const url = new URL(base.origin + path);
   const pairs = Object.entries(query).map(([k,v]) => [enc(k),enc(v)] as const).sort((a,b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
   const canonicalQuery = pairs.map(([k,v]) => k + "=" + v).join("&");
@@ -85,6 +86,20 @@ export const Route = createFileRoute("/api/r2/multipart")({
       try {
         const body = await request.json() as { action?:string; name?:string; size?:number; type?:string; key?:string; uploadId?:string; partNumber?:number; parts?:Array<{PartNumber:number;ETag:string}>; expectedSize?:number; expectedPartCount?:number };
         const action = body.action;
+        if (action === "list") {
+          const c = getConfig();
+          const result = await signedRequest("GET", "", { "list-type": "2", prefix: "enem/microdados/" });
+          const objects = Array.from(result.text.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g), match => {
+            const block = match[1];
+            const key = block.match(/<Key>([\s\S]*?)<\/Key>/)?.[1];
+            const size = block.match(/<Size>(\d+)<\/Size>/)?.[1];
+            const lastModified = block.match(/<LastModified>([\s\S]*?)<\/LastModified>/)?.[1];
+            return key !== undefined && size !== undefined && lastModified !== undefined
+              ? { key: xmlUnescape(key), size: Number(size), lastModified: xmlUnescape(lastModified) }
+              : null;
+          }).filter((object): object is { key: string; size: number; lastModified: string } => object !== null);
+          return json(200, { bucket: c.bucket, endpointHost: new URL(c.endpoint).host, objects });
+        }
         if (action === "initiate") {
           const name = String(body.name || "").split(/[\/]/).pop()!.replace(/[^\p{L}\p{N}._ -]/gu,"_").slice(0,180);
           const size = Number(body.size);
@@ -152,7 +167,8 @@ export const Route = createFileRoute("/api/r2/multipart")({
           if (!Number.isSafeInteger(storedSize) || storedSize!==expectedSize) {
             throw new Error("r2_size_mismatch:expected="+expectedSize+",actual="+String(storedSize));
           }
-          return json(200,{ok:true,verified:true,key,size:storedSize,parts:expectedPartCount});
+          const c = getConfig();
+          return json(200,{ok:true,verified:true,key,size:storedSize,parts:expectedPartCount,bucket:c.bucket,endpointHost:new URL(c.endpoint).host});
         }
         if (action === "abort") {
           const key=String(body.key||""), id=String(body.uploadId||"");

@@ -8,7 +8,8 @@ export const Route = createFileRoute("/admin/microdados")({
 });
 type UploadPart = { PartNumber:number; ETag:string };
 type FileState = { name:string; progress:number; status:string };
-type UploadStage = "initiate" | "part" | "put-r2" | "list-parts" | "complete" | "abort";
+type UploadStage = "initiate" | "part" | "put-r2" | "list-parts" | "complete" | "abort" | "list";
+type R2Object = { key: string; size: number; lastModified: string };
 type SavedUpload = { key:string; uploadId:string; name:string; size:number; lastModified:number; partSize:number };
 class UploadError extends Error {
   stage: UploadStage;
@@ -18,6 +19,7 @@ class UploadError extends Error {
   }
 }
 const PART_SIZE=16*1024*1024;
+const formatBytes=(bytes:number)=>bytes>=1024**3?(bytes/1024**3).toFixed(2)+" GB":(bytes/1024**2).toFixed(2)+" MB";
 const storageKey=(file:File)=>"chequetto:r2-multipart:v1:"+encodeURIComponent(file.name)+":"+file.size+":"+file.lastModified;
 async function api(payload:Record<string,unknown>, stage:UploadStage) {
   const url="/api/r2/multipart";
@@ -56,7 +58,22 @@ function MicrodadosUpload(){
  const [message,setMessage]=useState("");
  const [savedUploads,setSavedUploads]=useState<Array<{file:File;saved:SavedUpload}>>([]);
  const [wrongHost,setWrongHost]=useState(false);
+ const [r2Objects,setR2Objects]=useState<R2Object[]>([]);
+ const [r2Location,setR2Location]=useState<{bucket:string;endpointHost:string}|null>(null);
+ const [checkingR2,setCheckingR2]=useState(false);
  useEffect(()=>setWrongHost(window.location.hostname==="chequetto.online"),[]);
+ async function checkR2(){
+  if(busy||checkingR2)return;
+  setCheckingR2(true);
+  setMessage("");
+  try{
+   const result=await api({action:"list"},"list");
+   setR2Location({bucket:String(result.bucket),endpointHost:String(result.endpointHost)});
+   setR2Objects(Array.isArray(result.objects)?result.objects as R2Object:[]);
+  }catch(error){
+   setMessage("Não foi possível consultar os arquivos no R2: "+(error instanceof Error?error.message:"erro desconhecido"));
+  }finally{setCheckingR2(false);}
+ }
  async function discardSaved(file:File,saved:SavedUpload){
   if(busy)return;
   setBusy(true);
@@ -78,6 +95,7 @@ function MicrodadosUpload(){
   }
   setBusy(true);setMessage("");
   setFiles(selected.map(f=>({name:f.name,progress:0,status:readSaved(f)?"Envio interrompido encontrado; preparando retomada":"Na fila"})));
+  let actualBucket="",actualEndpointHost="";
   try{
    for(let index=0;index<selected.length;index++){
     const file=selected[index];
@@ -139,14 +157,16 @@ function MicrodadosUpload(){
     update(99,"Todas as partes estão no R2; confirmando o arquivo completo");
     const parts=Array.from(byNumber.values()).sort((a,b)=>a.PartNumber-b.PartNumber);
     const confirmation=await api({action:"complete",key:saved.key,uploadId:saved.uploadId,parts,expectedSize:file.size,expectedPartCount:count},"complete");
-    if(confirmation.verified!==true||Number(confirmation.size)!==file.size||Number(confirmation.parts)!==count){
+    if(confirmation.verified!==true||Number(confirmation.size)!==file.size||Number(confirmation.parts)!==count||!confirmation.bucket||!confirmation.endpointHost){
       throw new UploadError("complete",window.location.hostname,"O R2 não confirmou o arquivo integral; o progresso foi preservado.");
     }
+    actualBucket=String(confirmation.bucket);
+    actualEndpointHost=String(confirmation.endpointHost);
     clearSaved(file);
     setSavedUploads(old=>old.filter(item=>storageKey(item.file)!==storageKey(file)));
     update(100,"Arquivo integral confirmado no R2 ("+file.size+" bytes)");
    }
-   setMessage("Todos os arquivos selecionados foram concluídos e confirmados no bucket privado chequetto-storage.");
+   setMessage("Todos os arquivos foram concluídos e confirmados no bucket "+actualBucket+" (R2: "+actualEndpointHost+").");
   }catch(error){
    if(error instanceof UploadError) setMessage("Falha na etapa "+error.stage+" | destino: "+error.hostname+" | erro: "+error.message+" | O progresso foi preservado para retomar.");
    else setMessage("Envio interrompido: "+(error instanceof Error?error.message:"erro desconhecido")+" | O progresso foi preservado quando possível.");
@@ -160,8 +180,20 @@ function MicrodadosUpload(){
    <input ref={input} type="file" multiple disabled={busy} onChange={event=>setSavedUploads(Array.from(event.currentTarget.files||[]).flatMap(file=>{const saved=readSaved(file);return saved?[{file,saved}]:[]}))} className="block w-full text-sm file:mr-3 file:rounded-lg file:border file:bg-muted file:px-3 file:py-2"/>
    {savedUploads.map(({file,saved})=><div key={storageKey(file)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"><span className="min-w-0 truncate">Envio salvo: {file.name}</span><button type="button" onClick={()=>discardSaved(file,saved)} disabled={busy} className="rounded-lg border px-3 py-2 font-medium disabled:opacity-50">Descartar envio salvo</button></div>)}
    {wrongHost&&<p role="alert" className="rounded-lg border border-amber-500/50 bg-amber-500/5 p-3 text-sm">Atenção: este endereço redireciona o envio. Abra <a className="font-semibold underline" href="https://www.chequetto.online/admin/microdados">https://www.chequetto.online/admin/microdados</a> antes de enviar.</p>}
-   <button onClick={send} disabled={busy} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy?<RefreshCw size={18} className="animate-spin"/>:<UploadCloud size={18}/>}{busy?"Enviando…":"Enviar ou retomar envio"}</button>
+   <div className="flex flex-wrap gap-3">
+    <button onClick={send} disabled={busy||checkingR2} className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy?<RefreshCw size={18} className="animate-spin"/>:<UploadCloud size={18}/>}{busy?"Enviando…":"Enviar ou retomar envio"}</button>
+    <button type="button" onClick={checkR2} disabled={busy||checkingR2} className="inline-flex items-center gap-2 rounded-lg border px-5 py-3 text-sm font-semibold disabled:opacity-50">{checkingR2?<RefreshCw size={18} className="animate-spin"/>:<RefreshCw size={18}/>}Conferir arquivos no R2</button>
+   </div>
   </div>
+  {r2Location&&<div className="rounded-2xl border bg-card p-5 space-y-3">
+   <h2 className="font-semibold">Arquivos armazenados no R2</h2>
+   <p className="text-sm">Bucket real: <strong>{r2Location.bucket}</strong></p>
+   <p className="text-sm">Endereço R2: <strong>{r2Location.endpointHost}</strong></p>
+   {r2Objects.length===0?<p className="text-sm text-muted-foreground">Nenhum arquivo encontrado em enem/microdados/</p>:<ul className="space-y-2">{r2Objects.map(object=><li key={object.key} className="rounded-lg border p-3 text-sm">
+    <p className="break-all font-medium">{object.key}</p>
+    <p className="mt-1 text-muted-foreground">{formatBytes(object.size)} · {new Date(object.lastModified).toLocaleString("pt-BR")}</p>
+   </li>)}</ul>}
+  </div>}
   {files.length>0&&<div className="rounded-2xl border bg-card p-5 space-y-4"><h2 className="font-semibold">Progresso do envio</h2>{files.map((f,i)=><div key={f.name+"-"+i} className="space-y-1"><div className="flex justify-between gap-3 text-sm"><span className="truncate">{f.name}</span><span className="shrink-0 tabular-nums">{f.progress}%</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{width:f.progress+"%"}}/></div><p className="text-xs text-muted-foreground">{f.status}</p></div>)}</div>}
   {message&&<div role="status" className="rounded-xl border p-4 text-sm flex gap-2 items-start">{message.startsWith("Todos")?<CheckCircle2 className="shrink-0 text-green-600"/>:<AlertCircle className="shrink-0 text-destructive"/>}{message}</div>}
   <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm space-y-2"><p className="font-semibold">Configuração necessária uma única vez no R2</p><p>Em Configurações do bucket → CORS, mantenha esta regra para permitir o envio das partes e a leitura do ETag:</p><pre className="overflow-x-auto rounded-lg bg-muted p-3 text-xs">{JSON.stringify([{AllowedOrigins:["https://www.chequetto.online","https://chequetto.online"],AllowedMethods:["PUT"],AllowedHeaders:["*"],ExposeHeaders:["ETag"],MaxAgeSeconds:3600}],null,2)}</pre><p className="text-xs text-muted-foreground">Mantenha o bucket privado. Não habilite URL pública.</p></div>
