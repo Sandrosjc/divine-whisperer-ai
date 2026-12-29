@@ -1,4 +1,5 @@
 import { CLARA_ENEM_STATS_SUMMARY } from "@/data/enem-stats-2022-2025";
+import { CLARA_PARETO_INSTRUCTIONS } from "@/lib/clara/pareto";
 
 /**
  * Identidade da Professora Clara.
@@ -112,6 +113,7 @@ export function buildClaraSystem(student: ClaraStudent, today: Date = new Date()
       ? `${CLARA_SAMPLE_RULES}\nRespostas restantes na amostra, contando esta: ${student.sample.remaining}.`
       : "",
     CLARA_ENEM_STATS_SUMMARY,
+    CLARA_PARETO_INSTRUCTIONS,
   ];
   return lines.filter(Boolean).join("\n");
 }

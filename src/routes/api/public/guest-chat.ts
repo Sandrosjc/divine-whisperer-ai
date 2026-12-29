@@ -114,8 +114,9 @@ export const Route = createFileRoute("/api/public/guest-chat")({
 
         const { CLARA_IDENTITY, guestPacing } = await import("@/lib/clara/persona");
         const { CLARA_ENEM_STATS_SUMMARY } = await import("@/data/enem-stats-2022-2025");
+        const { CLARA_PARETO_INSTRUCTIONS } = await import("@/lib/clara/pareto");
         const first = messages.filter((m) => m.role === "user").length <= 1;
-        const system = `${CLARA_IDENTITY}\n${guestPacing(quota.used, GUEST_LIMIT)}\nSpeak in ${LANG[lang]} unless the user writes in another language. ${name ? `The person is ${name}.` : "You do not know the person's name yet."}${first ? " Esta é a primeira mensagem do visitante." : ""}\n${CLARA_ENEM_STATS_SUMMARY}`;
+        const system = `${CLARA_IDENTITY}\n${guestPacing(quota.used, GUEST_LIMIT)}\nSpeak in ${LANG[lang]} unless the user writes in another language. ${name ? `The person is ${name}.` : "You do not know the person's name yet."}${first ? " Esta é a primeira mensagem do visitante." : ""}\n${CLARA_ENEM_STATS_SUMMARY}\n${CLARA_PARETO_INSTRUCTIONS}`;
         const history = messages.length
           ? messages
           : [{ role: "user" as const, content: name ? `Hi, I'm ${name}.` : "Hi." }];
