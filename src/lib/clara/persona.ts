@@ -1,3 +1,5 @@
+import { CLARA_ENEM_STATS_SUMMARY } from "@/data/enem-stats-2022-2025";
+
 /**
  * Identidade da Professora Clara.
  * Arquivo puro (sem rede, sem banco): pode ser importado em qualquer lugar e é fácil de testar.
@@ -109,6 +111,7 @@ export function buildClaraSystem(student: ClaraStudent, today: Date = new Date()
     student.sample
       ? `${CLARA_SAMPLE_RULES}\nRespostas restantes na amostra, contando esta: ${student.sample.remaining}.`
       : "",
+    CLARA_ENEM_STATS_SUMMARY,
   ];
   return lines.filter(Boolean).join("\n");
 }
