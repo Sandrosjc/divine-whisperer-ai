@@ -484,6 +484,8 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
             <span>INSTITUCIONAL</span>
             <a href="/sobre" onClick={() => setMobileMenuOpen(false)}>Sobre</a>
             <a href="/faq" onClick={() => setMobileMenuOpen(false)}>Como funciona</a>
+            <a href="/enem" onClick={() => setMobileMenuOpen(false)}>ENEM 2022–2025</a>
+            <a href="/enem/redacao" onClick={() => setMobileMenuOpen(false)}>Redação C1–C5</a>
             <a href="/faq" onClick={() => setMobileMenuOpen(false)}>Perguntas frequentes</a>
             <a href="/termos" onClick={() => setMobileMenuOpen(false)}>Termos</a>
           </div>

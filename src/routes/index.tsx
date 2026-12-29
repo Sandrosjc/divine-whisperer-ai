@@ -6,7 +6,8 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Chequetto AI | Professora Clara para ENEM e Concursos" },
       { name: "description", content: "Estude para o ENEM e concursos públicos com a Professora Clara: plano de estudos personalizado, questões, simulados, redação e acompanhamento da evolução." },
-      { name: "keywords", content: "Chequetto, Professora Clara, IA para ENEM, tutora ENEM, preparação para concursos públicos, questões de concurso, redação ENEM, simulados, plano de estudos, edital" },
+      { name: "keywords", content: "Chequetto, Professora Clara, IA para ENEM, tutora ENEM, preparação para concursos públicos, questões de concurso, redação ENEM, simulados, plano de estudos, edital, método Pareto 80/20, competências redação ENEM, microdados INEP" },
+      { name: "robots", content: "index, follow" },
       { property: "og:title", content: "Chequetto AI | Professora Clara para ENEM e Concursos" },
       { property: "og:description", content: "Uma tutora inteligente, acolhedora e paciente para preparar você para o ENEM e concursos públicos." },
       { property: "og:type", content: "website" },

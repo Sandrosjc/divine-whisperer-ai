@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { StandardInfoPage } from "@/components/StandardInfoPage";
 const LINKS = [
   ["Página principal", "/"], ["Como funciona / FAQ", "/faq"], ["Planos", "/plans"],
+  ["ENEM 2022–2025", "/enem"], ["Redação ENEM C1–C5", "/enem/redacao"],
+  ["ENEM 2022", "/enem/2022"], ["ENEM 2023", "/enem/2023"], ["ENEM 2024", "/enem/2024"], ["ENEM 2025", "/enem/2025"],
   ["Plano Grátis", "/planos/gratis"], ["Plano Social", "/planos/social"], ["Plano Estudante", "/planos/estudante"],
   ["Plano Família", "/planos/familia"], ["Casa Inteligente", "/planos/casa-inteligente"], ["Profissões", "/planos/profissoes"],
   ["Empresa", "/planos/empresa"], ["Culinário", "/planos/culinario"], ["Medicina Pro", "/medicina"],
