@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { detectEnemQuestionRequest, fetchEnemQuestion, formatEnemContext, getEnemApiBaseUrl } from "./enem.server";
+import { detectEnemQuestionRequest, fetchEnemQuestion, formatEnemContext, formatEnemQuestionForStudent, getEnemApiBaseUrl } from "./enem.server";
 
 const exam = {
   year: 2020,
@@ -101,6 +101,22 @@ describe("ENEM integration", () => {
   it("returns null when the API fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network error")));
     await expect(fetchEnemQuestion()).resolves.toBeNull();
+  });
+
+  it("formats the science discipline in Portuguese in Pareto and area labels", () => {
+    const formatted = formatEnemQuestionForStudent({
+      statement: "Enunciado",
+      baseText: "Texto-base",
+      alternatives: { A: "a", B: "b", C: "c", D: "d", E: "e" },
+      answer: "D",
+      discipline: "ciencias-natureza",
+      year: 2022,
+      language: "português",
+    }, { pareto: true });
+
+    expect(formatted).toContain("Treino Pareto 80/20: começando por Ciências da Natureza");
+    expect(formatted).toContain("Área: Ciências da Natureza");
+    expect(formatted).not.toContain("ciencias-natureza");
   });
 
   it("formats a private context with the answer withheld from the student", () => {

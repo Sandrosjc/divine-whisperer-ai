@@ -9,6 +9,14 @@ const DISCIPLINE_OFFSET: Record<EnemDiscipline, number> = {
   matematica: 135,
 };
 
+const DISCIPLINE_LABEL: Record<string, string> = {
+  linguagens: "Linguagens",
+  "ciencias-humanas": "Ciências Humanas",
+  "ciencias-natureza": "Ciências da Natureza",
+  matematica: "Matemática",
+};
+const formatDiscipline = (value: string) => DISCIPLINE_LABEL[value] ?? value;
+
 export type EnemExam = {
   year: number;
   title?: string;
@@ -27,7 +35,7 @@ export type EnemQuestion = {
 };
 
 export type EnemQuestionRequest = { year?: number; discipline?: EnemDiscipline; pareto?: boolean };
-type QuestionOptions = { year?: number; discipline?: string; offset?: number };
+type QuestionOptions = { year?: number; discipline?: string; offset?: number; random?: boolean };
 
 const FALLBACK_BASE_URL = "https://api.enem.dev";
 const CACHE_TTL_MS = 60 * 60 * 1000;
@@ -163,7 +171,7 @@ export async function fetchEnemQuestion(opts: QuestionOptions = {}): Promise<Ene
     const offset = Number.isInteger(opts.offset) && Number(opts.offset) >= 0
       ? Number(opts.offset)
       : discipline
-        ? DISCIPLINE_OFFSET[discipline as EnemDiscipline] ?? 0
+        ? (DISCIPLINE_OFFSET[discipline as EnemDiscipline] ?? 0) + (opts.random ? Math.floor(Math.random() * 26) : 0)
         : 0;
     for (const exam of ordered) {
       if (discipline && exam.disciplines.length && !exam.disciplines.includes(discipline)) continue;
@@ -176,9 +184,12 @@ export async function fetchEnemQuestion(opts: QuestionOptions = {}): Promise<Ene
           : data && typeof data === "object" && Array.isArray((data as Record<string, unknown>)["questions"])
             ? (data as { questions: unknown[] }).questions
             : [];
-        const question = list
+        const matching = list
           .map((item) => sanitizeQuestion(item, exam.year))
-          .find((item) => item !== null && (!discipline || item.discipline === discipline));
+          .filter((item): item is EnemQuestion => item !== null && (!discipline || item.discipline === discipline));
+        const question = opts.random && matching.length > 0
+          ? matching[Math.floor(Math.random() * matching.length)]
+          : matching[0];
         if (question) return {
           ...question,
           year: exam.year,
@@ -218,13 +229,14 @@ export function detectEnemQuestionRequest(text: string, priorContext = ""): Enem
 
 /** Texto exibido diretamente pelo servidor, sem passar pelo modelo. */
 export function formatEnemQuestionForStudent(question: EnemQuestion, opts?: { pareto?: boolean }): string {
+  const disciplineLabel = formatDiscipline(question.discipline);
   const alternatives = (["A", "B", "C", "D", "E"] as const)
     .map((letter) => letter + ") " + question.alternatives[letter])
     .join("\n");
   return [
-    ...(opts?.pareto ? ["Treino Pareto 80/20: começando por " + question.discipline + " (uma das menores médias nacionais no ENEM 2022–2025)."] : []),
+    ...(opts?.pareto ? ["Treino Pareto 80/20: começando por " + disciplineLabel + " (uma das menores médias nacionais no ENEM 2022–2025)."] : []),
     "Questão oficial do ENEM — " + question.year,
-    "Área: " + question.discipline,
+    "Área: " + disciplineLabel,
     question.baseText,
     question.statement,
     alternatives,

@@ -130,7 +130,7 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         const enemHistoryContext = history.map((message) => message.content).join("\n");
         const enemRequest = detectEnemQuestionRequest(lastUser, enemHistoryContext);
         if (enemRequest) {
-          const question = await fetchEnemQuestion(enemRequest).catch(() => null);
+          const question = await fetchEnemQuestion({ ...enemRequest, random: true }).catch(() => null);
           if (question) {
             const { formatEnemQuestionForStudent } = await import("@/lib/clara/enem.server");
             const directQuestion = formatEnemQuestionForStudent(question, { pareto: Boolean(enemRequest.pareto) });
