@@ -3,6 +3,13 @@ import { COMPETENCIAS_META, ENEM_STATS, ENEM_YEARS } from "@/data/enem-stats-202
 type Competencia = keyof typeof COMPETENCIAS_META;
 type Area = "CN" | "CH" | "LC" | "MT";
 
+const AREA_DISCIPLINE: Record<Area, "ciencias-natureza" | "ciencias-humanas" | "linguagens" | "matematica"> = {
+  CN: "ciencias-natureza",
+  CH: "ciencias-humanas",
+  LC: "linguagens",
+  MT: "matematica",
+};
+
 function mean(values: readonly number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
@@ -28,6 +35,11 @@ export function rankAreasByGap() {
       media: +mean(ENEM_YEARS.map((year) => ENEM_STATS[year].areas[codigo].media)).toFixed(2),
     }))
     .sort((a, b) => a.media - b.media);
+}
+
+export function getParetoPriorityDiscipline(): "ciencias-natureza" | "ciencias-humanas" | "linguagens" | "matematica" {
+  const priority = rankAreasByGap()[0];
+  return priority ? AREA_DISCIPLINE[priority.codigo] : AREA_DISCIPLINE.CN;
 }
 
 export function buildParetoInstructions(focus: "redacao" | "objetiva" | "geral" = "geral"): string {

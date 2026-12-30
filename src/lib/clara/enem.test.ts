@@ -30,6 +30,9 @@ describe("ENEM integration", () => {
     expect(detectEnemQuestionRequest("Explique fotossíntese")).toBeNull();
     expect(detectEnemQuestionRequest("Me passe uma questão de matemática", "Meu objetivo é estudar para o ENEM.")).toEqual({ discipline: "matematica" });
     expect(detectEnemQuestionRequest("Me passe uma questão de matemática", "Estou estudando para concurso público.")).toBeNull();
+    expect(detectEnemQuestionRequest("Vamos treinar pelo método Pareto")).toEqual({ discipline: "ciencias-natureza", pareto: true });
+    expect(detectEnemQuestionRequest("Quero praticar 80/20 em humanas")).toEqual({ discipline: "ciencias-humanas", pareto: true });
+    expect(detectEnemQuestionRequest("Explique o que é Pareto")).toBeNull();
   });
 
   it("uses the safe fallback for an absent or invalid base URL", () => {

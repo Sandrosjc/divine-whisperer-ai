@@ -1,3 +1,5 @@
+import { getParetoPriorityDiscipline } from "@/lib/clara/pareto";
+
 type EnemDiscipline = "linguagens" | "ciencias-humanas" | "ciencias-natureza" | "matematica";
 
 export type EnemExam = {
@@ -17,7 +19,7 @@ export type EnemQuestion = {
   language: string;
 };
 
-export type EnemQuestionRequest = { year?: number; discipline?: EnemDiscipline };
+export type EnemQuestionRequest = { year?: number; discipline?: EnemDiscipline; pareto?: boolean };
 type QuestionOptions = { year?: number; discipline?: string; offset?: number };
 
 const FALLBACK_BASE_URL = "https://api.enem.dev";
@@ -182,7 +184,9 @@ export function detectEnemQuestionRequest(text: string, priorContext = ""): Enem
   const contextNormalized = priorContext.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const mentionsEnem = /\b(enem|exame nacional do ensino medio)\b/.test(normalized) || /\b(enem|exame nacional do ensino medio)\b/.test(contextNormalized);
   const asksQuestion = /\b(quest(?:ao|oes)|exercicio(?:s)?|simulado(?:s)?|prova(?:s)?|pergunta(?:s)?)\b/.test(normalized);
-  if (!mentionsEnem || !asksQuestion) return null;
+  const wantsPareto = /\b(pareto|80\s*\/\s*20|80-20|o que mais cai|maior impacto)\b/.test(normalized);
+  const wantsPractice = /\b(trein(?:ar|o|e)|pratic(?:ar|a|e)|estud(?:ar|e|o)|comec(?:ar|e|a)|quest(?:ao|oes)|exercicio(?:s)?|simulado(?:s)?|prova(?:s)?|pergunta(?:s)?)\b/.test(normalized);
+  if (!(mentionsEnem && asksQuestion) && !(wantsPareto && wantsPractice)) return null;
   const yearMatch = normalized.match(/\b(20(?:0[9]|1\d|2[0-6]))\b/);
   const disciplinePatterns: Array<[EnemDiscipline, RegExp]> = [
     ["ciencias-humanas", /\b(ciencias? humanas?|humanas?)\b/],
@@ -193,16 +197,18 @@ export function detectEnemQuestionRequest(text: string, priorContext = ""): Enem
   const found = disciplinePatterns.find(([, pattern]) => pattern.test(normalized));
   return {
     ...(yearMatch ? { year: Number(yearMatch[1]) } : {}),
-    ...(found ? { discipline: found[0] } : {}),
+    ...(found ? { discipline: found[0] } : wantsPareto ? { discipline: getParetoPriorityDiscipline() } : {}),
+    ...(wantsPareto ? { pareto: true } : {}),
   };
 }
 
 /** Texto exibido diretamente pelo servidor, sem passar pelo modelo. */
-export function formatEnemQuestionForStudent(question: EnemQuestion): string {
+export function formatEnemQuestionForStudent(question: EnemQuestion, opts?: { pareto?: boolean }): string {
   const alternatives = (["A", "B", "C", "D", "E"] as const)
     .map((letter) => letter + ") " + question.alternatives[letter])
     .join("\n");
   return [
+    ...(opts?.pareto ? ["Treino Pareto 80/20: começando por " + question.discipline + " (uma das menores médias nacionais no ENEM 2022–2025)."] : []),
     "Questão oficial do ENEM — " + question.year,
     "Área: " + question.discipline,
     question.baseText,

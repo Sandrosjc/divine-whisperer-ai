@@ -138,7 +138,7 @@ export const Route = createFileRoute("/api/chat")({
               const question = await fetchEnemQuestion(request).catch(() => null);
               if (question) {
                 const { formatEnemQuestionForStudent } = await import("@/lib/clara/enem.server");
-                const directQuestion = formatEnemQuestionForStudent(question);
+                const directQuestion = formatEnemQuestionForStudent(question, { pareto: Boolean(request.pareto) });
                 // Não passar a questão pelo modelo: o servidor a entrega sem recusa ou paráfrase.
                 await insertRow("chat_messages", { user_id: userId, role: "assistant", content: directQuestion }, token);
                 return new Response(directQuestion, { status: 200, headers: {

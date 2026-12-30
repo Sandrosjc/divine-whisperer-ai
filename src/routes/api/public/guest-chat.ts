@@ -133,7 +133,7 @@ export const Route = createFileRoute("/api/public/guest-chat")({
           const question = await fetchEnemQuestion(enemRequest).catch(() => null);
           if (question) {
             const { formatEnemQuestionForStudent } = await import("@/lib/clara/enem.server");
-            const directQuestion = formatEnemQuestionForStudent(question);
+            const directQuestion = formatEnemQuestionForStudent(question, { pareto: Boolean(enemRequest.pareto) });
             const meta = { used: quota.used, limit: GUEST_LIMIT, remaining, limitReached: remaining === 0 };
             return json(200, { text: directQuestion, engine: "enem-official", ...meta });
           }
