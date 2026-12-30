@@ -35,7 +35,7 @@ const REQUEST_TIMEOUT_MS = 6000;
 let examsCache: { value: EnemExam[]; expiresAt: number } | null = null;
 
 export function getEnemApiBaseUrl(): string {
-  const configured = process.env["ENEM_API_BASE_URL"]?.trim().replace(/\/+$/, "");
+  const configured = process.env["ENEM_API_BASE_URL"]?.trim().replace(/\/+$/, "").replace(/\/v1$/i, "");
   if (!configured) return FALLBACK_BASE_URL;
   try {
     const parsed = new URL(configured);

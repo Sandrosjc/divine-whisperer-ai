@@ -38,6 +38,8 @@ describe("ENEM integration", () => {
   it("uses the safe fallback for an absent or invalid base URL", () => {
     vi.stubEnv("ENEM_API_BASE_URL", "not a url");
     expect(getEnemApiBaseUrl()).toBe("https://api.enem.dev");
+    vi.stubEnv("ENEM_API_BASE_URL", "https://api.enem.dev/v1");
+    expect(getEnemApiBaseUrl()).toBe("https://api.enem.dev");
     vi.stubEnv("ENEM_API_BASE_URL", "https://enem.example///");
     expect(getEnemApiBaseUrl()).toBe("https://enem.example");
   });
