@@ -2,6 +2,13 @@ import { getParetoPriorityDiscipline } from "@/lib/clara/pareto";
 
 type EnemDiscipline = "linguagens" | "ciencias-humanas" | "ciencias-natureza" | "matematica";
 
+const DISCIPLINE_OFFSET: Record<EnemDiscipline, number> = {
+  linguagens: 0,
+  "ciencias-humanas": 45,
+  "ciencias-natureza": 90,
+  matematica: 135,
+};
+
 export type EnemExam = {
   year: number;
   title?: string;
@@ -71,7 +78,9 @@ function sanitizeExam(value: unknown): EnemExam | null {
 function sanitizeQuestion(value: unknown, year: number): EnemQuestion | null {
   if (!value || typeof value !== "object") return null;
   const item = value as Record<string, unknown>;
-  const statement = cleanText(item["title"] ?? item["statement"] ?? item["question"]);
+  const title = cleanText(item["title"] ?? item["statement"] ?? item["question"]);
+  const alternativesIntroduction = cleanText(item["alternativesIntroduction"]);
+  const statement = [title, alternativesIntroduction].filter(Boolean).join("\n\n");
   const baseText = cleanText(item["context"] ?? item["baseText"] ?? item["text"]);
   const rawAlternatives = Array.isArray(item["alternatives"]) ? item["alternatives"] : [];
   const alternatives = {} as EnemQuestion["alternatives"];
@@ -151,10 +160,14 @@ export async function fetchEnemQuestion(opts: QuestionOptions = {}): Promise<Ene
       ? [preferred, ...exams.filter((exam) => exam.year !== preferred.year).sort((a, b) => b.year - a.year)]
       : [...exams].sort((a, b) => b.year - a.year);
     const discipline = mapDiscipline(opts.discipline);
-    const offset = Number.isInteger(opts.offset) && Number(opts.offset) >= 0 ? Number(opts.offset) : 0;
+    const offset = Number.isInteger(opts.offset) && Number(opts.offset) >= 0
+      ? Number(opts.offset)
+      : discipline
+        ? DISCIPLINE_OFFSET[discipline as EnemDiscipline] ?? 0
+        : 0;
     for (const exam of ordered) {
       if (discipline && exam.disciplines.length && !exam.disciplines.includes(discipline)) continue;
-      const query = new URLSearchParams({ limit: "1", offset: String(offset) });
+      const query = new URLSearchParams({ limit: discipline ? "10" : "1", offset: String(offset) });
       if (discipline) query.set("discipline", discipline);
       try {
         const data = await requestJson(getEnemApiBaseUrl() + "/v1/exams/" + exam.year + "/questions?" + query.toString());
@@ -163,11 +176,12 @@ export async function fetchEnemQuestion(opts: QuestionOptions = {}): Promise<Ene
           : data && typeof data === "object" && Array.isArray((data as Record<string, unknown>)["questions"])
             ? (data as { questions: unknown[] }).questions
             : [];
-        const question = list.map((item) => sanitizeQuestion(item, exam.year)).find((item) => item !== null);
+        const question = list
+          .map((item) => sanitizeQuestion(item, exam.year))
+          .find((item) => item !== null && (!discipline || item.discipline === discipline));
         if (question) return {
           ...question,
           year: exam.year,
-          discipline: question.discipline === "não informada" ? discipline ?? question.discipline : question.discipline,
         };
       } catch {
         continue;

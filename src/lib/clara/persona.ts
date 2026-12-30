@@ -69,7 +69,7 @@ export function claraTierHint(tier: Tier): string {
   if (tier === "simple") return "Camada rápida: responda em 1 a 3 frases curtas e diretas, sem enrolar e sem propor exercício.";
   if (tier === "advanced")
     return "Camada avançada: raciocine com cuidado, confira contas, fundamentos e artigos antes de afirmar, e mostre o raciocínio de forma enxuta.";
-  return "Camada pedagógica: se for dúvida rápida fora de aula, responda de forma direta em até 4 frases, sem textão. Se o aluno estiver em processo de estudo (aula, treino, exercício, redação ou Pareto), ensine em uma etapa por vez e, quando fizer sentido, feche com um exercício curto.";
+  return "Camada pedagógica: se for dúvida rápida fora de aula, responda de forma direta em até 4 frases, sem textão. Se o aluno estiver em processo de estudo (aula, treino, exercício, redação ou Pareto), ensine em uma etapa por vez e, quando fizer sentido, proponha apenas UM exercício por vez e espere a resposta antes de mandar outro.";
 }
 
 /** Instrução de registro (só para aluno logado e fora da camada rápida). O bloco é invisível: o servidor valida, grava e remove. */

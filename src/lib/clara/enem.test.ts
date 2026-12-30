@@ -58,6 +58,32 @@ describe("ENEM integration", () => {
     });
   });
 
+
+  it("skips questions from other disciplines in the API batch", async () => {
+    const scienceExam = {
+      ...exam,
+      disciplines: [
+        { label: "Linguagens", value: "linguagens" },
+        { label: "Ciências da Natureza", value: "ciencias-natureza" },
+      ],
+    };
+    const languagesQuestion = { ...rawQuestion, title: "Questão de linguagens", discipline: "linguagens" };
+    const scienceQuestion = { ...rawQuestion, title: "Questão de natureza", discipline: "ciencias-natureza" };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify([scienceExam]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ questions: [languagesQuestion, scienceQuestion] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { fetchEnemQuestion: fetchQuestion } = await import("./enem.server");
+    const question = await fetchQuestion({ discipline: "ciencias-natureza" });
+
+    expect(question?.statement).toBe("Questão de natureza");
+    expect(question?.discipline).toBe("ciencias-natureza");
+    const requestedUrl = new URL(String(fetchMock.mock.calls[1]?.[0]));
+    expect(requestedUrl.searchParams.get("offset")).toBe("90");
+    expect(requestedUrl.searchParams.get("limit")).toBe("10");
+  });
+
   it("returns null on request timeout", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("fetch", vi.fn((_url: string, init?: RequestInit) =>
