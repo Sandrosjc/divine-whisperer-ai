@@ -32,10 +32,16 @@ if (categories?.some((category) => !validCategories.includes(category))) {
   throw new Error(`--category inválida. Use: ${validCategories.join(", ")}.`);
 }
 
+const verbose = args.has("verbose");
+const stopOnLimit = args.has("stop-on-limit");
+let stoppedForLimit = false;
+let stopReason = "";
+
 const report = await runClaraBenchmark({
   categories,
   limit,
   ask: async (prompt) => {
+    if (stoppedForLimit) return "";
     const response = await fetch(`${url}/api/public/guest-chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -50,7 +56,17 @@ const report = await runClaraBenchmark({
       message?: string;
     };
     if (!response.ok) {
-      throw new Error(payload.message ?? payload.error ?? `HTTP ${response.status}`);
+      const message = payload.message ?? payload.error ?? `HTTP ${response.status}`;
+      if (stopOnLimit && (response.status === 402 || response.status === 429 || /\\blimit\\b/i.test(message))) {
+        stoppedForLimit = true;
+        stopReason = `HTTP ${response.status}: ${message}`;
+      }
+      throw new Error(message);
+    }
+    if (stopOnLimit && /\\blimit\\b/i.test(payload.error ?? payload.message ?? "")) {
+      stoppedForLimit = true;
+      stopReason = payload.error ?? payload.message ?? "limite atingido";
+      throw new Error(stopReason);
     }
     if (typeof payload.text !== "string") {
       throw new Error(payload.error ?? "A API não retornou o campo text.");
@@ -58,6 +74,15 @@ const report = await runClaraBenchmark({
     return payload.text;
   },
 });
+
+if (verbose) {
+  for (const result of report.results) {
+    console.log(`[${result.ok ? "OK" : "FALHA"}] ${result.id} | ${result.category} | ${result.ms} ms | ${result.answerPreview}`);
+  }
+}
+if (stoppedForLimit) {
+  console.warn(`AVISO: benchmark interrompido após limite do serviço (${stopReason}). Nenhuma outra chamada foi enviada.`);
+}
 
 console.log(`Nota geral: ${report.summary.scorePct}% (${report.summary.passed}/${report.summary.total})`);
 console.log("Nota por categoria:");

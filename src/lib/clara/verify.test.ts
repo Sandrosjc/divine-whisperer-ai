@@ -55,4 +55,22 @@ describe("verifyClaraAnswer", () => {
       hadSearch: true,
     })).toEqual({ ok: true, issues: [] });
   });
+
+  it("detecta análise econômica rasa quando fatores práticos são obrigatórios", () => {
+    const result = verifyClaraAnswer("Vale a pena plantar nessa área. A produção pode ser boa.", {
+      requireBusinessFactors: true,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ code: "missing_analysis" }),
+    ]));
+  });
+
+  it("aprova análise econômica que cobre fatores práticos suficientes", () => {
+    const result = verifyClaraAnswer(
+      "O investimento inicial deve ser calculado; a demanda dos clientes e o preço de venda precisam ser pesquisados. Também estime perdas e impostos.",
+      { requireBusinessFactors: true },
+    );
+    expect(result).toEqual({ ok: true, issues: [] });
+  });
 });

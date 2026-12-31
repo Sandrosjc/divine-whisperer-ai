@@ -1,5 +1,5 @@
 export type VerificationIssue = {
-  code: "calc_mismatch" | "missing_source" | "forbidden_promise" | "official_essay_claim";
+  code: "calc_mismatch" | "missing_source" | "forbidden_promise" | "official_essay_claim" | "missing_analysis";
   message: string;
 };
 
@@ -60,7 +60,7 @@ function numericForms(value: string): Set<string> {
 
 export function verifyClaraAnswer(
   answer: string,
-  opts: { expectedNumbers?: string[]; hadSearch?: boolean } = {},
+  opts: { expectedNumbers?: string[]; hadSearch?: boolean; requireBusinessFactors?: boolean } = {},
 ): VerificationResult {
   const issues: VerificationIssue[] = [];
 
@@ -87,6 +87,27 @@ export function verifyClaraAnswer(
       code: "missing_source",
       message: "A resposta baseada em pesquisa não cita uma URL nem informa uma limitação de dados.",
     });
+  }
+
+  if (opts.requireBusinessFactors) {
+    const businessFactorGroups = [
+      /investimento|capital/i,
+      /demanda|mercado|cliente/i,
+      /pre[cç]o/i,
+      /m[aã]o de obra|trabalho/i,
+      /transporte|frete|log[ií]stica/i,
+      /energia|[aá]gua/i,
+      /embalag/i,
+      /perda|desperd[ií]cio/i,
+      /imposto|tributo/i,
+    ];
+    const coveredGroups = businessFactorGroups.filter((pattern) => pattern.test(answer)).length;
+    if (coveredGroups < 4) {
+      issues.push({
+        code: "missing_analysis",
+        message: "A análise econômica omitiu fatores práticos essenciais (ex.: investimento, demanda, preço, custos, perdas ou impostos).",
+      });
+    }
   }
 
   if (opts.expectedNumbers?.length) {
