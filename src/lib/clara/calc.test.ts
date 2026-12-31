@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCalcContext, safeEvalExpression, tryCompoundInterest, tryPercentCalculation, trySimpleInterest } from "./calc";
+import { buildCalcContext, safeEvalExpression, tryAverageCalculation, tryCompoundInterest, tryDivisionCalculation, tryPercentCalculation, trySimpleInterest } from "./calc";
 
 describe("safeEvalExpression", () => {
   it("respeita precedência e parênteses", () => {
@@ -30,5 +30,21 @@ describe("calculadoras", () => {
   it("só injeta contexto quando há cálculo", () => {
     expect(buildCalcContext("quem descobriu o Brasil?")).toBe("");
     expect(buildCalcContext("quanto é 2 + 3 * 4")).toContain("CÁLCULO VERIFICADO PELO SERVIDOR");
+  });
+
+  it("calcula variações percentuais em linguagem natural", () => {
+    expect(buildCalcContext("Um produto de R$ 500 recebeu desconto de 20%. Qual o preço final?")).toContain("400");
+    expect(buildCalcContext("Um preço de R$ 800 aumentou 12%. Qual o novo preço?")).toContain("896");
+  });
+  it("remove pontuação final de expressões aritméticas", () => {
+    expect(buildCalcContext("Calcule 960 - 275.")).toContain("685");
+  });
+  it("calcula divisão em linguagem natural", () => {
+    expect(tryDivisionCalculation("Divida 1.440 por 12.")?.value).toBe(120);
+    expect(buildCalcContext("Divida 1.440 por 12.")).toContain("120");
+  });
+  it("calcula média de uma lista", () => {
+    expect(tryAverageCalculation("A média de 6, 8, 7, 9 e 10 é quanto?")?.value).toBe(8);
+    expect(buildCalcContext("A média de 6, 8, 7, 9 e 10 é quanto?")).toContain("8");
   });
 });
