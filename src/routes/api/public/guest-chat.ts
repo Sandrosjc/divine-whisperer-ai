@@ -164,10 +164,17 @@ export const Route = createFileRoute("/api/public/guest-chat")({
             searchContext = "";
           }
         }
+        const { buildSelfCheckRules } = await import("@/lib/clara/verify");
+        const selfCheckRules = buildSelfCheckRules({
+          hasCalc: Boolean(calcContext),
+          hasSearch: Boolean(searchContext),
+          isAdvanced: false,
+        });
         const sys = [
           ref ? system + "\nUse this free public reference only if relevant: " + ref : system,
           calcContext,
           searchContext,
+          selfCheckRules,
           enemContext,
         ].filter(Boolean).join("\n\n");
         // Visitante: no máximo a camada pedagógica e respostas curtas, para a degustação não gerar custo alto.
