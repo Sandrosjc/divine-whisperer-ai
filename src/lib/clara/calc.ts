@@ -176,6 +176,46 @@ export function tryDivisionCalculation(text: string): { label: string; value: nu
   return Number.isFinite(result) ? { label: value + " dividido por " + divisor, value: result, formatted: currency ? money(result) : fmt(result) } : null;
 }
 
+
+export function tryRuleOfThree(text: string): { label: string; value: number; formatted: string } | null {
+  const patterns = [
+    /se\s+([\d.,]+)\s+\S+\s+(?:custam|custa|usam|usa|gastam|gasta|levam|leva)\s+(R\$\s*)?([\d.,]+)\s*[^?.\d]*?,\s*quanto\s+(?:custam|custa|ser[aá]\s+necess[aá]rio|gastam|gasta)\s+([\d.,]+)/i,
+    /percorre\s+([\d.,]+)\s*km\s+com\s+([\d.,]+)\s+litros?[^?\d]*?(\d+(?:[.,]\d+)?)\s*km/i,
+    /receita\s+para\s+([\d.,]+)\s+pessoas?\s+usa\s+([\d.,]+)\s*(g|kg|ml|l)\b[^?\d]*?para\s+([\d.,]+)\s+pessoas?/i,
+  ];
+  for (let index = 0; index < patterns.length; index++) {
+    const m = text.match(patterns[index]);
+    if (!m) continue;
+    const a = parseNumber(m[1]);
+    const b = parseNumber(index === 0 ? m[3] : m[2]);
+    const c = parseNumber(index === 0 || index === 2 ? m[4] : m[3]);
+    if (a === 0 || ![a, b, c].every(Number.isFinite)) return null;
+    const value = b * c / a;
+    if (!Number.isFinite(value)) return null;
+    const currency = index === 0 && Boolean(m[2]);
+    const unit = index === 1 ? " litros" : index === 2 ? " " + m[3] : "";
+    return { label: "Regra de três", value, formatted: (currency ? money(value) : fmt(value)) + unit };
+  }
+  return null;
+}
+
+export function trySimpleProbability(text: string): { label: string; value: number; formatted: string } | null {
+  const m = text.match(/([\d]+)\s+bolas?\s+([a-zÀ-ÿ]+)\s+e\s+([\d]+)\s+(?:bolas?\s+)?([a-zÀ-ÿ]+).*?probabilidade\s+(?:percentual\s+)?de\s+(?:retirar|tirar|sair)\s+(?:uma\s+)?([a-zÀ-ÿ]+)/i);
+  if (m) {
+    const a = Number(m[1]), b = Number(m[3]);
+    const radical = (s: string) => s.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[sao]+$/, "");
+    const wanted = radical(m[5]);
+    const favorable = wanted === radical(m[2]) ? a : wanted === radical(m[4]) ? b : 0;
+    if (a + b > 0 && favorable > 0) {
+      const value = favorable / (a + b) * 100;
+      return { label: "Probabilidade de " + m[5], value, formatted: fmt(value) + "%" };
+    }
+  }
+  const die = text.match(/dado\s+honesto.*probabilidade\s+(?:percentual\s+)?de\s+sair\s+(?:n[uú]mero\s+)?(par|[ií]mpar)/i);
+  if (die) return { label: "Probabilidade de sair " + die[1], value: 50, formatted: "50%" };
+  return null;
+}
+
 export function tryAverageCalculation(text: string): { label: string; value: number; formatted: string } | null {
   const m = text.match(/m[eé]dia\s+(?:aritm[eé]tica\s+)?(?:de|entre)\s+(\d+(?:[.,]\d+)*(?:\s*,\s*\d+(?:[.,]\d+)*)*(?:\s+e\s+\d+(?:[.,]\d+)*)?)/i);
   if (!m) return null;
@@ -197,6 +237,10 @@ export function buildCalcContext(userMessage: string): string {
   if (average) return "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\n" + average.label + " = " + average.formatted + ".";
   const division = tryDivisionCalculation(userMessage);
   if (division) return "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\n" + division.label + " = " + division.formatted + ".";
+  const rule = tryRuleOfThree(userMessage);
+  if (rule) return "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\n" + rule.label + " = " + rule.formatted + ".";
+  const probability = trySimpleProbability(userMessage);
+  if (probability) return "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\n" + probability.label + " = " + probability.formatted + ".";
   if (!/[+*/^×÷-]/.test(userMessage)) return "";
   const expression = userMessage.match(/[\d.,()\s]+(?:[+*/^×÷-][\d.,()\s]+)+/);
   if (!expression) return "";

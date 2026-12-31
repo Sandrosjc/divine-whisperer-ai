@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCalcContext, safeEvalExpression, tryAverageCalculation, tryCompoundInterest, tryDivisionCalculation, tryPercentCalculation, trySimpleInterest } from "./calc";
+import { buildCalcContext, safeEvalExpression, tryAverageCalculation, tryCompoundInterest, tryDivisionCalculation, tryPercentCalculation, trySimpleInterest, tryRuleOfThree, trySimpleProbability } from "./calc";
 
 describe("safeEvalExpression", () => {
   it("respeita precedência e parênteses", () => {
@@ -27,6 +27,17 @@ describe("calculadoras", () => {
   it("calcula juros simples", () => {
     expect(trySimpleInterest("juros simples: capital R$ 1.000 a 2% ao mês por 12 meses")?.amount).toBe(1240);
   });
+
+  it("calcula regra de três em situações comuns", () => {
+    expect(tryRuleOfThree("Se 3 cadernos custam R$ 27, quanto custam 8 cadernos pelo mesmo preço unitário?")?.value).toBe(72);
+    expect(tryRuleOfThree("Um carro percorre 180 km com 15 litros. Quantos litros gastará em 300 km, mantendo o consumo?")?.value).toBe(25);
+    expect(tryRuleOfThree("Uma receita para 4 pessoas usa 300 g de farinha. Quanto será necessário para 10 pessoas?")?.value).toBe(750);
+  });
+  it("calcula probabilidades simples", () => {
+    expect(trySimpleProbability("Uma urna tem 3 bolas vermelhas e 2 azuis. Qual a probabilidade percentual de retirar uma vermelha?")?.value).toBe(60);
+    expect(trySimpleProbability("Ao lançar um dado honesto, qual a probabilidade percentual de sair número par?")?.value).toBe(50);
+  });
+
   it("só injeta contexto quando há cálculo", () => {
     expect(buildCalcContext("quem descobriu o Brasil?")).toBe("");
     expect(buildCalcContext("quanto é 2 + 3 * 4")).toContain("CÁLCULO VERIFICADO PELO SERVIDOR");
