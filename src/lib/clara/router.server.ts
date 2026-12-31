@@ -80,10 +80,10 @@ export const TIERS: Record<Tier, TierConfig> = {
   simple: {
     maxTokens: 500,
     keepTurns: 2,
-    spread: 2,
+    spread: 1,
     timeoutMs: 12000,
     deadlineMs: 20000,
-    order: ["groq", "gemini", "mistral", "openrouter"],
+    order: ["gemini", "groq", "mistral", "openrouter"],
     models: {
       groq: ["openai/gpt-oss-20b", "llama-3.3-70b-versatile"],
       gemini: ["gemini-2.5-flash-lite", "gemini-2.5-flash"],
@@ -94,10 +94,10 @@ export const TIERS: Record<Tier, TierConfig> = {
   pedagogical: {
     maxTokens: 1600,
     keepTurns: 6,
-    spread: 2,
+    spread: 1,
     timeoutMs: 25000,
     deadlineMs: 35000,
-    order: ["gemini", "mistral", "groq", "openrouter"],
+    order: ["gemini", "groq", "mistral", "openrouter"],
     models: {
       gemini: ["gemini-2.5-flash", "gemini-2.5-flash-lite"],
       mistral: ["mistral-medium-latest", "mistral-small-latest"],
@@ -108,10 +108,10 @@ export const TIERS: Record<Tier, TierConfig> = {
   advanced: {
     maxTokens: 3200,
     keepTurns: 8,
-    spread: 2,
+    spread: 1,
     timeoutMs: 35000,
     deadlineMs: 45000,
-    order: ["gemini", "mistral", "groq", "openrouter"],
+    order: ["gemini", "groq", "mistral", "openrouter"],
     models: {
       gemini: ["gemini-2.5-pro", "gemini-2.5-flash"],
       mistral: ["mistral-large-latest", "mistral-medium-latest", "mistral-small-latest"],
