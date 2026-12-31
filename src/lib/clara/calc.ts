@@ -101,10 +101,12 @@ export function tryPercentCalculation(text: string): { label: string; value: num
     const value = parseNumber(m[1]) / 100 * parseNumber(m[2]);
     return Number.isFinite(value) ? { label: m[1] + "% de " + m[2], value, formatted: money(value) } : null;
   }
-  m = s.match(/(?:desconto\s+de\s*)?([\d.,]+)\s*%\s*(?:de\s*)?(?:desconto\s+sobre|sobre)\s*(?:R\$\s*)?([\d.,]+)/i);
+  m = s.match(/(?:desconto\s+de\s*([\d.,]+)\s*%\s+sobre|([\d.,]+)\s*%\s+desconto\s+sobre)\s*(?:R\$\s*)?([\d.,]+)/i);
   if (m) {
-    const value = parseNumber(m[2]) * (1 - parseNumber(m[1]) / 100);
-    return Number.isFinite(value) ? { label: "Desconto de " + m[1] + "% sobre " + m[2], value, formatted: money(value) } : null;
+    const rate = m[1] ?? m[2];
+    const base = m[3];
+    const value = parseNumber(base) * (1 - parseNumber(rate) / 100);
+    return Number.isFinite(value) ? { label: "Desconto de " + rate + "% sobre " + base, value, formatted: money(value) } : null;
   }
   m = s.match(/(?:aumento\s+de\s*)?([\d.,]+)\s*%\s*(?:de\s*)?(?:aumento\s+sobre|sobre)\s*(?:R\$\s*)?([\d.,]+)/i);
   if (m) {
