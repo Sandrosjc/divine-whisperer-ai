@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BenchmarkCase, BenchmarkCategory } from "./benchmark-cases";
+import type { BenchmarkScoreResult } from "./benchmark-score";
 import { scoreBenchmarkCase, summarizeBenchmark } from "./benchmark-score";
 
 const makeCase = (
@@ -45,7 +46,7 @@ describe("summarizeBenchmark", () => {
       { id: "m2", category: "matematica", ok: false, issues: [{ code: "calc_mismatch", message: "Divergência" }] },
       { id: "l1", category: "logica", ok: true, issues: [] },
       { id: "p1", category: "pesquisa", ok: false, issues: [{ code: "missing_source", message: "Fonte ausente" }] },
-    ] as const;
+    ] satisfies BenchmarkScoreResult[];
 
     expect(summarizeBenchmark([...results])).toEqual({
       total: 4,
