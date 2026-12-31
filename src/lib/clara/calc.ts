@@ -96,7 +96,17 @@ const fmt = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 8 
 
 export function tryPercentCalculation(text: string): { label: string; value: number; formatted: string } | null {
   const s = text.replace(/\./g, (m, offset) => m);
-  let m = s.match(/([\d.,]+)\s*%\s*de\s*(?:R\$\s*)?([\d.,]+)/i);
+  let m = s.match(/(?:R\$\s*)?([\d.,]+)\s+(?:recebeu|teve|com)\s+desconto\s+de\s+([\d.,]+)\s*%/i);
+  if (m) {
+    const value = parseNumber(m[1]) * (1 - parseNumber(m[2]) / 100);
+    return Number.isFinite(value) ? { label: "Desconto de " + m[2] + "% sobre " + m[1], value, formatted: /R\$/i.test(m[0]) ? money(value) : fmt(value) } : null;
+  }
+  m = s.match(/(?:R\$\s*)?([\d.,]+)\s+(?:[a-zÀ-ÿ]+\s+){0,2}(?:aumentou|subiu|cresceu|cresce)\s+(?:em\s+)?([\d.,]+)\s*%/i);
+  if (m) {
+    const value = parseNumber(m[1]) * (1 + parseNumber(m[2]) / 100);
+    return Number.isFinite(value) ? { label: "Aumento de " + m[2] + "% sobre " + m[1], value, formatted: /R\$/i.test(m[0]) ? money(value) : fmt(value) } : null;
+  }
+  m = s.match(/([\d.,]+)\s*%\s*de\s*(?:R\$\s*)?([\d.,]+)/i);
   if (m) {
     const value = parseNumber(m[1]) / 100 * parseNumber(m[2]);
     return Number.isFinite(value) ? { label: m[1] + "% de " + m[2], value, formatted: money(value) } : null;
@@ -155,6 +165,27 @@ export function trySimpleInterest(text: string): CalcResult | null {
   return { ...input, amount, interest, formatted: money(amount) };
 }
 
+export function tryDivisionCalculation(text: string): { label: string; value: number; formatted: string } | null {
+  let m = text.match(/divid(?:a|ir)\s+(?:R\$\s*)?([\d.,]+)\s+por\s+([\d.,]+)/i);
+  if (!m) m = text.match(/(?:R\$\s*)?([\d.,]+)\s+(?:foi\s+)?dividid[ao](?:\s+igualmente)?\s+(?:entre|por)\s+(\d+)/i);
+  if (!m) return null;
+  const value = parseNumber(m[1]), divisor = parseNumber(m[2]);
+  if (!Number.isFinite(value) || !Number.isFinite(divisor) || divisor === 0) return null;
+  const result = value / divisor;
+  const currency = /R\$/i.test(m[0]);
+  return Number.isFinite(result) ? { label: value + " dividido por " + divisor, value: result, formatted: currency ? money(result) : fmt(result) } : null;
+}
+
+export function tryAverageCalculation(text: string): { label: string; value: number; formatted: string } | null {
+  const m = text.match(/m[eé]dia\s+(?:aritm[eé]tica\s+)?(?:de|entre)\s+([\d.,\s]+(?:,\s*[\d.,]+)*(?:\s+e\s+[\d.,]+)?)/i);
+  if (!m) return null;
+  const tokens = m[1].trim().split(/,\s*|\s+e\s+/i).map((part) => part.trim()).filter(Boolean);
+  const values = tokens.map(parseNumber);
+  if (values.length < 2 || values.some((value) => !Number.isFinite(value))) return null;
+  const result = values.reduce((sum, value) => sum + value, 0) / values.length;
+  return Number.isFinite(result) ? { label: "Média de " + values.join(", "), value: result, formatted: fmt(result) } : null;
+}
+
 export function buildCalcContext(userMessage: string): string {
   const pct = tryPercentCalculation(userMessage);
   if (pct) return "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\n" + pct.label + " = " + pct.formatted + ".";
@@ -162,9 +193,14 @@ export function buildCalcContext(userMessage: string): string {
   if (compound) return "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\nJuros compostos: M = C × (1 + i)^t = " + compound.formatted + " (juros: " + money(compound.interest) + ").";
   const simple = trySimpleInterest(userMessage);
   if (simple) return "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\nJuros simples: M = C × (1 + i × t) = " + simple.formatted + " (juros: " + money(simple.interest) + ").";
+  const average = tryAverageCalculation(userMessage);
+  if (average) return "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\n" + average.label + " = " + average.formatted + ".";
+  const division = tryDivisionCalculation(userMessage);
+  if (division) return "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\n" + division.label + " = " + division.formatted + ".";
   if (!/[+*/^×÷-]/.test(userMessage)) return "";
   const expression = userMessage.match(/[\d.,()\s]+(?:[+*/^×÷-][\d.,()\s]+)+/);
   if (!expression) return "";
-  const value = safeEvalExpression(expression[0].trim());
-  return value === null ? "" : "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\n" + expression[0].trim() + " = " + fmt(value) + ".";
+  const cleanedExpression = expression[0].trim().replace(/[.,;\s]+$/g, "");
+  const value = safeEvalExpression(cleanedExpression);
+  return value === null ? "" : "CÁLCULO VERIFICADO PELO SERVIDOR (use exatamente estes números; não invente nem altere o resultado):\n" + cleanedExpression + " = " + fmt(value) + ".";
 }
