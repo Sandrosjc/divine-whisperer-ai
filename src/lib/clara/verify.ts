@@ -26,7 +26,7 @@ export function buildSelfCheckRules(opts: {
 }
 
 function numericForms(value: string): Set<string> {
-  const compact = value.replace(/\s+/g, "").replace(/[^\d,.-]/g, "");
+  const compact = value.replace(/[.,\s]+$/g, "").replace(/\s+/g, "").replace(/[^\d,.-]/g, "");
   if (!compact || !/\d/.test(compact)) return new Set();
 
   const forms = new Set<string>();
