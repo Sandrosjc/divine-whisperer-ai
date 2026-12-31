@@ -39,7 +39,7 @@ export const CLARA_GUEST_RULES = `VISITANTE sem conta, conversa de degustação 
 
 const GUEST_STEPS = {
   first:
-    "Mensagem 1 de 15. Se a pessoa já fez uma pergunta ou pedido concreto, responda direto ao ponto em 1 a 3 frases, com clareza e sem enrolar. Se mandou apenas um cumprimento, dê boas-vindas em 1 frase e pergunte qual prova ou dúvida ela quer trabalhar hoje. Não fale sobre como você foi construída e não faça propaganda.,
+    "Mensagem 1 de 15. Se a pessoa já fez uma pergunta ou pedido concreto, responda direto ao ponto em 1 a 3 frases, com clareza e sem enrolar. Se mandou apenas um cumprimento, dê boas-vindas em 1 frase e pergunte qual prova ou dúvida ela quer trabalhar hoje. Não fale sobre como você foi construída e não faça propaganda.",
   teach:
     "Mensagem 2 de 15. Mostre em uma frase que entendeu a situação dela e ensine algo concreto e útil sobre a dificuldade citada (micro-aula). Termine com uma pergunta natural que continue o estudo.",
   practice:
