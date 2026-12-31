@@ -16,6 +16,25 @@ import { readEditorialNews } from "@/lib/news.functions";
 import type { NewsLang, EditorialItem } from "@/lib/news.server";
 
 type Msg = { role: "me" | "chq"; text: string };
+
+function renderMessageContent(text: string) {
+  const parts = text.split(/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g);
+  return parts.map((part, index) => {
+    if (index % 3 === 1) {
+      const url = parts[index + 1];
+      return (
+        <img
+          key={index}
+          src={url}
+          alt={part || "Imagem da questão"}
+          loading="lazy"
+          className="my-2 max-h-96 max-w-full rounded-lg border border-current/15 bg-white object-contain"
+        />
+      );
+    }
+    return index % 3 === 0 ? part : null;
+  });
+}
 const PLAN_LINKS = [
   { name: "Grátis", href: "/plans" },
   { name: "Mensal", href: "/plans" },
@@ -552,7 +571,7 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
                       <p>Conte qual prova você quer conquistar. Vou ajudar a organizar seus estudos e acompanhar você passo a passo.</p>
                     </div>
                   )}
-                  {visibleMessages.map((m, i) => m.role === "me" ? <div key={i} className="chequetto-message-user">{m.text}</div> : <div key={i} className="chequetto-message-assistant"><div>{m.text}</div><button type="button" onClick={() => void toggleClaraSpeech(m.text, i)} disabled={loadingSpeechIndex === i} aria-label={speakingIndex === i ? "Pausar explicação da Clara" : "Ouvir explicação da Clara"} title={speakingIndex === i ? "Pausar explicação" : "Ouvir explicação"} className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border border-current/20 px-3 py-1.5 text-xs font-medium opacity-85 transition hover:opacity-100 disabled:opacity-50">{speakingIndex === i ? <Pause size={15} /> : <Volume2 size={16} />}{loadingSpeechIndex === i ? "Preparando áudio…" : speakingIndex === i ? "Pausar áudio" : "Ouvir explicação"}</button></div>)}
+                  {visibleMessages.map((m, i) => m.role === "me" ? <div key={i} className="chequetto-message-user">{m.text}</div> : <div key={i} className="chequetto-message-assistant"><div className="whitespace-pre-wrap">{renderMessageContent(m.text)}</div><button type="button" onClick={() => void toggleClaraSpeech(m.text, i)} disabled={loadingSpeechIndex === i} aria-label={speakingIndex === i ? "Pausar explicação da Clara" : "Ouvir explicação da Clara"} title={speakingIndex === i ? "Pausar explicação" : "Ouvir explicação"} className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border border-current/20 px-3 py-1.5 text-xs font-medium opacity-85 transition hover:opacity-100 disabled:opacity-50">{speakingIndex === i ? <Pause size={15} /> : <Volume2 size={16} />}{loadingSpeechIndex === i ? "Preparando áudio…" : speakingIndex === i ? "Pausar áudio" : "Ouvir explicação"}</button></div>)}
                   {searchOpen && searchTerm && visibleMessages.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma mensagem desta conversa corresponde à busca.</p>}
                   {busy && <div className="chequetto-thinking" aria-label="Chequetto está pensando"><span>✦</span><span>✦</span><span>✦</span></div>}
                   {locked && <section className="chequetto-chat-notice" role="status" aria-live="polite">
