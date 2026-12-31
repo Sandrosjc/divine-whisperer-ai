@@ -159,13 +159,18 @@ export const Route = createFileRoute("/api/chat")({
             }
           }
           let selfCheckRules = "";
+          let scenarioRules = "";
           if (useClara) {
-            const { buildSelfCheckRules } = await import("@/lib/clara/verify");
+            const [{ buildSelfCheckRules }, { buildScenarioChecklist }] = await Promise.all([
+              import("@/lib/clara/verify"),
+              import("@/lib/clara/scenarios"),
+            ]);
             selfCheckRules = buildSelfCheckRules({
               hasCalc: Boolean(calcContext),
               hasSearch: Boolean(claraSearchContext),
               isAdvanced: true,
             });
+            scenarioRules = buildScenarioChecklist(parsed.data.message);
           }
           let enemContext = "";
           if (useClara) {
@@ -189,7 +194,7 @@ export const Route = createFileRoute("/api/chat")({
               }
             }
           }
-          const instructions = [base, chefInstructions, specialization ? "\n\nSpecialization for the user's active plan:\n" + specialization : "", context ? "\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n" + context : "", calcContext, claraSearchContext, selfCheckRules, enemContext].filter(Boolean).join("\n");
+          const instructions = [base, chefInstructions, specialization ? "\n\nSpecialization for the user's active plan:\n" + specialization : "", context ? "\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n" + context : "", calcContext, claraSearchContext, selfCheckRules, scenarioRules, enemContext].filter(Boolean).join("\n");
           const answer = await ai.streamAnswer(engine, instructions, messages, async (text) => {
             try {
               await insertRow("chat_messages", { user_id: userId, role: "assistant", content: text }, token);

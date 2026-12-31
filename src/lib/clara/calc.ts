@@ -177,7 +177,7 @@ export function tryDivisionCalculation(text: string): { label: string; value: nu
 }
 
 export function tryAverageCalculation(text: string): { label: string; value: number; formatted: string } | null {
-  const m = text.match(/m[eé]dia\s+(?:aritm[eé]tica\s+)?(?:de|entre)\s+([\d.,]+(?:\s*,\s*[\d.,]+)*(?:\s+e\s+[\d.,]+)?)/i);
+  const m = text.match(/m[eé]dia\s+(?:aritm[eé]tica\s+)?(?:de|entre)\s+(\d+(?:[.,]\d+)*(?:\s*,\s*\d+(?:[.,]\d+)*)*(?:\s+e\s+\d+(?:[.,]\d+)*)?)/i);
   if (!m) return null;
   const tokens = m[1].trim().split(/,\s*|\s+e\s+/i).map((part) => part.trim()).filter(Boolean);
   const values = tokens.map(parseNumber);

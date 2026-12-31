@@ -165,6 +165,8 @@ export const Route = createFileRoute("/api/public/guest-chat")({
           }
         }
         const { buildSelfCheckRules } = await import("@/lib/clara/verify");
+        const { buildScenarioChecklist } = await import("@/lib/clara/scenarios");
+        const scenarioRules = buildScenarioChecklist(lastUser);
         const selfCheckRules = buildSelfCheckRules({
           hasCalc: Boolean(calcContext),
           hasSearch: Boolean(searchContext),
@@ -175,6 +177,7 @@ export const Route = createFileRoute("/api/public/guest-chat")({
           calcContext,
           searchContext,
           selfCheckRules,
+          scenarioRules,
           enemContext,
         ].filter(Boolean).join("\n\n");
         // Visitante: no máximo a camada pedagógica e respostas curtas, para a degustação não gerar custo alto.
