@@ -125,6 +125,8 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         const { publicContext } = await import("@/lib/public-knowledge.server");
         const lastUser = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
         const ref = await publicContext(lastUser, lang);
+        const { buildCalcContext } = await import("@/lib/clara/calc");
+        const calcContext = buildCalcContext(lastUser);
         let enemContext = "";
         const { detectEnemQuestionRequest, fetchEnemQuestion } = await import("@/lib/clara/enem.server");
         const enemHistoryContext = history.map((message) => message.content).join("\n");
@@ -140,6 +142,7 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         }
         const sys = [
           ref ? system + "\nUse this free public reference only if relevant: " + ref : system,
+          calcContext,
           enemContext,
         ].filter(Boolean).join("\n\n");
         // Visitante: no máximo a camada pedagógica e respostas curtas, para a degustação não gerar custo alto.
