@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { BookOpen, Search, ExternalLink, Globe2, LibraryBig, ArrowUpRight, Sparkles, BookMarked, Languages, ChevronRight } from "lucide-react";
+import { BookOpen, Search, ExternalLink, Globe2, LibraryBig, ArrowUpRight, Sparkles, Languages, ChevronRight } from "lucide-react";
 
 type Book = { title: string; subtitle?: string; language: "Português" | "English"; category: string; store: string; url: string; cover: string; verified: boolean };
 
