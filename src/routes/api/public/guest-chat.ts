@@ -140,9 +140,34 @@ export const Route = createFileRoute("/api/public/guest-chat")({
             return json(200, { text: directQuestion, engine: "enem-official", ...meta });
           }
         }
+        let searchContext = "";
+        if (!enemRequest) {
+          try {
+            const { needsWebSearch } = await import("@/lib/clara/search-trigger");
+            if (needsWebSearch(lastUser)) {
+              const { searchWebAndPublicDatabases } = await import("@/lib/web-search.server");
+              let timeout: ReturnType<typeof setTimeout> | undefined;
+              try {
+                const result = await Promise.race([
+                  searchWebAndPublicDatabases(lastUser, lang),
+                  new Promise<{ context: string }>((resolve) => {
+                    timeout = setTimeout(() => resolve({ context: "" }), 8000);
+                  }),
+                ]);
+                searchContext = result.context ?? "";
+              } finally {
+                if (timeout) clearTimeout(timeout);
+              }
+            }
+          } catch (error) {
+            console.warn("[guest-chat] pesquisa externa indisponível:", error);
+            searchContext = "";
+          }
+        }
         const sys = [
           ref ? system + "\nUse this free public reference only if relevant: " + ref : system,
           calcContext,
+          searchContext,
           enemContext,
         ].filter(Boolean).join("\n\n");
         // Visitante: no máximo a camada pedagógica e respostas curtas, para a degustação não gerar custo alto.
