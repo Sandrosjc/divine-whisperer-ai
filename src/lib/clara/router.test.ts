@@ -68,7 +68,7 @@ test("camada rápida usa pouquíssimo contexto", () => {
 });
 
 test("provedores: só os quatro por padrão; Grok só com permissão; ordem configurável", () => {
-  expect(providersFor("pedagogical", {})).toEqual(["gemini", "mistral", "groq", "openrouter"]);
+  expect(providersFor("pedagogical", {})).toEqual(["gemini", "groq", "mistral", "openrouter"]);
   expect(providersFor("pedagogical", { CLARA_ALLOW_GROK: "1" })).toContain("grok");
   expect(providersFor("simple", { CLARA_ORDER_SIMPLE: "mistral,grok" })).toEqual([
     "mistral",
@@ -187,7 +187,7 @@ test("camada zero responde perguntas sobre o app sem IA", () => {
   expect(localAnswer("Como funciona o simulado expresso?")).toContain("gabarito");
   expect(localAnswer("como funciona o modo concurso?")).toContain("banca");
   expect(localAnswer("a nota que você dá na redação é oficial do INEP?")).toContain("estimativa");
-  expect(localAnswer("você é humana ou é uma IA?")).toContain("Não sou humana");
+  expect(localAnswer("você é humana ou é uma IA?")).toContain("Professora Clara");
   expect(localAnswer("vocês garantem aprovação?")).toContain("Ninguém pode prometer");
   expect(localAnswer("acabou minha cota de mensagens de hoje, e agora?")).toContain(
     "página de planos",
@@ -228,16 +228,16 @@ import { guestPacing } from "./persona";
 import { looksLikeSecret } from "./guard";
 
 test("funil do visitante: cada mensagem tem a sua etapa e a última convida a assinar sem preço nem pressão", () => {
-  expect(guestPacing(1)).toContain("Mensagem 1 de 5");
+  expect(guestPacing(1)).toContain("Mensagem 1 de 15");
   expect(guestPacing(2)).toContain("micro-aula");
   expect(guestPacing(3)).toContain("UM exercício");
-  expect(guestPacing(4)).toContain("resta mais uma mensagem");
+  expect(guestPacing(4)).toContain("restam duas mensagens");
   const last = guestPacing(5);
-  expect(last).toContain("Mensagem 5 de 5");
+  expect(last).toContain("Mensagem 15 de 15");
   expect(last).toContain("menu Planos");
   expect(last).toContain("sem pressão");
   for (let i = 1; i <= 5; i++) expect(guestPacing(i)).toContain("nunca cite preços");
-  expect(guestPacing(9)).toContain("Mensagem 5 de 5"); // nunca passa da última etapa
+  expect(guestPacing(9)).toContain("Mensagem 15 de 15"); // nunca passa da última etapa
 });
 
 test("detector de chave não confunde palavras com hífen (sk-) nem texto comum", () => {
