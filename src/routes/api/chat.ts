@@ -134,6 +134,30 @@ export const Route = createFileRoute("/api/chat")({
             const { buildCalcContext } = await import("@/lib/clara/calc");
             calcContext = buildCalcContext(parsed.data.message);
           }
+          let claraSearchContext = "";
+          if (useClara) {
+            try {
+              const { needsWebSearch } = await import("@/lib/clara/search-trigger");
+              if (needsWebSearch(parsed.data.message)) {
+                const { searchWebAndPublicDatabases } = await import("@/lib/web-search.server");
+                let timeout: ReturnType<typeof setTimeout> | undefined;
+                try {
+                  const result = await Promise.race([
+                    searchWebAndPublicDatabases(parsed.data.message, parsed.data.language ?? "pt"),
+                    new Promise<{ context: string }>((resolve) => {
+                      timeout = setTimeout(() => resolve({ context: "" }), 8000);
+                    }),
+                  ]);
+                  claraSearchContext = result.context ?? "";
+                } finally {
+                  if (timeout) clearTimeout(timeout);
+                }
+              }
+            } catch (error) {
+              console.warn("[chat] pesquisa externa indisponível:", error);
+              claraSearchContext = "";
+            }
+          }
           let enemContext = "";
           if (useClara) {
             const { detectEnemQuestionRequest, fetchEnemQuestion } = await import("@/lib/clara/enem.server");
@@ -156,7 +180,7 @@ export const Route = createFileRoute("/api/chat")({
               }
             }
           }
-          const instructions = [base, chefInstructions, specialization ? "\n\nSpecialization for the user's active plan:\n" + specialization : "", context ? "\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n" + context : "", calcContext, enemContext].filter(Boolean).join("\n");
+          const instructions = [base, chefInstructions, specialization ? "\n\nSpecialization for the user's active plan:\n" + specialization : "", context ? "\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n" + context : "", calcContext, claraSearchContext, enemContext].filter(Boolean).join("\n");
           const answer = await ai.streamAnswer(engine, instructions, messages, async (text) => {
             try {
               await insertRow("chat_messages", { user_id: userId, role: "assistant", content: text }, token);
