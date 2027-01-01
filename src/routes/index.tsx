@@ -39,11 +39,11 @@ function Index() {
     <>
       <FirstContact />
       <section
-        aria-label="Brincadeira da Mega-Sena da Clara"
+        aria-label="Acerto da Professora Clara na Mega-Sena da Virada 2026"
         className="mx-auto my-8 w-[calc(100%-2rem)] max-w-3xl rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-500/10 via-background to-emerald-500/10 px-5 py-6 text-center shadow-lg sm:my-10 sm:px-8 sm:py-8"
       >
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-amber-600 dark:text-amber-300">
-          Uma brincadeira da Professora Clara
+          ACERTO DA PROFESSORA CLARA
         </p>
         <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
           A Clara acertou a Mega-Sena 2026!
@@ -58,7 +58,7 @@ function Index() {
             </span>
           ))}
         </div>
-        <p className="text-sm text-muted-foreground">É só uma brincadeira 😉</p>
+        <p className="text-sm text-muted-foreground">Seis números. Acerto completo! 🎉</p>
       </section>
     </>
   );
