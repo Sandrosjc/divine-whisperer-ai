@@ -365,12 +365,47 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
       await audio.play();
       setSpeakingIndex(index);
     } catch (error) {
-      // Não usar a voz local do aparelho: ela pode soar robótica e mascarar a falha da voz neural.
-      setSpeechError(
-        error instanceof Error
-          ? error.message
-          : "A voz neural da Clara está indisponível. Verifique a configuração de voz na Vercel.",
-      );
+      // Reserva local: usa a melhor voz pt-BR instalada no aparelho quando a voz neural remota falhar.
+      const synth = window.speechSynthesis;
+      if (synth && typeof SpeechSynthesisUtterance !== "undefined") {
+        try {
+          synth.cancel();
+          const voices = synth.getVoices();
+          const voice =
+            voices.find((item) => /^pt-BR$/i.test(item.lang) && /neural|natural|google|microsoft/i.test(item.name)) ??
+            voices.find((item) => /^pt-BR$/i.test(item.lang)) ??
+            null;
+          const utterance = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, " ").replace(/\s+/g, " ").trim());
+          utterance.lang = "pt-BR";
+          utterance.rate = 0.98;
+          utterance.pitch = 1;
+          if (voice) utterance.voice = voice;
+          speechIndexRef.current = index;
+          utterance.onend = () => {
+            if (speechIndexRef.current === index) {
+              speechIndexRef.current = null;
+              setSpeakingIndex(null);
+            }
+          };
+          utterance.onerror = () => {
+            if (speechIndexRef.current === index) {
+              speechIndexRef.current = null;
+              setSpeakingIndex(null);
+              setSpeechError("O aparelho não conseguiu reproduzir a voz em português. Verifique as vozes instaladas.");
+            }
+          };
+          synth.speak(utterance);
+          setSpeakingIndex(index);
+        } catch {
+          setSpeechError("Não foi possível iniciar a voz de reserva do aparelho.");
+        }
+      } else {
+        setSpeechError(
+          error instanceof Error
+            ? error.message
+            : "A voz neural da Clara está indisponível. Verifique a configuração de voz na Vercel.",
+        );
+      }
     } finally {
       setLoadingSpeechIndex(null);
     }
