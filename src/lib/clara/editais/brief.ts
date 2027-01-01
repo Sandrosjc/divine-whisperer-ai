@@ -19,6 +19,7 @@ import { htmlToText, norm, truncate } from "./text";
 import type { BancaId, Carreira, UF } from "./types";
 import { UFS } from "./types";
 import type { Registro } from "../memory.server";
+import { gerarPlano, planoSemanal, proximosDias, type TopicoPlano } from "../planoAtaque";
 
 export type Intencao =
   | { tipo: "edital_texto" }
@@ -155,7 +156,7 @@ const item = (t: PrioridadeTopico, comLei: boolean) => {
 export function blocoAnalise(
   p: Pareto,
   banca: string | undefined,
-  linhas: { passo?: string },
+  linhas: { passo?: string; plano?: string; proximos?: string },
 ): string {
   const alta = p.topicos.filter((t) => t.relevancia === "alta");
   const media = p.topicos.filter((t) => t.relevancia === "media");
@@ -182,6 +183,8 @@ export function blocoAnalise(
   if (p.banca)
     out.push(`RAIO-X DA BANCA (resumo): ${truncate(raioXTexto(p.banca).replace(/\n/g, " "), 700)}`);
    if (linhas.passo) out.push(`PRÓXIMO PASSO: ${linhas.passo}`);
+  if (linhas.plano) out.push(linhas.plano);
+  if (linhas.proximos) out.push(linhas.proximos);
   return truncate(out.join("\n"), MAX);
 }
 
@@ -217,11 +220,35 @@ export async function analisarTexto(
   const nomeBanca = pareto.banca?.nome;
 
   let passo: string | undefined;
+  let planoTexto: string | undefined;
+  let proximosTexto: string | undefined;
   if (!dataProva || !horas) {
     passo = `Pergunte ${dataProva ? "" : "a data da prova"}${!dataProva && !horas ? " e " : ""}${horas ? "" : "quantas horas livres o aluno tem por dia"} para montar o cronograma diário até a prova.`;
+  } else {
+    const topicos: TopicoPlano[] = pareto.topicos.map((t, idx) => ({
+      chave: `${t.disciplina}:${idx}`,
+      disciplina: t.disciplina,
+      texto: t.texto,
+      relevancia: t.relevancia,
+      ...(t.reforco ? { reforco: true } : {}),
+    }));
+    const plano = gerarPlano({
+      dataProva,
+      horasPorDia: horas,
+      topicos,
+      ...(nomeBanca ? { banca: nomeBanca } : {}),
+    });
+    if (!plano.erro) {
+      planoTexto = planoSemanal(plano);
+      proximosTexto = proximosDias(plano, 7);
+    } else {
+      passo = plano.erro || "Confira a data da prova e as horas disponíveis por dia para montar o cronograma.";
+    }
   }
   const context = blocoAnalise(pareto, nomeBanca, {
     ...(passo ? { passo } : {}),
+    ...(planoTexto ? { plano: planoTexto } : {}),
+    ...(proximosTexto ? { proximos: proximosTexto } : {}),
   });
   const registro: Registro = {
     ficha: {
