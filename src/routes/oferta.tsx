@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
 const lençolImage =
@@ -31,6 +32,51 @@ export const Route = createFileRoute("/oferta")({
 });
 
 function OfertaPage() {
+  const [visitas, setVisitas] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    const carregarContador = async () => {
+      try {
+        const storageKey = "chequetto_oferta_visitor_v1";
+        let visitorId = window.localStorage.getItem(storageKey);
+        if (!visitorId) {
+          visitorId = window.crypto.randomUUID();
+          window.localStorage.setItem(storageKey, visitorId);
+        }
+
+        const digest = await window.crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(visitorId),
+        );
+        const visitorHash = Array.from(new Uint8Array(digest))
+          .map((byte) => byte.toString(16).padStart(2, "0"))
+          .join("");
+
+        await fetch("/api/public/oferta-visits", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ visitorHash }),
+        });
+
+        const response = await fetch("/api/public/oferta-visits", {
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as { total?: number };
+        if (active && typeof data.total === "number") setVisitas(data.total);
+      } catch {
+        // O contador não pode impedir a página de ofertas de funcionar.
+      }
+    };
+
+    void carregarContador();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <main className="min-h-screen bg-[#fffaf7] px-2 py-4 text-[#241b1c] sm:px-6 sm:py-8">
       <div className="mx-auto max-w-5xl">
@@ -122,6 +168,14 @@ function OfertaPage() {
         <footer className="py-5 text-center text-[10px] text-[#8b7e7d] sm:py-8 sm:text-xs">
           Chequetto Ofertas · Consulte as condições no anúncio original.
         </footer>
+      </div>
+
+      <div
+        aria-live="polite"
+        className="fixed bottom-3 left-3 z-50 rounded-full bg-[#183b3a] px-3 py-2 text-xs font-bold text-white shadow-lg"
+      >
+        <span aria-hidden="true">👁 </span>
+        {visitas === null ? "VISITAS: ..." : `VISITAS: ${visitas.toLocaleString("pt-BR")}`}
       </div>
     </main>
   );
