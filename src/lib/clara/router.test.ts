@@ -134,14 +134,14 @@ test("cálculo usa modelo forte do 1º provedor; modelo inexistente (404) cai pa
   globalThis.fetch = (async (url: string, init?: { body?: string }) => {
     const model = JSON.parse(init?.body ?? "{}").model as string;
     seen.push({ url: String(url), model });
-    if (model === "gemini-2.5-pro") return new Response("model not found", { status: 404 });
+    if (model === "openai/gpt-oss-120b") return new Response("model not found", { status: 404 });
     return ok("**Resposta:** x = 5");
   }) as typeof fetch;
   const r = await claraComplete("SYS", [u("Resolva: 3x + 5 = 20")]);
   expect(r?.tier).toBe("advanced");
   expect(r?.text).toBe("Resposta: x = 5");
-  expect(seen.some((s) => s.model === "gemini-2.5-pro")).toBe(true);
-  expect(r?.model).toBe("gemini-2.5-flash");
+  expect(seen.some((s) => s.model === "openai/gpt-oss-120b")).toBe(true);
+  expect(r?.model).toBe("llama-3.3-70b-versatile");
   expect(seen.every((s) => !s.url.includes("x.ai"))).toBe(true); // Grok fora por padrão
 });
 
