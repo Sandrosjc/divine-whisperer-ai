@@ -67,7 +67,7 @@ function OfertaPage() {
             </div>
             <div className="flex flex-1 flex-col p-2.5 sm:p-7">
               <h2 className="text-sm font-black leading-tight sm:text-2xl">Jogo de Lençóis</h2>
-              <div className="mt-2 text-xl font-black tracking-tight text-[#df4938] sm:mt-5 sm:text-4xl">
+              <div className="mt-2 text-2xl font-black tracking-tight text-[#df4938] sm:mt-5 sm:text-4xl">
                 R$ 19,99
               </div>
               <p className="mt-1 text-[9px] font-semibold leading-tight text-[#23633c] sm:text-sm">
@@ -98,8 +98,14 @@ function OfertaPage() {
             </div>
             <div className="flex flex-1 flex-col p-2.5 sm:p-7">
               <h2 className="text-sm font-black leading-tight sm:text-2xl">Mangueira Mágica</h2>
-              <p className="mt-2 text-[10px] leading-snug text-[#65585a] sm:mt-4 sm:text-sm">
-                Prática para lavar e regar. Confira preço e detalhes no TikTok.
+              <div className="mt-2 text-xl font-black tracking-tight text-[#df4938] sm:mt-5 sm:text-4xl">
+                R$ 19,80
+              </div>
+              <p className="mt-1 text-[9px] font-extrabold leading-tight text-[#16804a] sm:text-sm">
+                🚚 FRETE GRÁTIS PARA TODO O BRASIL
+              </p>
+              <p className="mt-1 text-[9px] font-black uppercase leading-tight text-[#e94f3d] sm:text-sm">
+                🔥 SÓ HOJE!
               </p>
               <a
                 href={mangueiraLink}
