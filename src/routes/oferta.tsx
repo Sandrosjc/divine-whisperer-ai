@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const lençolImage =
   "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80";
+const mangueiraImage =
+  "https://product-hub-prd.madeiramadeira.com.br/722040560/images/12ff8444-a1b4-43f6-b1ec-caf70005ad0c77dcd97a64d42dc45ea8cee54.jpeg";
 const lençolLink = "https://vt.tiktok.com/ZS9mxxeDpU84a-GBsbe/";
 const mangueiraLink = "https://vt.tiktok.com/ZS9mxx2xwykP5-GRCER/";
 
@@ -64,9 +66,7 @@ function OfertaPage() {
               </span>
             </div>
             <div className="flex flex-1 flex-col p-2.5 sm:p-7">
-              <h2 className="text-sm font-black leading-tight sm:text-2xl">
-                Jogo de Lençóis
-              </h2>
+              <h2 className="text-sm font-black leading-tight sm:text-2xl">Jogo de Lençóis</h2>
               <div className="mt-2 text-xl font-black tracking-tight text-[#df4938] sm:mt-5 sm:text-4xl">
                 R$ 19,99
               </div>
@@ -85,22 +85,21 @@ function OfertaPage() {
           </article>
 
           <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-[0_8px_28px_rgba(68,38,32,0.12)] sm:rounded-[28px]">
-            <div className="relative flex h-28 items-center justify-center overflow-hidden bg-gradient-to-br from-[#dff5f1] via-[#b9e8e2] to-[#7ccfc5] sm:h-64">
-              <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/30 sm:h-48 sm:w-48" />
-              <div className="absolute -bottom-10 -left-8 h-32 w-32 rounded-full bg-[#3ca99e]/25 sm:h-56 sm:w-56" />
-              <span className="relative text-6xl drop-shadow-lg sm:text-9xl" aria-hidden="true">
-                🌀
-              </span>
+            <div className="relative h-28 overflow-hidden bg-white sm:h-64">
+              <img
+                src={mangueiraImage}
+                alt="Mangueira mágica expansível verde com pistola de esguicho"
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
               <span className="absolute left-1.5 top-1.5 rounded-full bg-[#183b3a] px-2 py-1 text-[8px] font-extrabold text-white sm:left-4 sm:top-4 sm:px-4 sm:py-2 sm:text-xs">
                 OFERTA
               </span>
             </div>
             <div className="flex flex-1 flex-col p-2.5 sm:p-7">
-              <h2 className="text-sm font-black leading-tight sm:text-2xl">
-                Mangueira Mágica
-              </h2>
+              <h2 className="text-sm font-black leading-tight sm:text-2xl">Mangueira Mágica</h2>
               <p className="mt-2 text-[10px] leading-snug text-[#65585a] sm:mt-4 sm:text-sm">
-                Confira preço e detalhes no TikTok.
+                Prática para lavar e regar. Confira preço e detalhes no TikTok.
               </p>
               <a
                 href={mangueiraLink}
