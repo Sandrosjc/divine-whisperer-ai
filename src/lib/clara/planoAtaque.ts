@@ -104,7 +104,10 @@ function consumir(filas: Item[][], minutos: number): TopicoPlano[] {
 
 export function gerarPlano(inp: EntradaPlano): PlanoEstudo {
   const hoje = inp.hoje ?? hojeSP();
-  const minutosPorDia = Math.round(limitar(inp.horasPorDia, 0.5, 12) * 60);
+  const horasInvalidas = !Number.isFinite(inp.horasPorDia) || inp.horasPorDia <= 0;
+  const minutosPorDia = horasInvalidas
+    ? 0
+    : Math.round(limitar(inp.horasPorDia, 0.5, 12) * 60);
   const diasAteProva = diasEntre(hoje, inp.dataProva);
   const base: PlanoEstudo = {
     hoje,
@@ -117,6 +120,8 @@ export function gerarPlano(inp: EntradaPlano): PlanoEstudo {
     naoCouberam: [],
     avisos: [],
   };
+  if (horasInvalidas)
+    return { ...base, erro: "Informe uma quantidade válida de horas de estudo por dia." };
   if (!(diasAteProva > 0)) return { ...base, erro: "A data da prova já passou ou é hoje." };
 
   const descanso = new Set(inp.diasDescanso ?? [0]);
