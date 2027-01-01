@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const productImage =
   "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1600&q=85";
+const productLink = "https://vt.tiktok.com/ZS9mxyBMGfXYV-Pvs0d/";
 
 export const Route = createFileRoute("/oferta")({
   head: () => ({
@@ -81,13 +82,14 @@ function OfertaPage() {
                 Frete grátis para todo o Brasil
               </div>
 
-              <div
-                className="mt-7 rounded-xl border border-dashed border-[#d6c7c1] bg-[#fffaf7] px-4 py-4 text-sm leading-relaxed text-[#685b58]"
-                role="status"
+              <a
+                href={productLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-7 flex min-h-[72px] w-full items-center justify-center rounded-2xl bg-[#e94f3d] px-6 py-5 text-center text-2xl font-black uppercase tracking-wide text-white shadow-[0_10px_25px_rgba(233,79,61,0.32)] transition hover:bg-[#cf3e30] focus:outline-none focus:ring-4 focus:ring-[#e94f3d]/30"
               >
-                <strong className="block text-[#342827]">Link de compra aguardando confirmação</strong>
-                O endereço exato do produto no TikTok ainda não foi fornecido nesta conversa. O botão será ativado assim que o link correto for inserido.
-              </div>
+                🛒 COMPRAR AGORA NO TIKTOK
+              </a>
 
               <p className="mt-5 text-center text-xs text-[#8b7e7d]">
                 Compartilhe com sua família e seus amigos.
