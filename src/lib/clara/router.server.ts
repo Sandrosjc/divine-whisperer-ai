@@ -11,6 +11,13 @@ import { poolCompleteWith, type ChatMsg } from "@/lib/provider-pool.server";
 import { CLARA_REGISTRO_RULES, claraTierHint, type Tier } from "@/lib/clara/persona";
 
 export type { Tier };
+export type ClaraStream = {
+  chunks: AsyncIterable<string>;
+  provider: string;
+  model: string;
+  usage?: () => number;
+  inTokens: number;
+};
 export type Task =
   | "conversa"
   | "aula"
