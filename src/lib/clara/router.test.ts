@@ -68,7 +68,7 @@ test("camada rápida usa pouquíssimo contexto", () => {
 });
 
 test("provedores: só os quatro por padrão; Grok só com permissão; ordem configurável", () => {
-  expect(providersFor("pedagogical", {})).toEqual(["gemini", "groq", "mistral", "openrouter"]);
+  expect(providersFor("pedagogical", {})).toEqual(["groq", "gemini", "mistral", "openrouter"]);
   expect(providersFor("pedagogical", { CLARA_ALLOW_GROK: "1" })).toContain("grok");
   expect(providersFor("simple", { CLARA_ORDER_SIMPLE: "mistral,grok" })).toEqual([
     "mistral",
