@@ -98,7 +98,7 @@ function OfertaPage() {
             </div>
             <div className="flex flex-1 flex-col p-2.5 sm:p-7">
               <h2 className="text-sm font-black leading-tight sm:text-2xl">Mangueira Mágica</h2>
-              <div className="mt-2 text-xl font-black tracking-tight text-[#df4938] sm:mt-5 sm:text-4xl">
+              <div className="mt-2 text-2xl font-black tracking-tight text-[#df4938] sm:mt-5 sm:text-4xl">
                 R$ 19,80
               </div>
               <p className="mt-1 text-[9px] font-extrabold leading-tight text-[#16804a] sm:text-sm">
