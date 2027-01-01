@@ -639,9 +639,9 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
                   {speechError && <p role="status" className="mt-2 text-center text-xs text-destructive">{speechError}</p>}
                   {recording && <p role="status" aria-live="polite" className="mt-2 text-center text-xs font-medium text-red-600">● {lang === "pt" ? "Gravando… toque no microfone para parar." : lang === "es" ? "Grabando… toca el micrófono para detener." : "Recording… tap the microphone to stop."}</p>}
                 </form>
-                <aside className="chequetto-mega-pick" aria-label="Palpite Mega-Sena da Virada 2026">
-                  <span>✨ PALPITE MEGA-SENA · VIRADA 2026 ✨</span>
-                  <strong aria-label="04, 17, 32, 39, 48 e 57">04 · 17 · 32 · 39 · 48 · 57</strong>
+                <aside className="chequetto-mega-pick" aria-label="Resultado da Mega-Sena da Virada 2026">
+                  <span>🎉 RESULTADO MEGA-SENA · VIRADA 2026 🎉</span>
+                  <strong aria-label="05, 15, 35, 49, 54 e 59">05 · 15 · 35 · 49 · 54 · 59</strong>
                 </aside>
                 <footer className="chequetto-footer">7 dias de teste gratuito · Cancele quando quiser · Sem compromisso</footer>
               </div>
