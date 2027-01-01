@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 const lençolImage =
   "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80";
 const mangueiraImage =
-  "https://product-hub-prd.madeiramadeira.com.br/722040560/images/12ff8444-a1b4-43f6-b1ec-caf70005ad0c77dcd97a64d42dc45ea8cee54.jpeg";
+  "https://media.falabella.com/falabellaPE/150889815_01/w%3D1200%2Ch%3D1200%2Cfit%3Dpad";
 const lençolLink = "https://vt.tiktok.com/ZS9mxxeDpU84a-GBsbe/";
 const mangueiraLink = "https://vt.tiktok.com/ZS9mxx2xwykP5-GRCER/";
 
