@@ -167,6 +167,14 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         const { buildSelfCheckRules } = await import("@/lib/clara/verify");
         const { buildScenarioChecklist } = await import("@/lib/clara/scenarios");
         const scenarioRules = buildScenarioChecklist(lastUser);
+        let editalContext = "";
+        try {
+          const { prepararContextoEditais } = await import("@/lib/clara/editais/brief");
+          const editalCtx = await prepararContextoEditais(lastUser, { allowFetch: false });
+          if (editalCtx?.context) editalContext = editalCtx.context;
+        } catch (error) {
+          console.warn("[guest-chat] contexto de editais indisponível:", error);
+        }
         const selfCheckRules = buildSelfCheckRules({
           hasCalc: Boolean(calcContext),
           hasSearch: Boolean(searchContext),
@@ -178,6 +186,7 @@ export const Route = createFileRoute("/api/public/guest-chat")({
           searchContext,
           selfCheckRules,
           scenarioRules,
+          editalContext,
           enemContext,
         ].filter(Boolean).join("\n\n");
         // Visitante: no máximo a camada pedagógica e respostas curtas, para a degustação não gerar custo alto.
