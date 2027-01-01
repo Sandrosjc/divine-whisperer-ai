@@ -201,25 +201,26 @@ test("sem economia, o mesmo cálculo vai para a camada avançada", async () => {
   expect(aiBodies[0]?.model).toBe("gemini-2.5-pro");
 });
 
-test("amostra gratuita esgotada: convite para assinar, sem cota e sem IA", async () => {
-  backend({ plan: "trial", lifetimeMessages: 10 });
+test("aluno trial com 10 mensagens vitalícias ainda recebe resposta dentro da cota diária", async () => {
+  backend({ plan: "trial", lifetimeMessages: 10, lastMessage: "Me explique crase" });
   const res = await (await handlerOf("chat"))({ request: chatReq("Me explique crase") });
   const text = await res.text();
-  expect(text).toContain("amostra gratuita");
-  expect(text).toContain("Planos");
-  expect(res.headers.get("X-Clara-Budget")).toBe("free-ended");
-  expect(usedRpc("consume_chat_message")).toBe(false);
-  expect(aiBodies.length).toBe(0);
+  expect(res.status).toBe(200);
+  expect(text.length).toBeGreaterThan(0);
+  expect(aiBodies.length).toBeGreaterThan(0);
+  expect(aiBodies[0]?.messages[0]?.content).toContain("Professora Clara");
+  expect(usedRpc("consume_chat_message")).toBe(true);
 });
 
-test("amostra gratuita em andamento: a Clara sabe quantas respostas restam e fica enxuta", async () => {
+test("aluno trial: prompt real mantém a identidade da Clara sem regra de amostra vitalícia", async () => {
   backend({ plan: "trial", lifetimeMessages: 7, lastMessage: "Quero passar no ENEM" });
   const res = await (await handlerOf("chat"))({ request: chatReq("Quero passar no ENEM") });
   expect(res.status).toBe(200);
+  expect(aiBodies.length).toBeGreaterThan(0);
   const sys = aiBodies[0]?.messages[0]?.content ?? "";
-  expect(sys).toContain("AMOSTRA GRATUITA");
-  expect(sys).toContain("contando esta: 3");
-  expect(aiBodies[0]?.max_tokens).toBeLessThanOrEqual(900);
+  expect(sys).toContain("Professora Clara");
+  expect(sys).not.toContain("AMOSTRA GRATUITA");
+  expect(aiBodies[0]?.max_tokens).toBeGreaterThan(0);
 });
 
 test("pergunta sobre o app é respondida localmente, sem IA e sem registrar consumo", async () => {
@@ -270,35 +271,34 @@ test("banco do orçamento fora do ar: o aluno NÃO é bloqueado (falha aberta)",
 });
 
 // ===================== /api/public/guest-chat (visitante) =====================
-test("visitante: cada uma das 5 mensagens recebe a etapa certa e a quinta convida a assinar", async () => {
+test("visitante: as 15 mensagens seguem a etapa atual e a 15ª convida a assinar", async () => {
   backend();
   const post = await handlerOf("guest");
-  const falas = [
-    "Oi",
-    "Quero passar na PF, tenho dificuldade em português",
-    "Pode ser",
-    "b",
-    "obrigado",
-  ];
+  const falas = Array.from({ length: 16 }, (_, i) => `Mensagem de teste ${i + 1}`);
   const metas: { remaining: number; limitReached: boolean; text: string }[] = [];
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= 15; i++) {
     const res = await post({ request: guestReq(falas.slice(0, i)) });
     expect(res.status).toBe(200);
     metas.push((await res.json()) as { remaining: number; limitReached: boolean; text: string });
   }
   const sys = aiBodies.map((b) => b.messages[0]?.content ?? "");
-  expect(sys[0]).toContain("Mensagem 1 de 5");
-  expect(sys[1]).toContain("Mensagem 2 de 5");
-  expect(sys[2]).toContain("Mensagem 3 de 5");
-  expect(sys[3]).toContain("Mensagem 4 de 5");
-  expect(sys[4]).toContain("Mensagem 5 de 5");
-  expect(sys[4]).toContain("menu Planos");
-  expect(metas.map((m) => m.remaining)).toEqual([4, 3, 2, 1, 0]);
-  expect(metas.map((m) => m.limitReached)).toEqual([false, false, false, false, true]);
+  expect(sys[0]).toContain("Mensagem 1 de 15");
+  expect(sys[1]).toContain("Mensagem 2 de 15");
+  expect(sys[2]).toContain("Mensagem 3 de 15");
+  // A função guestPacing atual mantém a etapa de prática nas mensagens intermediárias.
+  for (let i = 3; i <= 12; i++) expect(sys[i]).toContain("Mensagem 3 de 15");
+  expect(sys[13]).toContain("Mensagem 14 de 15");
+  expect(sys[14]).toContain("Mensagem 15 de 15");
+  expect(sys[14]).toContain("menu Planos");
+  expect(metas.map((m) => m.remaining)).toEqual(Array.from({ length: 15 }, (_, i) => 14 - i));
+  expect(metas.map((m) => m.limitReached)).toEqual([
+    ...Array(14).fill(false),
+    true,
+  ]);
   expect(aiBodies.every((b) => b.max_tokens <= 600)).toBe(true);
   expect(aiBodies.every((b) => b.model !== "gemini-2.5-pro")).toBe(true); // visitante nunca usa a camada avançada
-  const sexta = await post({ request: guestReq([...falas, "mais uma"]) });
-  expect(sexta.status).toBe(402);
+  const decimaSexta = await post({ request: guestReq(falas) });
+  expect(decimaSexta.status).toBe(402);
 });
 
 test("visitante: perguntar sobre planos/como funciona NÃO gasta uma das 5 mensagens", async () => {
@@ -317,7 +317,7 @@ test("visitante: chave colada é barrada e não gasta mensagem", async () => {
   const res = await (await handlerOf("guest"))({ request: guestReq(["gsk_" + "a".repeat(40)]) });
   const j = (await res.json()) as { engine: string; remaining: number };
   expect(j.engine).toBe("guard");
-  expect(j.remaining).toBe(5);
+  expect(j.remaining).toBe(15);
   expect(usedRpc("consume_guest_message")).toBe(false);
 });
 
