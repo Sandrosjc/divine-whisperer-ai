@@ -35,5 +35,31 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 function Index() {
-  return <FirstContact />;
+  return (
+    <>
+      <FirstContact />
+      <section
+        aria-label="Brincadeira da Mega-Sena da Clara"
+        className="mx-auto my-8 w-[calc(100%-2rem)] max-w-3xl rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-500/10 via-background to-emerald-500/10 px-5 py-6 text-center shadow-lg sm:my-10 sm:px-8 sm:py-8"
+      >
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-amber-600 dark:text-amber-300">
+          Uma brincadeira da Professora Clara
+        </p>
+        <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          A Clara acertou a Mega-Sena 2026!
+        </h2>
+        <div className="my-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3" aria-label="Números: 05, 15, 35, 49, 54 e 59">
+          {["05", "15", "35", "49", "54", "59"].map((number) => (
+            <span
+              key={number}
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-base font-extrabold tabular-nums text-emerald-700 shadow-sm dark:text-emerald-300 sm:h-14 sm:w-14 sm:text-lg"
+            >
+              {number}
+            </span>
+          ))}
+        </div>
+        <p className="text-sm text-muted-foreground">É só uma brincadeira 😉</p>
+      </section>
+    </>
+  );
 }
