@@ -172,6 +172,16 @@ export const Route = createFileRoute("/api/chat")({
             });
             scenarioRules = buildScenarioChecklist(parsed.data.message);
           }
+          let editalContext = "";
+          if (useClara) {
+            try {
+              const { prepararContextoEditais } = await import("@/lib/clara/editais/brief");
+              const editalCtx = await prepararContextoEditais(parsed.data.message, { allowFetch: false });
+              if (editalCtx?.context) editalContext = editalCtx.context;
+            } catch (error) {
+              console.warn("[chat] contexto de editais indisponível:", error);
+            }
+          }
           let enemContext = "";
           if (useClara) {
             const { detectEnemQuestionRequest, fetchEnemQuestion } = await import("@/lib/clara/enem.server");
@@ -194,7 +204,7 @@ export const Route = createFileRoute("/api/chat")({
               }
             }
           }
-          const instructions = [base, chefInstructions, specialization ? "\n\nSpecialization for the user's active plan:\n" + specialization : "", context ? "\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n" + context : "", calcContext, claraSearchContext, selfCheckRules, scenarioRules, enemContext].filter(Boolean).join("\n");
+          const instructions = [base, chefInstructions, specialization ? "\n\nSpecialization for the user's active plan:\n" + specialization : "", context ? "\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n" + context : "", calcContext, claraSearchContext, selfCheckRules, scenarioRules, editalContext, enemContext].filter(Boolean).join("\n");
           const answer = await ai.streamAnswer(engine, instructions, messages, async (text) => {
             try {
               await insertRow("chat_messages", { user_id: userId, role: "assistant", content: text }, token);
