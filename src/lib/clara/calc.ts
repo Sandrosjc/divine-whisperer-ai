@@ -1,6 +1,7 @@
 type CalcResult = { principal: number; ratePct: number; periods: number; amount: number; interest: number; formatted: string };
 
-function parseNumber(value: string): number {
+function parseNumber(value: string | undefined): number {
+  if (value === undefined) return NaN;
   const cleaned = value.trim().replace(/R\$\s*/gi, "").replace(/\s/g, "");
   if (cleaned.includes(",")) return Number(cleaned.replace(/\./g, "").replace(",", "."));
   if (/^-?\d{1,3}(\.\d{3})+$/.test(cleaned)) return Number(cleaned.replace(/\./g, ""));
@@ -126,7 +127,7 @@ export function tryPercentCalculation(text: string): { label: string; value: num
   m = s.match(/(?:R\$\s*)?([\d.,]+)\s+(mais|menos)\s+([\d.,]+)\s*%/i);
   if (m) {
     const base = parseNumber(m[1]), rate = parseNumber(m[3]) / 100;
-    const value = base * (m[2].toLowerCase() === "mais" ? 1 + rate : 1 - rate);
+    const value = base * (m[2]?.toLowerCase() === "mais" ? 1 + rate : 1 - rate);
     return Number.isFinite(value) ? { label: base + " " + m[2] + " " + m[3] + "%", value, formatted: money(value) } : null;
   }
   return null;
@@ -138,9 +139,9 @@ function interestInputs(text: string): { principal: number; ratePct: number; per
   const t = text.match(/(?:por|durante|prazo de)\s*(\d+)\s*(mes(?:es)?|anos?)/i);
   if (!p || !r || !t) return null;
   const principal = parseNumber(p[1] ?? p[2]), ratePct = parseNumber(r[1]), periods = Number(t[1]);
-  const unit = /^m/i.test(t[2]) ? "meses" : "anos";
+  const unit = /^m/i.test(t[2] ?? "") ? "meses" : "anos";
   if (!(principal > 0 && ratePct >= 0 && periods > 0)) return null;
-  const rateUnit = /^m/i.test(r[2]) ? "meses" : "anos";
+  const rateUnit = /^m/i.test(r[2] ?? "") ? "meses" : "anos";
   if (rateUnit !== unit) return null;
   return { principal, ratePct, periods, unit };
 }
@@ -184,7 +185,9 @@ export function tryRuleOfThree(text: string): { label: string; value: number; fo
     /receita\s+para\s+([\d.,]+)\s+pessoas?\s+usa\s+([\d.,]+)\s*(g|kg|ml|l)\b[^?\d]*?para\s+([\d.,]+)\s+pessoas?/i,
   ];
   for (let index = 0; index < patterns.length; index++) {
-    const m = text.match(patterns[index]);
+    const pattern = patterns[index];
+    if (!pattern) continue;
+    const m = text.match(pattern);
     if (!m) continue;
     const a = parseNumber(m[1]);
     const b = parseNumber(index === 0 ? m[3] : m[2]);
@@ -203,7 +206,7 @@ export function trySimpleProbability(text: string): { label: string; value: numb
   const m = text.match(/([\d]+)\s+bolas?\s+([a-zÀ-ÿ]+)\s+e\s+([\d]+)\s+(?:bolas?\s+)?([a-zÀ-ÿ]+).*?probabilidade\s+(?:percentual\s+)?de\s+(?:retirar|tirar|sair)\s+(?:uma\s+)?([a-zÀ-ÿ]+)/i);
   if (m) {
     const a = Number(m[1]), b = Number(m[3]);
-    const radical = (s: string) => s.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[sao]+$/, "");
+    const radical = (s: string | undefined) => (s ?? "").toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[sao]+$/, "");
     const wanted = radical(m[5]);
     const favorable = wanted === radical(m[2]) ? a : wanted === radical(m[4]) ? b : 0;
     if (a + b > 0 && favorable > 0) {
@@ -218,7 +221,7 @@ export function trySimpleProbability(text: string): { label: string; value: numb
 
 export function tryAverageCalculation(text: string): { label: string; value: number; formatted: string } | null {
   const m = text.match(/m[eé]dia\s+(?:aritm[eé]tica\s+)?(?:de|entre)\s+(\d+(?:[.,]\d+)*(?:\s*,\s*\d+(?:[.,]\d+)*)*(?:\s+e\s+\d+(?:[.,]\d+)*)?)/i);
-  if (!m) return null;
+  if (!m?.[1]) return null;
   const tokens = m[1].trim().split(/,\s*|\s+e\s+/i).map((part) => part.trim()).filter(Boolean);
   const values = tokens.map(parseNumber);
   if (values.length < 2 || values.some((value) => !Number.isFinite(value))) return null;

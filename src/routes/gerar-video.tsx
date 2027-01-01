@@ -146,20 +146,22 @@ function Gerador() {
         ...next,
         cenas: next.cenas.map((scene, index) => ({
           ...scene,
-          imagemBlob: images.length ? images[index % images.length] : undefined,
+          ...(images[index % images.length] ? { imagemBlob: images[index % images.length]! } : {}),
         })),
       };
       setStatus("Preparando as cenas…");
       setProgress(15);
 
       for (let i = 0; i < next.cenas.length; i++) {
-        if (next.cenas[i].imagemBlob) continue;
+        const scene = next.cenas[i];
+        if (!scene) continue;
+        if (scene.imagemBlob) continue;
         let imageBlob: Blob | null = null;
         try {
           const mediaResponse = await fetch("/api/public/gerador/midia", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query: next.cenas[i].descricao_visual, orientation: format }),
+            body: JSON.stringify({ query: scene.descricao_visual, orientation: format }),
           });
           const mediaData = await mediaResponse.json().catch(() => ({ items: [] }));
           const videoUrl = mediaData.videos?.[0]?.url;
@@ -167,11 +169,11 @@ function Gerador() {
             const videoResponse = await fetch(videoUrl);
             if (videoResponse.ok && (videoResponse.headers.get("content-type") || "").includes("video/")) {
               const videoBlob = await videoResponse.blob();
-              if (videoBlob.size > 100000) next.cenas[i] = { ...next.cenas[i], videoBlob };
+              if (videoBlob.size > 100000) scene.videoBlob = videoBlob;
             }
           }
           const imageUrl = mediaData.items?.[0]?.url;
-          if (!next.cenas[i].videoBlob && mediaResponse.ok && imageUrl) {
+          if (!scene.videoBlob && mediaResponse.ok && imageUrl) {
             const imageResponse = await fetch(imageUrl);
             if (imageResponse.ok) imageBlob = await imageResponse.blob();
           }
@@ -180,12 +182,12 @@ function Gerador() {
         }
         if (!imageBlob) {
           imageBlob = await createFallbackFrame(
-            next.cenas[i].legenda || next.titulo,
-            next.cenas[i].descricao_visual || next.cenas[i].narracao,
+            scene.legenda || next.titulo,
+            scene.descricao_visual || scene.narracao,
             format === "vertical",
           );
         }
-        next.cenas[i] = { ...next.cenas[i], imagemBlob: imageBlob };
+        next.cenas[i] = { ...scene, imagemBlob: imageBlob };
         setProgress(15 + Math.round(((i + 1) / next.cenas.length) * 25));
       }
 
@@ -200,11 +202,13 @@ function Gerador() {
       } as any);
 
       for (let i = 0; i < next.cenas.length; i++) {
+        const scene = next.cenas[i];
+        if (!scene) continue;
         setStatus("Preparando narração automática " + (i + 1) + " de " + next.cenas.length + "…");
         const voiceResponse = await fetch("/api/public/gerador/voz", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: next.cenas[i].narracao, style: "narrador" }),
+          body: JSON.stringify({ text: scene.narracao, style: "narrador" }),
         });
         const voiceContentType = voiceResponse.headers.get("content-type") || "";
         if (!voiceResponse.ok || !voiceContentType.toLowerCase().startsWith("audio/")) {
@@ -214,7 +218,7 @@ function Gerador() {
         }
         const voiceBlob = await voiceResponse.blob();
         if (voiceBlob.size < 100 || !voiceBlob.type.toLowerCase().startsWith("audio/")) throw new Error("A narração retornou um arquivo de áudio inválido.");
-        next.cenas[i] = { ...next.cenas[i], audio: voiceBlob };
+        next.cenas[i] = { ...scene, audio: voiceBlob };
         setProgress(40 + Math.round(((i + 1) / next.cenas.length) * 30));
       }
 

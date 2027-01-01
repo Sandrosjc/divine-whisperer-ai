@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/gerador/midia")({
   server: { handlers: { POST: async ({ request }) => {
     const parsed = Body.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return Response.json({ error: "Descrição visual inválida." }, { status: 400 });
-    const key = process.env.PIXABAY_API_KEY;
+    const key = process.env["PIXABAY_API_KEY"];
     if (!key) return Response.json({ items: [], fallback: true }, { headers: { "Cache-Control": "no-store" } });
     const url = new URL("https://pixabay.com/api/");
     url.searchParams.set("key", key);

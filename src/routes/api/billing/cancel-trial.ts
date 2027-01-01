@@ -8,9 +8,9 @@ export const Route = createFileRoute("/api/billing/cancel-trial")({
     if (!token) return Response.json({ error:"unauthorized" }, { status:401 });
     const user = await authUser(token);
     if (!user || user.is_anonymous) return Response.json({ error:"registered_account_required" }, { status:401 });
-    const apiKey = process.env.ASAAS_API_KEY;
+    const apiKey = process.env["ASAAS_API_KEY"];
     if (!apiKey) return Response.json({ error:"payment_not_configured" }, { status:503 });
-    const env = process.env.ASAAS_ENV === "sandbox" ? "sandbox" : "production";
+    const env = process.env["ASAAS_ENV"] === "sandbox" ? "sandbox" : "production";
     const base = env === "production" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
     const admin = supabaseAdmin as any;
     const { data: order } = await admin.from("billing_orders").select("id,asaas_subscription_id,asaas_checkout_id,status")

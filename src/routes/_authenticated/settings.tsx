@@ -37,7 +37,7 @@ function SettingsPage() {
     if (me.data?.profile) setName(me.data.profile.full_name ?? "");
     let active = true;
     supabase.auth.getUser().then(({ data }) => {
-      if (active) setPhoto(typeof data.user?.user_metadata?.avatar_url === "string" ? data.user.user_metadata.avatar_url : "");
+      if (active) setPhoto(typeof data.user?.user_metadata?.["avatar_url"] === "string" ? data.user.user_metadata["avatar_url"] : "");
     });
     return () => { active = false; };
   }, [me.data]);

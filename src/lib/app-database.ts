@@ -10,9 +10,9 @@ export type AppDatabase = Omit<Database, "public"> & {
   public: Omit<Public, "Tables" | "Functions"> & {
     Tables: Omit<Public["Tables"], "profiles"> & {
       profiles: Omit<Profiles, "Row" | "Insert" | "Update"> & {
-        Row: Profiles["Row"] & { age: number | null; asaas_customer_id?: string | null };
-        Insert: Profiles["Insert"] & { age?: number | null; asaas_customer_id?: string | null };
-        Update: Profiles["Update"] & { age?: number | null; asaas_customer_id?: string | null };
+        Row: Profiles["Row"] & { age: number | null; asaas_customer_id?: string | null; trial_started_at?: string | null; trial_ends_at?: string | null };
+        Insert: Profiles["Insert"] & { age?: number | null; asaas_customer_id?: string | null; trial_started_at?: string | null; trial_ends_at?: string | null };
+        Update: Profiles["Update"] & { age?: number | null; asaas_customer_id?: string | null; trial_started_at?: string | null; trial_ends_at?: string | null };
       };
       user_daily_usage: AppTable<
         { user_id: string; day: string; count: number },

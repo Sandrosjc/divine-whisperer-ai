@@ -14,8 +14,8 @@ function ssml(text: string, style: string) {
 }
 
 async function azureSpeech(text: string, style: string) {
-  const key = process.env.AZURE_SPEECH_KEY;
-  const region = process.env.AZURE_SPEECH_REGION;
+  const key = process.env["AZURE_SPEECH_KEY"];
+  const region = process.env["AZURE_SPEECH_REGION"];
   if (!key || !region) return null;
   const response = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: "POST",

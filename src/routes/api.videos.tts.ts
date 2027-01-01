@@ -10,8 +10,8 @@ function fail(status: number, error: string) {
 }
 
 async function synthesizeElevenLabs(text: string) {
-  const apiKey = process.env.ELEVENLABS_API_KEY;
-  const voiceId = process.env.ELEVENLABS_VOICE_ID;
+  const apiKey = process.env["ELEVENLABS_API_KEY"];
+  const voiceId = process.env["ELEVENLABS_VOICE_ID"];
   if (!apiKey || !voiceId) {
     throw new Error("A voz neural da Clara não está configurada. Verifique ELEVENLABS_API_KEY e ELEVENLABS_VOICE_ID na Vercel.");
   }

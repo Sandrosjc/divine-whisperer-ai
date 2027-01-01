@@ -69,7 +69,7 @@ function MicrodadosUpload(){
   try{
    const result=await api({action:"list"},"list");
    setR2Location({bucket:String(result.bucket),endpointHost:String(result.endpointHost)});
-   setR2Objects(Array.isArray(result.objects)?result.objects as R2Object:[]);
+   setR2Objects(Array.isArray(result.objects)?result.objects as R2Object[]:[]);
   }catch(error){
    setMessage("Não foi possível consultar os arquivos no R2: "+(error instanceof Error?error.message:"erro desconhecido"));
   }finally{setCheckingR2(false);}
@@ -99,6 +99,7 @@ function MicrodadosUpload(){
   try{
    for(let index=0;index<selected.length;index++){
     const file=selected[index];
+    if (!file) continue;
     const update=(progress:number,status:string)=>setFiles(old=>old.map((item,i)=>i===index?{...item,progress,status}:item));
     const count=Math.ceil(file.size/PART_SIZE);
     let saved=readSaved(file);

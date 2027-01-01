@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "in"; next?: "recipes" | "trial" | "trial-checkout" } => ({ ...(search["mode"] === "in" ? { mode: "in" as const } : {}), ...(search["next"] === "trial-checkout" ? { next: "trial-checkout" as const } : {}), ...(search["next"] === "recipes" ? { next: "recipes" as const } : {}), ...(search["next"] === "trial" ? { next: "trial" as const } : {}) }),
+  validateSearch: (search: Record<string, unknown>): { mode?: "in" | "up"; next?: "recipes" | "trial" | "trial-checkout" } => ({ ...(search["mode"] === "in" || search["mode"] === "up" ? { mode: search["mode"] } : {}), ...(search["next"] === "trial-checkout" ? { next: "trial-checkout" as const } : {}), ...(search["next"] === "recipes" ? { next: "recipes" as const } : {}), ...(search["next"] === "trial" ? { next: "trial" as const } : {}) }),
   head: () => ({
     meta: [
       { title: "Sign in — Chequetto" },
@@ -85,7 +85,7 @@ function AuthPage() {
           }
         } catch (error) { console.warn("[auth] invalid guest transcript", error); }
       }
-      const userName = String(session.user.user_metadata?.full_name ?? session.user.user_metadata?.name ?? "").trim();
+      const userName = String(session.user.user_metadata?.["full_name"] ?? session.user.user_metadata?.["name"] ?? "").trim();
       if (userName) {
         const { error: profileError } = await supabase.from("profiles").upsert({ id: session.user.id, email: session.user.email ?? null, full_name: userName, onboarded: true }, { onConflict: "id" });
         if (profileError) console.warn("[auth] profile name sync failed", profileError);

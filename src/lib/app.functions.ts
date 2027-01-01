@@ -87,7 +87,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       if (historyError) console.warn("Guest conversation transfer failed", historyError);
     }
     if (data.referralId && data.referralId !== context.userId) {
-      const { error: referralError } = await context.supabase.rpc("register_referral_pending", { _referrer: data.referralId });
+      const { error: referralError } = await (context.supabase as SupabaseClient<AppDatabase>).rpc("register_referral_pending", { _referrer: data.referralId });
       if (referralError) console.warn("Referral registration pending failed", referralError.message);
     }
     return { greeting: "" };

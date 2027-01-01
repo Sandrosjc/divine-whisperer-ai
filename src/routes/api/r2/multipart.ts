@@ -8,7 +8,7 @@ const enc = (value: string) => encodeURIComponent(value).replace(/[!'()*]/g, c =
 const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
 const utf8 = (s: string) => new TextEncoder().encode(s);
 async function hmac(key: ArrayBuffer | Uint8Array, value: string) {
-  const imported = await crypto.subtle.importKey("raw", key instanceof Uint8Array ? key : new Uint8Array(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const imported = await crypto.subtle.importKey("raw", new Uint8Array(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", imported, utf8(value)));
 }
 async function sha256(value: string) { return hex(await crypto.subtle.digest("SHA-256", utf8(value))); }
@@ -90,7 +90,7 @@ export const Route = createFileRoute("/api/r2/multipart")({
           const c = getConfig();
           const result = await signedRequest("GET", "", { "list-type": "2", prefix: "enem/microdados/" });
           const objects = Array.from(result.text.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g), match => {
-            const block = match[1];
+            const block = match[1] ?? "";
             const key = block.match(/<Key>([\s\S]*?)<\/Key>/)?.[1];
             const size = block.match(/<Size>(\d+)<\/Size>/)?.[1];
             const lastModified = block.match(/<LastModified>([\s\S]*?)<\/LastModified>/)?.[1];
@@ -121,7 +121,7 @@ export const Route = createFileRoute("/api/r2/multipart")({
           if (!key.startsWith("enem/microdados/") || !id) return json(400,{error:"invalid_list_parts"});
           const result=await signedRequest("GET",key,{"uploadId":id});
           const parts=Array.from(result.text.matchAll(/<Part>([\s\S]*?)<\/Part>/g),match=>{
-            const block=match[1];
+            const block=match[1] ?? "";
             const number=Number(block.match(/<PartNumber>(\d+)<\/PartNumber>/)?.[1]);
             const raw=block.match(/<ETag>([\s\S]*?)<\/ETag>/)?.[1]||"";
             const etag=raw.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">");

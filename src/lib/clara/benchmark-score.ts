@@ -31,7 +31,7 @@ export function scoreBenchmarkCase(
   hadSearch = false,
 ): BenchmarkScoreResult {
   const verification = verifyClaraAnswer(answer, {
-    expectedNumbers: testCase.expectedNumbers,
+    ...(testCase.expectedNumbers ? { expectedNumbers: testCase.expectedNumbers } : {}),
     hadSearch,
     requireBusinessFactors: testCase.category === "problemas_reais" && /1\\.?000\\s*m²|pouco dinheiro/i.test(testCase.prompt),
   });

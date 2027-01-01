@@ -36,14 +36,14 @@ describe("runClaraBenchmark", () => {
       categories: ["matematica"],
       limit: 2,
       ask: async (prompt) => {
-        if (prompt === BENCHMARK_CASES[0].prompt) throw new Error("falha simulada");
-        return `Resultado: ${BENCHMARK_CASES[1].expectedNumbers?.[0]}.`;
+        if (prompt === BENCHMARK_CASES[0]?.prompt) throw new Error("falha simulada");
+        return `Resultado: ${BENCHMARK_CASES[1]?.expectedNumbers?.[0]}.`;
       },
     });
 
     expect(report.results).toHaveLength(2);
-    expect(report.results[0].error).toBe("falha simulada");
-    expect(report.results[0].ok).toBe(false);
+    expect(report.results[0]?.error).toBe("falha simulada");
+    expect(report.results[0]?.ok).toBe(false);
     expect(report.summary.failed).toBe(1);
   });
 });

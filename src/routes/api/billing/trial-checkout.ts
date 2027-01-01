@@ -12,8 +12,8 @@ export const Route = createFileRoute("/api/billing/trial-checkout")({
     const fullName = String(input.fullName ?? "").trim();
     const cpfCnpj = String(input.cpfCnpj ?? "").replace(/\D/g, "");
     if (fullName.split(/\s+/).length < 2 || ![11,14].includes(cpfCnpj.length)) return Response.json({ error: "invalid_data" }, { status: 400 });
-    const env = process.env.ASAAS_ENV === "sandbox" ? "sandbox" : "production";
-    const apiKey = process.env.ASAAS_API_KEY;
+    const env = process.env["ASAAS_ENV"] === "sandbox" ? "sandbox" : "production";
+    const apiKey = process.env["ASAAS_API_KEY"];
     if (!apiKey) return Response.json({ error: "payment_not_configured" }, { status: 503 });
     const admin = supabaseAdmin as any;
     const { data: profile } = await admin.from("profiles").select("id,email,plan,trial_started_at").eq("id", user.id).maybeSingle();
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/api/billing/trial-checkout")({
     if (error || !order) return Response.json({ error:"could_not_create_order" }, { status:500 });
     const due = new Date(Date.now()+7*86400000).toISOString().slice(0,10);
     const base = env === "production" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
-    const app = (process.env.APP_URL ?? "https://www.chequetto.online").replace(/\/$/,"");
+    const app = (process.env["APP_URL"] ?? "https://www.chequetto.online").replace(/\/$/,"");
     const response = await fetch(base+"/checkouts", { method:"POST", headers:{ "Content-Type":"application/json", accept:"application/json", "User-Agent":"Chequetto-AI", access_token:apiKey }, body:JSON.stringify({
       billingTypes:["CREDIT_CARD"], chargeTypes:["RECURRENT"], minutesToExpire:60, externalReference:reference,
       callback:{ successUrl:app+"/plans?payment=processing", cancelUrl:app+"/plans/teste?payment=canceled", expiredUrl:app+"/plans/teste?payment=expired" },

@@ -98,8 +98,8 @@ export function getBillingPrice(plan: ChequettoPlan, period: BillingPeriod): num
     if (period === "annual") return 359.88;
     return 39.90;
   }
-  if (plan.id === "quarterly" || period === "quarterly") return plan.id === "quarterly" ? 107.70 : plan.price * 3;
-  if (plan.id === "annual" || period === "annual") return plan.id === "annual" ? 359.88 : plan.price * 12;
+  if (period === "quarterly") return plan.price * 3;
+  if (period === "annual") return plan.price * 12;
   return plan.price;
 }
 

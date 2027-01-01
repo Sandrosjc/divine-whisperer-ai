@@ -10,7 +10,7 @@ export const Route = createFileRoute("/api/public/gerador/midia")({
  server:{handlers:{POST:async({request})=>{
   const parsed=Body.safeParse(await request.json().catch(()=>null));
   if(!parsed.success)return Response.json({error:"Descrição visual inválida."},{status:400});
-  const key=process.env.PIXABAY_API_KEY;
+  const key=process.env["PIXABAY_API_KEY"];
   if(!key)return Response.json({videos:[],items:[],fallback:true},{headers:{"Cache-Control":"no-store"}});
   const q=keywords(parsed.data.query);
   try {

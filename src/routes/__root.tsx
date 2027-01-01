@@ -147,7 +147,7 @@ function ChequettoMasterShell({ children }: { children: ReactNode }) {
       const user = session?.user;
       if (!alive) return;
       setSignedIn(Boolean(user && !user.is_anonymous));
-      setAvatarUrl(typeof user?.user_metadata?.avatar_url === "string" ? user.user_metadata.avatar_url : "");
+      setAvatarUrl(typeof user?.user_metadata?.["avatar_url"] === "string" ? user.user_metadata["avatar_url"] : "");
     };
     void supabase.auth.getSession().then(({ data }) => applySession(data.session));
     const { data } = supabase.auth.onAuthStateChange((_event, session) => applySession(session));

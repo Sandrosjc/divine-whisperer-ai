@@ -12,7 +12,7 @@ const makeCase = (
   category,
   prompt: "Caso de teste",
   criteria: "Verificar a resposta",
-  expectedNumbers,
+  ...(expectedNumbers ? { expectedNumbers } : {}),
 });
 
 describe("scoreBenchmarkCase", () => {

@@ -203,7 +203,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
                   }
                 }
                 if (!customerId) {
-                  const details = created.result?.errors?.[0]?.description || "Erro no cadastro Asaas";
+                  const details = created.result?.["errors"]?.[0]?.description || "Erro no cadastro Asaas";
                   console.error("[billing] Asaas customer creation failed", created.response.status, details);
                   return json(400, { error: "asaas_customer_create_failed", details });
                 }
@@ -241,7 +241,7 @@ export const Route = createFileRoute("/api/billing/checkout")({
           if (!createdSubscription.response.ok || typeof createdSubscription.result["id"] !== "string") {
             await updateOrder({ status: "failed", updated_at: new Date().toISOString() });
             console.error("[billing] Asaas subscription failed", createdSubscription.response.status, createdSubscription.result["errors"]?.[0]?.description ?? "unknown");
-            return json(400, { error: "asaas_subscription_failed", details: createdSubscription.result?.errors?.[0]?.description || "Erro na assinatura Asaas" });
+            return json(400, { error: "asaas_subscription_failed", details: createdSubscription.result?.["errors"]?.[0]?.description || "Erro na assinatura Asaas" });
           }
 
           const subscriptionId = createdSubscription.result["id"] as string;

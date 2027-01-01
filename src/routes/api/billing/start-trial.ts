@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authUser } from "@/server/supabase-rest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AppDatabase } from "@/lib/app-database";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/api/billing/start-trial")({
         const user = await authUser(token);
         if (!user || user.is_anonymous) return json(401, { error: "registered_account_required" });
 
-        const { data: profile, error: readError } = await supabaseAdmin
+        const { data: profile, error: readError } = await (supabaseAdmin as SupabaseClient<AppDatabase>)
           .from("profiles")
           .select("id,plan,full_name,onboarded,trial_started_at")
           .eq("id", user.id)
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/api/billing/start-trial")({
 
         const startedAt = new Date();
         const endsAt = new Date(startedAt.getTime() + 7 * 24 * 60 * 60 * 1000);
-        const { data: updated, error: updateError } = await supabaseAdmin
+        const { data: updated, error: updateError } = await (supabaseAdmin as SupabaseClient<AppDatabase>)
           .from("profiles")
           .update({
             plan: "pro_trial",

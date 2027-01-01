@@ -61,7 +61,7 @@ async function extractTikTok(sourceUrl: string): Promise<TikwmData> {
 }
 
 async function getBroll(searchTerms: string[]) {
-  const key = process.env.PIXABAY_API_KEY;
+  const key = process.env["PIXABAY_API_KEY"];
   if (!key) {
     console.warn("[videos] PIXABAY_API_KEY não configurada; seguindo sem B-roll.");
     return [];
@@ -104,7 +104,7 @@ async function getBroll(searchTerms: string[]) {
 }
 
 async function getSounds() {
-  const key = process.env.FREESOUND_API_KEY;
+  const key = process.env["FREESOUND_API_KEY"];
   if (!key) return [];
   const queries = ["cinematic whoosh", "cinematic riser", "dramatic impact"];
   const results = await Promise.all(queries.map(async (query) => {
@@ -269,8 +269,8 @@ export const Route = createFileRoute("/api/videos/process")({
           creative = { acts: [], brollKeywords: ["cooking", "kitchen"] };
         }
 
-        const keywords = Array.isArray(creative.brollKeywords)
-          ? creative.brollKeywords.filter((value): value is string => typeof value === "string").slice(0, 4)
+        const keywords = Array.isArray(creative["brollKeywords"])
+          ? creative["brollKeywords"].filter((value): value is string => typeof value === "string").slice(0, 4)
           : [];
         const searchTerms = keywords.length ? keywords : ["cooking hands", "culinary preparation", "delicious food"];
         const [broll, sounds] = await Promise.all([
@@ -291,8 +291,8 @@ export const Route = createFileRoute("/api/videos/process")({
           creative,
           broll,
           sounds,
-          audioStatus: process.env.FREESOUND_API_KEY ? "searched" : "missing_api_key",
-          brollStatus: process.env.PIXABAY_API_KEY ? "searched" : "missing_api_key",
+          audioStatus: process.env["FREESOUND_API_KEY"] ? "searched" : "missing_api_key",
+          brollStatus: process.env["PIXABAY_API_KEY"] ? "searched" : "missing_api_key",
           provider,
           cinema: input.format === "cinema" ? {
             aspectRatio: "16:9",

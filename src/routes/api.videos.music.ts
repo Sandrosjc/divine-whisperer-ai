@@ -17,10 +17,10 @@ export const Route = createFileRoute("/api/videos/music")({
   server: {
     handlers: {
       GET: async () => {
-        const key = process.env.FREESOUND_API_KEY;
+        const key = process.env["FREESOUND_API_KEY"];
         if (!key) return fail(503, "FREESOUND_API_KEY não configurada.");
         const queries = ["birds", "wind", "flowing water", "nature ambience"];
-        const query = queries[Math.floor(Math.random() * queries.length)];
+        const query = queries[Math.floor(Math.random() * queries.length)] ?? "nature ambience";
         try {
           const searchUrl = new URL("https://freesound.org/apiv2/search/text/");
           searchUrl.searchParams.set("query", query);
@@ -40,6 +40,7 @@ export const Route = createFileRoute("/api/videos/music")({
           );
           if (!candidates.length) return fail(404, "Nenhuma faixa CC0 com a duração solicitada foi encontrada.");
           const track = candidates[Math.floor(Math.random() * Math.min(10, candidates.length))];
+          if (!track) return fail(404, "Nenhuma faixa encontrada.");
           const preview = track.previews?.["preview-hq-mp3"];
           if (!preview) return fail(502, "A faixa escolhida não possui prévia MP3 de alta qualidade.");
           const previewUrl = new URL(preview);
