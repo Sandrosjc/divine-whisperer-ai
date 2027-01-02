@@ -265,9 +265,9 @@ test("claraStream entrega vários chunks do SSE", async () => {
     const encoder = new TextEncoder();
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {
-        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"Olá "}}]}\\n\\n'));
-        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"mundo!"}}]}\\n\\n'));
-        controller.enqueue(encoder.encode("data: [DONE]\\n\\n"));
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"Olá "}}]}\n\n'));
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"mundo!"}}]}\n\n'));
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
         controller.close();
       },
     });
@@ -284,7 +284,7 @@ test("claraStream faz fallback completo quando nenhum stream entrega o primeiro 
   process.env["GROQ_API_KEY"] = "groq-stream-fallback-key";
   globalThis.fetch = (async (_url: string, init?: { body?: string }) => {
     const body = JSON.parse(init?.body ?? "{}");
-    if (body.stream) return new Response("data: [DONE]\\n\\n", { status: 200 });
+    if (body.stream) return new Response("data: [DONE]\n\n", { status: 200 });
     return ok("Resposta de reserva.");
   }) as typeof fetch;
   const result = await claraStream("SYS", [u("Explique crase")]);
@@ -301,8 +301,8 @@ test("claraStream respeita o teto de tokens do visitante", async () => {
     const encoder = new TextEncoder();
     return new Response(new ReadableStream<Uint8Array>({
       start(controller) {
-        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"ok"}}]}\\n\\n'));
-        controller.enqueue(encoder.encode("data: [DONE]\\n\\n"));
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"ok"}}]}\n\n'));
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
         controller.close();
       },
     }), { status: 200 });
