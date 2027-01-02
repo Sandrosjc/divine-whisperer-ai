@@ -417,25 +417,45 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
     return term ? msgs.filter((m) => m.text.toLocaleLowerCase().includes(term)) : msgs;
   }, [msgs, searchTerm]);
 
-  async function ask(history: Msg[]): Promise<{ text: string; locked: boolean; unavailable?: boolean; planLimit?: boolean }> {
+  async function ask(history: Msg[], onChunk?: (accumulated: string) => void): Promise<{ text: string; locked: boolean; unavailable?: boolean; planLimit?: boolean }> {
+    const readStream = async (res: Response) => {
+      const reader = res.body!.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        accumulated += decoder.decode(value, { stream: true });
+        onChunk?.(accumulated);
+      }
+      accumulated += decoder.decode();
+      onChunk?.(accumulated);
+      return accumulated;
+    };
     setBusy(true);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const session = sessionData.session;
       if (session) {
         const latest = [...history].reverse().find(m => m.role === "me")?.text ?? "";
-        const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ message: latest, language: newsLang }) });
+        const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", "X-Clara-Stream": "1", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ message: latest, language: newsLang }) });
         if (res.status === 402) return { text: "", locked: true, planLimit: true };
         if (!res.ok) return { text: "", locked: true, unavailable: true };
         const remainingHeader = res.headers.get("X-Chequetto-Remaining");
         const remaining = remainingHeader === null ? Number.NaN : Number(remainingHeader);
-        const answer = await res.text();
+        const answer = res.body ? await readStream(res) : await res.text();
         return { text: answer, locked: Number.isFinite(remaining) && remaining === 0, planLimit: Number.isFinite(remaining) && remaining === 0 };
       }
-      const res = await fetch("/api/public/guest-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang: newsLang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }) });
-      const j = await res.json().catch(() => ({}));
+      const res = await fetch("/api/public/guest-chat", { method: "POST", headers: { "Content-Type": "application/json", "X-Clara-Stream": "1" }, body: JSON.stringify({ lang: newsLang, messages: history.map(m => ({ role: m.role === "me" ? "user" : "assistant", content: m.text })).slice(-12) }) });
       if (res.status === 402) return { text: "", locked: true, planLimit: true };
       if (!res.ok) return { text: "", locked: true, unavailable: true };
+      if ((res.headers.get("content-type") ?? "").includes("text/plain") && res.body) {
+        const answer = await readStream(res);
+        const remaining = Number(res.headers.get("X-Chequetto-Remaining"));
+        const reached = Number.isFinite(remaining) && remaining === 0;
+        return { text: answer, locked: reached, planLimit: reached };
+      }
+      const j = await res.json().catch(() => ({}));
       const reached = j.limitReached === true || (typeof j.remaining === "number" && j.remaining <= 0);
       return { text: typeof j.text === "string" ? j.text : "", locked: reached, planLimit: reached };
     } catch { return { text: "", locked: true, unavailable: true }; }
@@ -472,7 +492,7 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
     const next = [...msgs, { role: "me" as const, text }];
     setMsgs(next);
     try { sessionStorage.setItem("chq-guest-transcript", JSON.stringify(next)); } catch { /* storage quota */ }
-    const result = await ask(next);
+    const result = await ask(next, (partial) => setMsgs([...next, { role: "chq" as const, text: partial }]));
     const completed = result.text ? [...next, { role: "chq" as const, text: result.text }] : next;
     setMsgs(completed);
     try { sessionStorage.setItem("chq-guest-transcript", JSON.stringify(completed)); } catch { /* storage quota */ }
