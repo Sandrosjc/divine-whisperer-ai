@@ -21,7 +21,11 @@ describe("calculadoras", () => {
     expect(tryPercentCalculation("desconto de 20% sobre 500")?.value).toBe(400);
     expect(tryPercentCalculation("aumento de 10% sobre 1000")?.value).toBe(1100);
   });
-  it("formata porcentagem com moeda apenas quando a pergunta informa R$", () => {\n    expect(tryPercentCalculation("15% de 200")?.formatted).toBe("30");\n    expect(tryPercentCalculation("15% de R$ 200")?.formatted).toContain("R$");\n  });\n  it("calcula juros compostos", () => {
+  it("formata porcentagem com moeda apenas quando a pergunta informa R$", () => {
+    expect(tryPercentCalculation("15% de 200")?.formatted).toBe("30");
+    expect(tryPercentCalculation("15% de R$ 200")?.formatted).toContain("R$");
+  });
+  it("calcula juros compostos", () => {
     expect(tryCompoundInterest("juros compostos: capital R$ 1.000 a 2% ao mês por 12 meses")?.amount).toBeCloseTo(1268.24, 2);
   });
   it("calcula juros simples", () => {
