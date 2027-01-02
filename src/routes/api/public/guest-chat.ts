@@ -170,7 +170,7 @@ export const Route = createFileRoute("/api/public/guest-chat")({
         let editalContext = "";
         try {
           const { prepararContextoEditais } = await import("@/lib/clara/editais/brief");
-          const editalCtx = await prepararContextoEditais(lastUser, { allowFetch: false });
+          const editalCtx = await prepararContextoEditais(lastUser, { allowFetch: true });
           if (editalCtx?.context) editalContext = editalCtx.context;
         } catch (error) {
           console.warn("[guest-chat] contexto de editais indisponível:", error);
