@@ -2,6 +2,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { StandardInfoPage } from "@/components/StandardInfoPage";
 const LINKS = [
   ["Página principal", "/"], ["Como funciona / FAQ", "/faq"], ["Planos", "/plans"],
+  ["Concursos e Bancas", "/concursos"],
+  ["Banca CEBRASPE", "/concursos/bancas/cebraspe"],
+  ["Banca FGV", "/concursos/bancas/fgv"],
+  ["Banca FCC", "/concursos/bancas/fcc"],
+  ["Banca VUNESP", "/concursos/bancas/vunesp"],
+  ["Banca CESGRANRIO", "/concursos/bancas/cesgranrio"],
+  ["Banca AOCP", "/concursos/bancas/aocp"],
+  ["Banca IBFC", "/concursos/bancas/ibfc"],
+  ["Banca QUADRIX", "/concursos/bancas/quadrix"],
+  ["Banca CONSULPLAN", "/concursos/bancas/consulplan"],
+  ["Banca IDECAN", "/concursos/bancas/idecan"],
   ["ENEM 2022–2025", "/enem"], ["Redação ENEM C1–C5", "/enem/redacao"],
   ["ENEM 2022", "/enem/2022"], ["ENEM 2023", "/enem/2023"], ["ENEM 2024", "/enem/2024"], ["ENEM 2025", "/enem/2025"],
   ["Plano Grátis", "/planos/gratis"], ["Plano Social", "/planos/social"], ["Plano Estudante", "/planos/estudante"],
