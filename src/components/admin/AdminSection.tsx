@@ -5,6 +5,26 @@ import { getAdminDashboardData } from "@/lib/admin-dashboard.functions";
 
 type SectionKey = "overview" | "visits" | "geography" | "customers" | "affiliates" | "commissions" | "subscriptions" | "finance" | "reports" | "security" | "settings";
 const money = (value: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+const countBy = (rows: any[], key: string) => Object.entries(rows.reduce((acc: Record<string, number>, row: any) => {
+  const value = String(row[key] || "").trim();
+  if (value) acc[value] = (acc[value] || 0) + 1;
+  return acc;
+}, {})).sort((a, b) => Number(b[1]) - Number(a[1]));
+const countryLabel = (code: string) => {
+  try { return new Intl.DisplayNames(["pt-BR"], { type: "region" }).of(code) || code; }
+  catch { return code; }
+};
+const stateNames: Record<string, string> = {
+  AC:"Acre", AL:"Alagoas", AP:"Amapá", AM:"Amazonas", BA:"Bahia", CE:"Ceará", DF:"Distrito Federal",
+  ES:"Espírito Santo", GO:"Goiás", MA:"Maranhão", MT:"Mato Grosso", MS:"Mato Grosso do Sul",
+  MG:"Minas Gerais", PA:"Pará", PB:"Paraíba", PR:"Paraná", PE:"Pernambuco", PI:"Piauí",
+  RJ:"Rio de Janeiro", RN:"Rio Grande do Norte", RS:"Rio Grande do Sul", RO:"Rondônia",
+  RR:"Roraima", SC:"Santa Catarina", SP:"São Paulo", SE:"Sergipe", TO:"Tocantins"
+};
+const regionLabel = (value: string) => {
+  const code = value.startsWith("BR-") ? value.slice(3) : value;
+  return stateNames[code] || value;
+};
 const date = (value?: string | null) => value ? new Date(value).toLocaleString("pt-BR") : "—";
 
 export function AdminSection({ section }: { section: SectionKey }) {
@@ -54,6 +74,14 @@ export function AdminSection({ section }: { section: SectionKey }) {
     return (!periodStart || created >= periodStart) && (!periodEnd || created < periodEnd);
   });
   const filteredUnique = new Set(filteredVisits.map((x: any) => x.visitor_hash).filter(Boolean)).size;
+  const geoVisits = d.visits.filter((x: any) => x.country_code || x.region_code || x.city || x.device_type || x.browser || x.operating_system || x.referrer_source);
+  const countries = countBy(geoVisits, "country_code").map(([code, n]) => [countryLabel(code), n] as [string, number]);
+  const states = countBy(geoVisits.filter((x: any) => x.region_code), "region_code").map(([code, n]) => [regionLabel(code), n] as [string, number]);
+  const cities = countBy(geoVisits.filter((x: any) => x.city), "city");
+  const devices = countBy(geoVisits, "device_type");
+  const browsers = countBy(geoVisits, "browser");
+  const systems = countBy(geoVisits, "operating_system");
+  const sources = countBy(geoVisits, "referrer_source");
   const filteredPaths = Object.entries(filteredVisits.reduce((acc: Record<string, number>, x: any) => { acc[x.path] = (acc[x.path] || 0) + 1; return acc; }, {})).sort((a,b) => Number(b[1])-Number(a[1]));
   const paths = filteredPaths;
   const periodLabel: Record<string,string> = { all:"Todo o período", today:"Hoje", yesterday:"Ontem", "7d":"Últimos 7 dias", lastWeek:"Semana passada", "30d":"Últimos 30 dias", lastMonth:"Mês passado", "3m":"Últimos 3 meses", "6m":"Últimos 6 meses", "12m":"Últimos 12 meses" };
@@ -99,7 +127,25 @@ export function AdminSection({ section }: { section: SectionKey }) {
       <p className="text-xs text-muted-foreground">Medição reiniciada em 24/12/2026. Cada IP é registrado apenas uma vez; cliques repetidos e trocas de página do mesmo IP não somam novamente. O banco armazena somente o hash do IP, nunca o IP puro. País, dispositivo, duração da sessão e comissões financeiras ainda não são coletados/calculados pelo esquema atual.</p>
     </>}
     {section === "visits" && <>{!d.availability.visits ? <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-5 text-sm text-destructive">Não foi possível consultar os registros de visitas no Supabase. Os dados estão indisponíveis, não zerados.</div> : <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Visitas no período",filteredVisits.length,periodLabel[period])}{card("Visitantes únicos no período",filteredUnique,"Identificadores anônimos distintos")}{card("Primeira vez (hoje)",firstTimeToday,"Novos visitantes hoje")}{card("Páginas distintas",paths.length)}</div><div className="space-y-3"><h2 className="font-medium">Pessoas que acessaram · {periodLabel[period]}</h2><p className="text-xs text-muted-foreground">Cada linha representa um registro de visitante. Por privacidade, o sistema mostra apenas um identificador anônimo (hash), a data e a página; não guarda o IP puro nem identifica a pessoa pelo nome.</p>{table(["Visitante (ID anônimo)","Data e hora","Página"],filteredVisits.map((x:any)=>[String(x.visitor_hash || "—").slice(0,16),date(x.created_at),x.path || "—"]))}</div><div className="space-y-3"><h2 className="font-medium">Páginas acessadas · {periodLabel[period]}</h2>{table(["Página","Visitas"],paths.map(([p,n])=>[p,n]))}</div></>}</>}
-    {section === "geography" && <div className="rounded-xl border bg-card p-6"><h2 className="font-medium">Dados geográficos e aparelhos</h2><p className="mt-2 text-sm text-muted-foreground">O registro de visitas atual guarda caminho, identificador anônimo e data. Não armazena país, navegador, aparelho ou duração. Esses campos aparecem como indisponíveis, sem estimativas inventadas.</p></div>}
+    {section === "geography" && <>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {card("Visitantes com dados", geoVisits.length, "Registros coletados após a atualização")}
+        {card("Países", countries.length, "Localização aproximada")}
+        {card("Estados / regiões", states.length, "Quando informados pela rede")}
+        {card("Celulares", devices.find(([name]) => name === "celular")?.[1] ?? 0, "Tipo de aparelho")}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="space-y-3 rounded-xl border bg-card p-5"><h2 className="font-medium">🌎 Países</h2>{table(["País","Visitantes"], countries)}</div>
+        <div className="space-y-3 rounded-xl border bg-card p-5"><h2 className="font-medium">📍 Estados e regiões</h2>{table(["Estado / região","Visitantes"], states)}</div>
+        <div className="space-y-3 rounded-xl border bg-card p-5"><h2 className="font-medium">📱 Tipo de aparelho</h2>{table(["Aparelho","Visitantes"], devices)}</div>
+        <div className="space-y-3 rounded-xl border bg-card p-5"><h2 className="font-medium">💻 Sistemas operacionais</h2>{table(["Sistema","Visitantes"], systems)}</div>
+        <div className="space-y-3 rounded-xl border bg-card p-5"><h2 className="font-medium">🌐 Navegadores</h2>{table(["Navegador","Visitantes"], browsers)}</div>
+        <div className="space-y-3 rounded-xl border bg-card p-5"><h2 className="font-medium">🔎 Origem do acesso</h2>{table(["Origem","Visitantes"], sources)}</div>
+        <div className="space-y-3 rounded-xl border bg-card p-5 lg:col-span-2"><h2 className="font-medium">Cidades identificadas</h2>{table(["Cidade","Visitantes"], cities)}</div>
+      </div>
+      <p className="text-xs text-muted-foreground">A localização é aproximada e depende dos dados fornecidos pela rede e pela Vercel. Tipo de aparelho, navegador e sistema são identificados pelo navegador; não identificam a pessoa. Os registros anteriores à atualização não possuem esses dados e não serão preenchidos retroativamente.</p>
+      {geoVisits.length === 0 && <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">A coleta está preparada. Os dados aparecerão conforme novas pessoas acessarem o site após a publicação.</p>}
+    </>}
     {section === "customers" && <>{card("Clientes cadastrados",d.profiles.length)}{table(["Nome","E-mail","Plano","Cadastro"],d.profiles.map((x:any)=>[x.full_name || "—",x.email || "—",x.plan || "—",date(x.created_at)]))}</>}
     {section === "affiliates" && <>{card("Eventos de indicação",d.referrals.length)}{table(["Afiliado","Cliente indicado","Status","Data"],d.referrals.map((x:any)=>[x.referrer_id,x.referred_id,x.status,date(x.created_at)]))}<p className="text-xs text-muted-foreground">A tabela atual registra eventos de indicação e créditos, não cadastro financeiro completo de afiliados.</p></>}
     {section === "commissions" && <div className="rounded-xl border bg-card p-6"><h2 className="font-medium">Comissões financeiras</h2><p className="mt-2 text-sm text-muted-foreground">Regra aprovada: 30% do primeiro pagamento confirmado e 10% das renovações confirmadas. O banco atual ainda não possui razão financeira de comissões nem vínculo completo de pagamentos recorrentes; por segurança, nenhum valor de comissão será inventado ou marcado como devido.</p></div>}
