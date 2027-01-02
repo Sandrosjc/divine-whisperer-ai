@@ -121,7 +121,23 @@ export const Route = createFileRoute("/api/public/guest-chat")({
           ? messages
           : [{ role: "user" as const, content: name ? `Hi, I'm ${name}.` : "Hi." }];
 
-        const { claraComplete } = await import("@/lib/clara/router.server");
+        const { claraComplete, claraStream } = await import("@/lib/clara/router.server");
+        if (request.headers.get("x-clara-stream") === "1") {
+          const stream = await claraStream(sys, history, {
+            maxTier: "pedagogical",
+            maxTokensCap: 600,
+            totalDeadlineMs: 30000,
+          });
+          if (stream) {
+            const { claraStreamResponse } = await import("@/lib/clara/stream.server");
+            const streamed = claraStreamResponse(stream, async () => {});
+            const headers = new Headers(streamed.headers);
+            headers.set("X-Chequetto-Remaining", String(remaining));
+            headers.set("X-Chequetto-Used", String(quota.used));
+            headers.set("X-Chequetto-Limit", String(GUEST_LIMIT));
+            return new Response(streamed.body, { status: streamed.status, headers });
+          }
+        }
         const { publicContext } = await import("@/lib/public-knowledge.server");
         const lastUser = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
         const ref = await publicContext(lastUser, lang);
