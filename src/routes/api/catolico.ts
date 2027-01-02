@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/catolico")({
         if (!parsed.success) return Response.json({ error: "Escreva uma pergunta válida." }, { status: 400 });
         try {
           // Usa o pool de provedores e as chaves já configuradas no servidor; nenhuma chave é enviada ao navegador.
-          const engine = await resolveEngine("public-catolico", "trial");
+          const engine = await resolveEngine("00000000-0000-0000-0000-000000000000", "trial");
           const answer = await completeText(engine, SYSTEM, parsed.data.message, undefined, { maxTokens: 1000 });
           if (!answer.trim()) return Response.json({ error: "A inteligência artificial não respondeu. Tente novamente." }, { status: 503 });
           return Response.json({ answer }, { headers: { "Cache-Control": "no-store" } });
