@@ -335,6 +335,7 @@ export async function poolStreamWith(
         const decoder = new TextDecoder();
         let buffer = "";
         let first = "";
+        let pending: string[] = [];
         let done = false;
         let totalUsage = 0;
         const takeEvents = (flush = false): string[] => {
@@ -362,7 +363,7 @@ export async function poolStreamWith(
           done = part.done;
           if (part.value) buffer += decoder.decode(part.value, { stream: !done });
           const pieces = takeEvents(done);
-          if (pieces.length) { first = pieces.shift()!; buffer = pieces.join("") + buffer; }
+          if (pieces.length) { first = pieces[0]!; pending = pieces.slice(1); }
         }
         if (!first) {
           clearTimeout(timer);
@@ -377,6 +378,7 @@ export async function poolStreamWith(
           try {
             emitted = true;
             yield first;
+            for (const piece of pending) yield piece;
             while (!done) {
               const part = await reader.read();
               done = part.done;
