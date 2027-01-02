@@ -7,7 +7,7 @@
  * Usa só as chaves que já existem no pool (Gemini, Mistral, Groq, OpenRouter); o Grok só entra com CLARA_ALLOW_GROK=1.
  * Se uma camada falhar por completo, desce para a anterior em vez de deixar o aluno sem resposta.
  */
-import { poolCompleteWith, type ChatMsg } from "@/lib/provider-pool.server";
+import { poolCompleteWith, poolStreamWith, type ChatMsg } from "@/lib/provider-pool.server";
 import { CLARA_REGISTRO_RULES, claraTierHint, type Tier } from "@/lib/clara/persona";
 
 export type { Tier };
@@ -332,6 +332,71 @@ export async function claraComplete(
     }
   }
   return null;
+}
+
+
+/** Streaming da Clara com os mesmos limites, classificação e fallback de camada. */
+export async function claraStream(
+  system: string,
+  history: Turn[],
+  opts: ClaraOptions = {},
+): Promise<ClaraStream | null> {
+  const t0 = Date.now();
+  const envDeadline = Number(process.env["CLARA_DEADLINE_MS"]);
+  const total = opts.totalDeadlineMs ?? (envDeadline >= 8000 ? envDeadline : 55000);
+  const found = classify(history);
+  const task = found.task;
+  let tier = found.tier;
+  if (opts.maxTier && RANK[tier] > RANK[opts.maxTier]) tier = opts.maxTier;
+  const chain: Tier[] = (["advanced", "pedagogical", "simple"] as Tier[]).filter((t) => RANK[t] <= RANK[tier]);
+
+  for (const t of chain) {
+    const left = total - (Date.now() - t0);
+    if (left < 4000) break;
+    const cfg = TIERS[t];
+    const sys = opts.registro && t !== "simple" ? `${system}\n\n${CLARA_REGISTRO_RULES}` : system;
+    const messages = buildClaraMessages(sys, history, t, task);
+    const inTokens = estimateTokens(messages);
+    const stream = await poolStreamWith(
+      messages,
+      Math.min(cfg.maxTokens, opts.maxTokensCap ?? cfg.maxTokens),
+      {
+        providers: rotateTop(providersFor(t), cfg.spread, salt++),
+        models: modelsFor(t),
+        tierKey: t,
+        precompressed: true,
+        maxAttempts: 14,
+        timeoutMs: cfg.timeoutMs,
+        deadlineMs: Math.min(cfg.deadlineMs, left),
+      },
+    );
+    if (stream) {
+      const provider = stream.provider.id;
+      return {
+        chunks: (async function* () {
+          for await (const chunk of stream.chunks) {
+            const clean = plainify(chunk);
+            if (clean) yield clean;
+          }
+        })(),
+        provider,
+        model: stream.model,
+        usage: stream.usage,
+        inTokens,
+      };
+    }
+  }
+
+  // Reserva segura: caso nenhum provedor entregue stream antes do primeiro texto.
+  const fallback = await claraComplete(system, history, opts);
+  if (!fallback) return null;
+  return {
+    chunks: (async function* () { if (fallback.text) yield fallback.text; })(),
+    provider: fallback.provider,
+    model: fallback.model,
+    inTokens: fallback.inTokens,
+    usage: () => fallback.tokens,
+  };
 }
 
 /** Tarefas de bastidor (resumo de memória): camada pedagógica, contexto único e inteiro. */
