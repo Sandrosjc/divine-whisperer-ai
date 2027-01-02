@@ -176,7 +176,7 @@ export const Route = createFileRoute("/api/chat")({
           if (useClara) {
             try {
               const { prepararContextoEditais } = await import("@/lib/clara/editais/brief");
-              const editalCtx = await prepararContextoEditais(parsed.data.message, { allowFetch: false });
+              const editalCtx = await prepararContextoEditais(parsed.data.message, { allowFetch: true });
               if (editalCtx?.context) editalContext = editalCtx.context;
             } catch (error) {
               console.warn("[chat] contexto de editais indisponível:", error);
