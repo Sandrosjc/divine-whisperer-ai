@@ -57,12 +57,11 @@ export function AdminSection({ section }: { section: SectionKey }) {
   const filteredPaths = Object.entries(filteredVisits.reduce((acc: Record<string, number>, x: any) => { acc[x.path] = (acc[x.path] || 0) + 1; return acc; }, {})).sort((a,b) => Number(b[1])-Number(a[1]));
   const paths = filteredPaths;
   const periodLabel: Record<string,string> = { all:"Todo o período", today:"Hoje", yesterday:"Ontem", "7d":"Últimos 7 dias", lastWeek:"Semana passada", "30d":"Últimos 30 dias", lastMonth:"Mês passado", "3m":"Últimos 3 meses", "6m":"Últimos 6 meses", "12m":"Últimos 12 meses" };
-  const periodFilter = <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-4">
-    <label htmlFor="admin-period" className="text-sm font-medium">Período:</label>
-    <select id="admin-period" value={period} onChange={e=>setPeriod(e.target.value)} className="min-w-48 rounded-lg border bg-background px-3 py-2 text-sm">
-      <option value="all">Todo o período</option><option value="today">Hoje</option><option value="yesterday">Ontem</option><option value="7d">Últimos 7 dias</option><option value="lastWeek">Semana passada</option><option value="30d">Últimos 30 dias</option><option value="lastMonth">Mês passado</option><option value="3m">Últimos 3 meses</option><option value="6m">Últimos 6 meses</option><option value="12m">Últimos 12 meses</option>
-    </select>
-    <span className="text-xs text-muted-foreground">Filtro visual; não altera registros nem cálculos do banco.</span>
+  const periodOptions = [["all","Todo o período"],["today","Hoje"],["yesterday","Ontem"],["7d","Últimos 7 dias"],["lastWeek","Semana passada"],["30d","Últimos 30 dias"],["lastMonth","Mês passado"],["3m","Últimos 3 meses"],["6m","Últimos 6 meses"],["12m","Últimos 12 meses"]] as const;
+  const periodFilter = <div className="rounded-xl border bg-card p-4 space-y-3">
+    <p className="text-sm font-medium">Filtrar por período</p>
+    <div className="flex flex-wrap gap-2">{periodOptions.map(([value,label])=><button key={value} type="button" aria-pressed={period===value} onClick={()=>setPeriod(value)} className={"rounded-lg border px-3 py-2 text-sm transition "+(period===value?"border-gold bg-gold/10 text-gold font-semibold":"hover:border-gold")}>{label}</button>)}</div>
+    <p className="text-xs text-muted-foreground">Filtro visual; não altera registros nem cálculos do banco.</p>
   </div>;
   const title: Record<SectionKey,string> = {
     overview:"Visão geral", visits:"Visitas e tráfego", geography:"Países e dispositivos", customers:"Clientes", affiliates:"Afiliados",
@@ -95,7 +94,7 @@ export function AdminSection({ section }: { section: SectionKey }) {
     {(section === "overview" || section === "visits") && periodFilter}
     {section === "overview" && <>
       {!d.availability.visits && <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-4 text-sm text-destructive">Não foi possível consultar os registros de visitas. Verifique a conexão com o Supabase; os números não serão apresentados como zero.</div>}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Visitas no período",filteredVisits.length,periodLabel[period])}{card("Visitantes únicos no período",filteredUnique,"1 vez por visitante")}{card("Primeira vez (hoje)",firstTimeToday,"Novos IPs hoje")}{card("Pagantes",paid.length,revenue === null ? "Valor confirmado: indisponível" : money(revenue)+" confirmados")}</div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Total geral de visitas",d.visits.length,"Todos os registros carregados")}{card("Visitas no período",filteredVisits.length,periodLabel[period])}{card("Visitantes únicos no período",filteredUnique,"1 vez por visitante")}{card("Primeira vez (hoje)",firstTimeToday,"Novos IPs hoje")}{card("Pagantes",paid.length,revenue === null ? "Valor confirmado: indisponível" : money(revenue)+" confirmados")}</div>
       <div className="rounded-xl border bg-card p-5"><h2 className="mb-4 font-medium">Páginas mais acessadas · {periodLabel[period]}</h2>{d.availability.visits ? table(["Página","Visitas"],paths.slice(0,8).map(([p,n])=>[p,n])) : <p className="text-sm text-muted-foreground">Dados de visitas indisponíveis no momento.</p>}</div>
       <p className="text-xs text-muted-foreground">Medição reiniciada em 24/12/2026. Cada IP é registrado apenas uma vez; cliques repetidos e trocas de página do mesmo IP não somam novamente. O banco armazena somente o hash do IP, nunca o IP puro. País, dispositivo, duração da sessão e comissões financeiras ainda não são coletados/calculados pelo esquema atual.</p>
     </>}
