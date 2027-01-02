@@ -20,9 +20,9 @@ export type AppDatabase = Omit<Database, "public"> & {
         { count?: number }
       >;
       page_visits: AppTable<
-        { id: number; visitor_hash: string; path: string; day: string; created_at: string },
-        { visitor_hash: string; path: string; day?: string; created_at?: string },
-        { visitor_hash?: string; path?: string; day?: string; created_at?: string }
+        { id: number; visitor_hash: string; path: string; day: string; created_at: string; country_code: string | null; region_code: string | null; city: string | null; device_type: string | null; browser: string | null; operating_system: string | null; referrer_source: string | null },
+        { visitor_hash: string; path: string; day?: string; created_at?: string; country_code?: string | null; region_code?: string | null; city?: string | null; device_type?: string | null; browser?: string | null; operating_system?: string | null; referrer_source?: string | null },
+        { visitor_hash?: string; path?: string; day?: string; created_at?: string; country_code?: string | null; region_code?: string | null; city?: string | null; device_type?: string | null; browser?: string | null; operating_system?: string | null; referrer_source?: string | null }
       >;
       billing_orders: AppTable<
         {
