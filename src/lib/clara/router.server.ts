@@ -373,12 +373,7 @@ export async function claraStream(
     if (stream) {
       const provider = stream.provider.id;
       return {
-        chunks: (async function* () {
-          for await (const chunk of stream.chunks) {
-            const clean = plainify(chunk);
-            if (clean) yield clean;
-          }
-        })(),
+        chunks: stream.chunks,
         provider,
         model: stream.model,
         usage: stream.usage,
