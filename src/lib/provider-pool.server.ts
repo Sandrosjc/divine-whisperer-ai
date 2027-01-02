@@ -12,7 +12,7 @@ const PROVIDERS: Provider[] = [
   { id: "mistral", match: /^MISTRAL(_API)?(_KEYS?)?(_\d+)?$/, url: "https://api.mistral.ai/v1/chat/completions", model: "mistral-small-latest", alt: ["open-mistral-nemo"] },
   { id: "groq", match: /^GROQ(_API)?(_KEYS?)?(_\d+)?$/, url: "https://api.groq.com/openai/v1/chat/completions", model: "openai/gpt-oss-120b", alt: ["openai/gpt-oss-20b", "qwen/qwen3.6-27b", "llama-3.3-70b-versatile"] },
   { id: "grok", match: /^(GROK|XAI)(_API)?(_KEYS?)?(_\d+)?$/, url: "https://api.x.ai/v1/chat/completions", model: "grok-3-mini" },
-  { id: "openrouter", match: /^OPENROUTER(_API)?(_KEYS?)?(_\d*)?$/, url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.3-70b-instruct:free", alt: ["openai/gpt-oss-20b:free", "google/gemma-3-27b-it:free"], headers: { "HTTP-Referer": "https://chequetto.online", "X-Title": "Chequetto" } },
+  { id: "openrouter", match: /^OPENROUTER(_API)?(_KEYS?)?(_\d*)?$/, url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.3-70b-instruct:free", alt: ["openai/gpt-oss-20b:free"], headers: { "HTTP-Referer": "https://chequetto.online", "X-Title": "Chequetto" } },
 ];
 
 /** Limpa erros comuns ao colar a chave no painel: aspas, "Bearer " e "NOME_DA_VARIAVEL=" no começo. */
