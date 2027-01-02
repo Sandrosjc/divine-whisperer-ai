@@ -5,7 +5,7 @@
  * Order: Gemini#1 → Mistral#1 → Groq#1 → Grok#1 → OpenRouter#1 → Gemini#2 ...
  * 429 → cooldown honoring Retry-After; other failures → short cooldown; next slot immediately.
  */
-type Provider = { id: string; match: RegExp; url: string; model: string; alt?: string[]; headers?: Record<string, string> };
+export type Provider = { id: string; match: RegExp; url: string; model: string; alt?: string[]; headers?: Record<string, string> };
 
 const PROVIDERS: Provider[] = [
   { id: "gemini", match: /^(GEMINI|GOOGLE_AI|GOOGLE_GENERATIVE_AI|GOOGLE)(_API)?(_KEYS?)?(_\d+)?$/, url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.5-flash", alt: ["gemini-3.5-flash", "gemini-2.5-flash-lite"] },
