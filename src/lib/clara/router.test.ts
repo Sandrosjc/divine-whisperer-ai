@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import {
   buildClaraMessages,
   claraComplete,
+  claraStream,
   classify,
   modelsFor,
   plainify,
@@ -253,4 +254,63 @@ test("detector de chave não confunde palavras com hífen (sk-) nem texto comum"
       "eyJhbGciOiJIUzI1NiIsInR5cCI6.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI.SflKxwRJSMeKKF2QT4fw",
     ),
   ).toBe(true);
+});
+
+
+test("claraStream entrega vários chunks do SSE", async () => {
+  process.env["GROQ_API_KEY"] = "groq-stream-test-key";
+  globalThis.fetch = (async (_url: string, init?: { body?: string }) => {
+    const body = JSON.parse(init?.body ?? "{}");
+    expect(body.stream).toBe(true);
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"Olá "}}]}\\n\\n'));
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"mundo!"}}]}\\n\\n'));
+        controller.enqueue(encoder.encode("data: [DONE]\\n\\n"));
+        controller.close();
+      },
+    });
+    return new Response(stream, { status: 200 });
+  }) as typeof fetch;
+  const result = await claraStream("SYS", [u("Explique crase")]);
+  expect(result?.provider).toBe("groq");
+  const chunks: string[] = [];
+  for await (const chunk of result!.chunks) chunks.push(chunk);
+  expect(chunks.join("")).toBe("Olá mundo!");
+});
+
+test("claraStream faz fallback completo quando nenhum stream entrega o primeiro chunk", async () => {
+  process.env["GROQ_API_KEY"] = "groq-stream-fallback-key";
+  globalThis.fetch = (async (_url: string, init?: { body?: string }) => {
+    const body = JSON.parse(init?.body ?? "{}");
+    if (body.stream) return new Response("data: [DONE]\\n\\n", { status: 200 });
+    return ok("Resposta de reserva.");
+  }) as typeof fetch;
+  const result = await claraStream("SYS", [u("Explique crase")]);
+  const chunks: string[] = [];
+  for await (const chunk of result!.chunks) chunks.push(chunk);
+  expect(chunks.join("")).toBe("Resposta de reserva.");
+});
+
+test("claraStream respeita o teto de tokens do visitante", async () => {
+  process.env["GROQ_API_KEY"] = "groq-stream-visitor-key";
+  let sent = 0;
+  globalThis.fetch = (async (_url: string, init?: { body?: string }) => {
+    sent = JSON.parse(init?.body ?? "{}").max_tokens;
+    const encoder = new TextEncoder();
+    return new Response(new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"ok"}}]}\\n\\n'));
+        controller.enqueue(encoder.encode("data: [DONE]\\n\\n"));
+        controller.close();
+      },
+    }), { status: 200 });
+  }) as typeof fetch;
+  const result = await claraStream("SYS", [u("Resolva 2 + 2 = 4?")], {
+    maxTier: "pedagogical",
+    maxTokensCap: 500,
+  });
+  expect(sent).toBe(500);
+  expect(result?.inTokens).toBeGreaterThan(0);
 });
