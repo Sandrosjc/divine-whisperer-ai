@@ -252,7 +252,9 @@ function RootComponent() {
   useEffect(() => {
     const path = location.pathname;
     if (path.startsWith("/admin") || path.startsWith("/api/")) return;
-    void fetch("/api/public/visits?path=" + encodeURIComponent(path), { method: "POST", credentials: "same-origin", keepalive: true }).catch(() => {});
+    const referrer = typeof document !== "undefined" ? document.referrer : "";
+    const query = "path=" + encodeURIComponent(path) + "&referrer=" + encodeURIComponent(referrer);
+    void fetch("/api/public/visits?" + query, { method: "POST", credentials: "same-origin", keepalive: true }).catch(() => {});
   }, [location.pathname]);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
