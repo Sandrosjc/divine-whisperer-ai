@@ -110,25 +110,25 @@ export function tryPercentCalculation(text: string): { label: string; value: num
   m = s.match(/([\d.,]+)\s*%\s*de\s*(?:R\$\s*)?([\d.,]+)/i);
   if (m) {
     const value = parseNumber(m[1]) / 100 * parseNumber(m[2]);
-    return Number.isFinite(value) ? { label: m[1] + "% de " + m[2], value, formatted: money(value) } : null;
+    return Number.isFinite(value) ? { label: m[1] + "% de " + m[2], value, formatted: /R\$/i.test(m[0]) ? money(value) : fmt(value) } : null;
   }
   m = s.match(/(?:desconto\s+de\s*([\d.,]+)\s*%\s+sobre|([\d.,]+)\s*%\s+desconto\s+sobre)\s*(?:R\$\s*)?([\d.,]+)/i);
   if (m) {
     const rate = m[1] ?? m[2];
     const base = m[3];
     const value = parseNumber(base) * (1 - parseNumber(rate) / 100);
-    return Number.isFinite(value) ? { label: "Desconto de " + rate + "% sobre " + base, value, formatted: money(value) } : null;
+    return Number.isFinite(value) ? { label: "Desconto de " + rate + "% sobre " + base, value, formatted: /R\$/i.test(m[0]) ? money(value) : fmt(value) } : null;
   }
   m = s.match(/(?:aumento\s+de\s*)?([\d.,]+)\s*%\s*(?:de\s*)?(?:aumento\s+sobre|sobre)\s*(?:R\$\s*)?([\d.,]+)/i);
   if (m) {
     const value = parseNumber(m[2]) * (1 + parseNumber(m[1]) / 100);
-    return Number.isFinite(value) ? { label: "Aumento de " + m[1] + "% sobre " + m[2], value, formatted: money(value) } : null;
+    return Number.isFinite(value) ? { label: "Aumento de " + m[1] + "% sobre " + m[2], value, formatted: /R\$/i.test(m[0]) ? money(value) : fmt(value) } : null;
   }
   m = s.match(/(?:R\$\s*)?([\d.,]+)\s+(mais|menos)\s+([\d.,]+)\s*%/i);
   if (m) {
     const base = parseNumber(m[1]), rate = parseNumber(m[3]) / 100;
     const value = base * (m[2]?.toLowerCase() === "mais" ? 1 + rate : 1 - rate);
-    return Number.isFinite(value) ? { label: base + " " + m[2] + " " + m[3] + "%", value, formatted: money(value) } : null;
+    return Number.isFinite(value) ? { label: base + " " + m[2] + " " + m[3] + "%", value, formatted: /R\$/i.test(m[0]) ? money(value) : fmt(value) } : null;
   }
   return null;
 }
