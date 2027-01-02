@@ -9,7 +9,7 @@ export const getAdminDashboardData = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as SupabaseClient<AppDatabase>;
     const [visits, visitStats, profiles, orders, subscriptions, referrals] = await Promise.all([
-      admin.from("page_visits").select("id, visitor_hash, path, day, created_at").gte("created_at", "2026-12-24T03:00:00.000Z").order("created_at", { ascending: false }).limit(5000),
+      admin.from("page_visits").select("id, visitor_hash, path, day, created_at, country_code, region_code, city, device_type, browser, operating_system, referrer_source").gte("created_at", "2026-12-24T03:00:00.000Z").order("created_at", { ascending: false }).limit(5000),
       admin.rpc("admin_page_visits_stats"),
       admin.from("profiles").select("id, email, full_name, plan, created_at").order("created_at", { ascending: false }).limit(2000),
       admin.from("billing_orders").select("id, user_id, plan, amount, status, created_at, paid_at, asaas_subscription_id").order("created_at", { ascending: false }).limit(2000),
