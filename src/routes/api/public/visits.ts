@@ -97,7 +97,7 @@ export const Route = createFileRoute("/api/public/visits")({
             const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
             const admin = supabaseAdmin as SupabaseClient<AppDatabase>;
             const source = getReferrerSource(referrer, url.hostname);
-            const metadata: Record<string, unknown> = {
+            const metadata = {
               ...(countryCode ? { country_code: countryCode } : {}),
               ...(regionCode ? { region_code: regionCode } : {}),
               ...(city ? { city } : {}),
