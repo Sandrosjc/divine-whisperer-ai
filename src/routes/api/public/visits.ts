@@ -37,6 +37,28 @@ async function hashVisitor(id: string): Promise<string> {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+function decodeHeader(value: string | null): string {
+  if (!value) return "";
+  try { return decodeURIComponent(value).trim().slice(0, 100); }
+  catch { return value.trim().slice(0, 100); }
+}
+
+function classifyDevice(ua: string): { device: string; browser: string; os: string } {
+  const value = ua.toLowerCase();
+  const device = /ipad|tablet|kindle|silk/.test(value) ? "tablet" : /mobile|iphone|ipod|android/.test(value) ? "celular" : "computador";
+  const browser = /edg\//.test(value) ? "Edge" : /opr\//.test(value) ? "Opera" : /firefox\//.test(value) ? "Firefox" : /chrome\//.test(value) ? "Chrome" : /safari\//.test(value) ? "Safari" : "Outro";
+  const os = /android/.test(value) ? "Android" : /iphone|ipad|ipod/.test(value) ? "iOS" : /windows/.test(value) ? "Windows" : /mac os|macintosh/.test(value) ? "macOS" : /linux/.test(value) ? "Linux" : "Outro";
+  return { device, browser, os };
+}
+
+function getReferrerSource(raw: string, ownHost: string): string {
+  if (!raw) return "Acesso direto";
+  try {
+    const host = new URL(raw).hostname.toLowerCase().replace(/^www\./, "");
+    if (!host || host === ownHost || host.endsWith("." + ownHost)) return "Acesso direto";
+    return host.slice(0, 120);
+  } catch { return "Acesso direto"; }
+}
 function toCount(value: number | string | null | undefined): number {
   const parsed = Number(value ?? 0);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -60,8 +82,24 @@ export const Route = createFileRoute("/api/public/visits")({
           const visitorId = requestIp || existing || crypto.randomUUID();
           const visitorHash = await hashVisitor(visitorId);
           const path = url.searchParams.get("path")?.slice(0, 200) || "/";
+          const ua = request.headers.get("user-agent") || "";
+          const device = classifyDevice(ua);
+          const countryCode = (request.headers.get("x-vercel-ip-country") || request.headers.get("cf-ipcountry") || "").trim().slice(0, 2).toUpperCase();
+          const regionCode = (request.headers.get("x-vercel-ip-country-region") || "").trim().slice(0, 12).toUpperCase();
+          const city = decodeHeader(request.headers.get("x-vercel-ip-city"));
+          const referrer = url.searchParams.get("referrer") || "";
 
-          await rpc("track_visit", { _hash: visitorHash, _path: path });
+          await rpc("track_visit", {
+            _hash: visitorHash,
+            _path: path,
+            _country_code: countryCode || null,
+            _region_code: regionCode || null,
+            _city: city || null,
+            _device_type: device.device,
+            _browser: device.browser,
+            _operating_system: device.os,
+            _referrer_source: getReferrerSource(referrer, url.hostname),
+          });
 
           const secure = url.protocol === "https:" ? "; Secure" : "";
           const headers = requestIp || existing
