@@ -451,7 +451,8 @@ export function FirstContact({ edition, defaultTheme }: { edition?: NewsLang; de
       if (!res.ok) return { text: "", locked: true, unavailable: true };
       if ((res.headers.get("content-type") ?? "").includes("text/plain") && res.body) {
         const answer = await readStream(res);
-        const remaining = Number(res.headers.get("X-Chequetto-Remaining"));
+        const remainingHeader = res.headers.get("X-Chequetto-Remaining");
+        const remaining = remainingHeader === null ? Number.NaN : Number(remainingHeader);
         const reached = Number.isFinite(remaining) && remaining === 0;
         return { text: answer, locked: reached, planLimit: reached };
       }
