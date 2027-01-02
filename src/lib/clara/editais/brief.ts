@@ -281,12 +281,13 @@ export async function prepararContextoEditais(
       };
     }
     try {
-      const textoBruto = deps.fetchText
-        ? await deps.fetchText(intencao.urls[0] as string, {})
-        : (await safeFetchText(intencao.urls[0] as string)).text;
-      const texto = textoBruto.includes("<html") || textoBruto.includes("<!DOCTYPE")
-        ? htmlToText(textoBruto)
-        : textoBruto;
+      let texto: string;
+      if (deps.fetchText) {
+        texto = await deps.fetchText(intencao.urls[0] as string);
+      } else {
+        const r = await safeFetchText(intencao.urls[0] as string);
+        texto = r.contentType.includes("html") ? htmlToText(r.text) : r.text;
+      }
       const res = await analisarTexto(texto, mensagem, deps);
       return { ...res, kind: "link" };
     } catch (e) {
