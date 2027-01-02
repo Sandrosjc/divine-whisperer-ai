@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authUser, isForbidden, rpc } from "@/server/supabase-rest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AppDatabase } from "@/lib/app-database";
 
 const VISITOR_COOKIE = "chq_vid";
 const VISITOR_MAX_AGE = 60 * 60 * 24 * 365;
@@ -90,17 +92,26 @@ export const Route = createFileRoute("/api/public/visits")({
           const city = decodeHeader(request.headers.get("x-vercel-ip-city"));
           const referrer = url.searchParams.get("referrer") || "";
 
-          await rpc("track_visit", {
-            _hash: visitorHash,
-            _path: path,
-            _country_code: countryCode || null,
-            _region_code: regionCode || null,
-            _city: city || null,
-            _device_type: device.device,
-            _browser: device.browser,
-            _operating_system: device.os,
-            _referrer_source: getReferrerSource(referrer, url.hostname),
-          });
+          const inserted = await rpc<boolean>("track_visit", { _hash: visitorHash, _path: path });
+          try {
+            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+            const admin = supabaseAdmin as SupabaseClient<AppDatabase>;
+            const source = getReferrerSource(referrer, url.hostname);
+            const metadata: Record<string, unknown> = {
+              ...(countryCode ? { country_code: countryCode } : {}),
+              ...(regionCode ? { region_code: regionCode } : {}),
+              ...(city ? { city } : {}),
+              device_type: device.device,
+              browser: device.browser,
+              operating_system: device.os,
+              ...(inserted || source !== "Acesso direto" ? { referrer_source: source } : {}),
+            };
+            const { error } = await admin.from("page_visits").update(metadata).eq("visitor_hash", visitorHash);
+            if (error) throw error;
+          } catch (metadataError) {
+            // A coleta complementar nunca pode interromper o registro básico da visita.
+            console.error("[visits] falha ao salvar metadados:", metadataError instanceof Error ? metadataError.message : metadataError);
+          }
 
           const secure = url.protocol === "https:" ? "; Secure" : "";
           const headers = requestIp || existing
