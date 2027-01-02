@@ -33,6 +33,7 @@ import { Route as ItRouteImport } from './routes/it'
 import { Route as MapaDoSiteRouteImport } from './routes/mapa-do-site'
 import { Route as MedicinaRouteImport } from './routes/medicina'
 import { Route as NoticiasRouteImport } from './routes/noticias'
+import { Route as OfertaRouteImport } from './routes/oferta'
 import { Route as PlansRouteImport } from './routes/plans'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as PtRouteImport } from './routes/pt'
@@ -44,6 +45,7 @@ import { Route as VendedorRouteImport } from './routes/vendedor'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedProgressoRouteImport } from './routes/_authenticated/progresso'
 import { Route as AuthenticatedSanctumRouteImport } from './routes/_authenticated/sanctum'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as ActualitesFranceRouteImport } from './routes/actualites.france'
@@ -89,6 +91,7 @@ import { Route as PlanosProfissoesRouteImport } from './routes/planos/profissoes
 import { Route as PlanosSocialRouteImport } from './routes/planos/social'
 import { Route as PlansTesteRouteImport } from './routes/plans.teste'
 import { Route as ApiAdminAdsterraRouteImport } from './routes/api/admin/adsterra'
+import { Route as ApiAdminClaraEvalRouteImport } from './routes/api/admin/clara-eval'
 import { Route as ApiAdminDevChatRouteImport } from './routes/api/admin/dev-chat'
 import { Route as ApiAdminSessionRouteImport } from './routes/api/admin/session'
 import { Route as ApiBillingCancelTrialRouteImport } from './routes/api/billing/cancel-trial'
@@ -106,6 +109,7 @@ import { Route as ApiGeradorVozRouteImport } from './routes/api.gerador.voz'
 import { Route as ApiPublicGuestChatRouteImport } from './routes/api/public/guest-chat'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicNewsRouteImport } from './routes/api/public/news'
+import { Route as ApiPublicOfertaVisitsRouteImport } from './routes/api/public/oferta-visits'
 import { Route as ApiPublicSalesChatRouteImport } from './routes/api/public/sales-chat'
 import { Route as ApiPublicVisitsRouteImport } from './routes/api/public/visits'
 import { Route as ApiPublicWeatherRouteImport } from './routes/api/public/weather'
@@ -242,6 +246,11 @@ const NoticiasRoute = NoticiasRouteImport.update({
   path: '/noticias',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OfertaRoute = OfertaRouteImport.update({
+  id: '/oferta',
+  path: '/oferta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlansRoute = PlansRouteImport.update({
   id: '/plans',
   path: '/plans',
@@ -295,6 +304,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProgressoRoute = AuthenticatedProgressoRouteImport.update({
+  id: '/progresso',
+  path: '/progresso',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSanctumRoute = AuthenticatedSanctumRouteImport.update({
@@ -522,6 +536,11 @@ const ApiAdminAdsterraRoute = ApiAdminAdsterraRouteImport.update({
   path: '/api/admin/adsterra',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminClaraEvalRoute = ApiAdminClaraEvalRouteImport.update({
+  id: '/api/admin/clara-eval',
+  path: '/api/admin/clara-eval',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminDevChatRoute = ApiAdminDevChatRouteImport.update({
   id: '/api/admin/dev-chat',
   path: '/api/admin/dev-chat',
@@ -606,6 +625,11 @@ const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
 const ApiPublicNewsRoute = ApiPublicNewsRouteImport.update({
   id: '/api/public/news',
   path: '/api/public/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOfertaVisitsRoute = ApiPublicOfertaVisitsRouteImport.update({
+  id: '/api/public/oferta-visits',
+  path: '/api/public/oferta-visits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicSalesChatRoute = ApiPublicSalesChatRouteImport.update({
@@ -713,6 +737,7 @@ export interface FileRoutesByFullPath {
   '/mapa-do-site': typeof MapaDoSiteRoute
   '/medicina': typeof MedicinaRouteWithChildren
   '/noticias': typeof NoticiasRouteWithChildren
+  '/oferta': typeof OfertaRoute
   '/plans': typeof PlansRouteWithChildren
   '/privacidade': typeof PrivacidadeRoute
   '/pt': typeof PtRoute
@@ -724,6 +749,7 @@ export interface FileRoutesByFullPath {
   '/videos': typeof VideosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/progresso': typeof AuthenticatedProgressoRoute
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/actualites/france': typeof ActualitesFranceRoute
@@ -769,6 +795,7 @@ export interface FileRoutesByFullPath {
   '/medicina/': typeof MedicinaIndexRoute
   '/noticias/': typeof NoticiasIndexRoute
   '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
+  '/api/admin/clara-eval': typeof ApiAdminClaraEvalRoute
   '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/billing/cancel-trial': typeof ApiBillingCancelTrialRoute
@@ -786,6 +813,7 @@ export interface FileRoutesByFullPath {
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/news': typeof ApiPublicNewsRoute
+  '/api/public/oferta-visits': typeof ApiPublicOfertaVisitsRoute
   '/api/public/sales-chat': typeof ApiPublicSalesChatRoute
   '/api/public/visits': typeof ApiPublicVisitsRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
@@ -823,6 +851,7 @@ export interface FileRoutesByTo {
   '/imagens': typeof ImagensRoute
   '/it': typeof ItRoute
   '/mapa-do-site': typeof MapaDoSiteRoute
+  '/oferta': typeof OfertaRoute
   '/plans': typeof PlansRouteWithChildren
   '/privacidade': typeof PrivacidadeRoute
   '/pt': typeof PtRoute
@@ -834,6 +863,7 @@ export interface FileRoutesByTo {
   '/videos': typeof VideosRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/progresso': typeof AuthenticatedProgressoRoute
   '/sanctum': typeof AuthenticatedSanctumRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/actualites/france': typeof ActualitesFranceRoute
@@ -878,6 +908,7 @@ export interface FileRoutesByTo {
   '/medicina': typeof MedicinaIndexRoute
   '/noticias': typeof NoticiasIndexRoute
   '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
+  '/api/admin/clara-eval': typeof ApiAdminClaraEvalRoute
   '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/billing/cancel-trial': typeof ApiBillingCancelTrialRoute
@@ -895,6 +926,7 @@ export interface FileRoutesByTo {
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/news': typeof ApiPublicNewsRoute
+  '/api/public/oferta-visits': typeof ApiPublicOfertaVisitsRoute
   '/api/public/sales-chat': typeof ApiPublicSalesChatRoute
   '/api/public/visits': typeof ApiPublicVisitsRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
@@ -938,6 +970,7 @@ export interface FileRoutesById {
   '/mapa-do-site': typeof MapaDoSiteRoute
   '/medicina': typeof MedicinaRouteWithChildren
   '/noticias': typeof NoticiasRouteWithChildren
+  '/oferta': typeof OfertaRoute
   '/plans': typeof PlansRouteWithChildren
   '/privacidade': typeof PrivacidadeRoute
   '/pt': typeof PtRoute
@@ -949,6 +982,7 @@ export interface FileRoutesById {
   '/videos': typeof VideosRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/progresso': typeof AuthenticatedProgressoRoute
   '/_authenticated/sanctum': typeof AuthenticatedSanctumRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/actualites/france': typeof ActualitesFranceRoute
@@ -994,6 +1028,7 @@ export interface FileRoutesById {
   '/medicina/': typeof MedicinaIndexRoute
   '/noticias/': typeof NoticiasIndexRoute
   '/api/admin/adsterra': typeof ApiAdminAdsterraRoute
+  '/api/admin/clara-eval': typeof ApiAdminClaraEvalRoute
   '/api/admin/dev-chat': typeof ApiAdminDevChatRoute
   '/api/admin/session': typeof ApiAdminSessionRoute
   '/api/billing/cancel-trial': typeof ApiBillingCancelTrialRoute
@@ -1011,6 +1046,7 @@ export interface FileRoutesById {
   '/api/public/guest-chat': typeof ApiPublicGuestChatRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/news': typeof ApiPublicNewsRoute
+  '/api/public/oferta-visits': typeof ApiPublicOfertaVisitsRoute
   '/api/public/sales-chat': typeof ApiPublicSalesChatRoute
   '/api/public/visits': typeof ApiPublicVisitsRoute
   '/api/public/weather': typeof ApiPublicWeatherRoute
@@ -1054,6 +1090,7 @@ export interface FileRouteTypes {
     | '/mapa-do-site'
     | '/medicina'
     | '/noticias'
+    | '/oferta'
     | '/plans'
     | '/privacidade'
     | '/pt'
@@ -1065,6 +1102,7 @@ export interface FileRouteTypes {
     | '/videos'
     | '/dashboard'
     | '/onboarding'
+    | '/progresso'
     | '/sanctum'
     | '/settings'
     | '/actualites/france'
@@ -1110,6 +1148,7 @@ export interface FileRouteTypes {
     | '/medicina/'
     | '/noticias/'
     | '/api/admin/adsterra'
+    | '/api/admin/clara-eval'
     | '/api/admin/dev-chat'
     | '/api/admin/session'
     | '/api/billing/cancel-trial'
@@ -1127,6 +1166,7 @@ export interface FileRouteTypes {
     | '/api/public/guest-chat'
     | '/api/public/health'
     | '/api/public/news'
+    | '/api/public/oferta-visits'
     | '/api/public/sales-chat'
     | '/api/public/visits'
     | '/api/public/weather'
@@ -1164,6 +1204,7 @@ export interface FileRouteTypes {
     | '/imagens'
     | '/it'
     | '/mapa-do-site'
+    | '/oferta'
     | '/plans'
     | '/privacidade'
     | '/pt'
@@ -1175,6 +1216,7 @@ export interface FileRouteTypes {
     | '/videos'
     | '/dashboard'
     | '/onboarding'
+    | '/progresso'
     | '/sanctum'
     | '/settings'
     | '/actualites/france'
@@ -1219,6 +1261,7 @@ export interface FileRouteTypes {
     | '/medicina'
     | '/noticias'
     | '/api/admin/adsterra'
+    | '/api/admin/clara-eval'
     | '/api/admin/dev-chat'
     | '/api/admin/session'
     | '/api/billing/cancel-trial'
@@ -1236,6 +1279,7 @@ export interface FileRouteTypes {
     | '/api/public/guest-chat'
     | '/api/public/health'
     | '/api/public/news'
+    | '/api/public/oferta-visits'
     | '/api/public/sales-chat'
     | '/api/public/visits'
     | '/api/public/weather'
@@ -1278,6 +1322,7 @@ export interface FileRouteTypes {
     | '/mapa-do-site'
     | '/medicina'
     | '/noticias'
+    | '/oferta'
     | '/plans'
     | '/privacidade'
     | '/pt'
@@ -1289,6 +1334,7 @@ export interface FileRouteTypes {
     | '/videos'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
+    | '/_authenticated/progresso'
     | '/_authenticated/sanctum'
     | '/_authenticated/settings'
     | '/actualites/france'
@@ -1334,6 +1380,7 @@ export interface FileRouteTypes {
     | '/medicina/'
     | '/noticias/'
     | '/api/admin/adsterra'
+    | '/api/admin/clara-eval'
     | '/api/admin/dev-chat'
     | '/api/admin/session'
     | '/api/billing/cancel-trial'
@@ -1351,6 +1398,7 @@ export interface FileRouteTypes {
     | '/api/public/guest-chat'
     | '/api/public/health'
     | '/api/public/news'
+    | '/api/public/oferta-visits'
     | '/api/public/sales-chat'
     | '/api/public/visits'
     | '/api/public/weather'
@@ -1394,6 +1442,7 @@ export interface RootRouteChildren {
   MapaDoSiteRoute: typeof MapaDoSiteRoute
   MedicinaRoute: typeof MedicinaRouteWithChildren
   NoticiasRoute: typeof NoticiasRouteWithChildren
+  OfertaRoute: typeof OfertaRoute
   PlansRoute: typeof PlansRouteWithChildren
   PrivacidadeRoute: typeof PrivacidadeRoute
   PtRoute: typeof PtRoute
@@ -1422,6 +1471,7 @@ export interface RootRouteChildren {
   PlanosSocialRoute: typeof PlanosSocialRoute
   EnemIndexRoute: typeof EnemIndexRoute
   ApiAdminAdsterraRoute: typeof ApiAdminAdsterraRoute
+  ApiAdminClaraEvalRoute: typeof ApiAdminClaraEvalRoute
   ApiAdminDevChatRoute: typeof ApiAdminDevChatRoute
   ApiAdminSessionRoute: typeof ApiAdminSessionRoute
   ApiBillingCancelTrialRoute: typeof ApiBillingCancelTrialRoute
@@ -1439,6 +1489,7 @@ export interface RootRouteChildren {
   ApiPublicGuestChatRoute: typeof ApiPublicGuestChatRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicNewsRoute: typeof ApiPublicNewsRoute
+  ApiPublicOfertaVisitsRoute: typeof ApiPublicOfertaVisitsRoute
   ApiPublicSalesChatRoute: typeof ApiPublicSalesChatRoute
   ApiPublicVisitsRoute: typeof ApiPublicVisitsRoute
   ApiPublicWeatherRoute: typeof ApiPublicWeatherRoute
@@ -1625,6 +1676,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NoticiasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oferta': {
+      id: '/oferta'
+      path: '/oferta'
+      fullPath: '/oferta'
+      preLoaderRoute: typeof OfertaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plans': {
       id: '/plans'
       path: '/plans'
@@ -1700,6 +1758,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/progresso': {
+      id: '/_authenticated/progresso'
+      path: '/progresso'
+      fullPath: '/progresso'
+      preLoaderRoute: typeof AuthenticatedProgressoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/sanctum': {
@@ -2017,6 +2082,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminAdsterraRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/clara-eval': {
+      id: '/api/admin/clara-eval'
+      path: '/api/admin/clara-eval'
+      fullPath: '/api/admin/clara-eval'
+      preLoaderRoute: typeof ApiAdminClaraEvalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/dev-chat': {
       id: '/api/admin/dev-chat'
       path: '/api/admin/dev-chat'
@@ -2134,6 +2206,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/news'
       fullPath: '/api/public/news'
       preLoaderRoute: typeof ApiPublicNewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/oferta-visits': {
+      id: '/api/public/oferta-visits'
+      path: '/api/public/oferta-visits'
+      fullPath: '/api/public/oferta-visits'
+      preLoaderRoute: typeof ApiPublicOfertaVisitsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/sales-chat': {
@@ -2254,6 +2333,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedProgressoRoute: typeof AuthenticatedProgressoRoute
   AuthenticatedSanctumRoute: typeof AuthenticatedSanctumRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
 }
@@ -2261,6 +2341,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedProgressoRoute: AuthenticatedProgressoRoute,
   AuthenticatedSanctumRoute: AuthenticatedSanctumRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
 }
@@ -2399,6 +2480,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapaDoSiteRoute: MapaDoSiteRoute,
   MedicinaRoute: MedicinaRouteWithChildren,
   NoticiasRoute: NoticiasRouteWithChildren,
+  OfertaRoute: OfertaRoute,
   PlansRoute: PlansRouteWithChildren,
   PrivacidadeRoute: PrivacidadeRoute,
   PtRoute: PtRoute,
@@ -2427,6 +2509,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanosSocialRoute: PlanosSocialRoute,
   EnemIndexRoute: EnemIndexRoute,
   ApiAdminAdsterraRoute: ApiAdminAdsterraRoute,
+  ApiAdminClaraEvalRoute: ApiAdminClaraEvalRoute,
   ApiAdminDevChatRoute: ApiAdminDevChatRoute,
   ApiAdminSessionRoute: ApiAdminSessionRoute,
   ApiBillingCancelTrialRoute: ApiBillingCancelTrialRoute,
@@ -2444,6 +2527,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicGuestChatRoute: ApiPublicGuestChatRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicNewsRoute: ApiPublicNewsRoute,
+  ApiPublicOfertaVisitsRoute: ApiPublicOfertaVisitsRoute,
   ApiPublicSalesChatRoute: ApiPublicSalesChatRoute,
   ApiPublicVisitsRoute: ApiPublicVisitsRoute,
   ApiPublicWeatherRoute: ApiPublicWeatherRoute,
