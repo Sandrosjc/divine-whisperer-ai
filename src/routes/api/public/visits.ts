@@ -55,7 +55,8 @@ function getReferrerSource(raw: string, ownHost: string): string {
   if (!raw) return "Acesso direto";
   try {
     const host = new URL(raw).hostname.toLowerCase().replace(/^www\./, "");
-    if (!host || host === ownHost || host.endsWith("." + ownHost)) return "Acesso direto";
+    const normalizedOwnHost = ownHost.toLowerCase().replace(/^www\./, "");
+    if (!host || host === normalizedOwnHost || host.endsWith("." + normalizedOwnHost)) return "Acesso direto";
     return host.slice(0, 120);
   } catch { return "Acesso direto"; }
 }
