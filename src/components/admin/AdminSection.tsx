@@ -92,7 +92,8 @@ export function AdminSection({ section }: { section: SectionKey }) {
   };
   return <section className="space-y-6">
     <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Chequetto · Administração</p><h1 className="mt-2 text-3xl font-semibold">{title[section]}</h1></div><button onClick={()=>query.refetch()} className="rounded-lg border px-4 py-2 text-sm hover:border-gold">Atualizar dados</button></div>
-    {(section === "overview" || section === "visits") && periodFilter}\n    {section === "overview" && <>
+    {(section === "overview" || section === "visits") && periodFilter}
+    {section === "overview" && <>
       {!d.availability.visits && <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-4 text-sm text-destructive">Não foi possível consultar os registros de visitas. Verifique a conexão com o Supabase; os números não serão apresentados como zero.</div>}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Visitas no período",filteredVisits.length,periodLabel[period])}{card("Visitantes únicos no período",filteredUnique,"1 vez por visitante")}{card("Primeira vez (hoje)",firstTimeToday,"Novos IPs hoje")}{card("Pagantes",paid.length,revenue === null ? "Valor confirmado: indisponível" : money(revenue)+" confirmados")}</div>
       <div className="rounded-xl border bg-card p-5"><h2 className="mb-4 font-medium">Páginas mais acessadas · {periodLabel[period]}</h2>{d.availability.visits ? table(["Página","Visitas"],paths.slice(0,8).map(([p,n])=>[p,n])) : <p className="text-sm text-muted-foreground">Dados de visitas indisponíveis no momento.</p>}</div>
