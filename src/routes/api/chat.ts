@@ -205,6 +205,39 @@ export const Route = createFileRoute("/api/chat")({
             }
           }
           const instructions = [base, chefInstructions, specialization ? "\n\nSpecialization for the user's active plan:\n" + specialization : "", context ? "\n\nPublic facts and web search results (use only if relevant; cite source URLs briefly):\n" + context : "", calcContext, claraSearchContext, selfCheckRules, scenarioRules, editalContext, enemContext].filter(Boolean).join("\n");
+          if (request.headers.get("x-clara-stream") === "1" && useClara) {
+            const { claraStream } = await import("@/lib/clara/router.server");
+            const stream = await claraStream(instructions, messages, { registro: true });
+            if (stream) {
+              const { claraStreamResponse } = await import("@/lib/clara/stream.server");
+              const streamed = claraStreamResponse(stream, async ({ clean, registro, tokens, interrupted }) => {
+                const { recordUsage } = await import("@/lib/clara/budget.server");
+                await recordUsage(token, tokens);
+                if (!interrupted) {
+                  try {
+                    await insertRow("chat_messages", { user_id: userId, role: "assistant", content: clean }, token);
+                  } catch (error) {
+                    console.error("save assistant failed", error);
+                  }
+                  if (registro) {
+                    try {
+                      const { applyRegistro } = await import("@/lib/clara/memory.server");
+                      await applyRegistro(registro, { userId, token, message: parsed.data.message });
+                    } catch (error) {
+                      console.error("apply Clara memory failed", error);
+                    }
+                  }
+                  await ai.compressMemory(engine, userId, { clara: true }).catch((e) => console.error("compress failed", e));
+                }
+              });
+              if (remaining < 0) return streamed;
+              const headers = new Headers(streamed.headers);
+              headers.set("X-Chequetto-Remaining", String(remaining + bonusBalance));
+              headers.set("X-Chequetto-Daily-Limit", String(cap));
+              headers.set("X-Chequetto-Plan", result.plan);
+              return new Response(streamed.body, { status: streamed.status, headers });
+            }
+          }
           const answer = await ai.streamAnswer(engine, instructions, messages, async (text) => {
             try {
               await insertRow("chat_messages", { user_id: userId, role: "assistant", content: text }, token);
