@@ -257,6 +257,155 @@ export async function poolCompleteWith(messages: ChatMsg[], maxTokens = 400, opt
   return null;
 }
 
+
+export type PoolStreamResult = {
+  chunks: AsyncIterable<string>;
+  provider: Provider;
+  model: string;
+  usage?: () => number;
+};
+
+/**
+ * Abre um stream SSE OpenAI. Só muda de slot/modelo se nenhum delta.content
+ * tiver sido entregue ao chamador.
+ */
+export async function poolStreamWith(
+  messages: ChatMsg[],
+  maxTokens = 400,
+  opts: PoolOptions = {},
+): Promise<PoolStreamResult | null> {
+  const salt = cursor++;
+  const slots = opts.providers ? orderedSlots(opts.providers, salt) : loadSlots();
+  if (!slots.length) return null;
+  const body = opts.precompressed ? messages : compress(messages, 6, opts.maxChars ?? 1200);
+  const start = opts.providers ? 0 : salt % slots.length;
+  const limit = Math.min(slots.length, opts.maxAttempts ?? 12);
+  const t0 = Date.now();
+  const listFor = (p: Provider) => opts.models?.[p.id]?.length ? opts.models[p.id]! : modelsOf(p);
+  const idxKey = (p: Provider) => opts.models ? `${p.id}|${opts.tierKey ?? "x"}` : p.id;
+  const modelNow = (p: Provider) => {
+    if (!opts.models) return currentModel(p);
+    const list = listFor(p);
+    return list[Math.min(modelIdx.get(idxKey(p)) ?? 0, list.length - 1)]!;
+  };
+
+  for (let i = 0; i < limit; i++) {
+    if (opts.deadlineMs && Date.now() - t0 > opts.deadlineMs) break;
+    const slot = slots[(start + i) % slots.length]!;
+    const id = `${slot.provider.id}:${slot.key.slice(-6)}`;
+    const now = Date.now();
+    if ((cooldown.get(id) ?? 0) > now || (providerHold.get(slot.provider.id) ?? 0) > now) continue;
+    // Gemini OpenAI-compatible aceita streaming, mas o requisito limita esta
+    // base aos provedores explicitamente homologados.
+    if (!["groq", "mistral", "openrouter"].includes(slot.provider.id)) continue;
+
+    for (let attempt = 0; attempt < listFor(slot.provider).length; attempt++) {
+      if (opts.deadlineMs && Date.now() - t0 > opts.deadlineMs) break;
+      const override = opts.models ? undefined : process.env[`CHEQUETTO_${slot.provider.id.toUpperCase()}_MODEL`];
+      const idx = modelIdx.get(idxKey(slot.provider)) ?? 0;
+      const model = modelNow(slot.provider);
+      const ctrl = new AbortController();
+      const remaining = opts.deadlineMs ? Math.max(1000, opts.deadlineMs - (Date.now() - t0)) : Infinity;
+      const timer = setTimeout(() => ctrl.abort(), Math.min(opts.timeoutMs ?? 15000, remaining));
+      const began = Date.now();
+      try {
+        const res = await fetch(slot.provider.url, {
+          method: "POST",
+          signal: ctrl.signal,
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${slot.key}`, ...slot.provider.headers },
+          body: JSON.stringify({ model, messages: body, max_tokens: maxTokens, temperature: opts.temperature ?? 0.7, stream: true, stream_options: { include_usage: true } }),
+        });
+        if (!res.ok || !res.body) {
+          const err = await res.text().catch(() => "");
+          record(slot.provider.id, model, false, Date.now() - began, 0);
+          clearTimeout(timer);
+          if (!override && modelGone(res.status, err) && idx + 1 < listFor(slot.provider).length) {
+            modelIdx.set(idxKey(slot.provider), idx + 1);
+            continue;
+          }
+          const n = (strikes.get(id) ?? 0) + 1; strikes.set(id, n);
+          const retry = Number(res.headers.get("retry-after")) * 1000;
+          cooldown.set(id, now + (res.status === 429 ? (retry || Math.min(60000 * 2 ** (n - 1), 600000)) : res.status === 401 || res.status === 403 ? 3600000 : 15000));
+          if (res.status >= 500) providerHold.set(slot.provider.id, now + 30000);
+          remember(slot.provider.id, res.status, err);
+          break;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let first = "";
+        let done = false;
+        let totalUsage = 0;
+        const takeEvents = (flush = false): string[] => {
+          const events: string[] = [];
+          const parts = buffer.split(/\r?\n\r?\n/);
+          buffer = flush ? "" : (parts.pop() ?? "");
+          for (const part of (flush ? [...parts, buffer] : parts)) {
+            for (const line of part.split(/\r?\n/)) {
+              if (!line.startsWith("data:")) continue;
+              const data = line.slice(5).trim();
+              if (!data || data === "[DONE]") continue;
+              try {
+                const j = JSON.parse(data) as { choices?: { delta?: { content?: string } }[]; usage?: { total_tokens?: number } };
+                if (Number(j.usage?.total_tokens) > 0) totalUsage = Number(j.usage?.total_tokens);
+                const content = j.choices?.[0]?.delta?.content;
+                if (typeof content === "string" && content) events.push(content);
+              } catch { /* ignora frames incompletos ou metadados inválidos */ }
+            }
+          }
+          return events;
+        };
+        // Leia até o primeiro texto antes de declarar o provedor escolhido.
+        while (!first && !done) {
+          const part = await reader.read();
+          done = part.done;
+          if (part.value) buffer += decoder.decode(part.value, { stream: !done });
+          const pieces = takeEvents(done);
+          if (pieces.length) { first = pieces.shift()!; buffer = pieces.join("") + buffer; }
+        }
+        if (!first) {
+          clearTimeout(timer);
+          await reader.cancel().catch(() => {});
+          record(slot.provider.id, model, false, Date.now() - began, totalUsage);
+          continue;
+        }
+        strikes.delete(id);
+        lastErrors.delete(slot.provider.id);
+        let emitted = false;
+        const chunks: AsyncIterable<string> = (async function* () {
+          try {
+            emitted = true;
+            yield first;
+            while (!done) {
+              const part = await reader.read();
+              done = part.done;
+              if (part.value) buffer += decoder.decode(part.value, { stream: !done });
+              for (const piece of takeEvents(done)) yield piece;
+            }
+            record(slot.provider.id, model, true, Date.now() - began, totalUsage);
+          } catch (error) {
+            if (!emitted) throw error;
+            throw error;
+          } finally {
+            clearTimeout(timer);
+            reader.releaseLock();
+          }
+        })();
+        return { chunks, provider: slot.provider, model, usage: () => totalUsage };
+      } catch (error) {
+        clearTimeout(timer);
+        cooldown.set(id, Date.now() + 15000);
+        providerHold.set(slot.provider.id, Date.now() + 30000);
+        remember(slot.provider.id, "rede", error instanceof Error ? error.message : "error");
+        console.error("pool stream slot error", slot.provider.id, error instanceof Error ? error.message : "error");
+        break;
+      }
+    }
+  }
+  return null;
+}
+
 /** maxChars: limite por mensagem do histórico; use um valor alto em chamadas únicas (resumo de memória, tradução) para não cortar o pedido. */
 export async function poolComplete(messages: ChatMsg[], maxTokens = 400, maxChars = 1200): Promise<{ text: string; provider: string } | null> {
   const r = await poolCompleteWith(messages, maxTokens, { maxChars });
