@@ -71,6 +71,7 @@ import { Route as BlogEspanaRouteImport } from './routes/blog.espana'
 import { Route as BlogFranceRouteImport } from './routes/blog.france'
 import { Route as BlogItaliaRouteImport } from './routes/blog.italia'
 import { Route as BlogUsaRouteImport } from './routes/blog.usa'
+import { Route as ConcursosIndexRouteImport } from './routes/concursos.index'
 import { Route as EnemIndexRouteImport } from './routes/enem.index'
 import { Route as EnemAnoRouteImport } from './routes/enem.$ano'
 import { Route as EnemRedacaoRouteImport } from './routes/enem.redacao'
@@ -120,6 +121,7 @@ import { Route as ApiVideosProcessRouteImport } from './routes/api.videos.proces
 import { Route as ApiVideosSeoRouteImport } from './routes/api.videos.seo'
 import { Route as ApiVideosTtsRouteImport } from './routes/api.videos.tts'
 import { Route as ApiWebhooksAsaasRouteImport } from './routes/api/webhooks/asaas'
+import { Route as ConcursosBancasBancaRouteImport } from './routes/concursos.bancas.$banca'
 import { Route as JornalBrasilIndexRouteImport } from './routes/jornal.brasil.index'
 import { Route as JornalBrasilSlugRouteImport } from './routes/jornal.brasil.$slug'
 import { Route as ApiPublicGeradorMidiaRouteImport } from './routes/api/public/gerador/midia'
@@ -436,6 +438,11 @@ const BlogUsaRoute = BlogUsaRouteImport.update({
   path: '/usa',
   getParentRoute: () => BlogRoute,
 } as any)
+const ConcursosIndexRoute = ConcursosIndexRouteImport.update({
+  id: '/concursos/',
+  path: '/concursos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnemIndexRoute = EnemIndexRouteImport.update({
   id: '/enem/',
   path: '/enem/',
@@ -682,6 +689,11 @@ const ApiWebhooksAsaasRoute = ApiWebhooksAsaasRouteImport.update({
   path: '/api/webhooks/asaas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConcursosBancasBancaRoute = ConcursosBancasBancaRouteImport.update({
+  id: '/concursos/bancas/$banca',
+  path: '/concursos/bancas/$banca',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JornalBrasilIndexRoute = JornalBrasilIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -791,6 +803,7 @@ export interface FileRoutesByFullPath {
   '/plans/teste': typeof PlansTesteRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/concursos/': typeof ConcursosIndexRoute
   '/enem/': typeof EnemIndexRoute
   '/medicina/': typeof MedicinaIndexRoute
   '/noticias/': typeof NoticiasIndexRoute
@@ -824,6 +837,7 @@ export interface FileRoutesByFullPath {
   '/api/videos/seo': typeof ApiVideosSeoRoute
   '/api/videos/tts': typeof ApiVideosTtsRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
+  '/concursos/bancas/$banca': typeof ConcursosBancasBancaRoute
   '/jornal/brasil/$slug': typeof JornalBrasilSlugRoute
   '/jornal/brasil/': typeof JornalBrasilIndexRoute
   '/api/public/gerador/midia': typeof ApiPublicGeradorMidiaRoute
@@ -904,6 +918,7 @@ export interface FileRoutesByTo {
   '/plans/teste': typeof PlansTesteRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
+  '/concursos': typeof ConcursosIndexRoute
   '/enem': typeof EnemIndexRoute
   '/medicina': typeof MedicinaIndexRoute
   '/noticias': typeof NoticiasIndexRoute
@@ -937,6 +952,7 @@ export interface FileRoutesByTo {
   '/api/videos/seo': typeof ApiVideosSeoRoute
   '/api/videos/tts': typeof ApiVideosTtsRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
+  '/concursos/bancas/$banca': typeof ConcursosBancasBancaRoute
   '/jornal/brasil/$slug': typeof JornalBrasilSlugRoute
   '/jornal/brasil': typeof JornalBrasilIndexRoute
   '/api/public/gerador/midia': typeof ApiPublicGeradorMidiaRoute
@@ -1024,6 +1040,7 @@ export interface FileRoutesById {
   '/plans/teste': typeof PlansTesteRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/concursos/': typeof ConcursosIndexRoute
   '/enem/': typeof EnemIndexRoute
   '/medicina/': typeof MedicinaIndexRoute
   '/noticias/': typeof NoticiasIndexRoute
@@ -1057,6 +1074,7 @@ export interface FileRoutesById {
   '/api/videos/seo': typeof ApiVideosSeoRoute
   '/api/videos/tts': typeof ApiVideosTtsRoute
   '/api/webhooks/asaas': typeof ApiWebhooksAsaasRoute
+  '/concursos/bancas/$banca': typeof ConcursosBancasBancaRoute
   '/jornal/brasil/$slug': typeof JornalBrasilSlugRoute
   '/jornal/brasil/': typeof JornalBrasilIndexRoute
   '/api/public/gerador/midia': typeof ApiPublicGeradorMidiaRoute
@@ -1144,6 +1162,7 @@ export interface FileRouteTypes {
     | '/plans/teste'
     | '/admin/'
     | '/blog/'
+    | '/concursos/'
     | '/enem/'
     | '/medicina/'
     | '/noticias/'
@@ -1177,6 +1196,7 @@ export interface FileRouteTypes {
     | '/api/videos/seo'
     | '/api/videos/tts'
     | '/api/webhooks/asaas'
+    | '/concursos/bancas/$banca'
     | '/jornal/brasil/$slug'
     | '/jornal/brasil/'
     | '/api/public/gerador/midia'
@@ -1257,6 +1277,7 @@ export interface FileRouteTypes {
     | '/plans/teste'
     | '/admin'
     | '/blog'
+    | '/concursos'
     | '/enem'
     | '/medicina'
     | '/noticias'
@@ -1290,6 +1311,7 @@ export interface FileRouteTypes {
     | '/api/videos/seo'
     | '/api/videos/tts'
     | '/api/webhooks/asaas'
+    | '/concursos/bancas/$banca'
     | '/jornal/brasil/$slug'
     | '/jornal/brasil'
     | '/api/public/gerador/midia'
@@ -1376,6 +1398,7 @@ export interface FileRouteTypes {
     | '/plans/teste'
     | '/admin/'
     | '/blog/'
+    | '/concursos/'
     | '/enem/'
     | '/medicina/'
     | '/noticias/'
@@ -1409,6 +1432,7 @@ export interface FileRouteTypes {
     | '/api/videos/seo'
     | '/api/videos/tts'
     | '/api/webhooks/asaas'
+    | '/concursos/bancas/$banca'
     | '/jornal/brasil/$slug'
     | '/jornal/brasil/'
     | '/api/public/gerador/midia'
@@ -1469,6 +1493,7 @@ export interface RootRouteChildren {
   PlanosGratisRoute: typeof PlanosGratisRoute
   PlanosProfissoesRoute: typeof PlanosProfissoesRoute
   PlanosSocialRoute: typeof PlanosSocialRoute
+  ConcursosIndexRoute: typeof ConcursosIndexRoute
   EnemIndexRoute: typeof EnemIndexRoute
   ApiAdminAdsterraRoute: typeof ApiAdminAdsterraRoute
   ApiAdminClaraEvalRoute: typeof ApiAdminClaraEvalRoute
@@ -1500,6 +1525,7 @@ export interface RootRouteChildren {
   ApiVideosSeoRoute: typeof ApiVideosSeoRoute
   ApiVideosTtsRoute: typeof ApiVideosTtsRoute
   ApiWebhooksAsaasRoute: typeof ApiWebhooksAsaasRoute
+  ConcursosBancasBancaRoute: typeof ConcursosBancasBancaRoute
   ApiPublicGeradorMidiaRoute: typeof ApiPublicGeradorMidiaRoute
   ApiPublicGeradorRoteiroRoute: typeof ApiPublicGeradorRoteiroRoute
   ApiPublicGeradorVozRoute: typeof ApiPublicGeradorVozRoute
@@ -1942,6 +1968,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogUsaRouteImport
       parentRoute: typeof BlogRoute
     }
+    '/concursos/': {
+      id: '/concursos/'
+      path: '/concursos'
+      fullPath: '/concursos/'
+      preLoaderRoute: typeof ConcursosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/enem/': {
       id: '/enem/'
       path: '/enem'
@@ -2285,6 +2318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWebhooksAsaasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/concursos/bancas/$banca': {
+      id: '/concursos/bancas/$banca'
+      path: '/concursos/bancas/$banca'
+      fullPath: '/concursos/bancas/$banca'
+      preLoaderRoute: typeof ConcursosBancasBancaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jornal/brasil/': {
       id: '/jornal/brasil/'
       path: '/'
@@ -2507,6 +2547,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanosGratisRoute: PlanosGratisRoute,
   PlanosProfissoesRoute: PlanosProfissoesRoute,
   PlanosSocialRoute: PlanosSocialRoute,
+  ConcursosIndexRoute: ConcursosIndexRoute,
   EnemIndexRoute: EnemIndexRoute,
   ApiAdminAdsterraRoute: ApiAdminAdsterraRoute,
   ApiAdminClaraEvalRoute: ApiAdminClaraEvalRoute,
@@ -2538,6 +2579,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVideosSeoRoute: ApiVideosSeoRoute,
   ApiVideosTtsRoute: ApiVideosTtsRoute,
   ApiWebhooksAsaasRoute: ApiWebhooksAsaasRoute,
+  ConcursosBancasBancaRoute: ConcursosBancasBancaRoute,
   ApiPublicGeradorMidiaRoute: ApiPublicGeradorMidiaRoute,
   ApiPublicGeradorRoteiroRoute: ApiPublicGeradorRoteiroRoute,
   ApiPublicGeradorVozRoute: ApiPublicGeradorVozRoute,
