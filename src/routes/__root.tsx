@@ -252,7 +252,8 @@ function RootComponent() {
   useEffect(() => {
     const path = location.pathname;
     if (path.startsWith("/admin") || path.startsWith("/api/")) return;
-    const referrer = typeof document !== "undefined" ? document.referrer : "";
+    let referrer = "";
+    try { if (typeof document !== "undefined" && document.referrer) referrer = new URL(document.referrer).origin; } catch {}
     const query = "path=" + encodeURIComponent(path) + "&referrer=" + encodeURIComponent(referrer);
     void fetch("/api/public/visits?" + query, { method: "POST", credentials: "same-origin", keepalive: true }).catch(() => {});
   }, [location.pathname]);
