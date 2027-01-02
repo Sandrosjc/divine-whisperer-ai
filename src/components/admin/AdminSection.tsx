@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getAdminDashboardData } from "@/lib/admin-dashboard.functions";
 
@@ -7,6 +8,7 @@ const money = (value: number) => new Intl.NumberFormat("pt-BR", { style: "curren
 const date = (value?: string | null) => value ? new Date(value).toLocaleString("pt-BR") : "—";
 
 export function AdminSection({ section }: { section: SectionKey }) {
+  const [period, setPeriod] = useState("all");
   const load = useServerFn(getAdminDashboardData);
   const query = useQuery({ queryKey: ["chequetto-admin-dashboard"], queryFn: () => load(), refetchInterval: 5_000, staleTime: 0 });
   if (query.isLoading) return <div className="rounded-xl border bg-card p-8 text-sm text-muted-foreground">Carregando dados protegidos…</div>;
@@ -21,7 +23,47 @@ export function AdminSection({ section }: { section: SectionKey }) {
   const unique = d.availability.uniqueVisitors ? d.visitStats?.unique ?? 0 : "Indisponível";
   const totalVisits = d.availability.uniqueVisitors ? d.visitStats?.total ?? 0 : "Indisponível";
   const firstTimeToday = d.availability.uniqueVisitors ? d.visitStats?.firstTimeToday ?? 0 : "Indisponível";
-  const paths = Object.entries(d.visits.reduce((acc: Record<string, number>, x: any) => { acc[x.path] = (acc[x.path] || 0) + 1; return acc; }, {})).sort((a,b) => Number(b[1])-Number(a[1]));
+  const periodStart = (() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (period === "today") return start;
+    if (period === "yesterday") { start.setDate(start.getDate() - 1); return start; }
+    if (period === "7d") { start.setDate(start.getDate() - 6); return start; }
+    if (period === "lastWeek") {
+      const day = (start.getDay() + 6) % 7;
+      start.setDate(start.getDate() - day - 7);
+      return start;
+    }
+    if (period === "30d") { start.setDate(start.getDate() - 29); return start; }
+    if (period === "lastMonth") return new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    if (period === "3m") return new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+    if (period === "6m") return new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+    if (period === "12m") return new Date(now.getFullYear(), now.getMonth() - 12, now.getDate());
+    return null;
+  })();
+  const periodEnd = period === "yesterday"
+    ? new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())
+    : period === "lastWeek"
+      ? new Date((() => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return d; })())
+      : period === "lastMonth"
+        ? new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+        : null;
+  const filteredVisits = d.visits.filter((x: any) => {
+    if (period === "all") return true;
+    const created = new Date(x.created_at);
+    return (!periodStart || created >= periodStart) && (!periodEnd || created < periodEnd);
+  });
+  const filteredUnique = new Set(filteredVisits.map((x: any) => x.visitor_hash).filter(Boolean)).size;
+  const filteredPaths = Object.entries(filteredVisits.reduce((acc: Record<string, number>, x: any) => { acc[x.path] = (acc[x.path] || 0) + 1; return acc; }, {})).sort((a,b) => Number(b[1])-Number(a[1]));
+  const paths = filteredPaths;
+  const periodLabel: Record<string,string> = { all:"Todo o período", today:"Hoje", yesterday:"Ontem", "7d":"Últimos 7 dias", lastWeek:"Semana passada", "30d":"Últimos 30 dias", lastMonth:"Mês passado", "3m":"Últimos 3 meses", "6m":"Últimos 6 meses", "12m":"Últimos 12 meses" };
+  const periodFilter = <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-4">
+    <label htmlFor="admin-period" className="text-sm font-medium">Período:</label>
+    <select id="admin-period" value={period} onChange={e=>setPeriod(e.target.value)} className="min-w-48 rounded-lg border bg-background px-3 py-2 text-sm">
+      <option value="all">Todo o período</option><option value="today">Hoje</option><option value="yesterday">Ontem</option><option value="7d">Últimos 7 dias</option><option value="lastWeek">Semana passada</option><option value="30d">Últimos 30 dias</option><option value="lastMonth">Mês passado</option><option value="3m">Últimos 3 meses</option><option value="6m">Últimos 6 meses</option><option value="12m">Últimos 12 meses</option>
+    </select>
+    <span className="text-xs text-muted-foreground">Filtro visual; não altera registros nem cálculos do banco.</span>
+  </div>;
   const title: Record<SectionKey,string> = {
     overview:"Visão geral", visits:"Visitas e tráfego", geography:"Países e dispositivos", customers:"Clientes", affiliates:"Afiliados",
     commissions:"Comissões", subscriptions:"Assinaturas", finance:"Financeiro", reports:"Relatórios Word", security:"Segurança e auditoria", settings:"Configurações"
@@ -50,13 +92,13 @@ export function AdminSection({ section }: { section: SectionKey }) {
   };
   return <section className="space-y-6">
     <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Chequetto · Administração</p><h1 className="mt-2 text-3xl font-semibold">{title[section]}</h1></div><button onClick={()=>query.refetch()} className="rounded-lg border px-4 py-2 text-sm hover:border-gold">Atualizar dados</button></div>
-    {section === "overview" && <>
+    {(section === "overview" || section === "visits") && periodFilter}\n    {section === "overview" && <>
       {!d.availability.visits && <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-4 text-sm text-destructive">Não foi possível consultar os registros de visitas. Verifique a conexão com o Supabase; os números não serão apresentados como zero.</div>}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Contagem geral",totalVisits,"Desde 24/12/2026")}{card("Visitantes únicos",unique,"1 vez por IP")}{card("Primeira vez (hoje)",firstTimeToday,"Novos IPs hoje")}{card("Pagantes",paid.length,revenue === null ? "Valor confirmado: indisponível" : money(revenue)+" confirmados")}</div>
-      <div className="rounded-xl border bg-card p-5"><h2 className="mb-4 font-medium">Páginas mais acessadas desde 24/12/2026</h2>{d.availability.visits ? table(["Página","Visitas"],paths.slice(0,8).map(([p,n])=>[p,n])) : <p className="text-sm text-muted-foreground">Dados de visitas indisponíveis no momento.</p>}</div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Visitas no período",filteredVisits.length,periodLabel[period])}{card("Visitantes únicos no período",filteredUnique,"1 vez por visitante")}{card("Primeira vez (hoje)",firstTimeToday,"Novos IPs hoje")}{card("Pagantes",paid.length,revenue === null ? "Valor confirmado: indisponível" : money(revenue)+" confirmados")}</div>
+      <div className="rounded-xl border bg-card p-5"><h2 className="mb-4 font-medium">Páginas mais acessadas · {periodLabel[period]}</h2>{d.availability.visits ? table(["Página","Visitas"],paths.slice(0,8).map(([p,n])=>[p,n])) : <p className="text-sm text-muted-foreground">Dados de visitas indisponíveis no momento.</p>}</div>
       <p className="text-xs text-muted-foreground">Medição reiniciada em 24/12/2026. Cada IP é registrado apenas uma vez; cliques repetidos e trocas de página do mesmo IP não somam novamente. O banco armazena somente o hash do IP, nunca o IP puro. País, dispositivo, duração da sessão e comissões financeiras ainda não são coletados/calculados pelo esquema atual.</p>
     </>}
-    {section === "visits" && <>{!d.availability.visits ? <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-5 text-sm text-destructive">Não foi possível consultar os registros de visitas no Supabase. Os dados estão indisponíveis, não zerados.</div> : <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Visitas totais",totalVisits)}{card("Visitantes únicos",unique,"1 vez por IP")}{card("Primeira vez (hoje)",firstTimeToday,"Novos IPs hoje")}{card("Páginas distintas",paths.length)}</div>{table(["Página","Visitas"],paths.map(([p,n])=>[p,n]))}</>}</>}
+    {section === "visits" && <>{!d.availability.visits ? <div role="alert" className="rounded-xl border border-destructive/40 bg-card p-5 text-sm text-destructive">Não foi possível consultar os registros de visitas no Supabase. Os dados estão indisponíveis, não zerados.</div> : <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{card("Visitas no período",filteredVisits.length,periodLabel[period])}{card("Visitantes únicos no período",filteredUnique,"1 vez por visitante")}{card("Primeira vez (hoje)",firstTimeToday,"Novos IPs hoje")}{card("Páginas distintas",paths.length)}</div>{table(["Página","Visitas"],paths.map(([p,n])=>[p,n]))}</>}</>}
     {section === "geography" && <div className="rounded-xl border bg-card p-6"><h2 className="font-medium">Dados geográficos e aparelhos</h2><p className="mt-2 text-sm text-muted-foreground">O registro de visitas atual guarda caminho, identificador anônimo e data. Não armazena país, navegador, aparelho ou duração. Esses campos aparecem como indisponíveis, sem estimativas inventadas.</p></div>}
     {section === "customers" && <>{card("Clientes cadastrados",d.profiles.length)}{table(["Nome","E-mail","Plano","Cadastro"],d.profiles.map((x:any)=>[x.full_name || "—",x.email || "—",x.plan || "—",date(x.created_at)]))}</>}
     {section === "affiliates" && <>{card("Eventos de indicação",d.referrals.length)}{table(["Afiliado","Cliente indicado","Status","Data"],d.referrals.map((x:any)=>[x.referrer_id,x.referred_id,x.status,date(x.created_at)]))}<p className="text-xs text-muted-foreground">A tabela atual registra eventos de indicação e créditos, não cadastro financeiro completo de afiliados.</p></>}
