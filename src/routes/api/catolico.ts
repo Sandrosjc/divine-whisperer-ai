@@ -14,6 +14,17 @@ Responda diretamente, normalmente em 2 a 5 parágrafos, em português do Brasil.
 export const Route = createFileRoute("/api/catolico")({
   server: {
     handlers: {
+      // Teste temporário de produção: removido após validar o provedor e a geração.
+      GET: async () => {
+        try {
+          const engine = await resolveEngine("00000000-0000-0000-0000-000000000000", "trial");
+          const answer = await completeText(engine, "Responda em português do Brasil.", "Responda exatamente: TESTE DA IA CATÓLICA OK", undefined, { maxTokens: 80 });
+          return Response.json({ ok: Boolean(answer.trim()), answer }, { headers: { "Cache-Control": "no-store" } });
+        } catch (error) {
+          console.error("[catolico-smoke] falha:", error);
+          return Response.json({ ok: false, error: error instanceof Error ? error.message : "Falha" }, { status: 503 });
+        }
+      },
       POST: async ({ request }) => {
         const parsed = Body.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return Response.json({ error: "Escreva uma pergunta válida." }, { status: 400 });
