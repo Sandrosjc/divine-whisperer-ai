@@ -45,7 +45,7 @@ export function claraStreamResponse(
         );
       else if (!sent) send(busyReply());
       const { clean, registro } = extractRegistro(pipe.raw());
-      const tokens = stream.usage() ?? stream.inTokens + Math.ceil(pipe.raw().length / 3.6);
+      const tokens = stream.usage?.() ?? stream.inTokens + Math.ceil(pipe.raw().length / 3.6);
       try {
         await onDone({
           clean: plainify(clean),
