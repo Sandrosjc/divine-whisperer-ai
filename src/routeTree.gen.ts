@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SomosCatolicosRouteImport } from './routes/somos-catolicos'
+import { Route as ApiCatolicoRouteImport } from './routes/api/catolico'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -393,6 +395,16 @@ const AdminVisitsRoute = AdminVisitsRouteImport.update({
   path: '/visits',
   getParentRoute: () => AdminRoute,
 } as any)
+const SomosCatolicosRoute = SomosCatolicosRouteImport.update({
+  id: '/somos-catolicos',
+  path: '/somos-catolicos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCatolicoRoute = ApiCatolicoRouteImport.update({
+  id: '/api/catolico',
+  path: '/api/catolico',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -755,6 +767,7 @@ export interface FileRoutesByFullPath {
   '/pt': typeof PtRoute
   '/receitas': typeof ReceitasRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/somos-catolicos': typeof SomosCatolicosRoute
   '/sobre': typeof SobreRoute
   '/termos': typeof TermosRoute
   '/vendedor': typeof VendedorRoute
@@ -777,6 +790,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/visits': typeof AdminVisitsRoute
+  '/api/catolico': typeof ApiCatolicoRoute
   '/api/chat': typeof ApiChatRoute
   '/api/transcribe': typeof ApiTranscribeRoute
   '/blog/brasil': typeof BlogBrasilRoute
@@ -1114,6 +1128,9 @@ export interface FileRouteTypes {
     | '/pt'
     | '/receitas'
     | '/reset-password'
+    | '/somos-catolicos'
+    | '/somos-catolicos'
+    | '/somos-catolicos'
     | '/sobre'
     | '/termos'
     | '/vendedor'
@@ -1136,6 +1153,9 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/subscriptions'
     | '/admin/visits'
+    | '/api/catolico'
+    | '/api/catolico'
+    | '/api/catolico'
     | '/api/chat'
     | '/api/transcribe'
     | '/blog/brasil'
@@ -1472,11 +1492,13 @@ export interface RootRouteChildren {
   PtRoute: typeof PtRoute
   ReceitasRoute: typeof ReceitasRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SomosCatolicosRoute: typeof SomosCatolicosRoute
   SobreRoute: typeof SobreRoute
   TermosRoute: typeof TermosRoute
   VendedorRoute: typeof VendedorRoute
   VideosRoute: typeof VideosRoute
   ActualitesFranceRoute: typeof ActualitesFranceRoute
+  ApiCatolicoRoute: typeof ApiCatolicoRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiTranscribeRoute: typeof ApiTranscribeRoute
   EnemAnoRoute: typeof EnemAnoRoute
@@ -1744,6 +1766,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/somos-catolicos': {
+      id: '/somos-catolicos'
+      path: '/somos-catolicos'
+      fullPath: '/somos-catolicos'
+      preLoaderRoute: typeof SomosCatolicosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sobre': {
       id: '/sobre'
       path: '/sobre'
@@ -1904,6 +1933,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/visits'
       preLoaderRoute: typeof AdminVisitsRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/api/catolico': {
+      id: '/api/catolico'
+      path: '/api/catolico'
+      fullPath: '/api/catolico'
+      preLoaderRoute: typeof ApiCatolicoRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
       id: '/api/chat'
@@ -2526,11 +2562,13 @@ const rootRouteChildren: RootRouteChildren = {
   PtRoute: PtRoute,
   ReceitasRoute: ReceitasRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SomosCatolicosRoute: SomosCatolicosRoute,
   SobreRoute: SobreRoute,
   TermosRoute: TermosRoute,
   VendedorRoute: VendedorRoute,
   VideosRoute: VideosRoute,
   ActualitesFranceRoute: ActualitesFranceRoute,
+  ApiCatolicoRoute: ApiCatolicoRoute,
   ApiChatRoute: ApiChatRoute,
   ApiTranscribeRoute: ApiTranscribeRoute,
   EnemAnoRoute: EnemAnoRoute,
